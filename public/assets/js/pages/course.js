@@ -3,9 +3,9 @@ import { el, siteUrl } from '../components/dom.js';
 import { examRow } from '../components/exam-row.js';
 import { alertBox, badge, breadcrumb, emptyState, linkButton, lockedBadge, progress } from '../components/ui.js';
 import { getCourse, listExams } from '../repositories/learning-repository.js';
-import { getSubject, getSubjectPath } from '../services/subject-service.js';
+import { getCourses, getSubject, getSubjectPath } from '../services/subject-service.js';
 import { tidyTitle } from '../services/format.js';
-import { coursePath, learningPath, modulePath } from '../services/navigation.js';
+import { coursePath, learningPath, modulePath, readingListPath } from '../services/navigation.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const PAGE_SIZE = 20;
@@ -79,6 +79,11 @@ function examList(course) {
 await runPage(async () => {
   const course = await getCourse(params.get('khoa'));
   const subject = await getSubject(course.subject);
+  // Khóa đề đọc hiểu có trang riêng. Địa chỉ cũ của khóa vẫn phải tới được đề.
+  if (course.modules.length === 0 && (await getCourses(course.subject)).some((item) => item.code === course.code && item.engine === 'reading')) {
+    location.replace(siteUrl(readingListPath));
+    return [];
+  }
   setTitle(course.title);
   const done = course.modules.reduce((sum, module) => sum + module.done_exams, 0);
   const open = course.modules.reduce((sum, module) => sum + module.open_exams, 0);

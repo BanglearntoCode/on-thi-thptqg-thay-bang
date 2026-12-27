@@ -1,9 +1,11 @@
 /** Danh sách đề đọc hiểu: de-anh.html */
 import { el, siteUrl } from '../components/dom.js';
 import { alertBox, askConfirm, badge, breadcrumb, emptyState, linkButton, selectBox } from '../components/ui.js';
+import { getTwoFactorState } from '../repositories/auth-repository.js';
+import { getMyLearning } from '../repositories/learning-repository.js';
 import { listReadingExams } from '../repositories/reading-repository.js';
 import { formatNumber } from '../services/format.js';
-import { learningPath, readingAttemptPath, readingPracticePath } from '../services/navigation.js';
+import { adminReadingPath, learningPath, readingAttemptPath, readingPracticePath } from '../services/navigation.js';
 import { startExam } from '../services/reading-service.js';
 import { getCourses, getReadingSubject, getSubjectPath } from '../services/subject-service.js';
 import { runPage, section, setTitle } from './shell.js';
@@ -59,15 +61,28 @@ function examList(exams) {
     selectBox({ 'aria-label': 'Lọc theo tiến độ', onchange: set('progress') }, [['', 'Tất cả đề'], ['new', 'Chưa làm'], ['doing', 'Đang làm dở'], ['done', 'Đã làm']])), status, list];
 }
 
+/** Quản trị xem được mọi đề, nhưng máy chủ chỉ công nhận sau khi nhập mã xác thực hai lớp. */
+async function adminNote(course) {
+  const { roles } = await getMyLearning();
+  if (!roles?.includes('admin')) return null;
+  if (await getTwoFactorState() !== 'ok') {
+    return emptyState('Nhập mã xác thực để xem đề', 'Đây là tài khoản quản trị. Nhập mã 6 số của ứng dụng xác thực ở trang quản trị, rồi bấm "Làm thử đề".', linkButton(adminReadingPath(), 'Nhập mã 6 số'));
+  }
+  return alertBox(`Bạn đang xem bằng tài khoản quản trị. ${course?.is_open ? 'Học sinh cần được cấp quyền mới làm được các đề này.' : 'Khóa đang đóng với học sinh.'}`);
+}
+
 await runPage(async () => {
   const [exams, subject] = await Promise.all([listReadingExams(), getReadingSubject()]);
   const course = subject ? (await getCourses(subject.code)).find((item) => item.engine === 'reading') : null;
   const title = course?.title ?? 'Luyện đề thi thử';
   setTitle(title);
+  const note = await adminNote(course);
   return [section(
     breadcrumb([['Trang chủ', 'index.html'], ...(subject ? [[subject.name, getSubjectPath(subject.code)]] : []), [title]]),
     el('div', { class: 'page-head' }, el('h1', {}, title), exams.length > 0 ? linkButton(readingPracticePath(), 'Luyện theo dạng và tiến bộ', 'button--plain') : null),
+    note,
     ...(exams.length > 0 ? examList(exams)
+      : note ? []
       : course && !course.is_open ? [alertBox('Khóa học đang đóng. Em quay lại sau nhé.')]
         : course && !course.has_access ? [emptyState('Tài khoản của em chưa được mở khóa này', 'Có mã kích hoạt thì em nhập ở Góc học tập, chưa có thì hỏi thầy.', linkButton(learningPath, 'Nhập mã kích hoạt'))]
           : [emptyState('Chưa có đề nào', 'Em quay lại sau nhé.')]))];

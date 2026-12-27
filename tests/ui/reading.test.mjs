@@ -10,10 +10,10 @@ const OTHER = '00000000-0000-0000-0000-0000000000a2';
 let server; let browser; let origin; let backend;
 const errors = [];
 
-async function open(path, { userId = STUDENT, viewport = { width: 1440, height: 900 } } = {}) {
+async function open(path, { userId = STUDENT, aal, viewport = { width: 1440, height: 900 } } = {}) {
   const context = await browser.newContext({ viewport });
   context.setDefaultTimeout(8000);
-  const network = await backend.connect(context, userId);
+  const network = await backend.connect(context, userId, aal);
   const page = await context.newPage();
   page.on('pageerror', (error) => errors.push(`${page.url()} ${error.message}`));
   page.on('console', (message) => message.type() === 'error' && !/Failed to load resource/.test(message.text()) && errors.push(message.text()));
@@ -180,6 +180,32 @@ test('hết giờ: bài tự nộp', async () => {
   await page.waitForURL(/ket-qua-anh/);
   assert.equal(await page.locator('.score b').innerText(), '1,25');
   await close();
+});
+
+test('quản trị xem và làm thử được đề khi khóa đang đóng, sau khi xác thực hai lớp', async () => {
+  await backend.rows("update public.courses set status = 'draft' where code = 'anh-luyen-de-2026'");
+  const locked = await open('/khoa-hoc.html?khoa=anh-luyen-de-2026', { userId: ADMIN, aal: 'aal1' });
+  await locked.page.waitForURL(/de-anh/);
+  await locked.page.getByText('Nhập mã xác thực để xem đề').waitFor();
+  assert.equal(await locked.page.locator('.row').count(), 0);
+  await locked.page.getByRole('link', { name: 'Nhập mã 6 số' }).click();
+  await locked.page.getByRole('heading', { name: 'Xác thực hai lớp' }).waitFor();
+  await locked.close();
+  const { page, close } = await open('/admin/de-anh.html', { userId: ADMIN });
+  await page.getByRole('link', { name: 'Làm thử đề' }).click();
+  await page.getByText('Khóa đang đóng với học sinh').waitFor();
+  await begin(page);
+  await page.keyboard.press('a');
+  await page.locator('.palette__item[data-state="done"]').waitFor();
+  await saved(page);
+  await hand(page);
+  await page.waitForURL(/ket-qua-anh/);
+  assert.equal(await page.locator('.score b').innerText(), '1,25');
+  await close();
+  const student = await open('/de-anh.html');
+  await student.page.getByText('Khóa học đang đóng').waitFor();
+  await student.close();
+  await backend.rows("update public.courses set status = 'active' where code = 'anh-luyen-de-2026'");
 });
 
 test('quản trị: duyệt đáp án, nhắc câu trùng; học sinh không vào được', async () => {
