@@ -9,7 +9,7 @@
 - Giáo viên xem kết quả lớp được phân công.
 - Công cụ nhập gói học liệu (`npm run import`) và gắn Supabase vào website (`npm run configure`).
 - Tài liệu định dạng gói cho môn tiếp theo.
-- Đưa website lên Cloudflare Pages.
+- Đưa website lên Cloudflare Pages; `public/_headers` cấm trang khác nhúng website; trang 404 giữ giao diện ở địa chỉ nhiều cấp.
 
 ## 0.2.0 (27/12/2026): Database
 
