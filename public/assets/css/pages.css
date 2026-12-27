@@ -261,7 +261,7 @@
   margin-top: 0.75rem;
 }
 
-.band .button {
+.band:not(.band--compact) .button {
   margin-top: 1.5rem;
 }
 

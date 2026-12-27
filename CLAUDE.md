@@ -32,8 +32,8 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 ## Công nghệ đã chốt
 
 - Frontend: HTML, CSS, JavaScript thuần, ES Modules, không bước build. **Không** React, Vue, Angular, Next.js, Tailwind, Bootstrap.
-- Backend: Supabase (PostgreSQL, Auth với Google OAuth, Storage, Edge Functions).
-- Công thức: KaTeX, kèm mhchem cho hóa học (chưa cài).
+- Backend: Supabase (PostgreSQL, Auth với Google OAuth, Storage; xử lý máy chủ bằng hàm SQL).
+- Công thức: KaTeX trong `public/assets/vendor/`; mhchem cho hóa học chưa cài.
 - Công cụ: Node.js 22.9 trở lên. Python cho xử lý PDF.
 
 ## Quy tắc mã nguồn
@@ -52,13 +52,14 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 - Không commit PDF gốc, câu hỏi, đáp án, lời giải, dữ liệu học sinh, secret.
 - Mọi thứ trong `public/` là công khai. Không đặt đề hay đáp án ở đó.
 - Đáp án không tới trình duyệt trước khi được phép mở. Chấm điểm và giờ thi do máy chủ quyết định.
-- Mọi bảng ở schema `public` bật RLS. Khóa secret chỉ ở `tools/` (qua `.env`) và Edge Function.
+- Mọi bảng ở schema `public` bật RLS. Khóa secret chỉ ở `tools/` (qua `.env`). Hàm mới trong `public` phải tự kiểm tra người gọi và đặt `search_path = ''`.
 - **Không dùng Supabase project của website tiếng Anh.** Kiểm tra project ref trước mỗi lệnh chạm tới Supabase.
 - Không in mật khẩu, token ra báo cáo. Không yêu cầu thầy gửi chúng qua chat.
 - Không force push.
 
 ## Quy tắc học liệu
 
+- Đáp án do AI giải chỉ là bản nháp (`answer_proposals`), không bao giờ tự duyệt.
 - Không bịa đáp án: nguồn không có thì ghi `missing`. Không tự sửa kiến thức chuyên môn: nghi sai thì đánh dấu `needs_review`.
 - Mỗi câu phải có tài liệu nguồn và số trang.
 - Không đổi mã môn, mã câu sau khi đã import.
@@ -72,6 +73,8 @@ npm run check     # kiểm tra tĩnh
 npm test          # kiểm thử nhanh, gồm cả database
 npm run test:db   # chỉ kiểm thử database
 npm run seed:build  # sinh lại danh mục môn cho database sau khi sửa subjects.js
+npm run import    # nhập gói học liệu, mặc định chạy thử
+npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
 ```
 
@@ -79,4 +82,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Xong giai đoạn 0. Giai đoạn 1: database đã viết và kiểm thử trên máy, chờ tạo Supabase project. Chi tiết ở `docs/PROJECT_STATUS.md`.
+Hai khóa Toán đã viết xong từ database tới giao diện, học liệu chờ thầy duyệt nên còn khóa. Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.

@@ -1,0 +1,120 @@
+/** Vẽ nội dung học liệu từ các khối (chữ, công thức, ảnh, bảng). Dữ liệu luôn được chèn dưới dạng văn bản. */
+import { signMedia } from '../repositories/media-repository.js';
+import { el, icon, siteUrl } from './dom.js';
+
+let katex;
+function loadKatex() {
+  katex ??= new Promise((resolve, reject) => {
+    const script = el('script', { src: siteUrl('assets/vendor/katex/katex.min.js'), onload: () => resolve(globalThis.katex), onerror: reject });
+    document.head.append(el('link', { rel: 'stylesheet', href: siteUrl('assets/vendor/katex/katex.min.css') }), script);
+  });
+  return katex;
+}
+
+function formula(latex, displayMode) {
+  const host = el(displayMode ? 'div' : 'span', { class: displayMode ? 'formula' : null }, latex);
+  // trust: false và maxExpand chặn lệnh LaTeX mở liên kết, chèn ảnh hay lặp vô hạn.
+  loadKatex().then((library) => library.render(latex, host, { displayMode, throwOnError: false, trust: false, maxExpand: 200 })).catch(() => {});
+  return host;
+}
+
+/** Chữ thường, công thức trong dòng viết giữa hai dấu $. */
+export function richText(text) {
+  return text.split(/(\$[^$\n]+\$)/).filter(Boolean).map((part) => (/^\$[^$\n]+\$$/.test(part) ? formula(part.slice(1, -1), false) : part));
+}
+
+/** Xem mọi ảnh của câu trên toàn màn hình, phóng to thu nhỏ được. */
+async function openZoom(images) {
+  let scale = innerWidth < 700 ? 0.75 : 1;
+  const view = el('div', { class: 'zoom__view', tabindex: 0, 'aria-label': 'Ảnh phóng to, cuộn để xem' });
+  const resize = (factor) => {
+    scale = Math.min(3, Math.max(0.4, scale * factor));
+    for (const image of view.children) image.style.width = `${Math.round(image.dataset.width * scale)}px`;
+  };
+  const dialog = el('dialog', { class: 'zoom', 'aria-label': 'Phóng to ảnh', onclose: () => dialog.remove() },
+    el('div', { class: 'zoom__bar' },
+      el('button', { type: 'button', class: 'button button--small button--plain', onclick: () => resize(0.8) }, 'Nhỏ hơn'),
+      el('button', { type: 'button', class: 'button button--small button--plain', onclick: () => resize(1.25) }, 'Lớn hơn'),
+      el('button', { type: 'button', class: 'button button--small', onclick: () => dialog.close() }, 'Đóng')), view);
+  document.body.append(dialog);
+  dialog.showModal();
+  try {
+    const urls = await signMedia(images.map((image) => image.path));
+    view.replaceChildren(...images.map((image) => el('img', { src: urls.get(image.path), alt: image.alt ?? 'Nội dung câu hỏi', 'data-width': image.width })));
+    resize(1);
+  } catch {
+    view.replaceChildren(el('p', { class: 'crop__error' }, 'Không tải được ảnh, bạn đóng rồi mở lại nhé.'));
+  }
+}
+
+function mediaFigure(media) {
+  const host = el('div', { class: 'crop', vars: { '--ratio': `${media.width} / ${media.height}` } });
+  const load = async (force) => {
+    host.replaceChildren(el('span', { class: 'crop__wait' }, media.height > 60 ? 'Đang tải ảnh…' : ''));
+    try {
+      const url = (await signMedia([media.path], { force })).get(media.path);
+      if (!url) throw new Error('Không ký được');
+      const image = el('img', { src: url, width: media.width, height: media.height, alt: media.alt ?? 'Nội dung câu hỏi', decoding: 'async' });
+      await image.decode();
+      host.replaceChildren(image);
+    } catch {
+      host.replaceChildren(el('div', { class: 'crop__error' }, 'Không tải được ảnh. ', el('button', { type: 'button', class: 'link-button', onclick: () => load(true) }, 'Tải lại')));
+    }
+  };
+  // Ảnh chỉ tải khi sắp cuộn tới.
+  const observer = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    load(false);
+  }, { rootMargin: '400px' });
+  observer.observe(host);
+  return host;
+}
+
+const FIT_KEY = 'on-thi-vua-man-hinh';
+
+function mediaTools(images) {
+  const isFit = () => localStorage.getItem(FIT_KEY) === '1';
+  const wide = el('button', { type: 'button', class: 'link-button content__wide', onclick: () => {
+    localStorage.setItem(FIT_KEY, isFit() ? '0' : '1');
+    draw(wide.closest('.content'));
+  } });
+  const draw = (content) => {
+    content.classList.toggle('is-fit', isFit());
+    wide.textContent = isFit() ? 'Chữ to' : 'Vừa màn hình';
+  };
+  return [draw, el('div', { class: 'content__tools' }, el('span', { class: 'content__swipe' }, 'Vuốt ngang để xem hết'), wide, el('button', { type: 'button', class: 'link-button', onclick: () => openZoom(images) }, icon('zoom', 'icon icon--small'), 'Phóng to'))];
+}
+
+export function contentView(blocks, media = {}) {
+  const body = el('div', { class: 'content__body' }, contentBlocks(blocks, media));
+  const images = (blocks ?? []).flatMap((block) => (media[block.media_id] ? [media[block.media_id]] : []));
+  if (images.length === 0) return el('div', { class: 'content' }, body);
+  const [draw, tools] = mediaTools(images);
+  const content = el('div', { class: 'content' }, body, tools);
+  draw(content);
+  return content;
+}
+
+function contentBlocks(blocks, media) {
+  return (blocks ?? []).map((block) => {
+    if (block.kind === 'text') return el('p', {}, richText(block.text));
+    if (block.kind === 'formula') return formula(block.latex, true);
+    if (block.kind === 'media') return media[block.media_id] ? mediaFigure(media[block.media_id]) : el('p', { class: 'crop__error' }, 'Thiếu ảnh');
+    if (block.kind === 'table') {
+      return el('div', { class: 'table-scroll' }, el('table', { class: 'table' },
+        block.header ? el('thead', {}, el('tr', {}, block.header.map((cell) => el('th', {}, richText(cell))))) : null,
+        el('tbody', {}, block.rows.map((row) => el('tr', {}, row.map((cell) => el('td', {}, richText(cell))))))));
+    }
+    return null;
+  });
+}
+
+/** Tải trước ảnh của câu sắp mở. */
+export async function preloadMedia(question) {
+  const paths = Object.values(question?.media ?? {}).map((item) => item.path);
+  if (paths.length === 0) return;
+  try {
+    for (const url of (await signMedia(paths)).values()) if (url) new Image().src = url;
+  } catch { /* chỉ là tải trước: lúc mở câu sẽ thử lại và báo lỗi */ }
+}

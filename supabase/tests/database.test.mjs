@@ -50,13 +50,13 @@ describe('cấu trúc an toàn', () => {
     assert.deepEqual(schemas, { student: false, guest: false, guest_app: false });
   });
 
-  test('hàm security definer đặt search_path rỗng; khách không chạy được hàm nào của dự án', async () => {
+  test('hàm security definer đặt search_path rỗng; khách chỉ chạy được hàm xem danh mục khóa', async () => {
     const functions = await rows(`select p.oid::regprocedure::text as name, p.prosecdef as definer, p.proconfig as config,
         has_function_privilege('anon', p.oid, 'EXECUTE') as guest
       from pg_proc p where pronamespace in ('public'::regnamespace, 'private'::regnamespace, 'app'::regnamespace)`);
     assert.ok(functions.length > 20);
     for (const fn of functions) {
-      assert.equal(fn.guest, false, fn.name);
+      assert.equal(fn.guest, fn.name === 'course_catalog(text)', fn.name);
       assert.ok(fn.config?.includes('search_path=""'), fn.name);
     }
   });
@@ -301,13 +301,16 @@ describe('đề và lượt làm', () => {
     await rejects([...draft, addItem(1), addItem(1, 2)], /duplicate key/);
   });
 
-  test('đề không nhận câu thiếu đáp án hoặc chưa duyệt', async () => {
-    await rejects([...draft, addItem(3)], /đã duyệt, có đáp án/);
-    await rejects([...draft, `update private.questions set review_status = 'needs_review' where id = '${Q(2)}'`, addItem(2)], /đã duyệt, có đáp án/);
+  test('đề nháp chứa được câu chưa xong, nhưng không phát hành được', async () => {
+    const publish = "update public.exams set status = 'published' where title = 'Nháp'";
+    await rejects([...draft, addItem(3), publish], /toan-gia\.c003: Chưa có đáp án được duyệt/);
+    await rejects([...draft, `update private.questions set review_status = 'needs_review' where id = '${Q(1)}'`, addItem(1), publish], /toan-gia\.c001: Nội dung chưa duyệt/);
+    await rejects([...draft, addItem(1), `insert into private.review_issues (question_id, code, detail) values ('${Q(1)}', 'x', 'x')`, publish], /Còn cờ kiểm duyệt/);
+    await trial(async (sql) => { for (const statement of [...draft, addItem(1), publish]) await sql(statement); });
   });
 
   test('không phát hành đề rỗng, không sửa cấu trúc đề đã phát hành', async () => {
-    await rejects([...draft, "update public.exams set status = 'published' where title = 'Nháp'"], /phải có câu hỏi/);
+    await rejects([...draft, "update public.exams set status = 'published' where title = 'Nháp'"], /chưa có câu hỏi/);
     await rejects('delete from private.exam_items', /không đổi cấu trúc/);
     await rejects(`update public.exam_sections set scoring = '{"points_per_question": 9}' where id = '${SECTION}'`, /không đổi cấu trúc/);
     await rejects("update public.exams set status = 'draft'", /không đưa về nháp/);

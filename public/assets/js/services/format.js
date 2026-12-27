@@ -1,0 +1,39 @@
+/** Cách viết số, giờ, tên và câu trả lời trên giao diện. Không gọi mạng, không vẽ DOM. */
+const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 });
+const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+
+export const formatNumber = (value) => number.format(Number(value));
+export const formatDateTime = (value) => (value ? dateTime.format(new Date(value)) : '');
+export const formatMinutes = (seconds) => (seconds ? `${number.format(seconds / 60)} phút` : 'Không giới hạn giờ');
+export const formatScore = (score, max) => `${formatNumber(score)}/${formatNumber(max)}`;
+
+export function formatClock(totalSeconds) {
+  const seconds = Math.max(0, Math.ceil(totalSeconds));
+  const pad = (value) => String(value).padStart(2, '0');
+  const hours = Math.floor(seconds / 3600);
+  return `${hours > 0 ? `${hours}:` : ''}${pad(Math.floor(seconds / 60) % 60)}:${pad(seconds % 60)}`;
+}
+
+/** Tên chuyên đề trong tài liệu nguồn in hoa toàn bộ, khó đọc trong danh sách dài. */
+export function tidyTitle(title) {
+  if (title !== title.toUpperCase()) return title;
+  const lower = title.toLowerCase().replace(/\bthpt\b/g, 'THPT');
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+/** Đã trả lời mấy phần: câu đúng sai tính theo ý, câu khác là 0 hoặc 1. */
+export function answeredParts(item, answer = item.answer) {
+  if (item.type === 'true_false_group') return { done: Object.values(answer.statements ?? {}).filter((value) => value !== null).length, total: item.parts.length };
+  const filled = item.type === 'single_choice' ? answer.option : answer.text?.trim();
+  return { done: filled ? 1 : 0, total: 1 };
+}
+
+/** Câu trả lời hoặc đáp án dưới dạng chữ. */
+export function describeAnswer(type, value) {
+  if (!value || Object.keys(value).length === 0) return 'Bỏ trống';
+  if (type === 'single_choice') return value.option ?? 'Bỏ trống';
+  if (type === 'true_false_group') {
+    return Object.entries(value.statements ?? {}).sort().map(([key, item]) => `${key}) ${item === true ? 'Đúng' : item === false ? 'Sai' : 'trống'}`).join(', ');
+  }
+  return (value.accepted ? value.accepted.join(' hoặc ') : value.text) || 'Bỏ trống';
+}

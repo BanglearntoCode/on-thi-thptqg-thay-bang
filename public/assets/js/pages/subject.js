@@ -1,9 +1,10 @@
 /** Template dùng chung cho mọi môn: mon-hoc.html?mon=<mã môn>. */
 import { SITE } from '../config/site.js';
 import { el, siteUrl } from '../components/dom.js';
+import { courseCards } from '../components/course-card.js';
 import { examFormat } from '../components/exam-format.js';
 import { statusBadge, subjectCard, subjectIcon } from '../components/subject-card.js';
-import { getSubject, getVisibleSubjects } from '../services/subject-service.js';
+import { getCourses, getSubject, getVisibleSubjects } from '../services/subject-service.js';
 import { mountLayout } from './layout.js';
 
 const SECTIONS = [
@@ -13,7 +14,7 @@ const SECTIONS = [
   { title: 'Tiến độ', text: 'Phần đã học và phần cần ôn thêm.' },
 ];
 
-function renderSubject(subject) {
+function renderSubject(subject, courses) {
   document.title = `${subject.name} | ${SITE.name}`;
   return [
     el(
@@ -35,8 +36,8 @@ function renderSubject(subject) {
         el(
           'div',
           {},
-          el('h2', {}, 'Sẽ có trong môn này'),
-          el('ul', { class: 'plan-list' }, SECTIONS.map(({ title, text }) => el('li', {}, el('h3', {}, title), el('p', {}, text)))),
+          courses.length > 0 ? el('h2', {}, 'Khóa học') : el('h2', {}, 'Sẽ có trong môn này'),
+          courses.length > 0 ? courseCards(courses) : el('ul', { class: 'plan-list' }, SECTIONS.map(({ title, text }) => el('li', {}, el('h3', {}, title), el('p', {}, text)))),
         ),
         el('div', { class: 'panel' }, el('h2', {}, 'Cấu trúc đề thi'), examFormat(subject)),
       ),
@@ -62,10 +63,11 @@ function renderNotFound() {
 }
 
 const subject = await getSubject(new URLSearchParams(location.search).get('mon'));
+const courses = subject ? await getCourses(subject.code) : [];
 const others = (await getVisibleSubjects()).filter((item) => item !== subject);
 
 document.getElementById('main').replaceChildren(
-  ...(subject ? renderSubject(subject) : renderNotFound()),
+  ...(subject ? renderSubject(subject, courses) : renderNotFound()),
   el(
     'section',
     { class: 'band band--white' },

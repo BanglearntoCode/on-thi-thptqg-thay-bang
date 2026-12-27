@@ -18,6 +18,7 @@ const REQUIRED_FILES = [
   'docs/ARCHITECTURE.md', 'docs/DATABASE.md', 'docs/QUESTION_SCHEMA.md', 'docs/IMPORT_PIPELINE.md',
   'docs/SECURITY.md', 'docs/ROADMAP.md', 'docs/PROJECT_STATUS.md', 'docs/DECISIONS.md',
   'public/index.html', 'public/mon-hoc.html', 'public/admin/index.html', 'public/teacher/index.html',
+  'public/lam-bai.html', 'public/ket-qua.html', 'docs/CONTENT_FORMAT.md',
   'supabase/migrations', 'supabase/functions', 'supabase/seed', 'supabase/tests',
 ];
 
@@ -108,7 +109,7 @@ export function checkFrontend(root, files) {
   for (const name of Object.keys({ ...dependencies, ...devDependencies })) {
     if (FORBIDDEN_PACKAGES.test(name)) errors.push(`package.json: không dùng ${name}`);
   }
-  for (const file of files.filter((item) => /^public\/.*\.(html|js|css|svg)$/.test(item))) {
+  for (const file of files.filter((item) => /^public\/(?!assets\/vendor\/).*\.(html|js|css|svg)$/.test(item))) {
     const text = read(root, file);
     const targets = [];
     if (file.endsWith('.html')) {
@@ -119,7 +120,7 @@ export function checkFrontend(root, files) {
     if (file.endsWith('.js')) {
       if (/\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML|document\.write|\beval\(/.test(text)) errors.push(`${file}: chèn HTML trực tiếp, hãy dùng el() trong components/dom.js`);
       if (/SECRET_KEY|service_role/.test(text)) errors.push(`${file}: nhắc tới khóa secret trong mã trình duyệt`);
-      for (const [, url] of text.matchAll(/\b(?:from|import)\s*\(?\s*'([^']+)'/g)) targets.push(url);
+      for (const [, url] of text.matchAll(/(?<![.\w])(?:from|import)\s*\(?\s*'([^']+)'/g)) targets.push(url);
     }
     if (file.endsWith('.css')) for (const [, url] of text.matchAll(/url\('?([^')]+)'?\)/g)) targets.push(url);
     for (const url of targets) {

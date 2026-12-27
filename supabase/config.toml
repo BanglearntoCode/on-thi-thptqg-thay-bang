@@ -13,3 +13,8 @@ major_version = 17
 [db.seed]
 enabled = true
 sql_paths = ["./seed/*.sql"]
+
+# Quản trị phải xác thực hai lớp bằng ứng dụng (TOTP).
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
