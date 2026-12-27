@@ -1,9 +1,10 @@
 /**
- * Kiểm tra tệp lời giải Toán do công cụ ngoài soạn, trước khi nhập làm bản nháp:
+ * Kiểm tra tệp lời giải do công cụ ngoài soạn, trước khi nhập làm bản nháp:
  *   npm run check:solutions -- --package <goi-toan> --file <tệp hoặc thư mục .json> [--file …]
+ *   npm run check:solutions -- --known <danh-sach-cau.json> --file …   (Vật lý, hoặc khi không có gói)
  *
  * Nhận hai loại tệp: "loi-giai-1" (lời giải) và "kiem-tra-1" (đáp án giải độc lập, để đối chiếu).
- * Không gọi mạng, không ghi gì. Định dạng ở docs/loi-giai/PROMPT_GIAI.md.
+ * Không gọi mạng, không ghi gì. Định dạng ở docs/loi-giai/PROMPT_GIAI_*.md.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -13,12 +14,15 @@ import { cleanNumber } from '../public/assets/js/services/reading-service.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(path.join(root, file), 'utf8');
-export const FORMS = JSON.parse(read('docs/loi-giai/dang-bai-toan.json'));
+export const FORMS = Object.fromEntries(['toan', 'vat-ly'].map((subject) => [subject, JSON.parse(read(`docs/loi-giai/dang-bai-${subject}.json`))]));
 
 const KEYS = { single_choice: 'ABCD', true_false: 'abcd', short_answer: '' };
 const LEVELS = ['nhan_biet', 'thong_hieu', 'van_dung'];
 const CONFIDENCE = ['chac', 'can_xem', 'khong_giai_duoc'];
 const TEXTS = ['stem', 'figure', 'idea', 'conclusion', 'common_mistake', 'quick_way', 'check', 'issue'];
+// Vật lý có sẵn đáp án và lời giải nguồn, nên thêm dữ kiện dùng chung và kết quả so với nguồn.
+const SOURCE_TEXTS = ['context', 'source_note'];
+const SOURCE_MATCH = ['khop', 'lech', 'khong_co'];
 const REQUIRED = ['stem', 'idea', 'conclusion', 'check'];
 
 // KaTeX là tệp cho trình duyệt (UMD), nên nạp qua một module giả.
@@ -74,7 +78,9 @@ export function overlap(copy, source) {
 export function checkSolutions(data, known) {
   const errors = [];
   const warnings = [];
-  if (data.format !== 'loi-giai-1' || !Array.isArray(data.questions)) return { errors: [{ id: data.batch ?? '?', message: 'sai định dạng ngoài cùng' }], warnings };
+  if (data.format !== 'loi-giai-1' || !Array.isArray(data.questions) || !FORMS[data.subject]) return { errors: [{ id: data.batch ?? '?', message: 'sai định dạng ngoài cùng' }], warnings };
+  const forms = FORMS[data.subject];
+  const hasSource = data.subject === 'vat-ly';
   const seen = new Set();
   for (const question of data.questions) {
     const id = String(question.id);
@@ -91,7 +97,7 @@ export function checkSolutions(data, known) {
     const options = dictionary(question.options);
     const statements = dictionary(question.statements);
     const wrong = dictionary(question.wrong_options);
-    const texts = [...TEXTS.map((name) => [name, question[name]]), ...list(question.steps).map((text, index) => [`steps ${index + 1}`, text]),
+    const texts = [...[...TEXTS, ...(hasSource ? SOURCE_TEXTS : [])].map((name) => [name, question[name]]), ...list(question.steps).map((text, index) => [`steps ${index + 1}`, text]),
       ...list(question.knowledge).map((text) => ['knowledge', text]), ...Object.entries(options).map(([key, text]) => [`options ${key}`, text]),
       ...Object.entries(statements).map(([key, item]) => [`statements ${key}`, item?.reason]), ...Object.entries(wrong).map(([key, text]) => [`wrong_options ${key}`, text])];
     for (const [name, text] of texts) {
@@ -99,9 +105,15 @@ export function checkSolutions(data, known) {
       else for (const message of textErrors(text)) fail(`${name}: ${message}`);
     }
     if (Object.keys(options).join('') !== KEYS[source.type]) fail('thiếu hoặc thừa phương án');
-    if (!FORMS[question.topic]?.forms[question.form]) fail(`chuyên đề hoặc dạng bài không có trong danh mục: ${question.topic}, ${question.form}`);
+    if (!forms[question.topic]?.forms[question.form]) fail(`chuyên đề hoặc dạng bài không có trong danh mục: ${question.topic}, ${question.form}`);
     if (!LEVELS.includes(question.level)) fail(`mức độ không hợp lệ: ${question.level}`);
     if (!CONFIDENCE.includes(question.confidence)) fail(`confidence không hợp lệ: ${question.confidence}`);
+
+    if (hasSource && !SOURCE_MATCH.includes(question.source_match)) fail(`source_match không hợp lệ: ${question.source_match}`);
+    if (hasSource && question.source_match === 'lech') {
+      if (!question.source_note) fail('lệch với nguồn thì phải giải thích ở source_note');
+      warn(`lệch với nguồn: ${question.source_note}`);
+    }
 
     if (question.answer === null || question.confidence === 'khong_giai_duoc') {
       if (question.answer !== null) fail('không giải được thì answer phải là null');
@@ -166,10 +178,10 @@ export function listKnown(exams) {
 const collect = (target) => (statSync(target).isDirectory() ? readdirSync(target).filter((name) => name.endsWith('.json')).sort().map((name) => path.join(target, name)) : [target]);
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { package: { type: 'string' }, file: { type: 'string', multiple: true } } });
-  if (!values.package || !values.file) throw new Error('Cần --package <goi-toan> và --file <tệp hoặc thư mục>');
-  const { readMathPackage } = await import('./import-math.mjs');
-  const known = listKnown(await readMathPackage(values.package));
+  const { values } = parseArgs({ options: { package: { type: 'string' }, known: { type: 'string' }, file: { type: 'string', multiple: true } } });
+  if (!(values.package || values.known) || !values.file) throw new Error('Cần --package <goi-toan> hoặc --known <danh-sach-cau.json>, và --file <tệp hoặc thư mục>');
+  const loadPackage = async () => listKnown(await (await import('./import-math.mjs')).readMathPackage(values.package));
+  const known = values.known ? new Map(Object.entries(JSON.parse(readFileSync(values.known, 'utf8')))) : await loadPackage();
   const solutions = [];
   const seconds = new Map();
   let failed = 0;

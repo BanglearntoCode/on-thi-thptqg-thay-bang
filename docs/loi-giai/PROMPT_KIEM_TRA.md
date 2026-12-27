@@ -1,6 +1,6 @@
 # Nhiệm vụ: giải độc lập đợt {{DOT}} để đối chiếu đáp án
 
-Các ảnh đính kèm chứa {{SO_CAU}} câu Toán THPT. Mỗi câu nằm dưới một dải xanh ghi **mã câu**. Danh sách:
+{{ANH}} chứa {{SO_CAU}} câu {{MON}} THPT. Mỗi câu nằm dưới một dải xanh ghi **mã câu**. Danh sách:
 
 {{DANH_SACH}}
 

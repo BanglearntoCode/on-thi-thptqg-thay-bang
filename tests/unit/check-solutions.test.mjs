@@ -3,16 +3,29 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { checkSolutions, compareAnswers, normalizeAnswer, overlap, textErrors } from '../../tools/check-solutions.mjs';
 
-const sample = () => JSON.parse(readFileSync(new URL('../../docs/loi-giai/mau.json', import.meta.url), 'utf8'));
-const known = new Map(sample().questions.map((question) => [question.id, { type: question.type, text: question.stem, correct: null, batch: 'MAU' }]));
+const sample = (subject = 'toan') => JSON.parse(readFileSync(new URL(`../../docs/loi-giai/mau-${subject}.json`, import.meta.url), 'utf8'));
+const listOf = (data) => new Map(data.questions.map((question) => [question.id, { type: question.type, text: question.stem, correct: null, batch: 'MAU' }]));
+const known = listOf(sample());
 const errorsAfter = (change) => {
   const data = sample();
   change(data.questions);
   return checkSolutions(data, known).errors.map(({ message }) => message).join('; ');
 };
 
-test('tệp mẫu gửi cho người soạn không có lỗi', () => {
-  assert.deepEqual(checkSolutions(sample(), known), { errors: [], warnings: [] });
+for (const subject of ['toan', 'vat-ly']) {
+  test(`tệp mẫu ${subject} gửi cho người soạn không có lỗi`, () => {
+    assert.deepEqual(checkSolutions(sample(subject), listOf(sample(subject))), { errors: [], warnings: [] });
+  });
+}
+
+test('Vật lý: lệch với đáp án nguồn thì phải giải thích và được báo ra', () => {
+  const data = sample('vat-ly');
+  data.questions[0].source_match = 'lech';
+  assert.match(checkSolutions(data, listOf(data)).errors[0].message, /phải giải thích/);
+  data.questions[0].source_note = 'Nguồn tô màu B';
+  const { errors, warnings } = checkSolutions(data, listOf(data));
+  assert.deepEqual(errors, []);
+  assert.match(warnings[0].message, /lệch với nguồn: Nguồn tô màu B/);
 });
 
 test('đáp án đưa về dạng lưu trong database', () => {
