@@ -82,4 +82,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Hai khóa Toán đã viết xong từ database tới giao diện, học liệu chờ thầy duyệt nên còn khóa. Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Hai khóa Toán đã viết xong từ database tới giao diện, học liệu chờ thầy duyệt nên từng bài còn khóa. Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
