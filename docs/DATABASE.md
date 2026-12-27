@@ -77,9 +77,9 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `responses` | `public` | `attempt_item_id`, `attempt_id`, `student_id`, `answer` (jsonb) |
 | `response_grades` | `public` | `attempt_item_id`, `is_correct`, `points`. Chỉ hiện khi chính sách của đề cho mở đáp án |
 
-### Đề đọc hiểu Tiếng Anh (`private.thpt_*`)
+### Bộ câu hỏi `private.thpt_*` (Tiếng Anh, Toán)
 
-Bộ bảng riêng cho khóa có `courses.engine = 'reading'` (Q37). Trình duyệt chỉ gọi các hàm `public.thpt_*`.
+Bộ bảng riêng cho khóa có `courses.engine = 'reading'` (Q37, Q42). Trình duyệt chỉ gọi các hàm `public.thpt_*`.
 
 | Bảng | Cột chính |
 |---|---|
@@ -89,6 +89,12 @@ Bộ bảng riêng cho khóa có `courses.engine = 'reading'` (Q37). Trình duy�
 | `thpt_questions` | `id` (`TA26-01-Q01`), `number`, `skill`, `stem_html`, `arrange`, `options`, `copied_from` (câu gốc của câu thay) |
 | `thpt_answers` | `correct`, `explanation`, `stem_vi`, `review_status`, `reviewed_by`, `reviewed_at` |
 | `thpt_attempts`, `thpt_attempt_answers` | Lượt làm, bản chụp đáp án lúc bắt đầu, lựa chọn và đánh dấu từng câu |
+
+| `thpt_subjects` | Môn và thang điểm đề thi. Môn `anh` không có thang riêng: mọi câu bằng nhau |
+| `thpt_lessons`, `thpt_lesson_reads` | Bài lý thuyết dạng ảnh của chuyên đề, và học sinh đã đọc bài nào |
+
+Phần dùng cho Toán: `thpt_exams` có `subject`, `kind` (`exam`, `topic`), `collection`, `credit`, `course_id`. `thpt_questions.content` là câu dạng ảnh (đường dẫn trong bucket `thpt-media`, tọa độ từng cụm chữ).
+Đáp án viết `A`-`D`, `TFFT` hoặc số dấu chấm; `correct` null là chưa có. `thpt_attempts.pending_count` là số câu chờ đáp án: lớn hơn 0 thì `score` null. Khi thầy nhập hoặc duyệt đáp án, `thpt_regrade` chấm nốt các bài đang chờ; câu đã chấm không đổi điểm.
 
 Quyền ở `private.thpt_can_access`: đề đang mở, khóa đang mở và có dòng `access_rules` còn hạn. Quản trị phải qua xác thực hai lớp.
 

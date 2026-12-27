@@ -70,7 +70,7 @@ describe('cấu trúc an toàn', () => {
 
   test('mọi bucket là riêng tư', async () => {
     const buckets = await rows('select id, public from storage.buckets order by id');
-    assert.deepEqual(buckets, [{ id: 'question-media', public: false }, { id: 'source-documents', public: false }]);
+    assert.deepEqual(buckets, [{ id: 'question-media', public: false }, { id: 'source-documents', public: false }, { id: 'thpt-media', public: false }]);
   });
 });
 

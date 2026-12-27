@@ -7,6 +7,7 @@
 | `build-seed.mjs` | `npm run seed:build` | Sinh danh mục môn cho database từ `subjects.js` |
 | `import-content.mjs` | `npm run import` | Nhập gói học liệu và ảnh vào Supabase, mặc định chạy thử |
 | `import-english.mjs` | `npm run import:english` | Nhập gói đề Tiếng Anh, mặc định chạy thử |
+| `import-math.mjs` | `npm run import:math` | Nhập gói đề Toán và ảnh, mặc định chạy thử. Gói chứa đáp án, không commit |
 | `import-physics.mjs` | `npm run import:physics` | Nhập gói Vật lý kèm ảnh đối chiếu, mặc định chạy thử |
 | `configure.mjs` | `npm run configure` | Ghi địa chỉ Supabase vào `runtime.js` và CSP |
 | `site-config.mjs` | | Phần dùng chung của hai lệnh `dev` và `configure` |

@@ -29,6 +29,7 @@ Không mở tệp HTML bằng cách bấm đúp: trình duyệt chặn ES Module
 | `npm run test:ui` | Kiểm thử trên Chromium ở bốn cỡ màn hình. Lần đầu chạy `npm run test:ui:install` |
 | `npm run import` | Nhập gói học liệu, mặc định chỉ chạy thử. Xem [docs/MATH_2026_IMPORT.md](docs/MATH_2026_IMPORT.md) |
 | `npm run import:english -- --package <thư mục>` | Nhập gói đề Tiếng Anh, mặc định chỉ chạy thử. Xem mục dưới |
+| `npm run import:math -- --package <goi-toan> --images <anh>` | Nhập gói đề Toán và ảnh, mặc định chỉ chạy thử |
 | `npm run configure` | Ghi địa chỉ Supabase trong `.env` vào website trước khi đưa lên mạng |
 
 ## Đề Tiếng Anh
@@ -51,7 +52,7 @@ public/                     Toàn bộ những gì trình duyệt được phép
   quyen-rieng-tu.html        Quyền riêng tư, Google yêu cầu có khi mở đăng nhập
   admin/, teacher/          Khu quản trị và giáo viên
   khoa-hoc, chuyen-de, ly-thuyet, lam-bai, ket-qua, hoc-tap.html   Các trang học
-  de-anh, lam-de-anh, ket-qua-anh, luyen-tap-anh.html              Đề đọc hiểu Tiếng Anh
+  de-thi, lam-de, ket-qua-de, luyen-tap, on-chuyen-de.html  Đề và chuyên đề của bộ thpt_* (Tiếng Anh, Toán)
   assets/js/config/         Cấu hình website và danh mục môn học
   assets/js/repositories/   Truy cập dữ liệu
   assets/js/services/       Quy tắc nghiệp vụ phía giao diện
