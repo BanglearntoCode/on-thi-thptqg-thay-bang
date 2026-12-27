@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; học liệu Toán chờ duyệt nên chưa mở cho học sinh.**
+Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; hai khóa Toán đã mở (thầy bật ngày 27/12/2026) nhưng mọi bài bên trong còn khóa vì chờ duyệt.**
 
 ## Đã có
 
@@ -14,7 +14,7 @@ Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và t
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
 | Migration, danh mục môn | Đã áp dụng đủ 9 migration ngày 27/12/2026 |
-| Học liệu | Đã nhập hai khóa Toán, số đếm khớp gói; tất cả ở trạng thái nháp |
+| Học liệu | Đã nhập hai khóa Toán, số đếm khớp gói; 160 đề và 41 bài lý thuyết ở trạng thái nháp |
 | Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
 | Website | Đã gắn project này trong `runtime.js` và CSP |
 | Hosting | Cloudflare Pages, https://on-thi-thptqg-thay-bang.pages.dev, tự cập nhật từ `main`, chỉ xuất bản thư mục `public`, không có lệnh build |
