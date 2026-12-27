@@ -43,7 +43,7 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 - Luồng phụ thuộc: `pages` dùng `components` và `services`; `services` dùng `repositories`; chỉ `repositories` được gọi Supabase.
 - Tạo DOM bằng `el()` trong `components/dom.js`. Không dùng `innerHTML`.
 - Không script, style hay `onclick` viết trong HTML: CSP chặn.
-- Đường dẫn luôn tương đối, vì website có thể nằm trong thư mục con.
+- Đường dẫn luôn tương đối, vì website có thể nằm trong thư mục con. Riêng `404.html` dùng đường dẫn từ gốc, vì trang này hiện ở mọi độ sâu.
 - Không số liệu, thành tích, nhận xét giả trên giao diện.
 - Chữ trên giao diện và tài liệu bằng tiếng Việt. Tên biến, hàm, bảng bằng tiếng Anh.
 

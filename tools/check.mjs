@@ -125,8 +125,10 @@ export function checkFrontend(root, files) {
     if (file.endsWith('.css')) for (const [, url] of text.matchAll(/url\('?([^')]+)'?\)/g)) targets.push(url);
     for (const url of targets) {
       if (/^(https?:|mailto:|data:|#)/.test(url)) continue;
-      if (url.startsWith('/')) errors.push(`${file}: đường dẫn tuyệt đối "${url}", hãy dùng đường dẫn tương đối`);
-      const target = path.join(path.dirname(file), url.split(/[?#]/, 1)[0]);
+      // 404.html hiện ở mọi độ sâu của đường dẫn nên phải tính từ gốc website.
+      const fromRoot = file === 'public/404.html';
+      if (url.startsWith('/') !== fromRoot) errors.push(fromRoot ? `${file}: "${url}" phải bắt đầu bằng "/"` : `${file}: đường dẫn tuyệt đối "${url}", hãy dùng đường dẫn tương đối`);
+      const target = path.join(path.dirname(file), url.replace(/^\//, '').split(/[?#]/, 1)[0]);
       if (!target.startsWith('public')) errors.push(`${file}: liên kết ra ngoài public/: ${url}`);
       else if (!existsSync(path.join(root, target))) errors.push(`${file}: liên kết hỏng ${url}`);
     }

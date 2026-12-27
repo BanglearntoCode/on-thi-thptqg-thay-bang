@@ -41,3 +41,4 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q33 | Bài hết giờ chốt khi có người mở lại, không dùng tác vụ định kỳ | Kết quả như nhau, bớt một thứ phải theo dõi | Kỹ thuật |
 | Q34 | Thay thế Q25: dùng Supabase project miễn phí tại Singapore trong tài khoản mới, tách khỏi website tiếng Anh | Gần học sinh Việt Nam, chưa tốn phí | Thầy Bằng |
 | Q35 | Khách chưa đăng nhập xem được tên khóa và số lượng, không xem được nội dung | Trang môn cần giới thiệu khóa học | Kỹ thuật |
+| Q36 | Website chạy trên Cloudflare Pages, xuất bản riêng thư mục `public` từ nhánh `main`; ứng dụng Cloudflare trên GitHub chỉ được vào kho mã này | Miễn phí, tự cập nhật mỗi lần gộp mã | Thầy Bằng |
