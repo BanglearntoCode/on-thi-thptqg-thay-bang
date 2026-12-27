@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; hai khóa Toán đã mở (thầy bật ngày 27/12/2026) nhưng mọi bài bên trong còn khóa vì chờ duyệt. 45 đề Tiếng Anh đã ở trong database, khóa để nháp chờ thầy mở.**
+Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; hai khóa Toán đã mở (thầy bật ngày 27/12/2026) nhưng mọi bài bên trong còn khóa vì chờ duyệt. Khóa 45 đề Tiếng Anh thầy cũng đã mở, chưa cấp quyền cho học sinh nào.**
 
 ## Đã có
 
@@ -15,7 +15,7 @@ Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và t
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
 | Migration, danh mục môn | Đã áp dụng đủ 13 migration ngày 27/12/2026 |
-| Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` ở trạng thái nháp; mở ở trang quản trị, mục Tổng quan |
+| Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
 | Học liệu | Đã nhập hai khóa Toán, số đếm khớp gói; 160 đề và 41 bài lý thuyết ở trạng thái nháp |
 | Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
 | Website | Đã gắn project này trong `runtime.js` và CSP |

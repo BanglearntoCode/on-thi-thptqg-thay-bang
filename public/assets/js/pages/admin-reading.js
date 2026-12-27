@@ -2,9 +2,9 @@
 import { el, siteUrl } from '../components/dom.js';
 import { optionReview, paragraphs, passageBody, questionStem } from '../components/reading-view.js';
 import { forbiddenTags, richText } from '../components/rich-text.js';
-import { actionButton, alertBox, badge, breadcrumb, emptyState, field, hashTabs, selectBox } from '../components/ui.js';
+import { actionButton, alertBox, badge, breadcrumb, emptyState, field, hashTabs, linkButton, selectBox } from '../components/ui.js';
 import * as reading from '../repositories/reading-repository.js';
-import { adminReadingPath } from '../services/navigation.js';
+import { adminReadingPath, readingListPath } from '../services/navigation.js';
 import { adminHead, runAdminPage } from './admin-shell.js';
 import { params, section, setTitle } from './shell.js';
 
@@ -100,7 +100,7 @@ async function reviewTab(redraw) {
 async function homeView() {
   setTitle('Đề đọc hiểu');
   const tabs = { de: examsTab, 'duyet-dap-an': reviewTab };
-  return [el('div', { class: 'result-reading' }, section(adminHead('Đề đọc hiểu'), ...hashTabs([['de', 'Quản lý đề'], ['duyet-dap-an', 'Duyệt đáp án']], async function draw(key, panel) {
+  return [el('div', { class: 'result-reading' }, section(adminHead('Đề đọc hiểu', linkButton(readingListPath, 'Làm thử đề')), ...hashTabs([['de', 'Quản lý đề'], ['duyet-dap-an', 'Duyệt đáp án']], async function draw(key, panel) {
     panel.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tải…'));
     try {
       panel.replaceChildren(...[await tabs[key](() => draw(key, panel))].flat());
