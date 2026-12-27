@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Lời giải Toán
+
+- Định dạng, prompt và danh mục dạng bài để soạn lời giải chi tiết bằng công cụ ngoài (`docs/loi-giai/`).
+- `npm run check:solutions` kiểm tra tệp trả về và đối chiếu với lần giải độc lập. Chưa có bước nhập và chưa hiện lên website.
+
 ## Chưa phát hành: Vật lý
 
 - Công cụ nhập 56 đề Vật lý (`npm run import:physics`), kèm ảnh đề và ảnh lời giải gốc để đối chiếu. Đã nhập lên Supabase thật ở dạng nháp.

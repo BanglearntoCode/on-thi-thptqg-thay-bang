@@ -57,3 +57,4 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q49 | Duyệt câu đúng sai phải đánh dấu từng ý; đề mở được khi đã xác nhận quyền dùng nguồn và phần "Cho biết" | Sai một ý là sai điểm; nguồn có dấu của bên khác | Kỹ thuật |
 | Q50 | Sửa câu luôn tạo phiên bản mới, lấy lại bản cũ cũng là tạo bản mới; nhập lại gói không đè bản sửa tay | Giữ lịch sử và bài đã làm | Kỹ thuật |
 | Q51 | Dấu % trong công thức hiểu là phần trăm; công thức sai cú pháp hiện nguyên chữ có gạch chân | LaTeX coi % là chú thích và nuốt phần sau; cách báo lỗi của KaTeX bị CSP chặn | Kỹ thuật |
+| Q52 | Lời giải Toán do công cụ ngoài soạn nhận theo định dạng `loi-giai-1` (`docs/loi-giai/`): đáp án, các bước, lý do từng phương án, dạng bài, mức độ, cách kiểm tra. Tệp qua `npm run check:solutions` rồi mới nhập, luôn là bản nháp | Lỗi công thức, lệch mã câu và đáp án mâu thuẫn được bắt trước khi vào database | Kỹ thuật |
