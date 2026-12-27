@@ -28,7 +28,19 @@ Không mở tệp HTML bằng cách bấm đúp: trình duyệt chặn ES Module
 | `npm test` | Kiểm thử môn học, máy chủ local, schema câu hỏi, `.gitignore`, cấu trúc và quyền của database |
 | `npm run test:ui` | Kiểm thử trên Chromium ở bốn cỡ màn hình. Lần đầu chạy `npm run test:ui:install` |
 | `npm run import` | Nhập gói học liệu, mặc định chỉ chạy thử. Xem [docs/MATH_2026_IMPORT.md](docs/MATH_2026_IMPORT.md) |
+| `npm run import:english -- --package <thư mục>` | Nhập gói đề Tiếng Anh, mặc định chỉ chạy thử. Xem mục dưới |
 | `npm run configure` | Ghi địa chỉ Supabase trong `.env` vào website trước khi đưa lên mạng |
+
+## Đề Tiếng Anh
+
+Thêm hoặc sửa đề: đặt hai tệp cùng tên vào `du-lieu/de/` và `du-lieu/dap-an/` trong gói, chạy thử rồi thêm `--apply` để ghi. Nhập lại không tạo trùng, không đổi trạng thái đề và không ghi đè đáp án đã duyệt.
+
+```bash
+npm run import:english -- --package ../goi-du-lieu --only TA26-46
+npm run import:english -- --package ../goi-du-lieu --only TA26-46 --apply
+```
+
+Gói có đáp án, nên để ngoài kho mã. Sao lưu: giữ gói gốc, và xuất database bằng `npx supabase db dump --data-only` vì gói miễn phí không tự sao lưu bài làm và đáp án đã sửa.
 
 ## Cấu trúc
 
@@ -39,6 +51,7 @@ public/                     Toàn bộ những gì trình duyệt được phép
   quyen-rieng-tu.html        Quyền riêng tư, Google yêu cầu có khi mở đăng nhập
   admin/, teacher/          Khu quản trị và giáo viên
   khoa-hoc, chuyen-de, ly-thuyet, lam-bai, ket-qua, hoc-tap.html   Các trang học
+  de-anh, lam-de-anh, ket-qua-anh, luyen-tap-anh.html              Đề đọc hiểu Tiếng Anh
   assets/js/config/         Cấu hình website và danh mục môn học
   assets/js/repositories/   Truy cập dữ liệu
   assets/js/services/       Quy tắc nghiệp vụ phía giao diện
@@ -65,6 +78,7 @@ docs/                       Tài liệu
 | [docs/IMPORT_PIPELINE.md](docs/IMPORT_PIPELINE.md) | Quy trình từ PDF tới câu hỏi |
 | [docs/CONTENT_FORMAT.md](docs/CONTENT_FORMAT.md) | Định dạng gói học liệu cho môn tiếp theo |
 | [docs/MATH_2026_IMPORT.md](docs/MATH_2026_IMPORT.md) | Cách nhập và đối chiếu hai khóa Toán |
+| [docs/loi-du-lieu.md](docs/loi-du-lieu.md) | Câu Tiếng Anh cần thầy xem lại |
 | [docs/TEST_REPORT_MATH.md](docs/TEST_REPORT_MATH.md) | Báo cáo kiểm thử |
 | [docs/SECURITY.md](docs/SECURITY.md) | Quy tắc bảo mật |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Các giai đoạn tiếp theo |

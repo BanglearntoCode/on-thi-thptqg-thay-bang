@@ -74,6 +74,7 @@ npm test          # kiểm thử nhanh, gồm cả database
 npm run test:db   # chỉ kiểm thử database
 npm run seed:build  # sinh lại danh mục môn cho database sau khi sửa subjects.js
 npm run import    # nhập gói học liệu, mặc định chạy thử
+npm run import:english -- --package <thư mục>  # nhập đề Tiếng Anh, mặc định chạy thử
 npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
 ```
@@ -82,4 +83,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Hai khóa Toán đã viết xong từ database tới giao diện, học liệu chờ thầy duyệt nên từng bài còn khóa. Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Hai khóa Toán đã viết xong từ database tới giao diện, học liệu chờ thầy duyệt nên từng bài còn khóa. 45 đề Tiếng Anh dùng bộ bảng riêng `thpt_*` (Q37). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.

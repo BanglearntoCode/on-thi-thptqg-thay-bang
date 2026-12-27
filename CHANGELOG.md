@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## 0.4.0 (27/12/2026): Luyện đề Tiếng Anh
+
+- 45 đề thi thử, 1.800 câu có đáp án và lời giải; tìm theo tên trường, lọc theo tỉnh và tiến độ.
+- Phòng thi hai cột (bài đọc, câu hỏi), một cột trên điện thoại; ô trống bấm được, phím tắt, tự lưu, đồng hồ máy chủ.
+- Trang kết quả theo dạng câu, lời giải từng câu, bản dịch bài đọc.
+- Luyện theo 17 dạng, bài đã làm, sổ câu sai, điểm mạnh điểm yếu.
+- Quản trị xem toàn bộ đề, sửa đáp án, mở và đóng đề, có nhắc câu xuất hiện ở nhiều đề.
+- `npm run import:english`; kiểm thử phòng thi không cần Supabase.
+
 ## 0.3.0 (27/12/2026): Hai khóa Toán
 
 - Khóa luyện theo chuyên đề (13 chuyên đề, 41 bài lý thuyết, 36 bài luyện) và khóa luyện đề (75 đề trường, 49 đề chuẩn).
