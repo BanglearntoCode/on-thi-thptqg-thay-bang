@@ -1,6 +1,6 @@
 # Thiết kế database
 
-**Chưa có migration nào.** Đây là thiết kế để viết migration ở giai đoạn 1. Khi viết xong, migration là nguồn đúng và tài liệu này được cập nhật theo.
+Migration trong `supabase/migrations/` là nguồn đúng, tài liệu này tóm tắt. Đã kiểm thử trên PostgreSQL 17 chạy trong Node (`npm run test:db`), **chưa áp dụng lên Supabase thật** vì chưa có project.
 
 ## 1. Schema
 
@@ -12,7 +12,7 @@
 
 ## 2. Bảng
 
-Mọi bảng có `id uuid`, `created_at`, `updated_at` trừ khi ghi khác.
+Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có thêm `updated_at`.
 
 ### Tài khoản và lớp (`public`)
 
@@ -40,18 +40,19 @@ Mọi bảng có `id uuid`, `created_at`, `updated_at` trừ khi ghi khác.
 | Bảng | Cột chính |
 |---|---|
 | `source_documents` | `external_id`, `subject_id`, `sha256` duy nhất, `file_name`, `page_count`, `storage_path`, `rights_note` |
-| `question_groups` | `external_id` duy nhất, `subject_id`, `kind`, `instruction`, `stimulus` (jsonb), nguồn và trang |
-| `questions` | `external_id` duy nhất, `subject_id`, `type`, `group_id`, `group_position`, `review_status`, `current_version_id` |
-| `question_versions` | `question_id`, `version`, `stem` (jsonb), `answer_input`, `content_hash`. Không sửa sau khi xuất bản |
+| `question_groups` | `external_id` duy nhất, `subject_id`, `kind`, nguồn và trang |
+| `question_group_versions` | `group_id`, `version`, `instruction`, `stimulus` (jsonb), `sealed_at` |
+| `questions` | `external_id` duy nhất, `subject_id`, `type`, `group_id`, `group_position`, `grade`, `level`, `review_status`, `current_version_id` |
+| `question_versions` | `question_id`, `version`, `group_version_id`, `stem` (jsonb), `answer_input`, `content_hash`, `search_text`, `sealed_at`. Đã khóa (`sealed_at`) thì không sửa |
 | `question_parts` | `question_version_id`, `kind` (`option`, `statement`, `blank`), `key`, `parent_key`, `content`, `position` |
 | `answer_keys` | `question_version_id` duy nhất, `status`, `answer` (jsonb), nguồn, `confirmed_by` |
 | `solutions` | `question_version_id`, `origin`, `content`, nguồn |
 | `question_sources` | `question_id`, `source_document_id`, `page_start`, `page_end`, `label`, `bbox`. Một câu có thể xuất hiện ở nhiều tài liệu |
 | `question_topics` | `question_id`, `topic_id`, `is_primary` |
 | `media_assets` | `external_id`, `sha256` duy nhất, `storage_path`, `kind`, `alt_text`, nguồn |
-| `question_media` | `question_version_id`, `media_id` |
+| `question_media`, `question_group_media` | Phiên bản câu hoặc dữ kiện chung, `media_id` |
 | `duplicate_candidates` | `question_id`, `other_question_id`, `score`, `decision` |
-| `review_events` | `question_id`, `from_status`, `to_status`, `actor_id`, `note` |
+| `review_events` | `question_id`, `from_status`, `to_status`, `actor_id`. Database tự ghi |
 | `import_batches`, `import_items` | Lô import, chế độ dry-run hay thật, kết quả từng câu |
 | `activation_codes` | `code_hash` (SHA-256), `class_id`, `expires_at`, `used_by`, `used_at` |
 
@@ -61,12 +62,13 @@ Mọi bảng có `id uuid`, `created_at`, `updated_at` trừ khi ghi khác.
 |---|---|---|
 | `exams` | `public` | `subject_id`, `mode` (`fixed`, `generated`), `title`, `duration_seconds`, `max_attempts`, `answer_policy`, `status` |
 | `exam_sections` | `public` | `exam_id`, `position`, `title`, `question_type`, `scoring` (jsonb: điểm mỗi câu, thang điểm theo số ý) |
-| `exam_items` | `private` | `exam_section_id`, `question_version_id`, `position`. Đề cố định |
+| `exam_items` | `private` | `exam_id`, `exam_section_id`, `question_id`, `question_version_id`, `position`. Đề cố định; một câu không lặp trong một đề |
 | `exam_blueprints` | `private` | `exam_section_id`, `topic_id`, `type`, `level`, `count`. Đề sinh tự động |
 | `assignments`, `assignment_targets` | `public` | Bài giao, hạn nộp, lớp hoặc học sinh nhận |
-| `attempts` | `public` | `student_id`, `exam_id` hoặc bộ luyện tập, `assignment_id`, `client_id`, `started_at`, `expires_at`, `submitted_at`, `status`, `score` |
+| `attempts` | `public` | `student_id`, `kind` (`exam`, `practice`), `exam_id` hoặc `topic_id`, `assignment_id`, `client_id`, `started_at`, `expires_at`, `submitted_at`, `status`, `score` |
 | `attempt_items` | `private` | `attempt_id`, `question_version_id`, `position`, thứ tự phương án đã trộn |
-| `responses` | `public` | `attempt_item_id`, `student_id`, `answer` (jsonb), `is_correct`, `points`. Điểm chỉ hiện sau khi nộp |
+| `responses` | `public` | `attempt_item_id`, `attempt_id`, `student_id`, `answer` (jsonb) |
+| `response_grades` | `public` | `attempt_item_id`, `is_correct`, `points`. Chỉ hiện khi chính sách của đề cho mở đáp án |
 
 ### Theo dõi và vận hành (`public`)
 
@@ -103,8 +105,21 @@ Quy tắc viết:
 - Hàm `security definer` luôn đặt `set search_path = ''`, thu hồi quyền chạy của `public`, chỉ cấp cho vai trò cần.
 - Viết `(select auth.uid())` trong policy để Postgres không tính lại từng dòng.
 
-## 5. Migration
+## 5. Quy tắc database tự giữ
 
-- Tên `YYYYMMDDHHMMSS_mo_ta.sql`, do `supabase migration new` tạo.
+Trigger chặn ngay cả khi mã máy chủ hay công cụ viết sai:
+
+- Phiên bản đã khóa, cùng các phần và media của nó, không sửa được. Khóa chỉ được khi câu đúng cấu trúc và đáp án khớp câu.
+- Duyệt câu cần phiên bản đã khóa và có trang nguồn trong tài liệu. Đổi nội dung thì phải duyệt lại.
+- Đề chỉ nhận câu đã duyệt, có đáp án, đúng môn, đúng dạng. Đề đã phát hành không đổi cấu trúc.
+- Câu trả lời bị từ chối khi hết giờ hoặc đã nộp, theo đồng hồ của máy chủ.
+- `audit_logs` chỉ thêm và không chép nội dung đáp án. Đổi quyền, lớp, quyền học, đề, bài giao, đáp án được tự ghi.
+
+Việc của mã máy chủ ở giai đoạn 4 và 5, database chưa tự giữ: số lượt làm tối đa, chấm điểm, chốt bài hết giờ, và chỉ ghi `mistakes`, `topic_progress` khi đáp án của lượt đó đã được mở (ghi sớm là lộ câu đúng sai).
+
+## 6. Migration
+
+- Tên `YYYYMMDDHHMMSS_mo_ta.sql`.
+- Danh mục môn nằm ở `supabase/seed/subjects.sql`, sinh bằng `npm run seed:build`.
 - Không sửa migration đã chạy. Sai thì viết migration mới.
 - Mỗi migration tạo bảng có kiểm thử quyền trong `supabase/tests/`.

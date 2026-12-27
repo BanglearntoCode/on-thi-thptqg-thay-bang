@@ -1,12 +1,12 @@
 # Supabase
 
-Chưa có Supabase project. Thư mục này mới là khung cho giai đoạn 1; thiết kế ở `docs/DATABASE.md`.
+Chưa có Supabase project. Database đã viết xong và kiểm thử trên máy bằng `npm run test:db`; thiết kế ở `docs/DATABASE.md`.
 
 | Thư mục | Chứa |
 |---|---|
-| `migrations/` | Thay đổi database, tạo bằng `supabase migration new`. Không sửa tệp đã chạy |
+| `migrations/` | Thay đổi database, chạy theo thứ tự tên. Không sửa tệp đã chạy trên Supabase |
 | `functions/` | Edge Functions; mã dùng chung đặt ở `functions/_shared/` |
-| `seed/` | Dữ liệu khởi tạo. Danh mục môn sinh từ `public/assets/js/config/subjects.js`, không gõ tay |
+| `seed/` | Dữ liệu khởi tạo. Danh mục môn sinh từ `public/assets/js/config/subjects.js` bằng `npm run seed:build`, không gõ tay |
 | `tests/` | Kiểm thử RLS và hàm bằng dữ liệu giả |
 
-Không dùng Supabase project của website tiếng Anh. `supabase init` sẽ tạo `config.toml` khi bắt đầu giai đoạn 1.
+Không dùng Supabase project của website tiếng Anh. `config.toml` là cấu hình cho máy phát triển; cài đặt API của project thật phải chỉ mở schema `public`.

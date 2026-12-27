@@ -1,6 +1,6 @@
 {
   "name": "on-thi-thptqg-thay-bang",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Ôn thi THPTQG cùng thầy Bằng: nền tảng luyện thi tốt nghiệp THPT",
   "type": "module",
@@ -10,11 +10,14 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env tools/dev-server.mjs",
     "check": "node tools/check.mjs",
-    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test": "node --test \"tests/unit/*.test.mjs\" \"supabase/tests/*.test.mjs\"",
+    "test:db": "node --test \"supabase/tests/*.test.mjs\"",
     "test:ui": "node --test \"tests/ui/*.test.mjs\"",
+    "seed:build": "node tools/build-seed.mjs",
     "test:ui:install": "playwright install chromium"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.16",
     "ajv": "8.21.0",
     "playwright": "1.63.0"
   }
