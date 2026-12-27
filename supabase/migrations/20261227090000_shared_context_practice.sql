@@ -435,6 +435,22 @@ language sql stable set search_path = '' as $$
   select c.status = 'active' and app.has_rule(c.subject_id, c.id, null, null)
 $$;
 
+-- has_practice: khóa luyện đề có kèm cây chuyên đề, nên có trang luyện chuyên đề.
+create or replace function public.course_outline(p_course text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare c public.courses;
+begin
+  perform app.require_user();
+  select * into c from public.courses where code = p_course and status <> 'archived';
+  if not found then perform app.fail(404, 'Không tìm thấy khóa học'); end if;
+  return jsonb_build_object('code', c.code, 'title', c.title, 'kind', c.kind, 'is_open', c.status = 'active',
+    'has_access', private.has_course_access(c),
+    'has_practice', c.kind = 'exam' and exists (select 1 from public.course_topics where course_id = c.id),
+    'subject', (select code from public.subjects where id = c.subject_id),
+    'modules', (select coalesce(jsonb_agg(private.module_payload(m) order by m.position), '[]')
+                from public.course_modules m where m.course_id = c.id));
+end $$;
+
 -- Trang luyện chuyên đề: cây chuyên đề và số câu dùng được theo dạng, độ khó. wrong: số câu người học đang sai.
 create function public.practice_options(p_course text) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
@@ -529,6 +545,7 @@ language sql stable set search_path = '' as $$
     'expires_at', t.expires_at, 'submitted_at', t.submitted_at, 'server_now', clock_timestamp(), 'exam_version', t.exam_version,
     'title', coalesce(e.title, t.title, 'Luyện lại câu sai'), 'kind', coalesce(e.kind, 'practice'), 'exam_code', e.code,
     'practice_course', t.settings ->> 'course', 'seed', t.settings ->> 'seed',
+    'filter', case when t.settings ->> 'course' is not null then t.settings -> 'rules' -> 0 end,
     'module', case when m.id is not null then jsonb_build_object('code', m.code, 'title', m.title) end,
     'course', case when c.id is not null then jsonb_build_object('code', c.code, 'title', c.title, 'kind', c.kind) end,
     'subject', (select code from public.subjects where id = t.subject_id))

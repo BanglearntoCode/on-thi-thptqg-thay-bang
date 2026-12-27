@@ -111,7 +111,7 @@ begin
     'issues', (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'code', code, 'detail', detail, 'resolved_at', resolved_at, 'note', resolution_note) order by created_at, code), '[]')
       from private.review_issues where question_id = q.id),
     'versions', (select jsonb_agg(jsonb_build_object('version', version, 'created_at', created_at, 'origin', origin) order by version desc) from private.question_versions where question_id = q.id),
-    'exams', (select coalesce(jsonb_agg(jsonb_build_object('code', e.code, 'title', e.title, 'included', i.included, 'position', i.position) order by e.code), '[]')
+    'exams', (select coalesce(jsonb_agg(jsonb_build_object('code', e.code, 'title', e.title, 'status', e.status, 'included', i.included, 'position', i.position) order by e.code), '[]')
       from private.exam_items i join public.exams e on e.id = i.exam_id where i.question_id = q.id),
     'history', (select coalesce(jsonb_agg(jsonb_build_object('to', r.to_status, 'at', r.created_at, 'by', (select full_name from public.profiles where user_id = r.actor_id)) order by r.created_at desc), '[]')
       from private.review_events r where r.question_id = q.id));

@@ -21,6 +21,13 @@ export function tidyTitle(title) {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
+export const DIFFICULTY_LABELS = { 1: 'Mức 1, cơ bản', 2: 'Mức 2', 3: 'Mức 3', 4: 'Mức 4, nâng cao' };
+
+/** Danh sách chuyên đề cho ô chọn, xếp theo cây, mục con lùi vào. */
+export function topicOptions(topics, parent = null, depth = 0) {
+  return topics.filter((topic) => topic.parent === parent).flatMap((topic) => [[topic.code, `${'\u2003'.repeat(depth)}${topic.title}`], ...topicOptions(topics, topic.code, depth + 1)]);
+}
+
 /** Đã trả lời mấy phần: câu đúng sai tính theo ý, câu khác là 0 hoặc 1. */
 export function answeredParts(item, answer = item.answer) {
   if (item.type === 'true_false_group') return { done: Object.values(answer.statements ?? {}).filter((value) => value !== null).length, total: item.parts.length };

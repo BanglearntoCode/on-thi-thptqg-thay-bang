@@ -1,5 +1,14 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Vật lý
+
+- Công cụ nhập 56 đề Vật lý (`npm run import:physics`), kèm ảnh đề và ảnh lời giải gốc để đối chiếu. Chưa nhập lên Supabase thật.
+- Trang duyệt câu hai cột: ảnh gốc cạnh nội dung, sửa có xem trước công thức, đánh dấu từng ý, phím tắt, lịch sử và lấy lại bản cũ.
+- Dữ kiện dùng chung cho nhiều câu, phần "Cho biết" ở đầu đề.
+- Luyện chuyên đề theo dạng, độ khó, câu từng sai; tỉ lệ đúng theo dạng kèm số câu đã làm; luyện lại đúng bộ câu.
+- Đề tự tạo theo cấu trúc và ma trận chuyên đề, không lấy hai câu trùng nhau.
+- Sửa công thức có dấu % bị mất phần sau, áp dụng cho mọi môn.
+
 ## 0.4.0 (27/12/2026): Luyện đề Tiếng Anh
 
 - 45 đề thi thử, 1.800 câu có đáp án và lời giải; tìm theo tên trường, lọc theo tỉnh và tiến độ.
