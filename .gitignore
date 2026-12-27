@@ -38,3 +38,6 @@ content/**
 *.zip
 *.rar
 *.7z
+
+# Gói đề Tiếng Anh có đáp án
+goi-du-lieu/

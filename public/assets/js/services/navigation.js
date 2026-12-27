@@ -13,6 +13,11 @@ export const resultPath = (id) => link('ket-qua.html', { luot: id });
 export const loginPath = (returnTo) => link('dang-nhap.html', { ve: returnTo });
 export const reviewPath = (code) => link('admin/cau-hoi.html', { ma: code });
 export const adminExamPath = (code) => link('admin/bai.html', { ma: code });
+export const readingListPath = 'de-anh.html';
+export const readingAttemptPath = (id) => link('lam-de-anh.html', { luot: id });
+export const readingResultPath = (id, question) => link('ket-qua-anh.html', { luot: id }) + (question ? `#${question}` : '');
+export const readingPracticePath = (tab) => `luyen-tap-anh.html${tab ? `#${tab}` : ''}`;
+export const adminReadingPath = (id, question) => link('admin/de-anh.html', { de: id }) + (question ? `#${question}` : '');
 export const learningPath = 'hoc-tap.html';
 
 /** Địa chỉ quay lại sau đăng nhập. Chỉ nhận trang trong website này, để không bị dẫn sang trang lạ. */

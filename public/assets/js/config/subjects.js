@@ -6,6 +6,7 @@
  *
  * code        Mã môn: cố định vĩnh viễn, dùng làm khóa trong database và content/.
  * status      Một trong SUBJECT_STATUS.
+ * readingExams  true: môn có bộ đề đọc hiểu riêng (trang de-anh.html).
  * examFormat  Số câu và điểm tối đa mỗi phần của đề thi tốt nghiệp THPT,
  *             theo Quyết định 764/QĐ-BGDĐT (áp dụng từ kỳ thi năm 2025).
  */
@@ -93,6 +94,7 @@ export const SUBJECTS = Object.freeze(
       code: 'tieng-anh',
       name: 'Tiếng Anh',
       icon: 'tieng-anh',
+      readingExams: true,
       color: '#BE185D',
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Đọc hiểu, điền từ vào đoạn văn, sắp xếp câu, từ vựng và ngữ pháp trong ngữ cảnh.',

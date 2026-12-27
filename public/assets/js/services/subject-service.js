@@ -19,6 +19,11 @@ export async function getSubject(code) {
   return subject && subject.status !== SUBJECT_STATUS.HIDDEN ? subject : null;
 }
 
+/** Môn có bộ đề đọc hiểu riêng. */
+export async function getReadingSubject() {
+  return (await getVisibleSubjects()).find((subject) => subject.readingExams) ?? null;
+}
+
 /** Khóa học của môn. Trang môn vẫn dùng được khi chưa có máy chủ hoặc máy chủ lỗi, nên lỗi ở đây không chặn trang. */
 export async function getCourses(code) {
   if (!isConfigured) return [];
