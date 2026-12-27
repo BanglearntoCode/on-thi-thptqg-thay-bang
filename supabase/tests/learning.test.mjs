@@ -108,7 +108,7 @@ describe('import', () => {
 
 describe('khi chưa duyệt', () => {
   test('học sinh thấy khóa đang khóa, không vào được bài hay lý thuyết', async () => {
-    const catalog = await call(null, 'course_catalog', { p_subject: 'toan' });
+    const catalog = (await call(null, 'course_catalog', { p_subject: 'toan' })).filter((course) => course.code.startsWith('gia-'));
     assert.deepEqual(catalog.map((course) => [course.code, course.is_open, course.has_access]), [['gia-cd', false, false], ['gia-de', false, false]]);
     assert.equal(catalog[1].questions, 22);
     await denied(start(ONE), 403, /chưa được mở/);

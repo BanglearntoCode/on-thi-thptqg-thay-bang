@@ -37,7 +37,7 @@ function renderSubject(subject, courses) {
           'div',
           {},
           courses.length > 0 ? el('h2', {}, 'Khóa học') : el('h2', {}, 'Sẽ có trong môn này'),
-          courses.length > 0 ? courseCards(courses) : el('ul', { class: 'plan-list' }, SECTIONS.map(({ title, text }) => el('li', {}, el('h3', {}, title), el('p', {}, text)))),
+          courses.length > 0 ? courseCards(courses, subject.code) : el('ul', { class: 'plan-list' }, SECTIONS.map(({ title, text }) => el('li', {}, el('h3', {}, title), el('p', {}, text)))),
         ),
         el('div', { class: 'panel' }, el('h2', {}, 'Cấu trúc đề thi'), examFormat(subject)),
       ),

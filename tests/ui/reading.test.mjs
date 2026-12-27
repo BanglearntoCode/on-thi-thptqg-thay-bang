@@ -25,7 +25,7 @@ const fits = async (page, name) => assert.ok(await page.evaluate(() => document.
 const begin = async (page, exam = 'GIA26-01') => {
   await page.getByRole('button', { name: `Làm bài Đề giả ${exam}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu làm bài' }).click();
-  await page.waitForURL(/lam-de-anh/);
+  await page.waitForURL(/lam-de/);
   await page.locator('.exam-room').waitFor();
 };
 const saved = (page) => page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
@@ -53,14 +53,14 @@ after(async () => {
 
 test('chưa có quyền: không thấy đề, được chỉ tới chỗ nhập mã', async () => {
   await backend.rows('insert into auth.users values ($1)', [OTHER]);
-  const { page, close } = await open('/de-anh.html', { userId: OTHER });
+  const { page, close } = await open('/de-thi.html?mon=tieng-anh', { userId: OTHER });
   await page.getByRole('link', { name: 'Nhập mã kích hoạt' }).waitFor();
   assert.equal(await page.locator('.row').count(), 0);
   await close();
 });
 
 test('danh sách: tìm không dấu, lọc tỉnh và tiến độ', async () => {
-  const { page, close } = await open('/de-anh.html');
+  const { page, close } = await open('/de-thi.html?mon=tieng-anh');
   const count = () => page.locator('.row').count();
   assert.equal(await count(), 2);
   await page.getByRole('searchbox').fill('ha tinh');
@@ -74,7 +74,7 @@ test('danh sách: tìm không dấu, lọc tỉnh và tiến độ', async () =>
 });
 
 test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộp và xem lời giải', async () => {
-  const { page, network, close } = await open('/de-anh.html');
+  const { page, network, close } = await open('/de-thi.html?mon=tieng-anh');
   await begin(page);
   assert.ok(await page.locator('.passage__text u', { hasText: 'friends' }).isVisible(), 'giữ chữ gạch chân');
   await page.keyboard.press('a');
@@ -90,7 +90,7 @@ test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộ
   await page.keyboard.press('c');
   assert.match(await hand(page), /Còn 5 câu chưa làm: 4, 5, 6, 7, 8/);
   await page.getByText('Chưa nộp được').waitFor();
-  assert.match(page.url(), /lam-de-anh/);
+  assert.match(page.url(), /lam-de/);
   network.offline = false;
   page.on('dialog', (dialog) => dialog.accept());
   await page.reload();
@@ -109,7 +109,7 @@ test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộ
   assert.doesNotMatch(network.seen.map(({ body }) => body).join(), /"correct"|is_correct|explanation|translation|stem_vi/, 'đáp án tới trình duyệt trước khi nộp');
 
   assert.match(await hand(page), /Còn 1 câu chưa làm: 8[\s\S]*1 câu đánh dấu/);
-  await page.waitForURL(/ket-qua-anh/);
+  await page.waitForURL(/ket-qua-de/);
   assert.equal(await page.locator('.score b').innerText(), '7,5');
   await page.locator('.palette__item').nth(6).click();
   const card = page.locator('#GIA26-01-Q07');
@@ -122,7 +122,7 @@ test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộ
 });
 
 test('điện thoại 375px: một cột, mở lại được bài đọc, không tràn ngang', async () => {
-  const { page, close } = await open('/de-anh.html', { viewport: { width: 375, height: 700 } });
+  const { page, close } = await open('/de-thi.html?mon=tieng-anh', { viewport: { width: 375, height: 700 } });
   await fits(page, 'danh sách');
   await begin(page, 'GIA26-02');
   assert.ok(await page.locator('.exam-room__passage').isVisible());
@@ -139,7 +139,7 @@ test('điện thoại 375px: một cột, mở lại được bài đọc, khôn
   }
   await saved(page);
   await hand(page);
-  await page.waitForURL(/ket-qua-anh/);
+  await page.waitForURL(/ket-qua-de/);
   await page.locator('.palette__item').nth(4).click();
   await page.getByText('Câu này đang được giáo viên kiểm tra lại đáp án').waitFor();
   assert.equal(await page.locator('#GIA26-02-Q05 .solution').count(), 0);
@@ -148,12 +148,12 @@ test('điện thoại 375px: một cột, mở lại được bài đọc, khôn
 });
 
 test('sổ câu sai: bấm vào mở đúng câu; luyện đúng lại thì câu rời sổ', async () => {
-  const { page, close } = await open('/luyen-tap-anh.html#cau-sai');
+  const { page, close } = await open('/luyen-tap.html?mon=tieng-anh#cau-sai');
   await page.getByRole('link', { name: 'Câu 7, Đề giả GIA26-01' }).click();
-  await page.waitForURL(/ket-qua-anh.*GIA26-01-Q07/);
+  await page.waitForURL(/ket-qua-de.*GIA26-01-Q07/);
   await page.goBack();
   await page.locator('.practice-group', { hasText: 'Từ quy chiếu' }).getByRole('button', { name: 'Luyện dạng này' }).click();
-  await page.waitForURL(/lam-de-anh/);
+  await page.waitForURL(/lam-de/);
   assert.equal(await page.locator('.player__clock').count(), 0, 'luyện tập không có đồng hồ');
   await page.locator('.exam-room').waitFor();
   await page.keyboard.press('c');
@@ -161,8 +161,8 @@ test('sổ câu sai: bấm vào mở đúng câu; luyện đúng lại thì câu
   await page.keyboard.press('c');
   await saved(page);
   await hand(page);
-  await page.waitForURL(/ket-qua-anh/);
-  await page.goto(`${origin}/luyen-tap-anh.html#cau-sai`);
+  await page.waitForURL(/ket-qua-de/);
+  await page.goto(`${origin}/luyen-tap.html?mon=tieng-anh#cau-sai`);
   await page.getByText('Không có câu sai nào').waitFor();
   await page.getByRole('tab', { name: 'Điểm mạnh, điểm yếu' }).click();
   await page.getByText('Chưa đủ dữ liệu').first().waitFor();
@@ -170,14 +170,14 @@ test('sổ câu sai: bấm vào mở đúng câu; luyện đúng lại thì câu
 });
 
 test('hết giờ: bài tự nộp', async () => {
-  const { page, close } = await open('/de-anh.html');
+  const { page, close } = await open('/de-thi.html?mon=tieng-anh');
   await begin(page);
   await page.keyboard.press('a');
   await page.locator('.palette__item[data-state="done"]').waitFor();
   await saved(page);
   await backend.rows("update private.thpt_attempts set deadline_at = now() + interval '2 seconds' where submitted_at is null");
   await page.reload();
-  await page.waitForURL(/ket-qua-anh/);
+  await page.waitForURL(/ket-qua-de/);
   assert.equal(await page.locator('.score b').innerText(), '1,25');
   await close();
 });
@@ -185,13 +185,13 @@ test('hết giờ: bài tự nộp', async () => {
 test('quản trị xem và làm thử được đề khi khóa đang đóng, sau khi xác thực hai lớp', async () => {
   await backend.rows("update public.courses set status = 'draft' where code = 'anh-luyen-de-2026'");
   const locked = await open('/khoa-hoc.html?khoa=anh-luyen-de-2026', { userId: ADMIN, aal: 'aal1' });
-  await locked.page.waitForURL(/de-anh/);
+  await locked.page.waitForURL(/de-thi/);
   await locked.page.getByText('Nhập mã xác thực để xem đề').waitFor();
   assert.equal(await locked.page.locator('.row').count(), 0);
   await locked.page.getByRole('link', { name: 'Nhập mã 6 số' }).click();
   await locked.page.getByRole('heading', { name: 'Xác thực hai lớp' }).waitFor();
   await locked.close();
-  const { page, close } = await open('/admin/de-anh.html', { userId: ADMIN });
+  const { page, close } = await open('/admin/de-thi.html?mon=tieng-anh', { userId: ADMIN });
   await page.getByRole('link', { name: 'Làm thử đề' }).click();
   await page.getByText('Khóa đang đóng với học sinh').waitFor();
   await begin(page);
@@ -199,20 +199,20 @@ test('quản trị xem và làm thử được đề khi khóa đang đóng, sau
   await page.locator('.palette__item[data-state="done"]').waitFor();
   await saved(page);
   await hand(page);
-  await page.waitForURL(/ket-qua-anh/);
+  await page.waitForURL(/ket-qua-de/);
   assert.equal(await page.locator('.score b').innerText(), '1,25');
   await close();
-  const student = await open('/de-anh.html');
+  const student = await open('/de-thi.html?mon=tieng-anh');
   await student.page.getByText('Khóa học đang đóng').waitFor();
   await student.close();
   await backend.rows("update public.courses set status = 'active' where code = 'anh-luyen-de-2026'");
 });
 
 test('quản trị: duyệt đáp án, nhắc câu trùng; học sinh không vào được', async () => {
-  const { page, close } = await open('/admin/de-anh.html#duyet-dap-an', { userId: ADMIN });
+  const { page, close } = await open('/admin/de-thi.html?mon=tieng-anh#duyet-dap-an', { userId: ADMIN });
   await page.getByRole('button', { name: 'Xác nhận đáp án này' }).click();
   await page.getByText('Không có câu nào chờ duyệt').waitFor();
-  await page.goto(`${origin}/admin/de-anh.html?de=GIA26-02#GIA26-02-Q02`);
+  await page.goto(`${origin}/admin/de-thi.html?de=GIA26-02#GIA26-02-Q02`);
   const card = page.locator('#GIA26-02-Q02');
   await card.getByRole('button', { name: 'Sửa đáp án' }).click();
   await card.locator('.answer-form').getByRole('link', { name: 'GIA26-01-Q02' }).waitFor();
@@ -221,7 +221,7 @@ test('quản trị: duyệt đáp án, nhắc câu trùng; học sinh không và
   await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý' }).click();
   await page.getByText('Thẻ không dùng được').waitFor();
   await close();
-  const student = await open('/admin/de-anh.html');
+  const student = await open('/admin/de-thi.html?mon=tieng-anh');
   await student.page.getByText('Trang này dành cho quản trị').waitFor();
   await student.close();
 });

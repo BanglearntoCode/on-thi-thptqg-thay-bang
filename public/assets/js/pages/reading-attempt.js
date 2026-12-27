@@ -1,12 +1,14 @@
-/** Phòng thi đề đọc hiểu: lam-de-anh.html?luot=<id>. Cũng dùng cho bài luyện theo dạng (không giới hạn giờ). */
+/** Phòng thi của bộ câu hỏi thpt_*: lam-de.html?luot=<id>. Cũng dùng cho bài luyện (không giới hạn giờ). */
 import { el, icon, siteUrl } from '../components/dom.js';
+import { preloadImages, questionBody, sizeControl } from '../components/image-question.js';
 import { optionInputs, passageBody, questionStem } from '../components/reading-view.js';
 import { richText } from '../components/rich-text.js';
 import { alertBox, askConfirm } from '../components/ui.js';
 import { getReadingAttempt } from '../repositories/reading-repository.js';
 import { formatClock } from '../services/format.js';
-import { readingListPath, readingPracticePath, readingResultPath } from '../services/navigation.js';
-import { ReadingSession } from '../services/reading-service.js';
+import { readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
+import { isAnswered, isPartial, PART_NAMES, ReadingSession, topicOfSet } from '../services/reading-service.js';
+import { getSubjectByBank } from '../services/subject-service.js';
 import { params, runPage, setTitle } from './shell.js';
 
 const SAVE_LABELS = { saved: 'Đã lưu', saving: 'Đang lưu…', offline: 'Chưa lưu, sẽ tự gửi lại', error: 'Chưa lưu được' };
@@ -19,11 +21,15 @@ await runPage(async () => {
     return [];
   }
   const isExam = attempt.mode === 'exam';
-  const title = attempt.title ?? 'Luyện theo dạng';
+  const subject = await getSubjectByBank(attempt.subject);
+  const title = attempt.title ?? 'Bài luyện tập';
+  const exitPath = attempt.set_key ? topicPath(topicOfSet(attempt.set_key)) : isExam ? readingListPath(subject.code) : readingPracticePath(subject.code);
   setTitle(title);
   document.body.classList.add('is-player');
   const session = new ReadingSession(attempt);
   const { items } = session;
+  const hasImages = items.some((item) => item.question.content);
+  if (hasImages) preloadImages(items.map((item) => item.question));
   let index = -1;
   let current = null; // phần đang hiện
   let leaving = false;
@@ -47,13 +53,13 @@ await runPage(async () => {
     items.forEach((item, position) => {
       const { choice, flagged } = item.answer;
       const button = buttons[position];
-      button.dataset.state = choice ? 'done' : 'empty';
+      button.dataset.state = isPartial(choice) ? 'part' : choice ? 'done' : 'empty';
       button.toggleAttribute('data-flagged', flagged);
       if (position === index) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
-      button.setAttribute('aria-label', `Câu ${item.label}, ${choice ? 'đã làm' : 'chưa làm'}${flagged ? ', cần xem lại' : ''}`);
+      button.setAttribute('aria-label', `Câu ${item.label}, ${isPartial(choice) ? 'làm dở' : choice ? 'đã làm' : 'chưa làm'}${flagged ? ', cần xem lại' : ''}`);
     });
-    count.textContent = `${items.filter((item) => item.answer.choice).length}/${items.length} câu`;
+    count.textContent = `${items.filter((item) => isAnswered(item.answer.choice)).length}/${items.length} câu`;
   };
 
   // Một phần thi: bài đọc bên trái, các câu bên phải ---------------------------------
@@ -70,10 +76,11 @@ await runPage(async () => {
     const byNumber = new Map(list.map((item) => [item.question.number, item]));
     const blanks = new Map();
     const drawBlank = (item) => {
+      if (!blanks.has(item)) return;
       const option = item.question.options.find(({ id: key }) => key === item.answer.choice);
       const node = blanks.get(item);
-      node?.replaceChildren(`(${item.label}) `, option ? richText(option.html) : '______');
-      node?.toggleAttribute('data-filled', Boolean(option));
+      node.replaceChildren(`(${item.label}) `, option ? richText(option.html) : '______');
+      node.toggleAttribute('data-filled', Boolean(option));
     };
     const passage = part.passage ? el('section', { class: 'exam-room__passage', 'aria-label': 'Bài đọc', tabindex: '0' },
       el('p', { class: 'instruction', lang: 'en' }, isExam || !/\d+ to \d+/.test(part.instruction) ? part.instruction : ''),
@@ -84,7 +91,8 @@ await runPage(async () => {
         return node;
       })) : null;
     const cards = new Map(list.map((item) => {
-      const input = optionInputs(item.question, item.label, item.answer.choice, (choice) => { activate(items.indexOf(item)); session.choose(item, choice); });
+      const input = optionInputs(item.question, item.label, item.answer.choice, (choice, options) => { activate(items.indexOf(item)); session.choose(item, choice, options); },
+        { type: part.type, onFocus: () => activate(items.indexOf(item)) });
       const flag = el('button', { type: 'button', class: 'link-button flag-button', onclick: () => session.toggleFlag(item) }, icon('flag', 'icon icon--small'), el('span', {}, 'Xem lại'));
       const heading = el('h2', { tabindex: '-1' }, `Câu ${item.label}`);
       const draw = () => {
@@ -94,12 +102,12 @@ await runPage(async () => {
         drawBlank(item);
       };
       draw();
-      return [item, { draw, heading, node: el('article', { class: 'question-card', 'data-id': item.id }, el('div', { class: 'question-card__head' }, heading, flag), questionStem(item.question), input.node) }];
+      return [item, { draw, heading, node: el('article', { class: 'question-card', 'data-id': item.id }, el('div', { class: 'question-card__head' }, heading, flag), questionBody(item.question, questionStem(item.question), input.node)) }];
     }));
     const part_index = attempt.sections.indexOf(part);
     const move = (step, label) => (attempt.sections[part_index + step] ? el('button', { type: 'button', class: 'button button--plain', onclick: () => go(items.findIndex((item) => item.section === attempt.sections[part_index + step])) }, label) : null);
     const questions = el('section', { class: 'exam-room__questions', 'aria-label': 'Câu hỏi' },
-      part.passage ? null : el('p', { class: 'instruction', lang: 'en' }, isExam || !/\d+ to \d+/.test(part.instruction) ? part.instruction : ''),
+      part.passage ? null : el('p', { class: 'instruction', lang: hasImages ? null : 'en' }, isExam || !/\d+ to \d+/.test(part.instruction) ? part.instruction : ''),
       [...cards.values()].map((card) => card.node),
       el('div', { class: 'exam-room__next' }, move(-1, 'Phần trước'), move(1, 'Phần tiếp') ?? el('button', { type: 'button', class: 'button', onclick: finish }, 'Nộp bài')));
     stage.replaceChildren(...[passage, questions].filter(Boolean));
@@ -144,10 +152,10 @@ await runPage(async () => {
   };
   async function finish() {
     setSheet(false);
-    const empty = items.filter((item) => !item.answer.choice).map((item) => item.label);
+    const empty = items.filter((item) => !isAnswered(item.answer.choice)).map((item) => item.label);
     const flagged = items.filter((item) => item.answer.flagged).length;
     if (await askConfirm({ title: 'Nộp bài?', accept: 'Nộp bài', cancel: 'Làm tiếp', body: el('ul', { class: 'rules' },
-      el('li', {}, empty.length > 0 ? `Còn ${empty.length} câu chưa làm: ${empty.slice(0, 12).join(', ')}${empty.length > 12 ? '…' : ''}.` : 'Em đã làm hết các câu.'),
+      el('li', {}, empty.length > 0 ? `Còn ${empty.length} câu ${hasImages ? 'chưa làm xong' : 'chưa làm'}: ${empty.slice(0, 12).join(', ')}${empty.length > 12 ? '…' : ''}.` : 'Em đã làm hết các câu.'),
       flagged > 0 ? el('li', {}, `Có ${flagged} câu đánh dấu xem lại.`) : null,
       session.secondsLeft === null ? null : el('li', {}, `Thời gian còn lại ${formatClock(session.secondsLeft)}.`),
       el('li', {}, 'Nộp rồi thì không sửa được nữa.')) })) await submit();
@@ -166,8 +174,10 @@ await runPage(async () => {
   // Phím A đến D chọn phương án, mũi tên trái phải chuyển câu. Chặn mũi tên trên ô chọn vì trình duyệt sẽ đổi lựa chọn.
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || document.querySelector('dialog[open]') || session.closed) return;
+    if (event.key !== 'Escape' && event.target.matches('input:not([type=radio]), textarea')) return;
     const key = event.key.toUpperCase();
-    if (/^[A-D]$/.test(key)) session.choose(items[index], key);
+    const isLettered = items[index].question.options.some((option) => option.id === key);
+    if (/^[A-D]$/.test(key)) { if (!isLettered) return; session.choose(items[index], key); }
     else if (event.key === 'ArrowRight' && index < items.length - 1) go(index + 1);
     else if (event.key === 'ArrowLeft' && index > 0) go(index - 1);
     else if (event.key === 'Escape') { setSheet(false); setPassage(false); return; } else if (!/^Arrow(Left|Right)$/.test(event.key)) return;
@@ -189,15 +199,16 @@ await runPage(async () => {
   if (session.secondsLeft !== null) timer = setInterval(tick, 1000);
 
   sheet.append(el('div', { class: 'player__side-head' }, el('h2', {}, 'Danh sách câu'), el('button', { type: 'button', class: 'link-button player__close', onclick: () => setSheet(false) }, 'Đóng')),
-    el('div', { class: 'palette__grid' }, buttons),
-    el('ul', { class: 'legend' }, el('li', {}, el('span', { class: 'legend__mark', 'data-state': 'empty' }), 'Chưa làm'), el('li', {}, el('span', { class: 'legend__mark', 'data-state': 'done' }), 'Đã làm'), el('li', {}, el('span', { class: 'legend__mark legend__mark--flag' }), 'Xem lại')),
+    ...(hasImages ? Object.keys(PART_NAMES).filter((type) => items.some((item) => item.section.type === type)).map((type) => el('div', { class: 'palette__group' }, el('h3', {}, PART_NAMES[type]),
+      el('div', { class: 'palette__grid' }, buttons.filter((button, position) => items[position].section.type === type)))) : [el('div', { class: 'palette__grid' }, buttons)]),
+    el('ul', { class: 'legend' }, el('li', {}, el('span', { class: 'legend__mark', 'data-state': 'empty' }), 'Chưa làm'), el('li', {}, el('span', { class: 'legend__mark', 'data-state': 'done' }), 'Đã làm'), hasImages ? el('li', {}, el('span', { class: 'legend__mark', 'data-state': 'part' }), 'Làm dở') : null, el('li', {}, el('span', { class: 'legend__mark legend__mark--flag' }), 'Xem lại')),
     el('button', { type: 'button', class: 'button button--wide', onclick: finish }, 'Nộp bài'),
     el('p', { class: 'hint keyboard-hint' }, 'Phím A, B, C, D để chọn; mũi tên trái, phải để chuyển câu.'));
 
   const page = el('div', { class: 'player player--reading' },
     el('div', { class: 'player__bar' }, el('div', { class: 'player__bar-inner exam-bar' },
-      el('a', { class: 'player__exit', href: siteUrl(isExam ? readingListPath : readingPracticePath()) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
-      el('h1', { class: 'player__title' }, title), saveState, timer === null ? null : clock, passageToggle, sheetToggle)),
+      el('a', { class: 'player__exit', href: siteUrl(exitPath) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
+      el('h1', { class: 'player__title' }, title), hasImages ? sizeControl() : null, saveState, timer === null ? null : clock, passageToggle, sheetToggle)),
     notice, el('div', { class: 'exam-layout' }, stage, sheet), announcer);
   go(Math.min(Math.max(Number(location.hash.slice(1)) - 1 || 0, 0), items.length - 1), { focus: false });
   if (timer !== null) tick();

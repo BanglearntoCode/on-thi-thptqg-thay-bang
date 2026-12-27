@@ -41,6 +41,7 @@ const CODED_ERRORS = {
   KHONG_TIM_THAY_CAU_HOI: ['Không tìm thấy câu hỏi này', 404],
   KHONG_CO_CAU_HOI: ['Dạng này chưa có câu hỏi', 404],
   SAI_CAU_HOI: ['Câu này không thuộc bài đang làm', 400],
+  SAI_DINH_DANG: ['Chỉ nhập số, ví dụ -4,41', 400],
   DA_NOP_BAI: ['Bài đã nộp', 409],
   HET_GIO: ['Đã hết giờ làm bài', 409],
 };

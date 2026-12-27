@@ -6,7 +6,7 @@
  *
  * code        Mã môn: cố định vĩnh viễn, dùng làm khóa trong database và content/.
  * status      Một trong SUBJECT_STATUS.
- * readingExams  true: môn có bộ đề đọc hiểu riêng (trang de-anh.html).
+ * examBank    Mã môn trong bộ câu hỏi thpt_* của database. Môn không có mục này chưa có đề ở bộ đó.
  * examFormat  Số câu và điểm tối đa mỗi phần của đề thi tốt nghiệp THPT,
  *             theo Quyết định 764/QĐ-BGDĐT (áp dụng từ kỳ thi năm 2025).
  */
@@ -34,6 +34,7 @@ export const SUBJECTS = Object.freeze(
       code: 'toan',
       name: 'Toán',
       icon: 'toan',
+      examBank: 'toan',
       color: '#2563EB',
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Hàm số, mũ và logarit, nguyên hàm và tích phân, hình học không gian, xác suất và thống kê.',
@@ -94,7 +95,7 @@ export const SUBJECTS = Object.freeze(
       code: 'tieng-anh',
       name: 'Tiếng Anh',
       icon: 'tieng-anh',
-      readingExams: true,
+      examBank: 'anh',
       color: '#BE185D',
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Đọc hiểu, điền từ vào đoạn văn, sắp xếp câu, từ vựng và ngữ pháp trong ngữ cảnh.',

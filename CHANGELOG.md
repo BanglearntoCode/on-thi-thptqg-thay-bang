@@ -9,6 +9,16 @@
 - Đề tự tạo theo cấu trúc và ma trận chuyên đề, không lấy hai câu trùng nhau.
 - Sửa công thức có dấu % bị mất phần sau, áp dụng cho mọi môn.
 
+## 0.5.0 (27/12/2026): Toán bản mới
+
+- 124 đề Toán đúng cấu trúc 12, 4, 6 câu và 13 chuyên đề (41 bài lý thuyết, 1.186 câu), thay hai khóa Toán cũ.
+- Câu hỏi dạng ảnh cắt theo cụm chữ: tự xuống dòng trên điện thoại, đổi được cỡ chữ, phóng to hình, có nút tải lại khi ảnh lỗi.
+- Phòng thi thêm câu đúng sai và trả lời ngắn; kết quả có điểm từng phần, đúng một phần, và trạng thái chờ đáp án.
+- Trang chuyên đề: đọc lý thuyết, bộ luyện 20 câu, luyện ngẫu nhiên. Lịch sử, câu sai, thống kê tách theo môn.
+- Quản trị: nhập nhanh đáp án bằng bàn phím hoặc dán cả bảng, duyệt đáp án đề xuất, bài đang chờ tự được chấm.
+- Quyền học của bộ `thpt_*` xét theo từng khóa; vá hai lỗ hổng quyền trong migration gốc của gói.
+- `npm run import:math`.
+
 ## 0.4.0 (27/12/2026): Luyện đề Tiếng Anh
 
 - 45 đề thi thử, 1.800 câu có đáp án và lời giải; tìm theo tên trường, lọc theo tỉnh và tiến độ.

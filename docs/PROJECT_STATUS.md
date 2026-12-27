@@ -1,12 +1,12 @@
 # Trạng thái dự án
 
-Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; hai khóa Toán đã mở (thầy bật ngày 27/12/2026) nhưng mọi bài bên trong còn khóa vì chờ duyệt. Khóa 45 đề Tiếng Anh thầy cũng đã mở, chưa cấp quyền cho học sinh nào.**
+Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; hai khóa Toán mới (124 đề, 13 chuyên đề) đã nằm trong database thật ở dạng nháp, chờ thầy mở. Khóa 45 đề Tiếng Anh thầy đã mở, chưa cấp quyền cho học sinh nào.**
 
 ## Đã có
 
 - Database, quyền, bộ chấm, lưu trữ ảnh riêng tư. Kết quả kiểm thử ở [TEST_REPORT_MATH.md](TEST_REPORT_MATH.md).
 - Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, quản trị, giáo viên.
-- Luyện đề Tiếng Anh: danh sách, phòng thi, kết quả, luyện theo dạng, câu sai, quản trị. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
+- Luyện đề Toán và Tiếng Anh dùng chung: danh sách, phòng thi, kết quả, luyện tập, câu sai, quản trị. Toán có thêm trang chuyên đề và trang nhập, duyệt đáp án. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
 - Vật lý: 56 đề, 1.568 câu và ảnh đối chiếu đã nhập lên Supabase thật ở trạng thái nháp, học sinh chưa làm được. Xem [PHYSICS_2026_IMPORT.md](PHYSICS_2026_IMPORT.md).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
@@ -15,9 +15,10 @@ Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và t
 | Mục | Giá trị |
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
-| Migration, danh mục môn | Đã áp dụng đủ 13 migration ngày 27/12/2026 |
+| Migration, danh mục môn | Đã áp dụng 13 migration đầu và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
-| Học liệu | Đã nhập hai khóa Toán, số đếm khớp gói; 160 đề và 41 bài lý thuyết ở trạng thái nháp |
+| Toán 2026 | Khóa `toan-de-thi-2026` (124 đề, 2.728 câu) và `toan-theo-chuyen-de-2026` (13 chuyên đề, 41 bài lý thuyết, 1.186 câu), cả hai ở dạng nháp. 3.992 ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
+| Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026` đã lưu trữ, dữ liệu còn nguyên |
 | Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
 | Website | Đã gắn project này trong `runtime.js` và CSP |
 | Hosting | Cloudflare Pages, https://on-thi-thptqg-thay-bang.pages.dev, tự cập nhật từ `main`, chỉ xuất bản thư mục `public`, không có lệnh build |
@@ -31,7 +32,8 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 
 | Hạng mục | Cần gì |
 |---|---|
-| Học liệu đã duyệt | 3.916 câu chờ duyệt nội dung; 3.861 câu chưa có đáp án; 55 đáp án nháp |
+| Đáp án Toán | 3.767 câu chưa có đáp án; 147 đáp án đề xuất chờ thầy duyệt. Bài thi có câu thiếu đáp án sẽ chờ điểm |
+| Quyền dùng tài liệu Toán | Thầy báo đã có đủ quyền dùng đề (27/12/2026). Hai khóa vẫn ở dạng nháp, thầy tự mở |
 | Tên miền riêng | Chưa mua, đang dùng địa chỉ miễn phí `pages.dev` |
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
 | Mở đề Vật lý | Xác nhận quyền dùng nguồn từng đề; duyệt 1.568 câu |
@@ -46,4 +48,4 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 
 ## Bước tiếp theo
 
-Thầy duyệt thử Đề 01 và chuyên đề Lượng giác ở trang quản trị, mở một đề, rồi thử làm bài bằng tài khoản học sinh trên website thật.
+Thầy nhập hoặc duyệt đáp án ở trang quản trị Đáp án, mở khóa Toán, rồi thử làm bài bằng tài khoản học sinh trên website thật.

@@ -5,7 +5,7 @@ import * as admin from '../repositories/admin-repository.js';
 import { getPracticeOptions } from '../repositories/learning-repository.js';
 import { DIFFICULTY_LABELS, formatDateTime, formatNumber, tidyTitle, topicOptions } from '../services/format.js';
 import { parseAnswerRows } from '../services/answer-import.js';
-import { adminExamPath, adminReadingPath, lessonPath, reviewPath } from '../services/navigation.js';
+import { adminBankPath, adminExamPath, lessonPath, reviewPath } from '../services/navigation.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
 import { runAdminPage } from './admin-shell.js';
 import { section, setTitle } from './shell.js';
@@ -27,21 +27,24 @@ async function fill(panel, load) {
   }
 }
 
+/** Khóa đã lưu trữ chỉ hiện ở tab Tổng quan. */
+const usedCourses = async () => (await admin.getOverview()).filter((course) => course.status !== 'archived');
+
 const overviewTab = async (reload) => {
   const courses = await admin.getOverview();
   if (courses.length === 0) return emptyState('Chưa có khóa học', 'Nhập gói học liệu bằng công cụ import để bắt đầu.');
-  return courses.map((course) => el('section', { class: 'panel overview' },
-    el('div', { class: 'overview__head' }, el('h2', {}, course.title), badge(course.status === 'active' ? 'Đang mở' : 'Chưa mở', course.status === 'active' ? 'active' : ''),
+  return courses.toSorted((a, b) => (a.status === 'archived') - (b.status === 'archived')).map((course) => el('section', { class: 'panel overview' },
+    el('div', { class: 'overview__head' }, el('h2', {}, course.title), badge({ active: 'Đang mở', archived: 'Đã lưu trữ' }[course.status] ?? 'Chưa mở', course.status === 'active' ? 'active' : ''),
       course.status === 'active' ? actionButton('Đóng khóa', async () => { await admin.setCourseStatus(course.code, 'draft'); reload(); }, { variant: 'button--plain button--small', confirm: { title: 'Đóng khóa học?', body: 'Học sinh sẽ không bắt đầu được bài mới. Bài đang làm vẫn tiếp tục.' } })
         : actionButton('Mở khóa', async () => { await admin.setCourseStatus(course.code, 'active'); reload(); }, { variant: 'button--small', confirm: { title: 'Mở khóa học?', body: 'Học sinh đã được cấp quyền sẽ vào được các bài đã phát hành. Bài chưa duyệt vẫn khóa.' } })),
-    course.engine === 'reading' ? [el('p', {}, `${course.open_exams}/${course.exams} đề đang mở.`), el('a', { class: 'button button--small button--plain', href: siteUrl(adminReadingPath()) }, 'Quản lý đề và đáp án')] : el('dl', { class: 'stats' }, [
+    course.status === 'archived' ? el('p', {}, 'Khóa đã được thay bằng khóa mới. Học sinh không thấy, dữ liệu vẫn giữ.') : course.engine === 'reading' ? [el('p', {}, `${course.open_exams}/${course.exams} ${course.kind === 'topic' ? 'chuyên đề' : 'đề'} sẵn sàng${course.status === 'active' ? '' : ', học sinh thấy khi khóa mở'}.`), el('a', { class: 'button button--small button--plain', href: siteUrl(adminBankPath(course.subject_code)) }, 'Quản lý đề và đáp án')] : el('dl', { class: 'stats' }, [
       ['Câu hỏi', course.questions], ['Sẵn sàng dùng', course.ready], ['Nội dung đã duyệt', course.approved], ['Bị chặn', course.blocked], ['Có đáp án duyệt', course.with_key],
       ['Có đáp án nháp', course.with_draft_key], ['Còn cờ kiểm tra', course.with_issues], ['Thiếu ảnh', course.missing_media], ['Bài đang mở', `${course.open_exams}/${course.exams}`], ['Lý thuyết đang mở', `${course.open_lessons}/${course.lessons}`],
     ].map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, typeof value === 'number' ? formatNumber(value) : value))))));
 };
 
 const contentTab = async () => {
-  const courses = (await admin.getOverview()).filter((course) => course.modules.length > 0);
+  const courses = (await usedCourses()).filter((course) => course.modules.length > 0);
   if (courses.length === 0) return emptyState('Chưa có khóa học');
   const list = el('div', {});
   const open = (code) => fill(list, async (reload) => {
@@ -61,7 +64,7 @@ const contentTab = async () => {
 };
 
 const questionsTab = async () => {
-  const courses = await admin.getOverview();
+  const courses = await usedCourses();
   const trees = await Promise.all(courses.filter((course) => course.engine !== 'reading').map((course) => getPracticeOptions(course.code)));
   // Chỉ khóa có cây nhiều tầng mới cần lọc theo chuyên đề: khóa một tầng đã có bộ lọc học phần.
   const topics = trees.filter((tree) => tree.topics.some((topic) => topic.parent)).flatMap((tree) => topicOptions(tree.topics));
@@ -120,7 +123,7 @@ const answersTab = async () => {
 };
 
 const classesTab = async (reload) => {
-  const [classes, courses, subjects] = await Promise.all([admin.listClasses(), admin.getOverview(), getVisibleSubjects()]);
+  const [classes, courses, subjects] = await Promise.all([admin.listClasses(), usedCourses(), getVisibleSubjects()]);
   const teachers = (await admin.listPeople('', 0)).items.filter((person) => person.roles.includes('teacher'));
   const name = el('input', { type: 'text', placeholder: '12A1' });
   const now = new Date();
@@ -155,7 +158,7 @@ const classesTab = async (reload) => {
 
 const peopleTab = async () => {
   const list = el('div', {});
-  const courses = await admin.getOverview();
+  const courses = await usedCourses();
   let search = '';
   let offset = 0;
   const load = () => fill(list, async () => {

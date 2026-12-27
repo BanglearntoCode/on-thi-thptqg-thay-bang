@@ -1,26 +1,27 @@
-/** Danh sách đề đọc hiểu: de-anh.html */
+/** Danh sách đề của một môn: de-thi.html?mon=<mã môn> */
 import { el, siteUrl } from '../components/dom.js';
-import { alertBox, askConfirm, badge, breadcrumb, emptyState, linkButton, selectBox } from '../components/ui.js';
-import { getTwoFactorState } from '../repositories/auth-repository.js';
-import { getMyLearning } from '../repositories/learning-repository.js';
+import { askConfirm, badge, breadcrumb, emptyState, linkButton, selectBox } from '../components/ui.js';
 import { listReadingExams } from '../repositories/reading-repository.js';
 import { formatNumber } from '../services/format.js';
-import { adminReadingPath, learningPath, readingAttemptPath, readingPracticePath } from '../services/navigation.js';
+import { readingAttemptPath, readingPracticePath } from '../services/navigation.js';
 import { startExam } from '../services/reading-service.js';
-import { getCourses, getReadingSubject, getSubjectPath } from '../services/subject-service.js';
-import { runPage, section, setTitle } from './shell.js';
+import { getCourses, getExamSubject, getSubjectPath } from '../services/subject-service.js';
+import { adminNote, lockedState } from './course-gate.js';
+import { params, runPage, section, setTitle } from './shell.js';
 
 const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+/** Nhóm đề của môn có nhiều bộ. Môn khác hiện một danh sách. */
+const COLLECTIONS = [['truong', 'Đề các trường, các sở'], ['chuan', 'Đề ôn chuẩn cấu trúc 2026']];
 const PROGRESS = { new: (exam) => exam.attempts === 0 && !exam.open_attempt, doing: (exam) => Boolean(exam.open_attempt), done: (exam) => exam.attempts > 0 };
 
-function examRow(exam) {
+function examRow(exam, heading) {
   const message = el('span', { class: 'action__error', role: 'alert' });
   const begin = async (event) => {
     const button = event.currentTarget;
     if (!(await askConfirm({ title: exam.title, accept: 'Bắt đầu làm bài', body: el('ul', { class: 'rules' },
       el('li', {}, `${exam.question_count} câu trong ${exam.duration_minutes} phút. Đồng hồ chạy ngay khi em bắt đầu.`),
       el('li', {}, 'Đóng trang thì đồng hồ vẫn chạy. Hết giờ, bài tự nộp với các câu đã lưu.'),
-      el('li', {}, 'Mỗi lần chọn, câu trả lời được lưu ngay. Đáp án và lời giải mở sau khi nộp.')) }))) return;
+      el('li', {}, `Mỗi lần chọn, câu trả lời được lưu ngay. ${exam.has_full_key ? 'Đáp án và lời giải mở sau khi nộp.' : 'Đề này chưa đủ đáp án, nên em nộp bài trước, điểm có sau khi thầy nhập đáp án.'}`)) }))) return;
     button.disabled = true;
     message.textContent = '';
     try {
@@ -31,16 +32,17 @@ function examRow(exam) {
     }
   };
   return el('li', { class: 'row' },
-    el('div', { class: 'row__body' }, el('h2', { class: 'row__title' }, exam.title),
+    el('div', { class: 'row__body' }, el(heading, { class: 'row__title' }, exam.title),
       el('p', {}, `${exam.province ? `${exam.province}, ` : ''}${exam.question_count} câu, ${exam.duration_minutes} phút${exam.attempts > 0 ? `, đã làm ${exam.attempts} lượt` : ''}`)),
     exam.status === 'draft' ? badge('Bản nháp') : null,
+    exam.pending > 0 ? badge('Bài đã nộp, chờ điểm', 'doing') : !exam.has_full_key ? badge('Chấm sau khi có đáp án') : null,
     exam.best_score !== null ? badge(`Cao nhất ${formatNumber(exam.best_score)}`, 'active') : null,
     exam.open_attempt ? linkButton(readingAttemptPath(exam.open_attempt), 'Làm tiếp', 'button--small')
       : el('button', { type: 'button', class: 'button button--small', 'aria-label': `Làm bài ${exam.title}`, onclick: begin }, exam.attempts > 0 ? 'Làm lại' : 'Làm bài'), message);
 }
 
 function examList(exams) {
-  const list = el('ul', { class: 'row-list' });
+  const list = el('div', {});
   const status = el('p', { class: 'hint', role: 'status' });
   const filter = { search: '', province: '', progress: '' };
   const draw = () => {
@@ -50,40 +52,33 @@ function examList(exams) {
       return words.every((word) => text.includes(word)) && (!filter.province || exam.province === filter.province) && (!filter.progress || PROGRESS[filter.progress](exam));
     });
     status.textContent = `${found.length} trong ${exams.length} đề`;
-    list.replaceChildren(...(found.length > 0 ? found.map(examRow) : [el('li', {}, emptyState('Không có đề nào khớp', 'Em đổi từ khóa hoặc bộ lọc nhé.'))]));
+    const rows = (items, heading) => el('ul', { class: 'row-list' }, items.map((exam) => examRow(exam, heading)));
+    const groups = COLLECTIONS.map(([key, name]) => [name, found.filter((exam) => exam.collection === key)]).filter(([, items]) => items.length > 0);
+    list.replaceChildren(...(found.length === 0 ? [emptyState('Không có đề nào khớp', 'Em đổi từ khóa hoặc bộ lọc nhé.')]
+      : groups.length > 0 ? groups.map(([name, items]) => el('section', { class: 'exam-group' }, el('h2', {}, `${name} (${items.length})`), rows(items, 'h3'))) : [rows(found, 'h2')]));
   };
   const set = (key) => (event) => { filter[key] = event.target.value; draw(); };
   const provinces = [...new Set(exams.map((exam) => exam.province).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+  const credits = [...new Set(exams.map((exam) => exam.credit).filter(Boolean))];
   draw();
-  return [el('div', { class: 'filters' },
+  return [credits.length > 0 ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${credits.join(', ')}`) : '', el('div', { class: 'filters' },
     el('input', { class: 'search', type: 'search', placeholder: 'Tìm tên trường, ví dụ: ha tinh', 'aria-label': 'Tìm đề', oninput: set('search') }),
-    selectBox({ 'aria-label': 'Lọc theo tỉnh', onchange: set('province') }, [['', 'Mọi tỉnh, thành'], ...provinces.map((name) => [name, name])]),
+    provinces.length === 0 ? null : selectBox({ 'aria-label': 'Lọc theo tỉnh', onchange: set('province') }, [['', 'Mọi tỉnh, thành'], ...provinces.map((name) => [name, name])]),
     selectBox({ 'aria-label': 'Lọc theo tiến độ', onchange: set('progress') }, [['', 'Tất cả đề'], ['new', 'Chưa làm'], ['doing', 'Đang làm dở'], ['done', 'Đã làm']])), status, list];
 }
 
-/** Quản trị xem được mọi đề, nhưng máy chủ chỉ công nhận sau khi nhập mã xác thực hai lớp. */
-async function adminNote(course) {
-  const { roles } = await getMyLearning();
-  if (!roles?.includes('admin')) return null;
-  if (await getTwoFactorState() !== 'ok') {
-    return emptyState('Nhập mã xác thực để xem đề', 'Đây là tài khoản quản trị. Nhập mã 6 số của ứng dụng xác thực ở trang quản trị, rồi bấm "Làm thử đề".', linkButton(adminReadingPath(), 'Nhập mã 6 số'));
-  }
-  return alertBox(`Bạn đang xem bằng tài khoản quản trị. ${course?.is_open ? 'Học sinh cần được cấp quyền mới làm được các đề này.' : 'Khóa đang đóng với học sinh.'}`);
-}
-
 await runPage(async () => {
-  const [exams, subject] = await Promise.all([listReadingExams(), getReadingSubject()]);
-  const course = subject ? (await getCourses(subject.code)).find((item) => item.engine === 'reading') : null;
+  const subject = await getExamSubject(params.get('mon'));
+  const [exams, courses] = await Promise.all([listReadingExams(subject.examBank), getCourses(subject.code)]);
+  const course = courses.find((item) => item.engine === 'reading' && item.kind === 'exam');
   const title = course?.title ?? 'Luyện đề thi thử';
   setTitle(title);
-  const note = await adminNote(course);
+  const note = await adminNote(course, subject);
   return [section(
-    breadcrumb([['Trang chủ', 'index.html'], ...(subject ? [[subject.name, getSubjectPath(subject.code)]] : []), [title]]),
-    el('div', { class: 'page-head' }, el('h1', {}, title), exams.length > 0 ? linkButton(readingPracticePath(), 'Luyện theo dạng và tiến bộ', 'button--plain') : null),
+    breadcrumb([['Trang chủ', 'index.html'], [subject.name, getSubjectPath(subject.code)], [title]]),
+    el('div', { class: 'page-head' }, el('h1', {}, title), exams.length > 0 ? linkButton(readingPracticePath(subject.code), 'Luyện tập và tiến bộ', 'button--plain') : null),
     note,
     ...(exams.length > 0 ? examList(exams)
       : note ? []
-      : course && !course.is_open ? [alertBox('Khóa học đang đóng. Em quay lại sau nhé.')]
-        : course && !course.has_access ? [emptyState('Tài khoản của em chưa được mở khóa này', 'Có mã kích hoạt thì em nhập ở Góc học tập, chưa có thì hỏi thầy.', linkButton(learningPath, 'Nhập mã kích hoạt'))]
-          : [emptyState('Chưa có đề nào', 'Em quay lại sau nhé.')]))];
+      : [lockedState(course)]))];
 });
