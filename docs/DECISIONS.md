@@ -31,3 +31,13 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q23 | Bài đọc và dữ kiện chung cũng có phiên bản | Sửa bài đọc không được làm đổi bài đã nộp, theo Q08 | Kỹ thuật |
 | Q24 | Quyền quản trị chỉ có hiệu lực khi phiên đăng nhập đã qua xác thực hai lớp | Lộ mật khẩu Google của quản trị không đủ để đọc dữ liệu học sinh | Kỹ thuật |
 | Q25 | Thay thế phần chờ của Q20: chưa tạo Supabase project, quay lại chọn nơi đặt khi có câu Toán đã duyệt cần nhập | Xử lý PDF chưa cần Supabase, chưa phải trả phí | Thầy Bằng |
+| Q26 | Thay thế phần Edge Function của Q09: bộ chấm, làm bài, quản trị là hàm SQL trong database, trình duyệt gọi thẳng. Vẫn chỉ một bộ chấm, trình duyệt không chấm | Chấm và lưu trong cùng một giao dịch, không phải mang khóa secret ra ngoài database, kiểm thử được trong `npm test` | Kỹ thuật |
+| Q27 | Ảnh học liệu ở bucket riêng tư, trình duyệt tự xin đường dẫn có chữ ký, policy kiểm tra quyền theo bài | Không cần máy chủ trung gian ký ảnh | Kỹ thuật |
+| Q28 | Đáp án do AI giải hoặc nhập hàng loạt nằm ở bảng nháp riêng, chỉ quản trị duyệt mới thành đáp án chấm | Đáp án sai mà chấm học sinh thì hại hơn là chưa có đáp án | Yêu cầu gói Toán |
+| Q29 | Câu hỏi Toán hiện bằng ảnh cắt từ PDF, phương án nằm trong ảnh; thay được bằng chữ và LaTeX từng câu, có phiên bản | Chữ trích từ PDF sai công thức, ảnh thì đúng nguyên bản | Yêu cầu gói Toán |
+| Q30 | Đề nháp được chứa câu chưa duyệt; cửa kiểm tra đặt ở lúc phát hành | Nhập được cả gói rồi duyệt dần | Kỹ thuật |
+| Q31 | Bài luyện dài duyệt chưa xong thì tạo "bộ nhỏ" từ các câu đã sẵn sàng | Có bài cho học sinh làm sớm, không phải đợi đủ câu | Kỹ thuật |
+| Q32 | Thêm hai thư viện chạy trên trình duyệt, đặt sẵn trong dự án: supabase-js 2.121.0 và KaTeX 0.19.3 | Đăng nhập và công thức; không gọi CDN theo Q13 | Kỹ thuật |
+| Q33 | Bài hết giờ chốt khi có người mở lại, không dùng tác vụ định kỳ | Kết quả như nhau, bớt một thứ phải theo dõi | Kỹ thuật |
+| Q34 | Thay thế Q25: dùng Supabase project miễn phí tại Singapore trong tài khoản mới, tách khỏi website tiếng Anh | Gần học sinh Việt Nam, chưa tốn phí | Thầy Bằng |
+| Q35 | Khách chưa đăng nhập xem được tên khóa và số lượng, không xem được nội dung | Trang môn cần giới thiệu khóa học | Kỹ thuật |

@@ -3,7 +3,9 @@
 -- c1 dạy Toán lớp A; c2 dạy Vật lý lớp A; d1 quản trị.
 insert into auth.users select ('00000000-0000-0000-0000-0000000000' || s)::uuid
   from unnest(array['a1', 'a2', 'b1', 'e1', 'f1', 'c1', 'c2', 'd1']) s;
-insert into public.profiles (user_id, full_name) select id, 'Người thử ' || right(id::text, 2) from auth.users;
+-- Trigger đã tạo hồ sơ và vai trò học sinh; ở đây đặt lại tên và vai trò cho phép thử.
+delete from public.user_roles;
+update public.profiles set full_name = 'Người thử ' || right(user_id::text, 2);
 insert into public.user_roles (user_id, role) select id,
   case when id::text ~ 'c.$' then 'teacher' when id::text ~ 'd1$' then 'admin' else 'student' end from auth.users;
 update public.profiles set status = 'suspended' where user_id::text ~ 'f1$';

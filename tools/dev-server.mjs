@@ -6,10 +6,11 @@
  * đọc được qua trình duyệt.
  */
 import { createReadStream } from 'node:fs';
-import { realpath, stat } from 'node:fs/promises';
+import { readFile, realpath, stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyBackend, readBackend } from './site-config.mjs';
 
 const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 
@@ -60,7 +61,8 @@ export async function resolvePublicFile(rootDir, rawUrl) {
   }
 }
 
-export function createDevServer(rootDir = PUBLIC_DIR) {
+/** backend: gắn Supabase lúc phục vụ, không sửa tệp trong public/. */
+export function createDevServer(rootDir = PUBLIC_DIR, backend = null) {
   return createServer(async (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { ...HEADERS, Allow: 'GET, HEAD' }).end();
@@ -80,13 +82,17 @@ export function createDevServer(rootDir = PUBLIC_DIR) {
     const type = MIME_TYPES[path.extname(target.file).toLowerCase()] ?? 'application/octet-stream';
     response.writeHead(status, { ...HEADERS, 'Content-Type': type });
     if (request.method === 'HEAD') response.end();
+    else if (backend && /\.(html|js)$/.test(target.file)) {
+      const file = path.relative(await realpath(rootDir), target.file).replaceAll('\\', '/');
+      response.end(applyBackend(file, await readFile(target.file, 'utf8'), backend));
+    }
     else createReadStream(target.file).on('error', () => response.destroy()).pipe(response);
   });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 8000);
-  const server = createDevServer();
+  const server = createDevServer(PUBLIC_DIR, readBackend(process.env));
   server.on('error', (error) => {
     if (error.code !== 'EADDRINUSE') throw error;
     console.error(`Cổng ${port} đang được dùng. Chọn cổng khác bằng biến PORT, ví dụ PORT=8001.`);

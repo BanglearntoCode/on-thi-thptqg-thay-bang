@@ -1,11 +1,11 @@
 # Supabase
 
-Chưa có Supabase project. Database đã viết xong và kiểm thử trên máy bằng `npm run test:db`; thiết kế ở `docs/DATABASE.md`.
+Thiết kế ở `docs/DATABASE.md`, project đang dùng ở `docs/PROJECT_STATUS.md`. Chạy trên máy: `npx supabase start`, rồi đặt `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` theo `npx supabase status` và `npm run dev`.
 
 | Thư mục | Chứa |
 |---|---|
 | `migrations/` | Thay đổi database, chạy theo thứ tự tên. Không sửa tệp đã chạy trên Supabase |
-| `functions/` | Edge Functions; mã dùng chung đặt ở `functions/_shared/` |
+| `functions/` | Chưa dùng: mọi xử lý nằm trong hàm SQL (Q26) |
 | `seed/` | Dữ liệu khởi tạo. Danh mục môn sinh từ `public/assets/js/config/subjects.js` bằng `npm run seed:build`, không gõ tay |
 | `tests/` | Kiểm thử RLS và hàm bằng dữ liệu giả |
 

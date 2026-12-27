@@ -2,7 +2,7 @@
 
 Website luyện thi tốt nghiệp THPT cho bảy môn: Toán, Vật lý, Hóa học, Sinh học, Lịch sử, Địa lý, Tiếng Anh.
 
-Dự án đang ở giai đoạn khởi tạo. Đã có trang chủ, trang môn học và khung dự án. Chưa có đăng nhập, câu hỏi hay thi thử. Tình trạng mới nhất ở [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+Đã có hai khóa Toán (theo chuyên đề và luyện đề), làm bài và chấm trên máy chủ, sổ tay câu sai, trang quản trị và trang giáo viên. Học liệu chỉ mở sau khi thầy duyệt. Tình trạng mới nhất ở [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## Chạy trên máy
 
@@ -27,6 +27,8 @@ Không mở tệp HTML bằng cách bấm đúp: trình duyệt chặn ES Module
 | `npm run check` | Kiểm tra danh mục môn, cấu trúc thư mục, liên kết, secret, tệp cấm |
 | `npm test` | Kiểm thử môn học, máy chủ local, schema câu hỏi, `.gitignore`, cấu trúc và quyền của database |
 | `npm run test:ui` | Kiểm thử trên Chromium ở bốn cỡ màn hình. Lần đầu chạy `npm run test:ui:install` |
+| `npm run import` | Nhập gói học liệu, mặc định chỉ chạy thử. Xem [docs/MATH_2026_IMPORT.md](docs/MATH_2026_IMPORT.md) |
+| `npm run configure` | Ghi địa chỉ Supabase trong `.env` vào website trước khi đưa lên mạng |
 
 ## Cấu trúc
 
@@ -34,7 +36,8 @@ Không mở tệp HTML bằng cách bấm đúp: trình duyệt chặn ES Module
 public/                     Toàn bộ những gì trình duyệt được phép tải
   index.html                Trang chủ
   mon-hoc.html              Template chung cho mọi môn: mon-hoc.html?mon=toan
-  admin/, teacher/          Khu quản trị và giáo viên (mới có trang chờ)
+  admin/, teacher/          Khu quản trị và giáo viên
+  khoa-hoc, chuyen-de, ly-thuyet, lam-bai, ket-qua, hoc-tap.html   Các trang học
   assets/js/config/         Cấu hình website và danh mục môn học
   assets/js/repositories/   Truy cập dữ liệu
   assets/js/services/       Quy tắc nghiệp vụ phía giao diện
@@ -59,9 +62,12 @@ docs/                       Tài liệu
 | [docs/DATABASE.md](docs/DATABASE.md) | Thiết kế database |
 | [docs/QUESTION_SCHEMA.md](docs/QUESTION_SCHEMA.md) | Định dạng câu hỏi |
 | [docs/IMPORT_PIPELINE.md](docs/IMPORT_PIPELINE.md) | Quy trình từ PDF tới câu hỏi |
+| [docs/CONTENT_FORMAT.md](docs/CONTENT_FORMAT.md) | Định dạng gói học liệu cho môn tiếp theo |
+| [docs/MATH_2026_IMPORT.md](docs/MATH_2026_IMPORT.md) | Cách nhập và đối chiếu hai khóa Toán |
+| [docs/TEST_REPORT_MATH.md](docs/TEST_REPORT_MATH.md) | Báo cáo kiểm thử |
 | [docs/SECURITY.md](docs/SECURITY.md) | Quy tắc bảo mật |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Các giai đoạn tiếp theo |
 
 ## Bản quyền phông chữ
 
-Be Vietnam Pro dùng theo SIL Open Font License, xem `public/assets/fonts/OFL.txt`.
+Be Vietnam Pro dùng theo SIL Open Font License, xem `public/assets/fonts/OFL.txt`. KaTeX và supabase-js dùng theo giấy phép MIT, đặt trong `public/assets/vendor/`.

@@ -1,4 +1,7 @@
 import { NAVIGATION, SITE } from '../config/site.js';
+import { looksSignedIn } from '../repositories/auth-repository.js';
+import { isConfigured } from '../repositories/supabase-client.js';
+import { learningPath } from '../services/navigation.js';
 import { el, icon, siteUrl } from './dom.js';
 
 export function mountSiteHeader(host) {
@@ -6,6 +9,7 @@ export function mountSiteHeader(host) {
     'nav',
     { class: 'site-nav', id: 'site-nav', 'aria-label': 'Menu chính' },
     NAVIGATION.map(({ label, href }) => el('a', { href: siteUrl(href) }, label)),
+    isConfigured ? el('a', { class: 'site-nav__account', href: siteUrl(looksSignedIn() ? learningPath : 'dang-nhap.html') }, looksSignedIn() ? 'Góc học tập' : 'Đăng nhập') : null,
   );
 
   const toggle = el(

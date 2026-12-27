@@ -1,0 +1,62 @@
+/** Kết quả một lượt làm: ket-qua.html?luot=<id>. Học sinh xem bài của mình, giáo viên xem bài của lớp. */
+import { el, icon, siteUrl } from '../components/dom.js';
+import { questionReview, RESULT_LABELS, resultState } from '../components/question-view.js';
+import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
+import { getResult, startMistakePractice } from '../repositories/learning-repository.js';
+import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
+import { attemptPath, coursePath, examPath, learningPath, modulePath } from '../services/navigation.js';
+import { params, runPage, section, setTitle } from './shell.js';
+
+function sectionTable(result) {
+  const rows = [...Map.groupBy(result.items, (item) => item.section)].map(([title, items]) => {
+    const states = items.map((item) => resultState(item, true));
+    const total = (list) => list.reduce((sum, state) => sum + (states.filter((item) => item === state).length), 0);
+    const statements = items.filter((item) => item.type === 'true_false_group' && item.detail);
+    const right = statements.flatMap((item) => Object.values(item.detail.statements)).filter((value) => value === true).length;
+    return el('tr', {}, el('th', { scope: 'row' }, title, statements.length > 0 ? el('small', {}, ` (đúng ${right}/${statements.length * 4} ý)`) : null),
+      el('td', {}, total(['right'])), el('td', {}, total(['partial'])), el('td', {}, total(['wrong'])), el('td', {}, total(['blank'])),
+      el('td', {}, `${formatNumber(items.reduce((sum, item) => sum + Number(item.points ?? 0), 0))}/${formatNumber(items.reduce((sum, item) => sum + (item.answer ? Number(item.max_points) : 0), 0))}`));
+  });
+  return el('div', { class: 'table-scroll' }, el('table', { class: 'table' },
+    el('thead', {}, el('tr', {}, ['Phần', 'Đúng', 'Đúng một phần', 'Sai', 'Bỏ trống', 'Điểm'].map((label) => el('th', { scope: 'col' }, label)))), el('tbody', {}, rows)));
+}
+
+await runPage(async () => {
+  const result = await getResult(params.get('luot'));
+  setTitle(`Kết quả ${result.title}`);
+  if (result.status === 'in_progress') {
+    return [section(el('h1', {}, 'Bài chưa nộp'), alertBox('Lượt làm này vẫn đang mở, chưa có kết quả.'), linkButton(attemptPath(result.id), 'Làm tiếp'))];
+  }
+  const open = result.answers_open;
+  const answered = result.items.some((item) => Object.keys(item.response).length > 0);
+  const view = el('div', { class: 'result__question' });
+  const buttons = result.items.map((item, position) => {
+    const state = resultState(item, open);
+    return el('button', { type: 'button', class: 'palette__item', 'data-result': state, 'aria-label': `Câu ${item.position}, ${RESULT_LABELS[state].label}`, onclick: () => show(position, true) },
+      String(item.position), icon(RESULT_LABELS[state].icon, 'icon icon--tiny'));
+  });
+  const show = (position, scroll) => {
+    const item = result.items[position];
+    buttons.forEach((button, index) => (index === position ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
+    view.replaceChildren(el('h2', { tabindex: '-1' }, `Câu ${item.position}`), questionReview(item, open),
+      el('div', { class: 'player__nav' },
+        el('button', { type: 'button', class: 'button button--plain', disabled: position === 0, onclick: () => show(position - 1, true) }, 'Câu trước'),
+        el('button', { type: 'button', class: 'button button--plain', disabled: position === result.items.length - 1, onclick: () => show(position + 1, true) }, 'Câu tiếp')));
+    if (scroll) { view.scrollIntoView({ block: 'start' }); view.firstChild.focus({ preventScroll: true }); }
+  };
+  show(0, false);
+  const taken = (Date.parse(result.submitted_at) - Date.parse(result.started_at)) / 1000;
+  return [section(
+    breadcrumb([...(result.course ? [[result.course.title, coursePath(result.course.code)], [tidyTitle(result.module.title), result.course.kind === 'exam' ? coursePath(result.course.code, result.module.code) : modulePath(result.module.code, 'luyen-tap')]] : [['Góc học tập', learningPath]]), ['Kết quả']]),
+    el('div', { class: 'result__head' },
+      el('div', { class: 'score' }, el('b', {}, formatNumber(result.score)), el('span', {}, `trên ${formatNumber(result.max_score)} điểm`)),
+      el('div', {}, el('h1', { class: 'page-title' }, result.title),
+        el('p', {}, result.student ? `${result.student}. ` : '', `Nộp lúc ${formatDateTime(result.submitted_at)}, làm trong ${formatClock(taken)}${result.exam_version > 1 ? `, phiên bản đề ${result.exam_version}` : ''}.`),
+        result.status === 'expired' ? alertBox('Bài được chốt khi hết giờ, tính các câu đã lưu.') : null,
+        result.is_preview ? alertBox('Lượt làm thử của quản trị, có thể chấm bằng đáp án nháp. Không tính vào thống kê. Câu chưa có đáp án không tính vào thang điểm.') : null,
+        !open ? alertBox(answered ? 'Đáp án và kết quả từng câu sẽ hiện khi thầy mở.' : 'Bài nộp trống nên đáp án không mở.') : null,
+        result.student ? null : el('div', { class: 'intro__actions' }, result.exam_code ? linkButton(examPath(result.exam_code), 'Làm lại bài này') : null,
+          open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? actionButton('Luyện lại câu sai', async () => location.assign(siteUrl(attemptPath(await startMistakePractice(result.subject, crypto.randomUUID())))), { variant: 'button--plain' }) : null))),
+    open ? sectionTable(result) : null,
+    el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view))];
+});

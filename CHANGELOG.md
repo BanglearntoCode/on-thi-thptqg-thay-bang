@@ -1,5 +1,15 @@
 # Nhật ký thay đổi
 
+## 0.3.0 (27/12/2026): Hai khóa Toán
+
+- Khóa luyện theo chuyên đề (13 chuyên đề, 41 bài lý thuyết, 36 bài luyện) và khóa luyện đề (75 đề trường, 49 đề chuẩn).
+- Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, đăng nhập Google; dùng chung cho mọi môn.
+- Làm bài: đồng hồ máy chủ, tự lưu, làm tiếp khi mất mạng, đánh dấu, ba dạng câu, phóng to ảnh, sổ tay câu sai.
+- Quản trị: tổng quan, duyệt câu và đáp án, nhập đáp án từ Excel, mở bài, lớp, mã kích hoạt, quyền học, tài khoản. Bắt buộc xác thực hai lớp.
+- Giáo viên xem kết quả lớp được phân công.
+- Công cụ nhập gói học liệu (`npm run import`) và gắn Supabase vào website (`npm run configure`).
+- Tài liệu định dạng gói cho môn tiếp theo.
+
 ## 0.2.0 (27/12/2026): Database
 
 - Migration cho tài khoản, lớp, danh mục, ngân hàng câu hỏi, đề, bài làm, theo dõi, nhật ký; RLS cho mọi bảng; hai bucket riêng tư.

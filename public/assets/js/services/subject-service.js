@@ -1,5 +1,7 @@
 import { SUBJECT_STATUS } from '../config/subjects.js';
+import { getCatalog } from '../repositories/learning-repository.js';
 import { findSubjectByCode, listSubjects } from '../repositories/subject-repository.js';
+import { isConfigured } from '../repositories/supabase-client.js';
 
 const STATUS_LABELS = Object.freeze({
   [SUBJECT_STATUS.COMING_SOON]: 'Đang cập nhật',
@@ -15,6 +17,16 @@ export async function getVisibleSubjects() {
 export async function getSubject(code) {
   const subject = await findSubjectByCode(code);
   return subject && subject.status !== SUBJECT_STATUS.HIDDEN ? subject : null;
+}
+
+/** Khóa học của môn. Trang môn vẫn dùng được khi chưa có máy chủ hoặc máy chủ lỗi, nên lỗi ở đây không chặn trang. */
+export async function getCourses(code) {
+  if (!isConfigured) return [];
+  try {
+    return await getCatalog(code);
+  } catch {
+    return [];
+  }
 }
 
 export function getStatusLabel(status) {

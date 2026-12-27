@@ -5,5 +5,8 @@
 | `dev-server.mjs` | `npm run dev` | Chạy website trên máy, chỉ phục vụ `public/` |
 | `check.mjs` | `npm run check` | Kiểm tra tĩnh dự án |
 | `build-seed.mjs` | `npm run seed:build` | Sinh danh mục môn cho database từ `subjects.js` |
+| `import-content.mjs` | `npm run import` | Nhập gói học liệu và ảnh vào Supabase, mặc định chạy thử |
+| `configure.mjs` | `npm run configure` | Ghi địa chỉ Supabase vào `runtime.js` và CSP |
+| `site-config.mjs` | | Phần dùng chung của hai lệnh `dev` và `configure` |
 
-Công cụ xử lý PDF, kiểm tra và import học liệu sẽ được thêm ở giai đoạn 2, theo `docs/IMPORT_PIPELINE.md`. Công cụ nào ghi lên Supabase phải mặc định là dry-run.
+Công cụ nào ghi lên Supabase phải mặc định là dry-run.

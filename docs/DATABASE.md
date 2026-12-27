@@ -1,13 +1,13 @@
 # Thiết kế database
 
-Migration trong `supabase/migrations/` là nguồn đúng, tài liệu này tóm tắt. Đã kiểm thử trên PostgreSQL 17 chạy trong Node (`npm run test:db`), **chưa áp dụng lên Supabase thật** vì chưa có project.
+Migration trong `supabase/migrations/` là nguồn đúng, tài liệu này tóm tắt. Kiểm thử trên PostgreSQL 17 chạy trong Node (`npm run test:db`) và Supabase đầy đủ chạy trên máy. Tình trạng trên Supabase thật ở `PROJECT_STATUS.md`.
 
 ## 1. Schema
 
 | Schema | Chứa | Ai truy cập |
 |---|---|---|
 | `public` | Tài khoản, lớp, danh mục, đề (không có câu hỏi), kết quả | Trình duyệt qua RLS, chủ yếu chỉ đọc |
-| `private` | Ngân hàng câu hỏi, đáp án, lời giải, nguồn, import, mã kích hoạt | Chỉ Edge Function và hàm máy chủ; không mở qua API |
+| `private` | Ngân hàng câu hỏi, đáp án, lời giải, nguồn, import, mã kích hoạt | Chỉ hàm máy chủ; không mở qua API |
 | `app` | Hàm kiểm tra quyền dùng trong RLS | Không mở qua API |
 
 ## 2. Bảng
@@ -31,7 +31,9 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | Bảng | Cột chính |
 |---|---|
 | `subjects` | `code` duy nhất, `name`, `status`, `position`. Sinh từ `config/subjects.js` |
-| `courses` | `subject_id`, `academic_year_id`, `code`, `title`, `status` |
+| `courses` | `subject_id`, `academic_year_id`, `code`, `title`, `status`, `kind` (`topic`, `exam`), `position` |
+| `course_modules` | `course_id`, `code`, `title`, `position`, `topic_id`. Chuyên đề hoặc nhóm đề |
+| `lessons`, `lesson_progress` | Bài lý thuyết và đánh dấu đã học. Nội dung ở `private.lesson_contents`, `private.lesson_media` |
 | `topics` | `subject_id`, `parent_id` (cây chương và chuyên đề), `code`, `title`, `grade`, `position` |
 | `course_topics` | `course_id`, `topic_id`, `position` |
 
@@ -46,6 +48,9 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `question_versions` | `question_id`, `version`, `group_version_id`, `stem` (jsonb), `answer_input`, `content_hash`, `search_text`, `sealed_at`. Đã khóa (`sealed_at`) thì không sửa |
 | `question_parts` | `question_version_id`, `kind` (`option`, `statement`, `blank`), `key`, `parent_key`, `content`, `position` |
 | `answer_keys` | `question_version_id` duy nhất, `status`, `answer` (jsonb), nguồn, `confirmed_by` |
+| `answer_proposals` | Đáp án nháp: `revision`, `answer`, `explanation`, `provenance`, `status`. Duyệt xong mới chép sang `answer_keys` |
+| `answer_key_revisions` | Lịch sử đáp án đã duyệt. Chỉ thêm |
+| `review_issues` | `question_id`, `code`, `detail`, `resolved_at`. Còn cờ thì chưa duyệt được |
 | `solutions` | `question_version_id`, `origin`, `content`, nguồn |
 | `question_sources` | `question_id`, `source_document_id`, `page_start`, `page_end`, `label`, `bbox`. Một câu có thể xuất hiện ở nhiều tài liệu |
 | `question_topics` | `question_id`, `topic_id`, `is_primary` |
@@ -60,13 +65,13 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 
 | Bảng | Schema | Cột chính |
 |---|---|---|
-| `exams` | `public` | `subject_id`, `mode` (`fixed`, `generated`), `title`, `duration_seconds`, `max_attempts`, `answer_policy`, `status` |
+| `exams` | `public` | `subject_id`, `mode` (`fixed`, `generated`), `title`, `duration_seconds`, `max_attempts`, `answer_policy`, `status`, `code`, `module_id`, `kind`, `version`, `settings_confirmed_at` |
 | `exam_sections` | `public` | `exam_id`, `position`, `title`, `question_type`, `scoring` (jsonb: điểm mỗi câu, thang điểm theo số ý) |
-| `exam_items` | `private` | `exam_id`, `exam_section_id`, `question_id`, `question_version_id`, `position`. Đề cố định; một câu không lặp trong một đề |
+| `exam_items` | `private` | `exam_id`, `exam_section_id`, `question_id`, `question_version_id`, `position`. Đề cố định; một câu không lặp trong một đề. `included = false` là giữ để đối chiếu nguồn |
 | `exam_blueprints` | `private` | `exam_section_id`, `topic_id`, `type`, `level`, `count`. Đề sinh tự động |
 | `assignments`, `assignment_targets` | `public` | Bài giao, hạn nộp, lớp hoặc học sinh nhận |
 | `attempts` | `public` | `student_id`, `kind` (`exam`, `practice`), `exam_id` hoặc `topic_id`, `assignment_id`, `client_id`, `started_at`, `expires_at`, `submitted_at`, `status`, `score` |
-| `attempt_items` | `private` | `attempt_id`, `question_version_id`, `position`, thứ tự phương án đã trộn |
+| `attempt_items` | `private` | `attempt_id`, `question_version_id`, `position`, bản chụp đáp án và thang điểm lúc bắt đầu, nên sửa sau không đổi bài đã làm |
 | `responses` | `public` | `attempt_item_id`, `attempt_id`, `student_id`, `answer` (jsonb) |
 | `response_grades` | `public` | `attempt_item_id`, `is_correct`, `points`. Chỉ hiện khi chính sách của đề cho mở đáp án |
 
@@ -111,13 +116,30 @@ Trigger chặn ngay cả khi mã máy chủ hay công cụ viết sai:
 
 - Phiên bản đã khóa, cùng các phần và media của nó, không sửa được. Khóa chỉ được khi câu đúng cấu trúc và đáp án khớp câu.
 - Duyệt câu cần phiên bản đã khóa và có trang nguồn trong tài liệu. Đổi nội dung thì phải duyệt lại.
-- Đề chỉ nhận câu đã duyệt, có đáp án, đúng môn, đúng dạng. Đề đã phát hành không đổi cấu trúc.
+- Đề nháp được chứa câu chưa duyệt, đúng môn, đúng dạng. **Phát hành** chỉ được khi mọi câu đã duyệt, hết cờ, đủ ảnh, có đáp án đã duyệt, và cài đặt được xác nhận. Đề đã phát hành không đổi cấu trúc.
 - Câu trả lời bị từ chối khi hết giờ hoặc đã nộp, theo đồng hồ của máy chủ.
 - `audit_logs` chỉ thêm và không chép nội dung đáp án. Đổi quyền, lớp, quyền học, đề, bài giao, đáp án được tự ghi.
 
-Việc của mã máy chủ ở giai đoạn 4 và 5, database chưa tự giữ: số lượt làm tối đa, chấm điểm, chốt bài hết giờ, và chỉ ghi `mistakes`, `topic_progress` khi đáp án của lượt đó đã được mở (ghi sớm là lộ câu đúng sai).
+Số lượt làm tối đa, chấm điểm, chốt bài hết giờ do các hàm ở mục 6 giữ. `mistakes`, `topic_progress` chỉ ghi khi đáp án của lượt đó đã được mở (ghi sớm là lộ câu đúng sai).
 
-## 6. Migration
+## 6. Hàm máy chủ
+
+Trình duyệt chỉ làm việc qua các hàm này. Mỗi hàm tự kiểm tra người gọi; hàm `admin_*` luôn bắt đầu bằng `app.require_admin()` (vai trò quản trị và xác thực hai lớp), có kiểm thử quét mã để không hàm nào thiếu.
+
+| Nhóm | Hàm |
+|---|---|
+| Xem khóa học | `course_catalog` (khách gọi được), `course_outline`, `module_detail`, `list_exams`, `lesson_detail`, `mark_lesson`, `exam_intro` |
+| Làm bài | `start_attempt`, `start_mistake_practice`, `attempt_content`, `save_response`, `submit_attempt`, `attempt_result` |
+| Cá nhân | `my_learning`, `redeem_code` |
+| Giáo viên | `teacher_classes`, `class_report` |
+| Quản trị | `admin_*`: tổng quan, duyệt câu, đáp án, bài, lớp, quyền, tài khoản |
+| Chỉ khóa secret | `import_start`, `import_content`, `import_finish`, `import_counts` |
+
+Lỗi có mã `PT4xx` trở thành mã HTTP tương ứng, kèm thông báo tiếng Việt. Ảnh: trình duyệt tự xin đường dẫn có chữ ký, policy trên `storage.objects` gọi `app.can_read_media()` để chỉ cho ảnh của bài đang mở với người đó.
+
+Bài hết giờ được chốt khi có người mở lại (không cần tác vụ định kỳ): `save_response` từ chối, `attempt_content` và `attempt_result` chấm các câu đã lưu.
+
+## 7. Migration
 
 - Tên `YYYYMMDDHHMMSS_mo_ta.sql`.
 - Danh mục môn nằm ở `supabase/seed/subjects.sql`, sinh bằng `npm run seed:build`.

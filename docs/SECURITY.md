@@ -12,15 +12,18 @@
 
 `npm run check` chỉ nhận ra các mẫu secret phổ biến, không thay cho việc đọc lại `git diff` trước khi commit.
 
-## Áp dụng khi có Supabase
+| Học sinh tự nâng quyền, xem đáp án, xem bài người khác | RLS, hàm máy chủ tự kiểm tra quyền, đáp án nằm ở schema `private` | `npm test`, `npm run test:ui` với Supabase trên máy |
+| Công thức trong học liệu chèn mã | KaTeX đặt `trust: false`, giới hạn mở rộng macro | Đọc mã |
+| Gắn nhầm khóa hay nhầm project lên website | `npm run configure` chỉ nhận khóa publishable và project ref khớp địa chỉ | `npm test` |
+
+## Nguyên tắc với Supabase
 
 - Project mới, riêng cho website này. Công cụ so project ref với `.env` trước khi ghi.
 - RLS cho mọi bảng `public`; schema `private` và `app` không mở qua API. Chi tiết ở `DATABASE.md`.
 - Khóa publishable được có trên trình duyệt. Khóa secret chỉ ở `.env` của người vận hành và secret của Edge Function.
-- `verify_jwt` của nền tảng không hiểu khóa mới dạng `sb_`, nên Edge Function phải tự xác thực người gọi trong mã.
-- Mỗi Edge Function kiểm tra đăng nhập, vai trò, quyền với đúng đối tượng, dữ liệu vào, và tên miền gọi tới.
+- Mỗi hàm trong schema `public` tự kiểm tra đăng nhập, vai trò, quyền với đúng đối tượng và dữ liệu vào.
 - Giờ thi, điểm, việc mở lời giải do máy chủ quyết định.
-- Storage: mọi bucket học liệu là riêng tư, dùng đường dẫn có chữ ký, hết hạn nhanh. Tên tệp không gợi ý đáp án.
+- Storage: mọi bucket học liệu là riêng tư, dùng đường dẫn có chữ ký, có hạn. Người đang có đường dẫn vẫn mở được ảnh tới khi hết hạn. Tên tệp không gợi ý đáp án.
 - Quản trị bật xác thực hai lớp. Mã kích hoạt chỉ lưu dấu băm.
 - Audit log cho đổi quyền, sửa điểm, mở đáp án, import, xuất dữ liệu.
 - Thêm tên miền Supabase vào `connect-src` và `img-src` của CSP, không dùng `*`.

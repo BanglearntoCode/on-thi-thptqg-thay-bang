@@ -1,6 +1,5 @@
 # Kiến trúc
 
-Giai đoạn khởi tạo mới có phần giao diện tĩnh. Phần máy chủ dưới đây là thiết kế cho các giai đoạn sau.
 
 ## 1. Tổng thể
 
@@ -10,7 +9,7 @@ Trình duyệt (học sinh, giáo viên, quản trị)
   |-- Supabase
         |-- Auth          Google OAuth, xác thực hai lớp cho quản trị
         |-- PostgreSQL    RLS; ngân hàng câu hỏi ở schema private
-        |-- Edge Functions  bắt đầu bài, lưu, nộp, chấm, import
+        |-- Hàm SQL      bắt đầu bài, lưu, nộp, chấm, duyệt, import
         |-- Storage       bucket riêng tư, đường dẫn có chữ ký và hết hạn
 
 Máy của người quản lý học liệu
@@ -30,11 +29,11 @@ Nguyên tắc:
 pages/         ghép trang, xử lý sự kiện
   components/  vẽ DOM, không tự lấy dữ liệu (trừ header, footer)
   services/    quy tắc: môn nào hiện, nhãn trạng thái, đường dẫn
-    repositories/  nơi duy nhất lấy dữ liệu; sau này gọi Supabase
+    repositories/  nơi duy nhất lấy dữ liệu và gọi Supabase
       config/      cấu hình tĩnh
 ```
 
-Repository trả về Promise ngay từ bây giờ, nên chuyển nguồn dữ liệu sang Supabase không phải sửa trang.
+Địa chỉ Supabase ở `config/runtime.js` và CSP, ghi bằng `npm run configure`. Chưa cấu hình thì trang chủ và trang môn vẫn chạy, các trang học báo đang chuẩn bị. Mỗi loại trang là một template dùng cho mọi môn: `khoa-hoc`, `chuyen-de`, `ly-thuyet`, `lam-bai`, `ket-qua`, `hoc-tap`.
 
 Trạng thái môn: `coming_soon` (hiện, chưa học được), `active` (đang mở), `hidden` (ẩn khỏi mọi nơi, kể cả khi gõ thẳng địa chỉ).
 
@@ -55,10 +54,10 @@ Tài liệu nguồn -> Câu hỏi -> Phiên bản câu hỏi -> Đáp án, Lời
 
 ## 4. Luồng làm bài
 
-1. `start-attempt`: kiểm tra quyền, chốt danh sách câu, ghi `started_at` và `expires_at` theo giờ máy chủ, trả câu hỏi không kèm đáp án.
-2. `save-response`: lưu từng câu trong lúc làm. Quá `expires_at` thì từ chối.
-3. `submit-attempt`: nhận `client_id`, chấm, lưu trong một giao dịch. Gửi lại cùng `client_id` nhận lại kết quả cũ.
-4. Lượt hết giờ mà chưa nộp được tác vụ định kỳ chốt bằng các câu đã lưu.
+1. `start_attempt`: kiểm tra quyền, chốt danh sách câu, ghi `started_at` và `expires_at` theo giờ máy chủ, trả câu hỏi không kèm đáp án.
+2. `save_response`: lưu từng câu, kèm số lần sửa để hai thiết bị không ghi đè nhau. Quá `expires_at` thì từ chối. Mất mạng thì trình duyệt giữ câu chưa gửi và tự gửi lại.
+3. `submit_attempt`: chấm, lưu trong một giao dịch. Nộp lại nhận kết quả cũ.
+4. Lượt hết giờ mà chưa nộp được chốt bằng các câu đã lưu khi có người mở lại.
 5. Lời giải chỉ trả về khi chính sách của bài cho phép: sau khi nộp, sau hạn, hoặc khi giáo viên mở. Lượt nộp trống không mở lời giải.
 
 Đồng hồ trên màn hình chỉ để xem, tính từ `expires_at` và chênh lệch giờ với máy chủ.

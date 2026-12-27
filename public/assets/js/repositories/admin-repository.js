@@ -1,0 +1,42 @@
+/** Lệnh của quản trị. Máy chủ từ chối nếu người gọi không phải quản trị đã xác thực hai lớp. */
+import { rpc } from './supabase-client.js';
+
+export const getOverview = () => rpc('admin_overview');
+export const getAdminModule = (code) => rpc('admin_module', { p_module: code });
+export const getAdminExam = (code) => rpc('admin_exam', { p_exam: code });
+export const updateExam = (code, { durationSeconds, maxAttempts, answerPolicy, scoring }) => rpc('admin_update_exam', {
+  p_exam: code, p_duration_seconds: durationSeconds, p_max_attempts: maxAttempts, p_answer_policy: answerPolicy, p_scoring: scoring,
+});
+export const setExamStatus = (code, status, confirmed = false) => rpc('admin_set_exam_status', { p_exam: code, p_status: status, p_confirm_settings: confirmed });
+export const releaseAnswers = (code) => rpc('admin_release_answers', { p_exam: code });
+export const createSubset = (code) => rpc('admin_create_subset', { p_exam: code });
+export const setLessonStatus = (code, status) => rpc('admin_set_lesson_status', { p_lesson: code, p_status: status });
+export const setCourseStatus = (code, status) => rpc('admin_set_course_status', { p_course: code, p_status: status });
+
+export const listQuestions = (filter) => rpc('admin_questions', {
+  p_course: filter.course || null, p_module: filter.module || null, p_exam: filter.exam || null, p_type: filter.type || null,
+  p_status: filter.status || null, p_key: filter.key || null, p_issue: filter.issue || null, p_search: filter.search ?? '',
+  p_offset: filter.offset ?? 0, p_limit: filter.limit ?? 25,
+});
+export const getQuestion = (code) => rpc('admin_question', { p_question: code });
+export const reviewQuestion = (code, status, note = null) => rpc('admin_review_question', { p_question: code, p_status: status, p_note: note });
+export const resolveIssue = (id, note = null) => rpc('admin_resolve_issue', { p_issue: id, p_note: note });
+export const saveAnswer = (code, answer, explanation, provenance) =>
+  rpc('admin_save_answer', { p_question: code, p_answer: answer, p_explanation: explanation, p_provenance: provenance });
+export const setAnswerStatus = (id, status) => rpc('admin_set_answer_status', { p_proposal: id, p_status: status });
+export const approveAnswers = (codes) => rpc('admin_approve_answers', { p_questions: codes });
+export const importAnswers = (rows, provenance, apply) => rpc('admin_import_answers', { p_rows: rows, p_provenance: provenance, p_apply: apply });
+export const editQuestion = (code, stem, parts) => rpc('admin_edit_question', { p_question: code, p_stem: stem, p_parts: parts });
+
+export const listPeople = (search, offset) => rpc('admin_people', { p_search: search, p_offset: offset });
+export const setPersonStatus = (id, status) => rpc('admin_set_person_status', { p_user: id, p_status: status });
+export const setTeacher = (id, isTeacher) => rpc('admin_set_teacher', { p_user: id, p_is_teacher: isTeacher });
+export const listClasses = () => rpc('admin_classes');
+export const createClass = (name, year) => rpc('admin_create_class', { p_name: name, p_year: year });
+export const createCodes = (classId, count, days) => rpc('admin_create_codes', { p_class: classId, p_count: count, p_days: days });
+export const removeStudent = (classId, studentId) => rpc('admin_remove_student', { p_class: classId, p_student: studentId });
+export const grantCourse = (course, { classId = null, studentId = null, expiresAt = null }) =>
+  rpc('admin_grant_course', { p_course: course, p_class: classId, p_student: studentId, p_expires_at: expiresAt });
+export const revokeAccess = (id) => rpc('admin_revoke_access', { p_rule: id });
+export const assignTeacher = (classId, teacherId, subject) => rpc('admin_assign_teacher', { p_class: classId, p_teacher: teacherId, p_subject: subject });
+export const removeTeacher = (id) => rpc('admin_remove_teacher', { p_assignment: id });
