@@ -5,7 +5,7 @@ import { alertBox, badge, breadcrumb, emptyState, linkButton, lockedBadge, progr
 import { getCourse, listExams } from '../repositories/learning-repository.js';
 import { getCourses, getSubject, getSubjectPath } from '../services/subject-service.js';
 import { tidyTitle } from '../services/format.js';
-import { courseHomePath, coursePath, learningPath, modulePath } from '../services/navigation.js';
+import { courseHomePath, coursePath, learningPath, modulePath, topicPracticePath } from '../services/navigation.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const PAGE_SIZE = 20;
@@ -14,6 +14,9 @@ const fold = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').rep
 const accessNote = (course) => (!course.is_open ? alertBox('Khóa học chưa mở. Bạn xem trước được danh sách, nội dung sẽ mở khi thầy duyệt xong.')
   : course.has_access || course.modules.some((module) => module.has_access) ? null
     : el('div', { class: 'alert alert--warning' }, 'Tài khoản của bạn chưa được mở khóa này. Nếu có mã kích hoạt, bạn ', el('a', { href: siteUrl(learningPath) }, 'nhập mã ở Góc học tập'), '.'));
+
+const practiceEntry = (course) => el('div', { class: 'entry' },
+  el('div', {}, el('h2', {}, 'Luyện chuyên đề'), el('p', {}, 'Chọn chương, dạng bài, độ khó và số câu. Không giới hạn giờ.')), linkButton(topicPracticePath(course.code), 'Chọn chuyên đề'));
 
 function topicList(course) {
   const list = el('ol', { class: 'module-grid' });
@@ -92,5 +95,6 @@ await runPage(async () => {
     breadcrumb([['Trang chủ', 'index.html'], [subject.name, getSubjectPath(subject.code)], [course.title]]),
     el('div', { class: 'page-head' }, el('h1', {}, course.title), course.is_open ? progress(done, open, 'bài đã làm') : badge('Chưa mở')),
     accessNote(course),
+    course.has_practice ? practiceEntry(course) : null,
     ...(course.modules.length === 0 ? [emptyState('Khóa học chưa có nội dung', null, linkButton('index.html', 'Về trang chủ'))] : course.kind === 'exam' ? examList(course) : topicList(course)))];
 });

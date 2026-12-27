@@ -51,3 +51,9 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q43 | Mỗi đề trong `thpt_*` gắn với một khóa (`course_id`), quyền xét theo khóa. Hai hàm nhập đề chỉ `service_role` gọi được | Migration gốc của gói cho học sinh gọi hàm nhập đề, và học sinh chỉ có khóa Tiếng Anh mở được đề Toán | Kỹ thuật |
 | Q44 | Đề Toán thiếu đáp án vẫn làm được: nộp bài thì chờ, thầy nhập đáp án thì hệ thống chấm nốt. Trang kết quả không hiện điểm khi còn câu chờ | 3.767 câu chưa có đáp án; hiện 0 điểm sẽ gây hiểu lầm | Yêu cầu gói Toán |
 | Q45 | Trang của bộ `thpt_*` dùng tên chung (`de-thi`, `lam-de`, `ket-qua-de`, `luyen-tap`, `on-chuyen-de`) kèm `?mon=`. Địa chỉ cũ được chuyển hướng bằng `public/_redirects` | Một bộ trang cho mọi môn | Kỹ thuật |
+| Q46 | Vật lý dùng ngân hàng câu hỏi chung (`standard`), không làm bộ bảng hay phòng thi riêng | Ba dạng câu giống Toán; chỉ thiếu dữ kiện chung, nay đã thêm cho mọi môn | Kỹ thuật |
+| Q47 | 32 câu gói đánh dấu `checked` vẫn nhập là nháp, chỉ dùng cho phòng thử nội bộ của quản trị | Đáp án chỉ mở khi có người duyệt | Kỹ thuật |
+| Q48 | Đề tự tạo và bài luyện chọn câu bằng hạt giống lưu theo lượt làm, mỗi cụm câu trùng lấy một câu, thiếu câu thì báo thiếu bao nhiêu và không bù bằng câu nháp | Làm lại được đúng bộ câu, không lộ câu chưa duyệt | Kỹ thuật |
+| Q49 | Duyệt câu đúng sai phải đánh dấu từng ý; đề mở được khi đã xác nhận quyền dùng nguồn và phần "Cho biết" | Sai một ý là sai điểm; nguồn có dấu của bên khác | Kỹ thuật |
+| Q50 | Sửa câu luôn tạo phiên bản mới, lấy lại bản cũ cũng là tạo bản mới; nhập lại gói không đè bản sửa tay | Giữ lịch sử và bài đã làm | Kỹ thuật |
+| Q51 | Dấu % trong công thức hiểu là phần trăm; công thức sai cú pháp hiện nguyên chữ có gạch chân | LaTeX coi % là chú thích và nuốt phần sau; cách báo lỗi của KaTeX bị CSP chặn | Kỹ thuật |

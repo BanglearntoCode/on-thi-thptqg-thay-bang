@@ -24,6 +24,7 @@ export const adminBankPath = (subject, tab) => link('admin/de-thi.html', { mon: 
 export const adminKeysPath = (id) => link('admin/dap-an.html', { de: id });
 /** Trang của một khóa: khóa ở bộ câu hỏi thpt_* có trang riêng theo loại khóa. */
 export const courseHomePath = (course, subject) => (course.engine !== 'reading' ? coursePath(course.code) : course.kind === 'topic' ? topicListPath(subject) : readingListPath(subject));
+export const topicPracticePath = (course, topic) => link('luyen-chuyen-de.html', { khoa: course, chuyen_de: topic });
 export const learningPath = 'hoc-tap.html';
 
 /** Địa chỉ quay lại sau đăng nhập. Chỉ nhận trang trong website này, để không bị dẫn sang trang lạ. */

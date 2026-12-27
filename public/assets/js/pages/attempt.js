@@ -7,7 +7,7 @@ import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import { getAttempt, getExam, startAttempt } from '../repositories/learning-repository.js';
 import { AttemptSession } from '../services/attempt-session.js';
 import { answeredParts, formatClock, formatDateTime, formatMinutes, formatNumber, formatScore, tidyTitle } from '../services/format.js';
-import { attemptPath, coursePath, examPath, learningPath, modulePath, resultPath } from '../services/navigation.js';
+import { attemptPath, coursePath, examPath, learningPath, modulePath, resultPath, topicPracticePath } from '../services/navigation.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 // Trước khi làm ---------------------------------------------------------------
@@ -32,9 +32,11 @@ async function introPage() {
           el('div', {}, el('dt', {}, 'Số câu'), el('dd', {}, exam.questions)),
           el('div', {}, el('dt', {}, 'Thời gian'), el('dd', {}, formatMinutes(exam.duration_seconds))),
           el('div', {}, el('dt', {}, 'Thang điểm'), el('dd', {}, formatNumber(exam.total_points))),
+          exam.is_generated ? el('div', {}, el('dt', {}, 'Kiểu đề'), el('dd', {}, 'Ngẫu nhiên')) : null,
           exam.max_attempts ? el('div', {}, el('dt', {}, 'Số lượt'), el('dd', {}, `${exam.attempts}/${exam.max_attempts}`)) : null),
         el('ol', { class: 'sections' }, exam.sections.map((item) => el('li', {}, el('b', {}, item.title), el('span', {}, `${item.questions} câu ${QUESTION_TYPE_LABELS[item.type].toLowerCase()}, ${scoringText(item)}`)))),
         el('ul', { class: 'rules' },
+          exam.is_generated ? el('li', {}, 'Mỗi lượt là một đề mới, lấy từ các câu đã duyệt theo đúng cấu trúc trên.') : null,
           exam.duration_seconds ? el('li', {}, 'Đồng hồ do máy chủ giữ và vẫn chạy khi bạn đóng trang. Hết giờ, bài được tính với các câu đã lưu.') : el('li', {}, 'Không giới hạn giờ. Bạn có thể dừng rồi quay lại làm tiếp.'),
           el('li', {}, 'Câu trả lời tự lưu sau mỗi lần chọn.'),
           el('li', {}, { after_submit: 'Đáp án mở sau khi nộp bài.', after_due: 'Đáp án mở sau hạn nộp.', manual: 'Đáp án mở khi thầy cho phép.' }[exam.answer_policy])),
@@ -132,7 +134,7 @@ async function playerPage() {
     history.replaceState(null, '', `#${index + 1}`);
     heading.textContent = `Câu ${item.position}`;
     sectionName.textContent = item.section;
-    body.replaceChildren(questionContent(item));
+    body.replaceChildren(questionContent(item, items));
     drawAnswer();
     drawFlag();
     drawPalette();
@@ -205,7 +207,7 @@ async function playerPage() {
 
   const page = el('div', { class: 'player' },
     el('div', { class: 'player__bar' }, el('div', { class: 'wrap player__bar-inner' },
-      el('a', { class: 'player__exit', href: siteUrl(attempt.exam_code ? examPath(attempt.exam_code) : learningPath) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
+      el('a', { class: 'player__exit', href: siteUrl(attempt.exam_code ? examPath(attempt.exam_code) : attempt.practice_course ? topicPracticePath(attempt.practice_course) : learningPath) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
       el('p', { class: 'player__title' }, attempt.title, attempt.is_preview ? ' (làm thử)' : ''), saveState, timer === null ? null : clock, sheetToggle)),
     el('div', { class: 'wrap player__layout' },
       el('div', { class: 'player__main' }, notice, el('div', { class: 'player__head' }, el('div', {}, sectionName, heading), flag), body, answers, el('div', { class: 'player__nav' }, previous, next)),

@@ -11,7 +11,7 @@ let db; let rows; let trial;
 /** Gọi hàm qua đúng vai trò trình duyệt, giữ lại kết quả ghi. */
 async function call(userId, name, args = {}, { aal = userId === ADMIN ? 'aal2' : 'aal1', role = userId ? 'authenticated' : 'anon' } = {}) {
   const keys = Object.keys(args);
-  const values = keys.map((key) => (args[key] !== null && typeof args[key] === 'object' && !Array.isArray(args[key]) || (Array.isArray(args[key]) && key !== 'p_questions') ? JSON.stringify(args[key]) : args[key]));
+  const values = keys.map((key) => (args[key] !== null && typeof args[key] === 'object' && !Array.isArray(args[key]) || (Array.isArray(args[key]) && !['p_questions', 'p_checked'].includes(key)) ? JSON.stringify(args[key]) : args[key]));
   return db.transaction(async (tx) => {
     await tx.query("select set_config('request.jwt.claims', $1, true)", [userId ? JSON.stringify({ sub: userId, aal }) : '']);
     await tx.exec(`set local role ${role}`);
@@ -64,7 +64,7 @@ const content = [
 const approve = async (question) => {
   const detail = await call(ADMIN, 'admin_question', { p_question: question });
   await call(ADMIN, 'admin_review_question', { p_question: question, p_status: 'approved' });
-  await call(ADMIN, 'admin_set_answer_status', { p_proposal: detail.proposals[0].id, p_status: 'approved' });
+  await call(ADMIN, 'admin_set_answer_status', { p_proposal: detail.proposals[0].id, p_status: 'approved', p_checked: ['a', 'b', 'c', 'd'] });
 };
 const start = (who, exam = 'GIA-DE01', extra = {}) => call(who, 'start_attempt', { p_exam: exam, p_client_id: randomUUID(), ...extra });
 const answerAll = async (who, attempt, pick) => {
@@ -301,7 +301,7 @@ describe('làm bài', () => {
   test('sửa đáp án sau khi bắt đầu không đổi điểm lượt đang làm; lượt mới dùng đáp án mới', async () => {
     const old = await start(ONE);
     const id = await call(ADMIN, 'admin_save_answer', { p_question: code('DE', 0), p_answer: { type: 'single_choice', option: 'D' }, p_explanation: '', p_provenance: 'Sửa' });
-    await call(ADMIN, 'admin_set_answer_status', { p_proposal: id, p_status: 'approved' });
+    await call(ADMIN, 'admin_set_answer_status', { p_proposal: id, p_status: 'approved', p_checked: ['a', 'b', 'c', 'd'] });
     await answerAll(ONE, old, (item) => rightAnswer[item.type]);
     await call(ONE, 'submit_attempt', { p_attempt: old });
     assert.equal(Number((await call(ONE, 'attempt_result', { p_attempt: old })).score), 10);
@@ -322,7 +322,7 @@ describe('làm bài', () => {
     await denied(start(ONE), 409, /chỉnh sửa/);
     const { proposals } = await call(ADMIN, 'admin_question', { p_question: code('DE', 1) });
     assert.equal(proposals[0].status, 'draft', 'đáp án cũ chỉ được chép thành bản nháp');
-    await call(ADMIN, 'admin_set_answer_status', { p_proposal: proposals[0].id, p_status: 'approved' });
+    await call(ADMIN, 'admin_set_answer_status', { p_proposal: proposals[0].id, p_status: 'approved', p_checked: ['a', 'b', 'c', 'd'] });
     await call(ADMIN, 'admin_review_question', { p_question: code('DE', 1), p_status: 'approved' });
     const fresh = await start(ONE);
     const content = await call(ONE, 'attempt_content', { p_attempt: fresh });

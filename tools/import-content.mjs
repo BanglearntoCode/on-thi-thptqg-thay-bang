@@ -90,7 +90,7 @@ export function readPackage(packageDir, mediaDir) {
   const subject = all('select id from subjects')[0].id;
   const topicCourses = new Set(all("select id from courses where mode = 'topic'").map((row) => row.id));
   return {
-    subject, source: source.id,
+    subject, source: source.id, sha256: source.sha256,
     steps: [
       ['source', [{ code: source.id, subject, title: source.title, author: source.author, file_name: source.filename, sha256: source.sha256, page_count: source.page_count }]],
       ['course', all('select * from courses order by position').map((row) => ({ code: row.id, subject: row.subject_id, title: row.title, kind: row.mode, position: row.position }))],
@@ -162,6 +162,13 @@ export function createClient({ url, key }) {
   };
 }
 
+/** Kết nối bằng .env, dừng nếu địa chỉ không thuộc đúng project. */
+export function connectFromEnv({ SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, SUPABASE_PROJECT_REF: ref } = process.env) {
+  if (!url || !key || !ref) throw new Error('Thiếu SUPABASE_URL, SUPABASE_SECRET_KEY hoặc SUPABASE_PROJECT_REF trong .env');
+  if (ref !== 'local' && new URL(url).hostname !== `${ref}.supabase.co`) throw new Error('SUPABASE_URL không khớp SUPABASE_PROJECT_REF, dừng lại để tránh ghi nhầm project');
+  return { client: createClient({ url, key }), ref };
+}
+
 /** Tải ảnh còn thiếu, đọc lại để so mã băm. Ảnh database đã xác nhận thì bỏ qua. */
 async function syncMedia(client, media, verified, log) {
   const waiting = media.filter((item) => !verified.has(item.code));
@@ -182,7 +189,7 @@ async function syncMedia(client, media, verified, log) {
 
 export async function importPackage({ client, content, apply, log = console.log }) {
   const totals = {};
-  const batch = await client.rpc('import_start', { p_subject: content.subject, p_apply: apply, p_summary: { source: content.source, sha256: content.steps[0][1][0].sha256 } });
+  const batch = await client.rpc('import_start', { p_subject: content.subject, p_apply: apply, p_summary: { source: content.source, sha256: content.sha256 } });
   try {
     for (const [kind, rows] of content.steps) {
       const count = { insert: 0, update: 0, skip: 0, error: 0 };
@@ -228,12 +235,8 @@ export function expectedCounts(content) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values } = parseArgs({ options: { package: { type: 'string' }, media: { type: 'string' }, apply: { type: 'boolean', default: false } } });
   if (!values.package || !values.media) throw new Error('Cần --package <thư mục gói> và --media <thư mục ảnh>');
-  const { SUPABASE_URL: url, SUPABASE_SECRET_KEY: key, SUPABASE_PROJECT_REF: ref } = process.env;
-  if (!url || !key || !ref) throw new Error('Thiếu SUPABASE_URL, SUPABASE_SECRET_KEY hoặc SUPABASE_PROJECT_REF trong .env');
-  if (ref !== 'local' && new URL(url).hostname !== `${ref}.supabase.co`) throw new Error('SUPABASE_URL không khớp SUPABASE_PROJECT_REF, dừng lại để tránh ghi nhầm project');
-
+  const { client, ref } = connectFromEnv();
   const content = readPackage(values.package, values.media);
-  const client = createClient({ url, key });
   console.log(`${values.apply ? 'NHẬP THẬT' : 'CHẠY THỬ, không ghi'} vào ${ref}, nguồn ${content.source}`);
   const totals = await importPackage({ client, content, apply: values.apply });
   if (Object.values(totals).some((count) => count.error > 0)) process.exitCode = 1;

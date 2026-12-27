@@ -53,8 +53,25 @@ export function answerInput(question, onAnswer) {
   return INPUTS[question.type]?.(question, onAnswer) ?? el('p', { class: 'alert' }, 'Dạng câu này chưa làm được trên website.');
 }
 
-export function questionContent(question) {
-  return contentView(question.stem, question.media);
+/** Hằng số đầu đề và dữ kiện dùng chung. members: số thứ tự các câu trong lượt làm dùng chung dữ kiện này. */
+export function sharedContent(question, members = []) {
+  return [
+    question.note ? el('details', { class: 'given', open: true }, el('summary', {}, 'Cho biết ở đầu đề'), contentView(question.note, question.media)) : null,
+    question.context ? el('section', { class: 'given' }, el('h2', { class: 'given__title' }, members.length > 1 ? `Dữ kiện dùng cho câu ${members.join(' và ')}` : 'Dữ kiện của câu'), contentView(question.context.content, question.media)) : null,
+  ].filter(Boolean);
+}
+
+export const contextMembers = (question, items) => (question.context ? items.filter((item) => item.context?.id === question.context.id).map((item) => item.position) : []);
+
+export function questionContent(question, items = []) {
+  const shared = sharedContent(question, contextMembers(question, items));
+  const stem = contentView(question.stem, question.media);
+  return shared.length > 0 ? el('div', {}, shared, stem) : stem;
+}
+
+/** Phương án hoặc các ý, chỉ để đọc. */
+export function partsList(parts, media) {
+  return parts.some((part) => part.content) ? el('ul', { class: 'review__parts' }, parts.map((part) => el('li', {}, el('b', {}, part.key), contentView(part.content, media)))) : null;
 }
 
 export const RESULT_LABELS = {
@@ -70,13 +87,13 @@ export function resultState(item, answersOpen) {
   return Number(item.points) > 0 ? 'partial' : 'wrong';
 }
 
-export function questionReview(item, answersOpen) {
+export function questionReview(item, answersOpen, items = []) {
   const state = RESULT_LABELS[resultState(item, answersOpen)];
   const statements = item.type === 'true_false_group' && answersOpen && item.answer;
   const word = (value) => (value === true ? 'Đúng' : value === false ? 'Sai' : 'Bỏ trống');
   return el('div', { class: 'review' },
-    questionContent(item),
-    item.parts.some((part) => part.content) ? el('ul', { class: 'review__parts' }, item.parts.map((part) => el('li', {}, el('b', {}, part.key), contentView(part.content, item.media)))) : null,
+    questionContent(item, items),
+    partsList(item.parts, item.media),
     statements
       ? el('div', { class: 'table-scroll' }, el('table', { class: 'table' },
         el('thead', {}, el('tr', {}, ['Ý', 'Bạn chọn', 'Đáp án', 'Kết quả'].map((cell) => el('th', { scope: 'col' }, cell)))),

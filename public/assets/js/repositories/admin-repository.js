@@ -16,14 +16,22 @@ export const setCourseStatus = (code, status) => rpc('admin_set_course_status', 
 export const listQuestions = (filter) => rpc('admin_questions', {
   p_course: filter.course || null, p_module: filter.module || null, p_exam: filter.exam || null, p_type: filter.type || null,
   p_status: filter.status || null, p_key: filter.key || null, p_issue: filter.issue || null, p_search: filter.search ?? '',
-  p_offset: filter.offset ?? 0, p_limit: filter.limit ?? 25,
+  p_offset: filter.offset ?? 0, p_limit: filter.limit ?? 25, p_topic: filter.topic || null,
+  p_difficulty: filter.difficulty ? Number(filter.difficulty) : null, p_sort: filter.sort || 'code',
 });
 export const getQuestion = (code) => rpc('admin_question', { p_question: code });
 export const reviewQuestion = (code, status, note = null) => rpc('admin_review_question', { p_question: code, p_status: status, p_note: note });
 export const resolveIssue = (id, note = null) => rpc('admin_resolve_issue', { p_issue: id, p_note: note });
 export const saveAnswer = (code, answer, explanation, provenance) =>
   rpc('admin_save_answer', { p_question: code, p_answer: answer, p_explanation: explanation, p_provenance: provenance });
-export const setAnswerStatus = (id, status) => rpc('admin_set_answer_status', { p_proposal: id, p_status: status });
+/** checked: các ý đúng sai đã đối chiếu. Câu đúng sai phải đủ mọi ý mới duyệt được. */
+export const setAnswerStatus = (id, status, checked = null) => rpc('admin_set_answer_status', { p_proposal: id, p_status: status, p_checked: checked });
+export const finishReview = (code, proposal, checked = null) => rpc('admin_finish_review', { p_question: code, p_proposal: proposal, p_checked: checked });
+export const restoreVersion = (code, version) => rpc('admin_restore_version', { p_question: code, p_version: version });
+export const editContext = (code, content) => rpc('admin_edit_context', { p_question: code, p_content: content });
+export const confirmExamNote = (exam, text) => rpc('admin_confirm_exam_note', { p_exam: exam, p_text: text });
+export const confirmRights = (exam) => rpc('admin_confirm_rights', { p_exam: exam });
+export const setBlueprint = (exam, section, rows) => rpc('admin_set_blueprint', { p_exam: exam, p_section: section, p_rows: rows });
 export const approveAnswers = (codes) => rpc('admin_approve_answers', { p_questions: codes });
 export const importAnswers = (rows, provenance, apply) => rpc('admin_import_answers', { p_rows: rows, p_provenance: provenance, p_apply: apply });
 export const editQuestion = (code, stem, parts) => rpc('admin_edit_question', { p_question: code, p_stem: stem, p_parts: parts });
