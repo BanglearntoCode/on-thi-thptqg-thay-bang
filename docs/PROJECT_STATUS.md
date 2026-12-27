@@ -7,6 +7,7 @@ Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và t
 - Database, quyền, bộ chấm, lưu trữ ảnh riêng tư. Kết quả kiểm thử ở [TEST_REPORT_MATH.md](TEST_REPORT_MATH.md).
 - Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, quản trị, giáo viên.
 - Luyện đề Tiếng Anh: danh sách, phòng thi, kết quả, luyện theo dạng, câu sai, quản trị. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
+- Vật lý: mã, migration và công cụ nhập 56 đề đã xong và kiểm thử trên máy, **chưa** đưa lên Supabase thật. Xem [PHYSICS_2026_IMPORT.md](PHYSICS_2026_IMPORT.md).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
 ## Supabase
@@ -33,8 +34,9 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 | Học liệu đã duyệt | 3.916 câu chờ duyệt nội dung; 3.861 câu chưa có đáp án; 55 đáp án nháp |
 | Tên miền riêng | Chưa mua, đang dùng địa chỉ miễn phí `pages.dev` |
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
-| Giao bài cho lớp, đề sinh tự động | Chưa làm |
-| Năm môn còn lại | Gói học liệu theo [CONTENT_FORMAT.md](CONTENT_FORMAT.md) |
+| Vật lý trên website thật | Thầy đồng ý áp dụng hai migration và nhập dữ liệu; xác nhận quyền dùng nguồn; duyệt 1.568 câu |
+| Giao bài cho lớp | Chưa làm |
+| Các môn chưa có học liệu | Gói học liệu theo [CONTENT_FORMAT.md](CONTENT_FORMAT.md) |
 
 ## Điểm cần lưu ý
 

@@ -12,6 +12,10 @@ export const markLesson = (code, done) => rpc('mark_lesson', { p_lesson: code, p
 export const getExam = (code) => rpc('exam_intro', { p_exam: code });
 export const startAttempt = (exam, clientId, preview = false) => rpc('start_attempt', { p_exam: exam, p_client_id: clientId, p_preview: preview });
 export const startMistakePractice = (subject, clientId) => rpc('start_mistake_practice', { p_subject: subject, p_client_id: clientId });
+export const getPracticeOptions = (course) => rpc('practice_options', { p_course: course });
+export const startPractice = (course, clientId, filter, { seed = null, preview = false } = {}) =>
+  rpc('start_practice', { p_course: course, p_client_id: clientId, p_filter: filter, p_seed: seed, p_preview: preview });
+export const getMySkills = (subject) => rpc('my_skills', { p_subject: subject });
 export const getAttempt = (id) => rpc('attempt_content', { p_attempt: id });
 export const saveResponse = (attempt, item, answer, revision) =>
   rpc('save_response', { p_attempt: attempt, p_item: item, p_answer: answer, p_revision: revision });

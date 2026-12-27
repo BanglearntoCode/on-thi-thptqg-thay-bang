@@ -18,6 +18,7 @@ export const readingAttemptPath = (id) => link('lam-de-anh.html', { luot: id });
 export const readingResultPath = (id, question) => link('ket-qua-anh.html', { luot: id }) + (question ? `#${question}` : '');
 export const readingPracticePath = (tab) => `luyen-tap-anh.html${tab ? `#${tab}` : ''}`;
 export const adminReadingPath = (id, question) => link('admin/de-anh.html', { de: id }) + (question ? `#${question}` : '');
+export const topicPracticePath = (course, topic) => link('luyen-chuyen-de.html', { khoa: course, chuyen_de: topic });
 export const learningPath = 'hoc-tap.html';
 
 /** Địa chỉ quay lại sau đăng nhập. Chỉ nhận trang trong website này, để không bị dẫn sang trang lạ. */

@@ -2,9 +2,9 @@
 import { el, icon, siteUrl } from '../components/dom.js';
 import { questionReview, RESULT_LABELS, resultState } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
-import { getResult, startMistakePractice } from '../repositories/learning-repository.js';
+import { getResult, startMistakePractice, startPractice } from '../repositories/learning-repository.js';
 import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
-import { attemptPath, coursePath, examPath, learningPath, modulePath } from '../services/navigation.js';
+import { attemptPath, coursePath, examPath, learningPath, modulePath, topicPracticePath } from '../services/navigation.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 function sectionTable(result) {
@@ -38,7 +38,7 @@ await runPage(async () => {
   const show = (position, scroll) => {
     const item = result.items[position];
     buttons.forEach((button, index) => (index === position ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
-    view.replaceChildren(el('h2', { tabindex: '-1' }, `Câu ${item.position}`), questionReview(item, open),
+    view.replaceChildren(el('h2', { tabindex: '-1' }, `Câu ${item.position}`), questionReview(item, open, result.items),
       el('div', { class: 'player__nav' },
         el('button', { type: 'button', class: 'button button--plain', disabled: position === 0, onclick: () => show(position - 1, true) }, 'Câu trước'),
         el('button', { type: 'button', class: 'button button--plain', disabled: position === result.items.length - 1, onclick: () => show(position + 1, true) }, 'Câu tiếp')));
@@ -47,7 +47,7 @@ await runPage(async () => {
   show(0, false);
   const taken = (Date.parse(result.submitted_at) - Date.parse(result.started_at)) / 1000;
   return [section(
-    breadcrumb([...(result.course ? [[result.course.title, coursePath(result.course.code)], [tidyTitle(result.module.title), result.course.kind === 'exam' ? coursePath(result.course.code, result.module.code) : modulePath(result.module.code, 'luyen-tap')]] : [['Góc học tập', learningPath]]), ['Kết quả']]),
+    breadcrumb([...(result.course ? [[result.course.title, coursePath(result.course.code)], [tidyTitle(result.module.title), result.course.kind === 'exam' ? coursePath(result.course.code, result.module.code) : modulePath(result.module.code, 'luyen-tap')]] : [result.practice_course ? ['Luyện chuyên đề', topicPracticePath(result.practice_course)] : ['Góc học tập', learningPath]]), ['Kết quả']]),
     el('div', { class: 'result__head' },
       el('div', { class: 'score' }, el('b', {}, formatNumber(result.score)), el('span', {}, `trên ${formatNumber(result.max_score)} điểm`)),
       el('div', {}, el('h1', { class: 'page-title' }, result.title),
@@ -56,6 +56,7 @@ await runPage(async () => {
         result.is_preview ? alertBox('Lượt làm thử của quản trị, có thể chấm bằng đáp án nháp. Không tính vào thống kê. Câu chưa có đáp án không tính vào thang điểm.') : null,
         !open ? alertBox(answered ? 'Đáp án và kết quả từng câu sẽ hiện khi thầy mở.' : 'Bài nộp trống nên đáp án không mở.') : null,
         result.student ? null : el('div', { class: 'intro__actions' }, result.exam_code ? linkButton(examPath(result.exam_code), 'Làm lại bài này') : null,
+          result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview }))))) : null,
           open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? actionButton('Luyện lại câu sai', async () => location.assign(siteUrl(attemptPath(await startMistakePractice(result.subject, crypto.randomUUID())))), { variant: 'button--plain' }) : null))),
     open ? sectionTable(result) : null,
     el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view))];

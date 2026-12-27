@@ -141,7 +141,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     for (const index of [1, 2, 3]) {
       const { data } = await call(page, 'admin_question', { p_question: fixture.code(index) });
       await call(page, 'admin_review_question', { p_question: fixture.code(index), p_status: 'approved', p_note: null });
-      await call(page, 'admin_set_answer_status', { p_proposal: data.proposals[0].id, p_status: 'approved' });
+      await call(page, 'admin_set_answer_status', { p_proposal: data.proposals[0].id, p_status: 'approved', p_checked: ['a', 'b', 'c', 'd'] });
     }
     for (const exam of [fixture.exam, fixture.practice]) {
       await go(page, `/admin/bai.html?ma=${exam}`);

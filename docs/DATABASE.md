@@ -57,6 +57,7 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `media_assets` | `external_id`, `sha256` duy nhất, `storage_path`, `kind`, `alt_text`, nguồn |
 | `question_media`, `question_group_media` | Phiên bản câu hoặc dữ kiện chung, `media_id` |
 | `duplicate_candidates` | `question_id`, `other_question_id`, `score`, `decision` |
+| `question_references` | Ảnh đề và ảnh lời giải gốc của câu, chỉ quản trị xem |
 | `review_events` | `question_id`, `from_status`, `to_status`, `actor_id`. Database tự ghi |
 | `import_batches`, `import_items` | Lô import, chế độ dry-run hay thật, kết quả từng câu |
 | `activation_codes` | `code_hash` (SHA-256), `class_id`, `expires_at`, `used_by`, `used_at` |
@@ -68,6 +69,7 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `exams` | `public` | `subject_id`, `mode` (`fixed`, `generated`), `title`, `duration_seconds`, `max_attempts`, `answer_policy`, `status`, `code`, `module_id`, `kind`, `version`, `settings_confirmed_at` |
 | `exam_sections` | `public` | `exam_id`, `position`, `title`, `question_type`, `scoring` (jsonb: điểm mỗi câu, thang điểm theo số ý) |
 | `exam_items` | `private` | `exam_id`, `exam_section_id`, `question_id`, `question_version_id`, `position`. Đề cố định; một câu không lặp trong một đề. `included = false` là giữ để đối chiếu nguồn |
+| `exam_notes` | `private` | Phần "Cho biết" ở đầu đề, có người xác nhận mới hiện cho học sinh |
 | `exam_blueprints` | `private` | `exam_section_id`, `topic_id`, `type`, `level`, `count`. Đề sinh tự động |
 | `assignments`, `assignment_targets` | `public` | Bài giao, hạn nộp, lớp hoặc học sinh nhận |
 | `attempts` | `public` | `student_id`, `kind` (`exam`, `practice`), `exam_id` hoặc `topic_id`, `assignment_id`, `client_id`, `started_at`, `expires_at`, `submitted_at`, `status`, `score` |
@@ -144,11 +146,11 @@ Trình duyệt chỉ làm việc qua các hàm này. Mỗi hàm tự kiểm tra 
 | Nhóm | Hàm |
 |---|---|
 | Xem khóa học | `course_catalog` (khách gọi được), `course_outline`, `module_detail`, `list_exams`, `lesson_detail`, `mark_lesson`, `exam_intro` |
-| Làm bài | `start_attempt`, `start_mistake_practice`, `attempt_content`, `save_response`, `submit_attempt`, `attempt_result` |
-| Cá nhân | `my_learning`, `redeem_code` |
+| Làm bài | `start_attempt`, `start_mistake_practice`, `practice_options`, `start_practice`, `attempt_content`, `save_response`, `submit_attempt`, `attempt_result` |
+| Cá nhân | `my_learning`, `my_skills`, `redeem_code` |
 | Giáo viên | `teacher_classes`, `class_report` |
 | Quản trị | `admin_*`: tổng quan, duyệt câu, đáp án, bài, lớp, quyền, tài khoản |
-| Chỉ khóa secret | `import_start`, `import_content`, `import_finish`, `import_counts` |
+| Chỉ khóa secret | `import_start`, `import_content`, `import_finish`, `import_counts`, `import_course_counts` |
 
 Lỗi có mã `PT4xx` trở thành mã HTTP tương ứng, kèm thông báo tiếng Việt. Ảnh: trình duyệt tự xin đường dẫn có chữ ký, policy trên `storage.objects` gọi `app.can_read_media()` để chỉ cho ảnh của bài đang mở với người đó.
 

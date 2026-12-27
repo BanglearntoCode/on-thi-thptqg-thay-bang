@@ -14,7 +14,10 @@ function loadKatex() {
 function formula(latex, displayMode) {
   const host = el(displayMode ? 'div' : 'span', { class: displayMode ? 'formula' : null }, latex);
   // trust: false và maxExpand chặn lệnh LaTeX mở liên kết, chèn ảnh hay lặp vô hạn.
-  loadKatex().then((library) => library.render(latex, host, { displayMode, throwOnError: false, trust: false, maxExpand: 200 })).catch(() => {});
+  // Công thức viết sai thì hiện nguyên chữ: cách báo lỗi của KaTeX dùng style trong thẻ, CSP chặn.
+  // Dấu % trần là phần trăm, nhưng LaTeX coi là chú thích và nuốt hết phần sau.
+  loadKatex().then((library) => library.render(latex.replace(/(?<!\\)%/g, '\\%'), host, { displayMode, trust: false, maxExpand: 200 }))
+    .catch(() => { host.textContent = latex; host.classList.add('formula-bad'); });
   return host;
 }
 
@@ -48,7 +51,7 @@ async function openZoom(images) {
 }
 
 function mediaFigure(media) {
-  const host = el('div', { class: 'crop', vars: { '--ratio': `${media.width} / ${media.height}` } });
+  const host = el('div', { class: 'crop', vars: { '--ratio': `${media.width} / ${media.height}`, '--width': `${media.width}px` } });
   const load = async (force) => {
     host.replaceChildren(el('span', { class: 'crop__wait' }, media.height > 60 ? 'Đang tải ảnh…' : ''));
     try {

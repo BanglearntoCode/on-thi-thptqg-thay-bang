@@ -2,7 +2,8 @@ import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, badge, emptyState, field, hashTabs, selectBox } from '../components/ui.js';
 import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
-import { formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
+import { getPracticeOptions } from '../repositories/learning-repository.js';
+import { DIFFICULTY_LABELS, formatDateTime, formatNumber, tidyTitle, topicOptions } from '../services/format.js';
 import { parseAnswerRows } from '../services/answer-import.js';
 import { adminExamPath, adminReadingPath, lessonPath, reviewPath } from '../services/navigation.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
@@ -11,7 +12,7 @@ import { section, setTitle } from './shell.js';
 
 export const REVIEW_LABELS = { extracted: 'Chờ duyệt', normalized: 'Chờ duyệt', needs_review: 'Bị chặn', approved: 'Đã duyệt', rejected: 'Loại' };
 const KEY_LABELS = { approved: 'Đáp án đã duyệt', verified: 'Đáp án đã kiểm tra', draft: 'Đáp án nháp', missing: 'Chưa có đáp án' };
-const ISSUE_LABELS = { page_break: 'Câu qua trang', section_boundary_trimmed: 'Cắt ở ranh giới phần', heading_conflict: 'Lệch tiêu đề phần', number_reset: 'Số câu nhảy', duplicate_pair: 'Trùng câu', invalid_condition: 'Đề có lỗi', option_marker_missing: 'Thiếu ký hiệu phương án', manual_block: 'Chặn bằng tay' };
+const ISSUE_LABELS = { package_note: 'Ghi chú của gói', formula_check: 'Kiểm tra công thức', figure_check: 'Kiểm tra hình', figure_missing: 'Thiếu hình', answer_unverified: 'Đáp án chưa đối chiếu', solution_unsplit: 'Lời giải chưa tách chữ', shared_context: 'Dữ kiện dùng chung', page_break: 'Câu qua trang', section_boundary_trimmed: 'Cắt ở ranh giới phần', heading_conflict: 'Lệch tiêu đề phần', number_reset: 'Số câu nhảy', duplicate_pair: 'Trùng câu', invalid_condition: 'Đề có lỗi', option_marker_missing: 'Thiếu ký hiệu phương án', manual_block: 'Chặn bằng tay' };
 
 const table = (head, rows) => el('div', { class: 'table-scroll' }, el('table', { class: 'table' }, el('thead', {}, el('tr', {}, head.map((label) => el('th', { scope: 'col' }, label)))), el('tbody', {}, rows)));
 
@@ -50,7 +51,7 @@ const contentTab = async () => {
       el('td', {}, actionButton(lesson.status === 'published' ? 'Đóng' : 'Mở', async () => { await admin.setLessonStatus(lesson.code, lesson.status === 'published' ? 'draft' : 'published'); reload(); },
         { variant: 'button--small button--plain', confirm: lesson.status === 'published' ? undefined : { title: 'Mở bài lý thuyết?', body: 'Bạn đã xem và đồng ý với nội dung bài này. Học sinh có quyền sẽ đọc được ngay khi khóa học mở.' } })))))) : null,
     module.exams.length > 0 ? el('section', {}, el('h2', {}, 'Bài luyện và đề'), table(['Bài', 'Câu sẵn sàng', 'Trạng thái'], module.exams.map((exam) => el('tr', {},
-      el('td', {}, el('a', { href: siteUrl(adminExamPath(exam.code)) }, exam.title)), el('td', {}, `${exam.ready}/${exam.questions}`), el('td', {}, badge(exam.status === 'published' ? 'Đang mở' : 'Chưa mở', exam.status === 'published' ? 'active' : '')))))) : null].filter(Boolean);
+      el('td', {}, el('a', { href: siteUrl(adminExamPath(exam.code)) }, exam.title)), el('td', {}, exam.is_generated ? 'Tự tạo' : `${exam.ready}/${exam.questions}`), el('td', {}, badge(exam.status === 'published' ? 'Đang mở' : 'Chưa mở', exam.status === 'published' ? 'active' : '')))))) : null].filter(Boolean);
   });
   const saved = sessionStorage.getItem('on-thi-hoc-phan');
   const modules = courses.flatMap((course) => course.modules.map((module) => [module.code, `${course.title}: ${tidyTitle(module.title)}`]));
@@ -61,6 +62,9 @@ const contentTab = async () => {
 
 const questionsTab = async () => {
   const courses = await admin.getOverview();
+  const trees = await Promise.all(courses.filter((course) => course.engine !== 'reading').map((course) => getPracticeOptions(course.code)));
+  // Chỉ khóa có cây nhiều tầng mới cần lọc theo chuyên đề: khóa một tầng đã có bộ lọc học phần.
+  const topics = trees.filter((tree) => tree.topics.some((topic) => topic.parent)).flatMap((tree) => topicOptions(tree.topics));
   const filter = { limit: 25, offset: 0, ...JSON.parse(sessionStorage.getItem('on-thi-loc-cau') ?? '{}') };
   const list = el('div', {});
   const load = () => fill(list, async () => {
@@ -86,7 +90,9 @@ const questionsTab = async () => {
     choose('module', 'Học phần', courses.flatMap((course) => course.modules.map((module) => [module.code, tidyTitle(module.title)]))),
     choose('type', 'Dạng câu', ['single_choice', 'true_false_group', 'short_answer'].map((type) => [type, QUESTION_TYPE_LABELS[type]])),
     choose('status', 'Nội dung', [['normalized', 'Chờ duyệt'], ['needs_review', 'Bị chặn'], ['approved', 'Đã duyệt']]),
-    choose('key', 'Đáp án', Object.entries(KEY_LABELS)), choose('issue', 'Cờ kiểm tra', [['any', 'Có cờ bất kỳ'], ...Object.entries(ISSUE_LABELS)])), list];
+    choose('key', 'Đáp án', Object.entries(KEY_LABELS)), choose('issue', 'Cờ kiểm tra', [['any', 'Có cờ bất kỳ'], ...Object.entries(ISSUE_LABELS)]),
+    topics.length > 0 ? choose('topic', 'Chuyên đề', topics) : null, choose('difficulty', 'Độ khó', Object.entries(DIFFICULTY_LABELS)),
+    field('Thứ tự', selectBox({ onchange: (event) => { filter.sort = event.target.value; filter.offset = 0; load(); } }, [['code', 'Theo mã câu'], ['priority', 'Ưu tiên kiểm tra']], filter.sort))), list];
 };
 
 const answersTab = async () => {

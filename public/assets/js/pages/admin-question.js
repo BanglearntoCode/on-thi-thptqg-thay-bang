@@ -1,36 +1,44 @@
-/** Duyệt một câu: so ảnh với nguồn, xử lý cờ, nhập và duyệt đáp án. admin/cau-hoi.html?ma=<mã> */
+/**
+ * Duyệt một câu: admin/cau-hoi.html?ma=<mã>. Bên trái là ảnh cắt từ tài liệu gốc để so,
+ * bên phải là nội dung học sinh sẽ thấy, phần sửa có xem trước và đáp án.
+ */
 import { contentView } from '../components/content-view.js';
 import { el, siteUrl } from '../components/dom.js';
-import { answerInput, questionContent } from '../components/question-view.js';
+import { answerInput, partsList, questionContent } from '../components/question-view.js';
 import { actionButton, alertBox, badge, emptyState, field, linkButton } from '../components/ui.js';
 import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
 import { buildAnswer } from '../services/answer-import.js';
-import { describeAnswer, formatDateTime } from '../services/format.js';
+import { describeAnswer, DIFFICULTY_LABELS, formatDateTime } from '../services/format.js';
 import { adminExamPath, reviewPath } from '../services/navigation.js';
+import { textToBlocks, blocksToText } from '../services/question-text.js';
 import { adminHead, runAdminPage } from './admin-shell.js';
 import { params, section, setTitle } from './shell.js';
 
 const STATUS = { extracted: 'Chờ duyệt', normalized: 'Chờ duyệt', needs_review: 'Bị chặn', approved: 'Nội dung đã duyệt', rejected: 'Loại' };
 const PROPOSAL = { draft: 'Nháp', verified: 'Đã kiểm tra', approved: 'Đã duyệt', rejected: 'Bỏ' };
+const REFERENCES = [['prompt', 'Ảnh đề gốc'], ['solution', 'Ảnh lời giải gốc']];
+const HINT = 'Mỗi dòng là một đoạn. Công thức trong dòng viết $x^2$, công thức riêng dòng viết $$x^2$$. Dòng [ảnh …] là một ảnh. Phương án để trống nghĩa là nằm sẵn trong ảnh.';
+const SHORTCUTS = [['J', 'câu sau'], ['K', 'câu trước'], ['E', 'sửa nội dung'], ['O', 'dùng ảnh đề gốc thay chữ'], ['Ctrl + S', 'lưu nội dung đang sửa'], ['Ctrl + Enter', 'duyệt xong câu này']];
 
-function answerForm(question, reload) {
-  const draft = { ...question, id: 'nhap', answer: {} };
+const reload = () => location.reload();
+const latestProposal = (question) => question.proposals.find((item) => ['draft', 'verified'].includes(item.status));
+
+function answerForm(question) {
   const latest = question.proposals[0]?.answer ?? question.key?.answer;
-  if (latest) draft.answer = question.type === 'short_answer' ? {} : { option: latest.option, statements: latest.statements };
-  let current = draft.answer;
+  let current = latest && question.type !== 'short_answer' ? { option: latest.option, statements: latest.statements } : {};
   const text = el('textarea', { rows: 2, placeholder: '4,41' }, latest?.accepted?.join('\n') ?? '');
   const explanation = el('textarea', { rows: 5 }, question.proposals[0]?.explanation ?? '');
   const provenance = el('input', { type: 'text', maxlength: 500, placeholder: 'Ví dụ: Thầy Bằng giải' });
   const preview = el('div', { class: 'preview' });
-  explanation.addEventListener('input', () => preview.replaceChildren(explanation.value ? contentView([{ kind: 'text', text: explanation.value }]) : ''));
+  explanation.addEventListener('input', () => preview.replaceChildren(explanation.value ? contentView(textToBlocks(explanation.value), question.media) : ''));
   const parts = question.parts.map(({ kind, key }) => ({ kind, key, content: null }));
   const input = el('div', {});
-  const draw = () => input.replaceChildren(answerInput({ ...draft, parts, answer: current }, (answer, { redraw } = {}) => { current = answer; if (redraw) draw(); }));
+  const draw = () => input.replaceChildren(answerInput({ ...question, id: 'nhap', parts, answer: current }, (answer, { redraw } = {}) => { current = answer; if (redraw) draw(); }));
   if (question.type !== 'short_answer') draw();
   return el('div', { class: 'form form--wide' },
     question.type === 'short_answer' ? field('Đáp án', text, 'Mỗi dòng một cách viết được chấp nhận. 4,41 và 4.41 được coi là như nhau.') : input,
-    field('Lời giải', explanation, 'Công thức viết giữa hai dấu $, ví dụ $x^2$.'), preview, field('Nguồn đáp án', provenance),
+    field('Lời giải', explanation, 'Công thức viết giữa hai dấu $, ví dụ $x^2$. Dòng [ảnh …] là ảnh lời giải của câu.'), preview, field('Nguồn đáp án', provenance),
     actionButton('Lưu bản nháp', async () => {
       const statements = Object.fromEntries(parts.map(({ key }) => [key, current.statements?.[key] ?? null]));
       await admin.saveAnswer(question.code, buildAnswer(question.type, { option: current.option, statements, text: text.value }), explanation.value, provenance.value);
@@ -38,63 +46,154 @@ function answerForm(question, reload) {
     }, { variant: 'button--plain' }));
 }
 
-/** Thay ảnh cắt từ PDF bằng chữ và công thức, hoặc sửa nội dung chữ. Luôn tạo phiên bản mới. */
-function contentForm(question, reload) {
-  const toText = (blocks) => (blocks ?? []).map((block) => (block.kind === 'text' ? block.text : block.kind === 'formula' ? `$$${block.latex}$$` : block.kind === 'media' ? `[ảnh ${block.media_id}]` : '')).join('\n');
-  const toBlocks = (value) => value.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
-    const media = /^\[ảnh ([\w.-]+)\]$/.exec(line.normalize('NFC'));
-    if (media) return { kind: 'media', media_id: media[1] };
-    const latex = /^\$\$(.+)\$\$$/.exec(line);
-    return latex ? { kind: 'formula', latex: latex[1] } : { kind: 'text', text: line };
-  });
-  const hasTable = question.stem.some((block) => block.kind === 'table');
-  if (hasTable) return el('p', {}, 'Câu có bảng, hiện chỉ sửa được bằng gói học liệu mới.');
-  const stem = el('textarea', { rows: 6 }, toText(question.stem));
-  const parts = question.parts.map((part) => ({ part, input: el('textarea', { rows: 2 }, toText(part.content)) }));
+/** Sửa nội dung câu, xem trước ngay khi gõ. Luôn tạo phiên bản mới. */
+function contentEditor(question) {
+  if (question.stem.some((block) => block.kind === 'table')) return { view: el('p', {}, 'Câu có bảng, hiện chỉ sửa được bằng gói học liệu mới.') };
+  const stem = el('textarea', { rows: 6 }, blocksToText(question.stem));
+  const parts = question.parts.map((part) => ({ part, input: el('textarea', { rows: 2 }, blocksToText(part.content)) }));
   const preview = el('div', { class: 'preview' });
-  const read = () => ({ stem: toBlocks(stem.value), parts: parts.map(({ part, input }) => ({ kind: part.kind, key: part.key, content: input.value.trim() ? toBlocks(input.value) : null })) });
-  return el('div', { class: 'form form--wide' }, el('p', { class: 'hint' }, 'Mỗi dòng là một đoạn. Công thức trong dòng viết $x^2$, công thức riêng dòng viết $$x^2$$. Dòng [ảnh …] giữ ảnh cắt từ PDF. Phương án để trống nghĩa là nằm sẵn trong ảnh.'),
-    field('Đề bài', stem), parts.map(({ part, input }) => field(`${part.kind === 'option' ? 'Phương án' : 'Ý'} ${part.key}`, input)),
-    actionButton('Xem trước', async () => { const value = read(); preview.replaceChildren(contentView(value.stem, question.media), ...value.parts.filter((part) => part.content).map((part) => el('div', { class: 'preview__part' }, el('b', {}, part.key), contentView(part.content, question.media)))); }, { variant: 'button--plain' }), preview,
-    actionButton('Lưu thành phiên bản mới', async () => { const value = read(); if (value.stem.length === 0) throw new Error('Đề bài đang trống'); await admin.editQuestion(question.code, value.stem, value.parts); reload(); },
-      { confirm: { title: 'Tạo phiên bản mới?', body: 'Nội dung và đáp án phải duyệt lại. Bài đang mở có câu này sẽ tạm ngừng nhận lượt mới cho tới khi duyệt xong. Bài đã nộp không đổi.' } }));
+  const read = () => ({ stem: textToBlocks(stem.value), parts: parts.map(({ part, input }) => ({ kind: part.kind, key: part.key, content: input.value.trim() ? textToBlocks(input.value) : null })) });
+  const draw = () => { const value = read(); preview.replaceChildren(contentView(value.stem, question.media), partsList(value.parts, question.media) ?? ''); };
+  const save = async () => {
+    const value = read();
+    if (value.stem.length === 0) throw new Error('Đề bài đang trống');
+    await admin.editQuestion(question.code, value.stem, value.parts);
+    reload();
+  };
+  const useOriginal = () => {
+    stem.value = `[ảnh ${question.references.prompt.media}]`;
+    for (const { input } of parts) input.value = '';
+    draw();
+  };
+  const inserts = Object.keys(question.media).filter((code) => code !== question.references.solution?.media);
+  let timer;
+  const button = actionButton('Lưu thành phiên bản mới', save, question.exams.some((exam) => exam.status === 'published')
+    ? { confirm: { title: 'Tạo phiên bản mới?', body: 'Nội dung và đáp án phải duyệt lại. Bài đang mở có câu này sẽ tạm ngừng nhận lượt mới cho tới khi duyệt xong. Bài đã nộp không đổi.' } } : {});
+  const view = el('div', { class: 'form form--wide', oninput: () => { clearTimeout(timer); timer = setTimeout(draw, 300); } }, el('p', { class: 'hint' }, HINT),
+    question.references.prompt?.media ? el('button', { type: 'button', class: 'button button--small button--plain', onclick: useOriginal }, 'Dùng ảnh đề gốc thay chữ') : null,
+    field('Đề bài', stem),
+    inserts.length > 0 ? el('div', { class: 'inserts' }, el('span', {}, 'Chèn ảnh:'), inserts.map((code) => el('button', { type: 'button', class: 'link-button', onclick: () => { stem.value = `${stem.value.trimEnd()}\n[ảnh ${code}]`; draw(); } }, code.split('.').at(-1)))) : null,
+    parts.map(({ part, input }) => field(`${part.kind === 'option' ? 'Phương án' : 'Ý'} ${part.key}`, input)),
+    el('p', { class: 'preview__label' }, 'Xem trước'), preview, button);
+  draw();
+  return { view, useOriginal, save: () => button.querySelector('button').click() };
 }
+
+function contextForm(question) {
+  const text = el('textarea', { rows: 5 }, blocksToText(question.context.content));
+  const preview = el('div', { class: 'preview' }, contentView(question.context.content, question.media));
+  text.addEventListener('input', () => preview.replaceChildren(contentView(textToBlocks(text.value), question.media)));
+  return el('div', { class: 'form form--wide' }, field('Dữ kiện dùng chung', text, `Dùng cho ${question.context_members.join(', ')}. Sửa ở đây thì mọi câu trong nhóm phải duyệt lại.`), preview,
+    actionButton('Lưu dữ kiện', async () => { await admin.editContext(question.code, textToBlocks(text.value)); reload(); }, { variant: 'button--plain' }));
+}
+
+/** Một bản đáp án. Câu đúng sai có ô đánh dấu riêng cho từng ý. */
+function proposalItem(question, item, checks) {
+  const waiting = ['draft', 'verified'].includes(item.status);
+  const checked = () => (checks ? [...checks].filter(([, input]) => input.checked).map(([key]) => key) : null);
+  return el('li', {},
+    el('p', {}, badge(PROPOSAL[item.status], item.status === 'approved' ? 'active' : ''), ' ', checks ? null : el('b', {}, describeAnswer(question.type, item.answer))),
+    checks ? el('fieldset', { class: 'checks' }, el('legend', {}, 'Đánh dấu từng ý sau khi đã đối chiếu'), [...checks].map(([key, input]) => el('label', { class: 'check' }, input, el('span', {}, `Ý ${key}: `, el('b', {}, item.answer.statements[key] ? 'Đúng' : 'Sai'))))) : null,
+    item.explanation_blocks ? el('details', { open: !question.references.solution }, el('summary', {}, 'Lời giải học sinh sẽ thấy'), contentView(item.explanation_blocks, question.media)) : null,
+    el('small', {}, `${item.provenance}, ${formatDateTime(item.created_at)}`),
+    waiting ? el('div', { class: 'intro__actions' },
+      actionButton('Duyệt để chấm', async () => { await admin.setAnswerStatus(item.id, 'approved', checked()); reload(); }, { variant: 'button--small button--plain' }),
+      item.status === 'draft' ? actionButton('Đã kiểm tra', async () => { await admin.setAnswerStatus(item.id, 'verified', checked()); reload(); }, { variant: 'button--small button--plain' }) : null,
+      actionButton('Bỏ', async () => { await admin.setAnswerStatus(item.id, 'rejected'); reload(); }, { variant: 'button--small button--plain' })) : null);
+}
+
+function references(question) {
+  const [source] = question.sources;
+  const shown = REFERENCES.filter(([role]) => question.references[role]);
+  if (shown.length === 0) return null;
+  return el('section', { class: 'compare', 'aria-label': 'Ảnh cắt từ tài liệu gốc' }, shown.map(([role, title]) => {
+    const item = question.references[role];
+    return el('figure', { class: 'sheet is-reference' }, el('figcaption', {}, el('b', {}, title), ` trang ${item.position?.page ?? source.page_start}`),
+      item.media ? contentView([{ kind: 'media', media_id: item.media }], question.media) : el('p', {}, 'Không có ảnh.'),
+      el('details', {}, el('summary', {}, 'Chữ máy tách được, chỉ để tra cứu'), el('pre', { class: 'raw' }, item.text)));
+  }));
+}
+
+const facts = (question) => {
+  const [source] = question.sources;
+  const pages = source.page_start === source.page_end ? source.page_start : `${source.page_start} đến ${source.page_end}`;
+  return el('dl', { class: 'facts' }, [
+    ['Nguồn', [source.title, source.author].filter(Boolean).join(', ')], ['Vị trí', `${source.unit ? `${source.unit}, ` : ''}câu in số ${source.label}, trang PDF ${pages}`],
+    question.topic ? ['Chuyên đề', question.topic] : null, question.difficulty ? ['Độ khó', `${DIFFICULTY_LABELS[question.difficulty]}, dự kiến ${question.expected_seconds} giây`] : null,
+    ['Dùng trong', question.exams.length === 0 ? 'Chưa nằm trong đề nào' : question.exams.map((exam) => el('a', { class: 'inline-link', href: siteUrl(adminExamPath(exam.code)) }, exam.title, exam.included ? '' : ' (không đưa vào bài làm)'))],
+    question.duplicates.length > 0 ? ['Gần giống', question.duplicates.map((item) => el('a', { class: 'inline-link', href: siteUrl(reviewPath(item.code)) }, `${item.code} (${Math.round(item.score * 100)}%)`))] : null,
+  ].filter(Boolean).map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, value))));
+};
+
+const history = (question) => el('details', {}, el('summary', {}, 'Phiên bản và nhật ký'),
+  el('ul', { class: 'issue-list' }, question.versions.map((item) => el('li', {}, el('p', {}, `Phiên bản ${item.version}, ${item.origin === 'teacher' ? 'sửa tay' : 'từ gói học liệu'}, ${formatDateTime(item.created_at)}`),
+    item.version === question.version ? el('small', {}, 'Đang dùng') : actionButton('Lấy lại bản này', async () => { await admin.restoreVersion(question.code, item.version); reload(); }, { variant: 'button--small button--plain' })))),
+  el('ul', {}, question.history.map((entry) => el('li', {}, `${formatDateTime(entry.at)}: ${STATUS[entry.to]}${entry.by ? `, ${entry.by}` : ''}`))));
 
 await runAdminPage(async () => {
   const code = params.get('ma');
   const question = await admin.getQuestion(code);
   setTitle(`Duyệt ${code}`);
-  const reload = () => location.reload();
   const list = JSON.parse(sessionStorage.getItem('on-thi-ds-cau') ?? '[]');
   const position = list.indexOf(code);
-  const [source] = question.sources;
+  const [before, after] = [list[position - 1], position >= 0 ? list[position + 1] : undefined];
   const openIssues = question.issues.filter((issue) => !issue.resolved_at);
+  const proposal = latestProposal(question);
+  const checks = question.type === 'true_false_group' && proposal
+    ? new Map(Object.keys(proposal.answer.statements).sort().map((key) => [key, el('input', { type: 'checkbox', checked: proposal.checked_parts.includes(key) })])) : null;
   const note = el('input', { type: 'text', placeholder: 'Lý do chặn, ví dụ: thiếu hình', 'aria-label': 'Lý do chặn' });
-  return [section(adminHead(code,
-    position > 0 ? linkButton(reviewPath(list[position - 1]), 'Câu trước', 'button--plain') : null, position >= 0 && position < list.length - 1 ? linkButton(reviewPath(list[position + 1]), 'Câu sau', 'button--plain') : null),
-  el('p', {}, badge(STATUS[question.status], { approved: 'active', needs_review: 'danger' }[question.status]), ' ', badge(question.key?.answer ? 'Đáp án đã duyệt' : 'Chưa có đáp án duyệt', question.key?.answer ? 'active' : ''), ` ${QUESTION_TYPE_LABELS[question.type]}, phiên bản ${question.version}.`),
-  el('div', { class: 'admin-grid admin-grid--question' },
-    el('div', {},
-      el('div', { class: 'sheet' }, questionContent(question), question.parts.some((part) => part.content) ? el('ul', { class: 'review__parts' }, question.parts.map((part) => el('li', {}, el('b', {}, part.key), contentView(part.content, question.media)))) : null),
-      el('dl', { class: 'facts' }, el('div', {}, el('dt', {}, 'Nguồn'), el('dd', {}, `${source.title}, ${source.author ?? ''}`)), el('div', {}, el('dt', {}, 'Vị trí'), el('dd', {}, `Trang PDF ${source.page_start === source.page_end ? source.page_start : `${source.page_start} đến ${source.page_end}`}, câu in số ${source.label}`)),
-        el('div', {}, el('dt', {}, 'Dùng trong'), el('dd', {}, question.exams.map((exam) => el('a', { class: 'inline-link', href: siteUrl(adminExamPath(exam.code)) }, exam.title, exam.included ? '' : ' (không đưa vào bài làm)'))))),
-      el('details', {}, el('summary', {}, 'Sửa nội dung câu'), contentForm(question, reload)),
-      el('details', {}, el('summary', {}, 'Chữ trích từ PDF (chỉ để tra cứu, công thức có thể sai)'), el('pre', { class: 'raw' }, question.search_text)),
-      el('details', {}, el('summary', {}, 'Lịch sử duyệt'), el('ul', {}, question.history.map((entry) => el('li', {}, `${formatDateTime(entry.at)}: ${STATUS[entry.to]}${entry.by ? `, ${entry.by}` : ''}`))))),
-    el('div', { class: 'admin-side' },
-      el('section', { class: 'panel' }, el('h2', {}, '1. Nội dung'),
-        question.issues.length === 0 ? el('p', {}, 'Không có cờ kiểm tra.') : el('ul', { class: 'issue-list' }, question.issues.map((issue) => el('li', { class: issue.resolved_at ? 'is-resolved' : null }, el('p', {}, issue.detail),
-          issue.resolved_at ? el('small', {}, `Đã xử lý ${formatDateTime(issue.resolved_at)}`) : actionButton('Đã kiểm tra, bỏ cờ', async () => { await admin.resolveIssue(issue.id); reload(); }, { variant: 'button--small button--plain' })))),
-        question.status === 'approved' ? alertBox('Nội dung đã duyệt.', 'success') : openIssues.length > 0 ? el('p', { class: 'hint' }, 'Xử lý hết cờ rồi mới duyệt được.')
-          : actionButton('Duyệt nội dung', async () => { await admin.reviewQuestion(code, 'approved'); reload(); }),
-        question.status === 'needs_review' ? null : el('div', { class: 'inline-form' }, note, actionButton('Chặn câu', async () => { await admin.reviewQuestion(code, 'needs_review', note.value); reload(); }, { variant: 'button--small button--plain' }))),
-      el('section', { class: 'panel' }, el('h2', {}, '2. Đáp án'), question.key?.answer ? el('p', {}, 'Đang dùng để chấm: ', el('b', {}, describeAnswer(question.type, question.key.answer))) : null,
-        question.proposals.length === 0 ? emptyState('Chưa có bản đáp án nào') : el('ul', { class: 'proposals' }, question.proposals.map((item) => el('li', {},
-          el('p', {}, badge(PROPOSAL[item.status], item.status === 'approved' ? 'active' : ''), ' ', el('b', {}, describeAnswer(question.type, item.answer))),
-          item.explanation ? contentView([{ kind: 'text', text: item.explanation }]) : null, el('small', {}, `${item.provenance}, ${formatDateTime(item.created_at)}`),
-          ['draft', 'verified'].includes(item.status) ? el('div', { class: 'intro__actions' },
-            actionButton('Duyệt để chấm', async () => { await admin.setAnswerStatus(item.id, 'approved'); reload(); }, { variant: 'button--small' }),
-            item.status === 'draft' ? actionButton('Đã kiểm tra', async () => { await admin.setAnswerStatus(item.id, 'verified'); reload(); }, { variant: 'button--small button--plain' }) : null,
-            actionButton('Bỏ', async () => { await admin.setAnswerStatus(item.id, 'rejected'); reload(); }, { variant: 'button--small button--plain' })) : null))),
-        el('details', { open: question.proposals.length === 0 }, el('summary', {}, 'Nhập đáp án mới'), answerForm(question, reload))))))];
+  const compare = references(question);
+  const editor = contentEditor(question);
+  const editorBox = el('details', {}, el('summary', {}, 'Sửa nội dung câu'), editor.view);
+  const openEditor = () => { editorBox.open = true; editorBox.scrollIntoView({ block: 'start' }); editorBox.querySelector('textarea')?.focus({ preventScroll: true }); };
+  const isDone = question.status === 'approved' && question.key?.answer && !proposal;
+  const canFinish = question.status !== 'needs_review' && !isDone && Boolean(proposal || question.key?.answer);
+  const finish = actionButton(after ? 'Duyệt xong, sang câu sau' : 'Duyệt xong câu này', async () => {
+    await admin.finishReview(code, proposal?.id ?? null, checks ? [...checks].filter(([, input]) => input.checked).map(([key]) => key) : null);
+    if (after) location.assign(siteUrl(reviewPath(after)));
+    else reload();
+  });
+
+  addEventListener('keydown', (event) => {
+    if (document.querySelector('dialog[open]')) return;
+    const typing = event.target.closest?.('input:not([type=checkbox]):not([type=radio]), textarea, select');
+    const key = event.key.toLowerCase();
+    const command = event.ctrlKey || event.metaKey;
+    const run = command && key === 'enter' ? canFinish && (() => finish.querySelector('button').click())
+      : command && key === 's' ? editorBox.open && editor.save
+        : typing || command || event.altKey ? null
+          : { j: after && (() => location.assign(siteUrl(reviewPath(after)))), k: before && (() => location.assign(siteUrl(reviewPath(before)))), e: openEditor,
+            o: question.references.prompt?.media && editor.useOriginal && (() => { openEditor(); editor.useOriginal(); }) }[key];
+    if (!run) return;
+    event.preventDefault();
+    run();
+  });
+
+  const current = [el('div', { class: 'sheet' }, questionContent(question), partsList(question.parts, question.media)),
+    editorBox, question.context ? el('details', {}, el('summary', {}, 'Sửa dữ kiện dùng chung'), contextForm(question)) : null];
+  const more = [facts(question), compare ? null : el('details', {}, el('summary', {}, 'Chữ trích từ PDF (chỉ để tra cứu, công thức có thể sai)'), el('pre', { class: 'raw' }, question.search_text)), history(question)];
+  const checking = [
+    el('section', { class: 'panel' }, el('h2', {}, '1. Nội dung'),
+      question.issues.length === 0 ? el('p', {}, 'Không có cờ kiểm tra.') : el('ul', { class: 'issue-list' }, question.issues.map((issue) => el('li', { class: issue.resolved_at ? 'is-resolved' : null }, el('p', {}, issue.detail),
+        issue.resolved_at ? el('small', {}, `Đã xử lý ${formatDateTime(issue.resolved_at)}`) : actionButton('Đã kiểm tra, bỏ cờ', async () => { await admin.resolveIssue(issue.id); reload(); }, { variant: 'button--small button--plain' })))),
+      question.status === 'approved' ? alertBox('Nội dung đã duyệt.', 'success') : openIssues.length > 0 ? el('p', { class: 'hint' }, 'Xử lý hết cờ, hoặc bấm nút duyệt xong ở phần 3 để xử lý cùng lúc.')
+        : actionButton('Duyệt nội dung', async () => { await admin.reviewQuestion(code, 'approved'); reload(); }, { variant: 'button--plain' }),
+      question.status === 'needs_review' ? null : el('div', { class: 'inline-form' }, note, actionButton('Chặn câu', async () => { await admin.reviewQuestion(code, 'needs_review', note.value); reload(); }, { variant: 'button--small button--plain' }))),
+    el('section', { class: 'panel' }, el('h2', {}, '2. Đáp án'), question.key?.answer ? el('p', {}, 'Đang dùng để chấm: ', el('b', {}, describeAnswer(question.type, question.key.answer))) : null,
+      question.proposals.length === 0 ? emptyState('Chưa có bản đáp án nào') : el('ul', { class: 'proposals' }, question.proposals.map((item) => proposalItem(question, item, item === proposal ? checks : null))),
+      el('details', { open: question.proposals.length === 0 }, el('summary', {}, 'Nhập đáp án mới'), answerForm(question))),
+    el('section', { class: 'panel' }, el('h2', {}, '3. Duyệt xong'),
+      isDone ? alertBox('Câu này đã duyệt cả nội dung và đáp án.', 'success')
+        : question.status === 'needs_review' ? alertBox('Câu đang bị chặn. Bạn sửa nội dung cho đủ dữ kiện, câu sẽ về trạng thái chờ duyệt.')
+          : canFinish ? [el('p', {}, 'Bấm khi bạn đã so với tài liệu gốc: số liệu, đơn vị, số mũ, hình, dữ kiện, quy tắc làm tròn và đáp án. Mọi cờ còn lại được coi là đã kiểm tra.'), finish]
+            : el('p', {}, 'Cần có đáp án trước khi duyệt xong.')),
+  ];
+
+  return [section(adminHead(code, before ? linkButton(reviewPath(before), 'Câu trước', 'button--plain') : null, after ? linkButton(reviewPath(after), 'Câu sau', 'button--plain') : null),
+    el('p', {}, badge(STATUS[question.status], { approved: 'active', needs_review: 'danger' }[question.status]), ' ', badge(question.key?.answer ? 'Đáp án đã duyệt' : 'Chưa có đáp án duyệt', question.key?.answer ? 'active' : ''),
+      ` ${QUESTION_TYPE_LABELS[question.type]}, phiên bản ${question.version}${position >= 0 ? `. Câu ${position + 1}/${list.length} trong danh sách đang duyệt` : ''}.`),
+    el('details', { class: 'shortcuts' }, el('summary', {}, 'Phím tắt'), el('ul', {}, SHORTCUTS.map(([key, label]) => el('li', {}, el('kbd', {}, key), ` ${label}`)))),
+    el('div', { class: `admin-grid${compare ? ' admin-grid--compare' : ''}` },
+      compare ?? el('div', {}, current, more),
+      el('div', { class: 'admin-side' }, compare ? el('div', {}, el('h2', { class: 'admin-side__title' }, 'Nội dung học sinh sẽ thấy'), current) : null, checking, compare ? el('section', { class: 'panel' }, el('h2', {}, 'Thông tin câu'), more) : null)))];
 });

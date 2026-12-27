@@ -581,7 +581,7 @@ input:disabled {
 .crop {
   position: relative;
   display: grid;
-  max-width: 1110px;
+  max-width: min(1110px, var(--width));
   aspect-ratio: var(--ratio);
   overflow: hidden;
 }
@@ -651,7 +651,7 @@ input:disabled {
   }
 
   .content:not(.is-fit) .content__body > .crop {
-    width: 700px;
+    width: min(700px, var(--width));
     max-width: none;
   }
 }
@@ -1023,4 +1023,89 @@ input:disabled {
   .site-nav__account {
     border: 0;
   }
+}
+
+/* Hằng số đầu đề và dữ kiện dùng chung */
+
+.given {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--blue);
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
+.given__title,
+.given > summary {
+  min-height: 0;
+  margin: 0 0 0.375rem;
+  padding: 0;
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Luyện chuyên đề */
+
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.entry h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.practice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+.checks {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checks legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.checks small {
+  color: var(--muted);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+
+.check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--blue);
+}
+
+/* Công thức viết sai cú pháp: hiện nguyên chữ để người duyệt nhận ra. */
+.formula-bad {
+  text-decoration: underline wavy var(--danger, currentColor);
 }

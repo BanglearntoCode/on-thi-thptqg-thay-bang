@@ -47,3 +47,9 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q39 | Quyền học đề Tiếng Anh theo khóa học, lớp và mã kích hoạt như khóa Toán; bỏ bảng thành viên riêng của gói | Một nơi cấp quyền | Thầy Bằng |
 | Q40 | Khóa học có cột `engine`: `standard` là ngân hàng câu hỏi chung, `reading` là đề đọc hiểu | Trang chung biết mở trang nào mà không cần viết tên môn | Kỹ thuật |
 | Q41 | Kiểm thử giao diện đề Tiếng Anh bằng hàm SQL thật chạy trong Node, chỉ giả phần mạng và đăng nhập | Chạy được trên máy không có Docker | Kỹ thuật |
+| Q46 | Vật lý dùng ngân hàng câu hỏi chung (`standard`), không làm bộ bảng hay phòng thi riêng | Ba dạng câu giống Toán; chỉ thiếu dữ kiện chung, nay đã thêm cho mọi môn | Kỹ thuật |
+| Q47 | 32 câu gói đánh dấu `checked` vẫn nhập là nháp, chỉ dùng cho phòng thử nội bộ của quản trị | Đáp án chỉ mở khi có người duyệt | Kỹ thuật |
+| Q48 | Đề tự tạo và bài luyện chọn câu bằng hạt giống lưu theo lượt làm, mỗi cụm câu trùng lấy một câu, thiếu câu thì báo thiếu bao nhiêu và không bù bằng câu nháp | Làm lại được đúng bộ câu, không lộ câu chưa duyệt | Kỹ thuật |
+| Q49 | Duyệt câu đúng sai phải đánh dấu từng ý; đề mở được khi đã xác nhận quyền dùng nguồn và phần "Cho biết" | Sai một ý là sai điểm; nguồn có dấu của bên khác | Kỹ thuật |
+| Q50 | Sửa câu luôn tạo phiên bản mới, lấy lại bản cũ cũng là tạo bản mới; nhập lại gói không đè bản sửa tay | Giữ lịch sử và bài đã làm | Kỹ thuật |
+| Q51 | Dấu % trong công thức hiểu là phần trăm; công thức sai cú pháp hiện nguyên chữ có gạch chân | LaTeX coi % là chú thích và nuốt phần sau; cách báo lỗi của KaTeX bị CSP chặn | Kỹ thuật |
