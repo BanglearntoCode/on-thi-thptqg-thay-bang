@@ -47,3 +47,7 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q39 | Quyền học đề Tiếng Anh theo khóa học, lớp và mã kích hoạt như khóa Toán; bỏ bảng thành viên riêng của gói | Một nơi cấp quyền | Thầy Bằng |
 | Q40 | Khóa học có cột `engine`: `standard` là ngân hàng câu hỏi chung, `reading` là đề đọc hiểu | Trang chung biết mở trang nào mà không cần viết tên môn | Kỹ thuật |
 | Q41 | Kiểm thử giao diện đề Tiếng Anh bằng hàm SQL thật chạy trong Node, chỉ giả phần mạng và đăng nhập | Chạy được trên máy không có Docker | Kỹ thuật |
+| Q42 | Hai khóa Toán cũ (mã `NK26-*`, ngân hàng chung) được thay bằng gói Toán mới trong bộ `thpt_*`: 124 đề, 13 chuyên đề. Khóa cũ chuyển sang `archived`, không xóa | Chữ trong ảnh tự xuống dòng trên điện thoại, và học sinh không thấy hai bản của cùng một đề | Thầy Bằng |
+| Q43 | Mỗi đề trong `thpt_*` gắn với một khóa (`course_id`), quyền xét theo khóa. Hai hàm nhập đề chỉ `service_role` gọi được | Migration gốc của gói cho học sinh gọi hàm nhập đề, và học sinh chỉ có khóa Tiếng Anh mở được đề Toán | Kỹ thuật |
+| Q44 | Đề Toán thiếu đáp án vẫn làm được: nộp bài thì chờ, thầy nhập đáp án thì hệ thống chấm nốt. Trang kết quả không hiện điểm khi còn câu chờ | 3.767 câu chưa có đáp án; hiện 0 điểm sẽ gây hiểu lầm | Yêu cầu gói Toán |
+| Q45 | Trang của bộ `thpt_*` dùng tên chung (`de-thi`, `lam-de`, `ket-qua-de`, `luyen-tap`, `on-chuyen-de`) kèm `?mon=`. Địa chỉ cũ được chuyển hướng bằng `public/_redirects` | Một bộ trang cho mọi môn | Kỹ thuật |

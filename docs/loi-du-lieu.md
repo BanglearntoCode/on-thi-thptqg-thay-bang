@@ -28,3 +28,12 @@ Chỉ ghi mã câu, không ghi nội dung hay đáp án. Phần mềm không t�
 | TA26-09-Q14 | TA26-44-Q08 |
 | TA26-15-Q14 | TA26-45-Q14 |
 | TA26-15-Q16 | TA26-45-Q15 |
+
+## Gói Toán
+
+| Câu | Việc cần thầy xem |
+|---|---|
+| `TOAN-MH04-Q17` | Đề có hai cách hiểu, ra 180 hoặc 173. Xem kỹ trước khi duyệt đáp án |
+| `TOAN-TT01-Q17` | Câu gốc có đáp số không thỏa điều kiện, gói đã thay bằng câu khác |
+| `TOAN-TT03-Q08` | Tài liệu thiếu đề bài, gói đã thay bằng câu khác |
+| 147 đáp án đề xuất | Chưa được giáo viên kiểm tra, chỉ dùng để chấm sau khi thầy duyệt |

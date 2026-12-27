@@ -1,5 +1,5 @@
 -- Bộ câu hỏi thpt_* dùng cho nhiều khóa: mỗi đề thuộc một khóa, quyền học theo khóa. Chạy cùng lần với 20261227100000
--- (tệp nguyên bản của gói Toán), vì tệp đó mở lại hai hàm nhập đề cho người đăng nhập.
+-- (tệp của gói Toán, có sửa nhỏ: đáp án Tiếng Anh chấm như cũ, thpt_topic trả thêm môn), vì tệp đó mở lại hai hàm nhập đề cho người đăng nhập.
 
 revoke all on function public.thpt_import_exam(jsonb, jsonb, boolean), public.thpt_import_finish(jsonb) from public, anon, authenticated;
 
