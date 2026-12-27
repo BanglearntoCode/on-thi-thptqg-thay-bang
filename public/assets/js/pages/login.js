@@ -45,5 +45,6 @@ await runPage(async () => {
         event.target.after(alertBox('Chưa mở được trang đăng nhập Google, bạn thử lại nhé.', 'error'));
       }
     } }, 'Đăng nhập bằng Google'),
-    el('p', { class: 'hint' }, 'Lần đầu đăng nhập, tài khoản được tạo tự động. Sau đó bạn nhập mã kích hoạt thầy đưa để mở khóa học.')))];
+    el('p', { class: 'hint' }, 'Lần đầu đăng nhập, tài khoản được tạo tự động. Sau đó bạn nhập mã kích hoạt thầy đưa để mở khóa học.'),
+    el('p', { class: 'hint' }, el('a', { href: siteUrl('quyen-rieng-tu.html') }, 'Website lưu thông tin gì của bạn?'))))];
 }, { needsLogin: false });

@@ -36,6 +36,7 @@ Không mở tệp HTML bằng cách bấm đúp: trình duyệt chặn ES Module
 public/                     Toàn bộ những gì trình duyệt được phép tải
   index.html                Trang chủ
   mon-hoc.html              Template chung cho mọi môn: mon-hoc.html?mon=toan
+  quyen-rieng-tu.html        Quyền riêng tư, Google yêu cầu có khi mở đăng nhập
   admin/, teacher/          Khu quản trị và giáo viên
   khoa-hoc, chuyen-de, ly-thuyet, lam-bai, ket-qua, hoc-tap.html   Các trang học
   assets/js/config/         Cấu hình website và danh mục môn học
