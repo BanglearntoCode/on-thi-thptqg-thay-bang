@@ -11,6 +11,7 @@
 - Tài liệu định dạng gói cho môn tiếp theo.
 - Trang quyền riêng tư, có đường dẫn ở chân trang và trang đăng nhập.
 - Đưa website lên Cloudflare Pages; `public/_headers` cấm trang khác nhúng website; trang 404 giữ giao diện ở địa chỉ nhiều cấp.
+- Bật đăng nhập Google trên website thật, tắt đăng ký bằng mật khẩu, cấp quản trị viên đầu tiên.
 
 ## 0.2.0 (27/12/2026): Database
 
