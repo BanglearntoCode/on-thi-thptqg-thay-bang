@@ -1,0 +1,15 @@
+# Cấu hình Supabase CLI cho máy phát triển. Không chứa secret.
+project_id = "on-thi-thptqg-thay-bang"
+
+[api]
+# Chỉ mở schema public. Không bao giờ thêm private hay app vào đây.
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed/*.sql"]

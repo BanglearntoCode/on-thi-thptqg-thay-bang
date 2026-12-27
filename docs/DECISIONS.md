@@ -25,3 +25,9 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q17 | Dùng khóa publishable và secret mới của Supabase, không dùng khóa anon và service_role | Supabase thông báo ngừng khóa cũ đầu năm 2027 | Kỹ thuật |
 | Q18 | Claude Code có quyền chủ động về kỹ thuật, theo mục "Vai trò và quyền chủ động" trong `CLAUDE.md` | Yêu cầu ngày 27/12/2026 | Thầy Bằng |
 | Q19 | Quy tắc chấm (điểm mỗi phần, thang điểm đúng sai theo số ý) lưu theo đề, không viết cứng trong bộ chấm | Bộ Giáo dục có thể đổi cấu trúc đề | Kỹ thuật |
+| Q20 | Viết và kiểm thử database trên máy trước, tạo Supabase project sau. Nơi đặt project chờ thầy Bằng chọn | Tài khoản đã dùng hết hai suất miễn phí cho website tiếng Anh; các cách còn lại tốn phí hoặc phải tạm dừng project đang có | Kỹ thuật, tạm thời |
+| Q21 | Kiểm thử database bằng PGlite 0.3 (PostgreSQL 17, cùng bản chính với Supabase), chạy trong `npm test` | Không cần Docker hay tài khoản, chạy được trên mọi máy | Kỹ thuật |
+| Q22 | Kết quả từng câu ở bảng riêng `response_grades`, tách khỏi `responses` | Biết câu nào đúng cũng là biết đáp án, nên phải theo chính sách mở đáp án của đề | Kỹ thuật |
+| Q23 | Bài đọc và dữ kiện chung cũng có phiên bản | Sửa bài đọc không được làm đổi bài đã nộp, theo Q08 | Kỹ thuật |
+| Q24 | Quyền quản trị chỉ có hiệu lực khi phiên đăng nhập đã qua xác thực hai lớp | Lộ mật khẩu Google của quản trị không đủ để đọc dữ liệu học sinh | Kỹ thuật |
+| Q25 | Thay thế phần chờ của Q20: chưa tạo Supabase project, quay lại chọn nơi đặt khi có câu Toán đã duyệt cần nhập | Xử lý PDF chưa cần Supabase, chưa phải trả phí | Thầy Bằng |

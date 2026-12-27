@@ -69,7 +69,9 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 ```bash
 npm run dev       # http://localhost:8000
 npm run check     # kiểm tra tĩnh
-npm test          # kiểm thử nhanh
+npm test          # kiểm thử nhanh, gồm cả database
+npm run test:db   # chỉ kiểm thử database
+npm run seed:build  # sinh lại danh mục môn cho database sau khi sửa subjects.js
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
 ```
 
@@ -77,4 +79,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Xong giai đoạn 0 (khởi tạo). Chi tiết ở `docs/PROJECT_STATUS.md`.
+Xong giai đoạn 0. Giai đoạn 1: database đã viết và kiểm thử trên máy, chờ tạo Supabase project. Chi tiết ở `docs/PROJECT_STATUS.md`.

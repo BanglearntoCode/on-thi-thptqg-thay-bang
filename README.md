@@ -25,7 +25,7 @@ Không mở tệp HTML bằng cách bấm đúp: trình duyệt chặn ES Module
 |---|---|
 | `npm run dev` | Chạy website tại http://localhost:8000. Đổi cổng bằng biến `PORT` |
 | `npm run check` | Kiểm tra danh mục môn, cấu trúc thư mục, liên kết, secret, tệp cấm |
-| `npm test` | Kiểm thử môn học, máy chủ local, schema câu hỏi, `.gitignore` |
+| `npm test` | Kiểm thử môn học, máy chủ local, schema câu hỏi, `.gitignore`, cấu trúc và quyền của database |
 | `npm run test:ui` | Kiểm thử trên Chromium ở bốn cỡ màn hình. Lần đầu chạy `npm run test:ui:install` |
 
 ## Cấu trúc
