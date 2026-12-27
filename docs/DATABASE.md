@@ -75,6 +75,21 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `responses` | `public` | `attempt_item_id`, `attempt_id`, `student_id`, `answer` (jsonb) |
 | `response_grades` | `public` | `attempt_item_id`, `is_correct`, `points`. Chỉ hiện khi chính sách của đề cho mở đáp án |
 
+### Đề đọc hiểu Tiếng Anh (`private.thpt_*`)
+
+Bộ bảng riêng cho khóa có `courses.engine = 'reading'` (Q37). Trình duyệt chỉ gọi các hàm `public.thpt_*`.
+
+| Bảng | Cột chính |
+|---|---|
+| `thpt_exams` | `id` (`TA26-01`), `sort`, `title`, `school`, `province`, `duration_minutes`, `status`, `version` |
+| `thpt_passages`, `thpt_passage_translations` | Bài đọc theo khối, ô trống viết `{{7}}`. Bản dịch để riêng vì có thể lộ đáp án |
+| `thpt_sections`, `thpt_skills` | Phần của đề (bốn loại) và 17 dạng câu |
+| `thpt_questions` | `id` (`TA26-01-Q01`), `number`, `skill`, `stem_html`, `arrange`, `options`, `copied_from` (câu gốc của câu thay) |
+| `thpt_answers` | `correct`, `explanation`, `stem_vi`, `review_status`, `reviewed_by`, `reviewed_at` |
+| `thpt_attempts`, `thpt_attempt_answers` | Lượt làm, bản chụp đáp án lúc bắt đầu, lựa chọn và đánh dấu từng câu |
+
+Quyền ở `private.thpt_can_access`: đề đang mở, khóa đang mở và có dòng `access_rules` còn hạn. Quản trị phải qua xác thực hai lớp.
+
 ### Theo dõi và vận hành (`public`)
 
 | Bảng | Cột chính |

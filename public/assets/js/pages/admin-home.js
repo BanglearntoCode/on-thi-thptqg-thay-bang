@@ -4,7 +4,7 @@ import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
 import { formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { parseAnswerRows } from '../services/answer-import.js';
-import { adminExamPath, lessonPath, reviewPath } from '../services/navigation.js';
+import { adminExamPath, adminReadingPath, lessonPath, reviewPath } from '../services/navigation.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
 import { runAdminPage } from './admin-shell.js';
 import { section, setTitle } from './shell.js';
@@ -33,14 +33,14 @@ const overviewTab = async (reload) => {
     el('div', { class: 'overview__head' }, el('h2', {}, course.title), badge(course.status === 'active' ? 'Đang mở' : 'Chưa mở', course.status === 'active' ? 'active' : ''),
       course.status === 'active' ? actionButton('Đóng khóa', async () => { await admin.setCourseStatus(course.code, 'draft'); reload(); }, { variant: 'button--plain button--small', confirm: { title: 'Đóng khóa học?', body: 'Học sinh sẽ không bắt đầu được bài mới. Bài đang làm vẫn tiếp tục.' } })
         : actionButton('Mở khóa', async () => { await admin.setCourseStatus(course.code, 'active'); reload(); }, { variant: 'button--small', confirm: { title: 'Mở khóa học?', body: 'Học sinh đã được cấp quyền sẽ vào được các bài đã phát hành. Bài chưa duyệt vẫn khóa.' } })),
-    el('dl', { class: 'stats' }, [
+    course.engine === 'reading' ? [el('p', {}, `${course.open_exams}/${course.exams} đề đang mở.`), el('a', { class: 'button button--small button--plain', href: siteUrl(adminReadingPath()) }, 'Quản lý đề và đáp án')] : el('dl', { class: 'stats' }, [
       ['Câu hỏi', course.questions], ['Sẵn sàng dùng', course.ready], ['Nội dung đã duyệt', course.approved], ['Bị chặn', course.blocked], ['Có đáp án duyệt', course.with_key],
       ['Có đáp án nháp', course.with_draft_key], ['Còn cờ kiểm tra', course.with_issues], ['Thiếu ảnh', course.missing_media], ['Bài đang mở', `${course.open_exams}/${course.exams}`], ['Lý thuyết đang mở', `${course.open_lessons}/${course.lessons}`],
     ].map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, typeof value === 'number' ? formatNumber(value) : value))))));
 };
 
 const contentTab = async () => {
-  const courses = await admin.getOverview();
+  const courses = (await admin.getOverview()).filter((course) => course.modules.length > 0);
   if (courses.length === 0) return emptyState('Chưa có khóa học');
   const list = el('div', {});
   const open = (code) => fill(list, async (reload) => {

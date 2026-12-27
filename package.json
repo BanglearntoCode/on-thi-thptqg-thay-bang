@@ -1,6 +1,6 @@
 {
   "name": "on-thi-thptqg-thay-bang",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Ôn thi THPTQG cùng thầy Bằng: nền tảng luyện thi tốt nghiệp THPT",
   "type": "module",
@@ -15,6 +15,7 @@
     "test:ui": "node --test \"tests/ui/*.test.mjs\"",
     "seed:build": "node tools/build-seed.mjs",
     "import": "node --env-file-if-exists=.env tools/import-content.mjs",
+    "import:english": "node --env-file-if-exists=.env tools/import-english.mjs",
     "configure": "node --env-file-if-exists=.env tools/configure.mjs",
     "test:ui:install": "playwright install chromium"
   },

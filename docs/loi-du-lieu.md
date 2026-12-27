@@ -1,0 +1,30 @@
+# Dữ liệu Tiếng Anh cần thầy xem
+
+Chỉ ghi mã câu, không ghi nội dung hay đáp án. Phần mềm không tự sửa câu nào.
+
+## Đáp án và lời giải không khớp
+
+- `TA26-40-Q21`: lời giải ghi ĐÚNG ở hai phương án, trong khi phần giải thích của một phương án lại nói câu đó mâu thuẫn với bài đọc.
+
+## Câu trùng chưa đánh dấu
+
+16 cặp có cùng câu hỏi và phương án nhưng gói chưa ghi `copied_from`, nên trang quản trị không nhắc sửa cả hai nơi, và luyện theo dạng có thể đưa ra cả hai câu.
+
+| Câu | Trùng với |
+|---|---|
+| TA26-24-Q01 | TA26-25-Q01 |
+| TA26-19-Q36 | TA26-25-Q06 |
+| TA26-27-Q10 | TA26-30-Q11 |
+| TA26-04-Q08 | TA26-35-Q33 |
+| TA26-04-Q09 | TA26-35-Q34 |
+| TA26-04-Q10 | TA26-35-Q35 |
+| TA26-04-Q11 | TA26-35-Q36 |
+| TA26-04-Q12 | TA26-35-Q37 |
+| TA26-04-Q13 | TA26-35-Q38 |
+| TA26-04-Q15 | TA26-35-Q40 |
+| TA26-28-Q07 | TA26-37-Q19 |
+| TA26-33-Q05 | TA26-37-Q34 |
+| TA26-24-Q11 | TA26-41-Q09 |
+| TA26-09-Q14 | TA26-44-Q08 |
+| TA26-15-Q14 | TA26-45-Q14 |
+| TA26-15-Q16 | TA26-45-Q15 |

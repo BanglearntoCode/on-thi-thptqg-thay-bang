@@ -42,3 +42,8 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q34 | Thay thế Q25: dùng Supabase project miễn phí tại Singapore trong tài khoản mới, tách khỏi website tiếng Anh | Gần học sinh Việt Nam, chưa tốn phí | Thầy Bằng |
 | Q35 | Khách chưa đăng nhập xem được tên khóa và số lượng, không xem được nội dung | Trang môn cần giới thiệu khóa học | Kỹ thuật |
 | Q36 | Website chạy trên Cloudflare Pages, xuất bản riêng thư mục `public` từ nhánh `main`; ứng dụng Cloudflare trên GitHub chỉ được vào kho mã này | Miễn phí, tự cập nhật mỗi lần gộp mã | Thầy Bằng |
+| Q37 | Đề Tiếng Anh dùng bộ bảng `thpt_*` và bộ chấm riêng của gói học liệu, không đổ vào ngân hàng câu hỏi chung. Ngoại lệ của Q09 | Gói đã có database chạy được và kiểm thử sẵn; đề đọc hiểu có bài đọc, ô trống, câu sắp xếp mà ngân hàng chung chưa có | Thầy Bằng |
+| Q38 | Chữ trong đề Tiếng Anh giữ thẻ `b`, `i`, `u`, `sup`, `br` như gói. Trình duyệt tự dựng từng thẻ, thẻ khác hiện thành chữ. Ngoại lệ của Q11 | Chữ gạch chân là một phần của câu hỏi, và không được sửa nội dung đề | Kỹ thuật |
+| Q39 | Quyền học đề Tiếng Anh theo khóa học, lớp và mã kích hoạt như khóa Toán; bỏ bảng thành viên riêng của gói | Một nơi cấp quyền | Thầy Bằng |
+| Q40 | Khóa học có cột `engine`: `standard` là ngân hàng câu hỏi chung, `reading` là đề đọc hiểu | Trang chung biết mở trang nào mà không cần viết tên môn | Kỹ thuật |
+| Q41 | Kiểm thử giao diện đề Tiếng Anh bằng hàm SQL thật chạy trong Node, chỉ giả phần mạng và đăng nhập | Chạy được trên máy không có Docker | Kỹ thuật |

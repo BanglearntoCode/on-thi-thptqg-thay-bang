@@ -4,7 +4,7 @@
  */
 import * as defaultApi from '../repositories/learning-repository.js';
 
-const DRAFT_PREFIX = 'on-thi-nhap:';
+export const DRAFT_PREFIX = 'on-thi-nhap:';
 const FLAG_PREFIX = 'on-thi-danh-dau:';
 const TEXT_DELAY_MS = 700;
 const RETRY_MS = [2000, 5000, 10_000, 20_000];

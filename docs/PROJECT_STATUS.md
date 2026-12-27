@@ -1,11 +1,12 @@
 # Trạng thái dự án
 
-Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; hai khóa Toán đã mở (thầy bật ngày 27/12/2026) nhưng mọi bài bên trong còn khóa vì chờ duyệt.**
+Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; hai khóa Toán đã mở (thầy bật ngày 27/12/2026) nhưng mọi bài bên trong còn khóa vì chờ duyệt. 45 đề Tiếng Anh đã ở trong database, khóa để nháp chờ thầy mở.**
 
 ## Đã có
 
 - Database, quyền, bộ chấm, lưu trữ ảnh riêng tư. Kết quả kiểm thử ở [TEST_REPORT_MATH.md](TEST_REPORT_MATH.md).
 - Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, quản trị, giáo viên.
+- Luyện đề Tiếng Anh: danh sách, phòng thi, kết quả, luyện theo dạng, câu sai, quản trị. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
 ## Supabase
@@ -13,7 +14,8 @@ Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và t
 | Mục | Giá trị |
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
-| Migration, danh mục môn | Đã áp dụng đủ 9 migration ngày 27/12/2026 |
+| Migration, danh mục môn | Đã áp dụng đủ 13 migration ngày 27/12/2026 |
+| Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` ở trạng thái nháp; mở ở trang quản trị, mục Tổng quan |
 | Học liệu | Đã nhập hai khóa Toán, số đếm khớp gói; 160 đề và 41 bài lý thuyết ở trạng thái nháp |
 | Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
 | Website | Đã gắn project này trong `runtime.js` và CSP |
@@ -30,8 +32,9 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 |---|---|
 | Học liệu đã duyệt | 3.916 câu chờ duyệt nội dung; 3.861 câu chưa có đáp án; 55 đáp án nháp |
 | Tên miền riêng | Chưa mua, đang dùng địa chỉ miễn phí `pages.dev` |
+| Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
 | Giao bài cho lớp, đề sinh tự động | Chưa làm |
-| Sáu môn còn lại | Gói học liệu theo [CONTENT_FORMAT.md](CONTENT_FORMAT.md) |
+| Năm môn còn lại | Gói học liệu theo [CONTENT_FORMAT.md](CONTENT_FORMAT.md) |
 
 ## Điểm cần lưu ý
 
