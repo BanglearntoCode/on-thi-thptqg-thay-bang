@@ -14,7 +14,7 @@ Cập nhật: 27/12/2026. Giai đoạn hiện tại: **1, nền tảng dữ li�
 
 | Hạng mục | Tình trạng |
 |---|---|
-| Supabase project | Chưa tạo: tài khoản hết suất miễn phí, chờ thầy Bằng chọn nơi đặt (Q20) |
+| Supabase project | Chưa tạo: thầy Bằng chọn để sau, khi có câu Toán cần nhập (Q25) |
 | Áp dụng migration lên Supabase | Chờ project. Lúc đó kiểm tra lại bằng Security Advisor |
 | Đăng nhập Google, phân quyền | Chưa làm |
 | Xử lý PDF, ngân hàng câu hỏi | Mới có schema, chưa có công cụ, chưa có câu hỏi |
@@ -31,4 +31,4 @@ Cập nhật: 27/12/2026. Giai đoạn hiện tại: **1, nền tảng dữ li�
 
 ## Bước tiếp theo
 
-Thầy Bằng chọn nơi đặt project, rồi tạo project, áp dụng migration và seed, chạy Security Advisor để kết thúc giai đoạn 1 trong [ROADMAP.md](ROADMAP.md).
+Xử lý PDF Toán trên máy khi thầy Bằng gửi tài liệu và yêu cầu giai đoạn 2. Khi có câu đã duyệt: chọn nơi đặt, tạo project, áp dụng migration và seed, chạy Security Advisor để kết thúc giai đoạn 1 trong [ROADMAP.md](ROADMAP.md).

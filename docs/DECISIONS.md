@@ -30,3 +30,4 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q22 | Kết quả từng câu ở bảng riêng `response_grades`, tách khỏi `responses` | Biết câu nào đúng cũng là biết đáp án, nên phải theo chính sách mở đáp án của đề | Kỹ thuật |
 | Q23 | Bài đọc và dữ kiện chung cũng có phiên bản | Sửa bài đọc không được làm đổi bài đã nộp, theo Q08 | Kỹ thuật |
 | Q24 | Quyền quản trị chỉ có hiệu lực khi phiên đăng nhập đã qua xác thực hai lớp | Lộ mật khẩu Google của quản trị không đủ để đọc dữ liệu học sinh | Kỹ thuật |
+| Q25 | Thay thế phần chờ của Q20: chưa tạo Supabase project, quay lại chọn nơi đặt khi có câu Toán đã duyệt cần nhập | Xử lý PDF chưa cần Supabase, chưa phải trả phí | Thầy Bằng |
