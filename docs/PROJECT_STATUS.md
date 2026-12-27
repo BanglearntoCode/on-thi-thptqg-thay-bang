@@ -13,7 +13,11 @@ Cập nhật: 27/12/2026. **Hai khóa Toán đã viết xong và chạy đủ tr
 | Mục | Giá trị |
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
-| Migration, học liệu | Chưa áp dụng lên project này |
+| Migration, danh mục môn | Đã áp dụng đủ 9 migration ngày 27/12/2026 |
+| Học liệu | Đã nhập hai khóa Toán, số đếm khớp gói; tất cả ở trạng thái nháp |
+| Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
+| Website | Đã gắn project này trong `runtime.js` và CSP |
+| Edge Function `nhap-lieu` | Cổng tạm để nhập lần đầu, đã khóa. Xóa được trên trang Supabase |
 
 Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng project sau một thời gian không ai dùng và không có sao lưu tự động: cần giữ gói học liệu gốc, và cân nhắc gói trả phí trước khi có học sinh thật.
 
@@ -36,4 +40,4 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 
 ## Bước tiếp theo
 
-Gắn Supabase thật, thầy đăng nhập và duyệt thử Đề 01, chuyên đề Lượng giác.
+Bật đăng nhập Google, cấp quyền quản trị cho thầy, chọn hosting, rồi duyệt thử Đề 01 và chuyên đề Lượng giác.
