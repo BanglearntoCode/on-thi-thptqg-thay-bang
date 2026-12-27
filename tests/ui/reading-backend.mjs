@@ -31,9 +31,9 @@ export async function createReadingBackend(exams) {
   const grant = (userId = STUDENT) => rows('insert into public.access_rules (student_id, course_id) select $1, id from public.courses where code = $2', [userId, COURSE]);
 
   /** Nối một ngữ cảnh trình duyệt với database. offline: giả mất mạng; seen: mọi phản hồi đã trả về. */
-  async function connect(context, userId = STUDENT) {
-    const claims = { sub: userId, aal: userId === ADMIN ? 'aal2' : 'aal1', role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 86_400, amr: [] };
-    const user = { id: userId, aud: 'authenticated', email: 'thu@thu.local', factors: [], app_metadata: {}, user_metadata: {} };
+  async function connect(context, userId = STUDENT, aal = userId === ADMIN ? 'aal2' : 'aal1') {
+    const claims = { sub: userId, aal, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 86_400, amr: [] };
+    const user = { id: userId, aud: 'authenticated', email: 'thu@thu.local', factors: userId === ADMIN ? [{ id: '00000000-0000-0000-0000-0000000000f0', factor_type: 'totp', status: 'verified' }] : [], app_metadata: {}, user_metadata: {} };
     const session = { access_token: `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(claims)}.${encode('x')}`, refresh_token: 'x', token_type: 'bearer', expires_in: 86_400, expires_at: claims.exp, user };
     const network = { offline: false, seen: [] };
     await context.addInitScript((value) => localStorage.setItem('on-thi-phien', value), JSON.stringify(session));
