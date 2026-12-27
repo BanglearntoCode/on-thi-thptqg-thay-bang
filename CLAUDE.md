@@ -84,4 +84,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Hai khóa Toán đã viết xong từ database tới giao diện, học liệu chờ thầy duyệt nên từng bài còn khóa. 45 đề Tiếng Anh dùng bộ bảng riêng `thpt_*` (Q37). 56 đề Vật lý đã có mã và công cụ nhập, chưa nhập lên Supabase thật (`docs/PHYSICS_2026_IMPORT.md`). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Hai khóa Toán đã viết xong từ database tới giao diện, học liệu chờ thầy duyệt nên từng bài còn khóa. 45 đề Tiếng Anh dùng bộ bảng riêng `thpt_*` (Q37). 56 đề Vật lý đã nhập ở dạng nháp, chờ thầy duyệt (`docs/PHYSICS_2026_IMPORT.md`). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
