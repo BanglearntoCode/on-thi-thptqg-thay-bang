@@ -58,3 +58,7 @@ Chạy lại lần hai: mọi dòng đều "bỏ qua". Dữ liệu chiếm kho�
 - `NK26-TT75-023` là bản trùng của câu 22, giữ để đối chiếu nguồn, không đưa vào bài.
 - Chuyên đề 5 chỉ có lý thuyết trong nguồn, nên không có tab luyện tập.
 - 55 đáp án nháp nằm ở chuyên đề Lượng giác (34 câu) và Đề 01 (21 câu).
+
+## Supabase thật
+
+Nhập ngày 27/12/2026 vào `xjiaogrnzhjfssmfkdhj`: chạy thử không có xung đột, nhập thật khớp toàn bộ bảng đối chiếu trên, 4.352 ảnh đều được đọc lại và so mã băm. Khóa secret không đưa ra ngoài Supabase: lần đầu nhập qua Edge Function tạm `nhap-lieu` dùng mã một lần, sau đó đã đóng. Các lần sau dùng `npm run import` với khóa trong `.env`.
