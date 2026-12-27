@@ -9,6 +9,7 @@
 - Giáo viên xem kết quả lớp được phân công.
 - Công cụ nhập gói học liệu (`npm run import`) và gắn Supabase vào website (`npm run configure`).
 - Tài liệu định dạng gói cho môn tiếp theo.
+- Đưa website lên Cloudflare Pages.
 
 ## 0.2.0 (27/12/2026): Database
 
