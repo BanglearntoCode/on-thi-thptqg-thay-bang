@@ -16,6 +16,7 @@
     "seed:build": "node tools/build-seed.mjs",
     "import": "node --env-file-if-exists=.env tools/import-content.mjs",
     "import:english": "node --env-file-if-exists=.env tools/import-english.mjs",
+    "import:math": "node --env-file-if-exists=.env tools/import-math.mjs",
     "configure": "node --env-file-if-exists=.env tools/configure.mjs",
     "test:ui:install": "playwright install chromium"
   },

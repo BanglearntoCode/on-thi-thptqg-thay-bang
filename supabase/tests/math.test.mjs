@@ -1,0 +1,169 @@
+/** Kiểm thử môn dạng ảnh ở bảng thpt_*: quyền theo khóa, ba dạng câu, bài chờ đáp án, chuyên đề, nhập và duyệt đáp án. Dữ liệu giả. */
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { before, describe, test } from 'node:test';
+import { imageExam, imageTopic } from '../../tests/fixtures/image-exam.mjs';
+import { readingExam } from '../../tests/fixtures/reading-exam.mjs';
+import { importEnglish } from '../../tools/import-english.mjs';
+import { importMath } from '../../tools/import-math.mjs';
+import { createDatabase } from './database.mjs';
+
+const user = (suffix) => `00000000-0000-0000-0000-0000000000${suffix}`;
+const [ADMIN, STUDENT, ENGLISH_ONLY, OUTSIDER] = ['d1', 'a1', 'b1', 'c1'].map(user);
+const EXAMS = 'toan-de-thi-2026';
+const TOPICS = 'toan-theo-chuyen-de-2026';
+let db; let rows;
+
+async function call(userId, name, args = {}, { aal = userId === ADMIN ? 'aal2' : 'aal1', role = 'authenticated' } = {}) {
+  const keys = Object.keys(args);
+  return db.transaction(async (tx) => {
+    await tx.query("select set_config('request.jwt.claims', $1, true)", [userId ? JSON.stringify({ sub: userId, aal }) : '']);
+    await tx.exec(`set local role ${role}`);
+    const values = keys.map((key) => (args[key] !== null && typeof args[key] === 'object' ? JSON.stringify(args[key]) : args[key]));
+    return (await tx.query(`select public.${name}(${keys.map((key, index) => `${key} => $${index + 1}`).join(', ')}) as value`, values)).rows[0].value;
+  });
+}
+const rpc = (name, args) => call(null, name, args, { role: 'service_role' });
+const quiet = { rpc, apply: true, log: () => {} };
+const refused = (promise, message) => assert.rejects(promise, (error) => error.message === message || error.code === message);
+const start = (who, exam) => call(who, 'thpt_start_exam', { p_exam_id: exam, p_client_id: randomUUID() });
+const save = (who, attempt, question, choice) => call(who, 'thpt_save_answer', { p_attempt_id: attempt, p_question_id: question, p_choice: choice });
+const submit = (who, attempt) => call(who, 'thpt_submit', { p_attempt_id: attempt });
+const read = (who, attempt) => call(who, 'thpt_get_attempt', { p_attempt_id: attempt });
+const questionsOf = (attempt) => attempt.sections.flatMap((section) => section.questions);
+const list = (who, subject = 'toan') => call(who, 'thpt_exam_list', { p_subject: subject });
+const grant = (who, course) => rows('insert into public.access_rules (student_id, course_id) select $1, id from public.courses where code = $2', [who, course]);
+const seesImage = async (who, path) => call(who, 'thpt_media_ok', { p_name: path });
+
+before(async () => {
+  ({ db, rows } = await createDatabase());
+  await db.exec(readFileSync(new URL('fixtures.sql', import.meta.url), 'utf8'));
+  await importEnglish({ ...quiet, exams: [readingExam()] });
+  await importMath({ ...quiet, exams: [imageTopic(), imageExam('GIAT-01', { proposed: [1, 2, 3, 4, 5, 6] }), imageExam('GIAT-02', { sort: 5002, collection: 'chuan' })] });
+  await rows("update public.courses set status = 'active' where engine = 'reading'");
+  await grant(STUDENT, EXAMS);
+  await grant(STUDENT, TOPICS);
+  await grant(ENGLISH_ONLY, 'anh-luyen-de-2026');
+});
+
+describe('nhập và quyền', () => {
+  test('nhập lại không đổi gì; đề Tiếng Anh vẫn vào khóa Tiếng Anh', async () => {
+    const again = await importMath({ ...quiet, exams: [imageTopic(), imageExam('GIAT-02', { sort: 5002, collection: 'chuan' })] });
+    assert.deepEqual(again.totals, { insert: 0, update: 0, keep_reviewed: 0, skip: 28 });
+    const [row] = await rows("select c.code from private.thpt_exams e join public.courses c on c.id = e.course_id where e.id = 'GIA26-01'");
+    assert.equal(row.code, 'anh-luyen-de-2026');
+  });
+  test('không ai từ trình duyệt gọi được hàm nhập đề, kể cả quản trị', async () => {
+    const { exam, key } = imageExam();
+    for (const who of [STUDENT, ADMIN]) {
+      await refused(call(who, 'thpt_import_exam', { p_exam: exam, p_key: key, p_apply: true }), '42501');
+      await refused(call(who, 'thpt_import_finish', { p_copies: {} }), '42501');
+    }
+  });
+  test('quyền theo từng khóa: có Tiếng Anh thì không mở được Toán và ngược lại', async () => {
+    assert.deepEqual((await list(STUDENT)).map((exam) => exam.id), ['GIAT-01', 'GIAT-02']);
+    assert.deepEqual(await list(STUDENT, 'anh'), []);
+    assert.deepEqual(await list(ENGLISH_ONLY), []);
+    assert.equal((await list(ENGLISH_ONLY, 'anh')).length, 1);
+    assert.deepEqual(await call(ENGLISH_ONLY, 'thpt_topic_list', { p_subject: 'toan' }), []);
+    await refused(start(ENGLISH_ONLY, 'GIAT-01'), 'KHONG_CO_QUYEN');
+    await refused(call(ENGLISH_ONLY, 'thpt_topic', { p_topic_id: 'GIAT-CD01' }), 'KHONG_CO_QUYEN');
+    await refused(call(ENGLISH_ONLY, 'thpt_start_set', { p_set_key: 'GIAT-CD01-S1#1', p_client_id: randomUUID() }), 'KHONG_CO_CAU_HOI');
+  });
+  test('danh mục đếm riêng từng khóa', async () => {
+    const counts = Object.fromEntries((await call(STUDENT, 'course_catalog', { p_subject: 'toan' })).filter((course) => course.engine === 'reading').map((course) => [course.code, [course.modules, course.lessons, course.exams, Number(course.questions)]]));
+    assert.deepEqual(counts, { [TOPICS]: [1, 1, 0, 22], [EXAMS]: [0, 0, 2, 12] });
+  });
+  test('ảnh: theo quyền; bài của mình vẫn xem được ảnh sau khi đóng đề', async () => {
+    const path = 'toan/GIAT-02/GIAT-02-Q01.webp';
+    assert.deepEqual(await Promise.all([STUDENT, ENGLISH_ONLY, OUTSIDER, ADMIN].map((who) => seesImage(who, path))), [true, false, false, true]);
+    await refused(call(null, 'thpt_media_ok', { p_name: path }, { role: 'anon' }), '42501');
+    const attempt = await start(STUDENT, 'GIAT-02');
+    await call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIAT-02', p_status: 'draft' });
+    assert.equal(await seesImage(STUDENT, path), true);
+    assert.equal(await seesImage(STUDENT, 'toan/GIAT-02/GIAT-02-Q99.webp'), false);
+    await call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIAT-02', p_status: 'published' });
+    await rows('delete from private.thpt_attempts where id = $1', [attempt.id]);
+  });
+});
+
+describe('làm bài và chờ đáp án', () => {
+  let attempt;
+  const id = (number) => `GIAT-02-Q0${number}`;
+
+  test('ba dạng trả lời: chuẩn hóa, từ chối sai định dạng, không lộ đáp án', async () => {
+    attempt = await start(STUDENT, 'GIAT-02');
+    assert.equal((await save(STUDENT, attempt.id, id(1), 'A')).choice, 'A');
+    assert.equal((await save(STUDENT, attempt.id, id(4), 'Đ--S')).choice, 'T--F');
+    assert.equal((await save(STUDENT, attempt.id, id(4), 'ĐSSS')).choice, 'TFFF');
+    assert.equal((await save(STUDENT, attempt.id, id(5), '-4,410')).choice, '-4.41');
+    for (const wrong of ['1/2', '4,', 'abc']) await refused(save(STUDENT, attempt.id, id(6), wrong), 'SAI_DINH_DANG');
+    const open = await read(STUDENT, attempt.id);
+    assert.equal(open.subject, 'toan');
+    assert.doesNotMatch(JSON.stringify(open), /"correct"|explanation|is_correct|"points"/);
+  });
+  test('nộp khi chưa có đáp án: không có điểm, câu ở trạng thái chờ', async () => {
+    await submit(STUDENT, attempt.id);
+    const done = await read(STUDENT, attempt.id);
+    assert.deepEqual([done.score, done.pending_count], [null, 6]);
+    assert.ok(questionsOf(done).every((question) => question.pending && question.points === null && question.correct === null));
+  });
+  test('quản trị nhập đáp án: câu sai bị trả lại, đủ đáp án thì bài được chấm lại', async () => {
+    await refused(call(STUDENT, 'thpt_admin_import_keys', { p_exam_id: 'GIAT-02', p_keys: { 1: 'A' } }), 'KHONG_CO_QUYEN');
+    const first = await call(ADMIN, 'thpt_admin_import_keys', { p_exam_id: 'GIAT-02', p_keys: { 1: 'A', 2: 'B', 3: 'X', 4: 'ĐSSĐ', 5: '-4,41', 99: 'A' } });
+    assert.deepEqual([first.da_nhap, first.loi.map((item) => item.cau).sort(), first.bai_cham_lai], [4, ['3', '99'], 1]);
+    assert.equal((await read(STUDENT, attempt.id)).pending_count, 2);
+    await call(ADMIN, 'thpt_admin_import_keys', { p_exam_id: 'GIAT-02', p_keys: { 3: 'C', 6: '12' } });
+    const done = await read(STUDENT, attempt.id);
+    // Câu 1 đúng 0,25; câu 4 đúng ba ý 0,5; câu 5 đúng 0,5.
+    assert.deepEqual([Number(done.score), done.pending_count], [1.25, 0]);
+    assert.equal(questionsOf(done).find((question) => question.id === id(4)).points, 0.5);
+    assert.equal((await list(STUDENT)).find((exam) => exam.id === 'GIAT-02').has_full_key, true);
+  });
+  test('đáp án đề xuất chưa duyệt không dùng để chấm; duyệt cả đề thì chấm nốt', async () => {
+    assert.equal((await list(STUDENT)).find((exam) => exam.id === 'GIAT-01').has_full_key, false);
+    const waiting = await start(STUDENT, 'GIAT-01');
+    await save(STUDENT, waiting.id, 'GIAT-01-Q01', 'A');
+    await submit(STUDENT, waiting.id);
+    assert.equal((await read(STUDENT, waiting.id)).score, null);
+    const [progress] = (await call(ADMIN, 'thpt_admin_key_progress', { p_subject: 'toan' })).filter((exam) => exam.id === 'GIAT-01');
+    assert.deepEqual([progress.co_dap_an, progress.cho_duyet, progress.thieu, progress.bai_dang_cho], [0, 6, 0, 1]);
+    for (const [name, args] of [['thpt_admin_approve_exam', { p_exam_id: 'GIAT-01' }], ['thpt_admin_key_progress', { p_subject: 'toan' }], ['thpt_admin_review_list', {}], ['thpt_admin_set_answer', { p_question_id: 'GIAT-01-Q01', p_correct: 'B' }], ['thpt_admin_exam', { p_exam_id: 'GIAT-01' }], ['thpt_admin_links', { p_exam_id: 'GIAT-01' }], ['thpt_admin_set_status', { p_exam_id: 'GIAT-01', p_status: 'draft' }]]) {
+      await refused(call(STUDENT, name, args), 'KHONG_CO_QUYEN');
+      await refused(call(ADMIN, name, args, { aal: 'aal1' }), 'KHONG_CO_QUYEN');
+    }
+    assert.deepEqual(await call(ADMIN, 'thpt_admin_approve_exam', { p_exam_id: 'GIAT-01' }), { da_duyet: 6, bai_cham_lai: 1 });
+    assert.equal(Number((await read(STUDENT, waiting.id)).score), 0.25);
+    const [log] = await rows("select count(*)::int as n from public.audit_logs where target_type = 'thpt_answers' and target_id like 'GIAT-01%'");
+    assert.equal(log.n, 6);
+  });
+  test('sửa đáp án đã duyệt không đổi điểm bài cũ', async () => {
+    await call(ADMIN, 'thpt_admin_set_answer', { p_question_id: id(1), p_correct: 'D' });
+    assert.equal(Number((await read(STUDENT, attempt.id)).score), 1.25);
+    await refused(call(ADMIN, 'thpt_admin_set_answer', { p_question_id: id(4), p_correct: 'ĐS--' }), 'SAI_DINH_DANG');
+  });
+});
+
+describe('chuyên đề', () => {
+  test('bộ luyện 20 câu theo thứ tự, đánh dấu đã đọc, luyện ngẫu nhiên', async () => {
+    const topic = await call(STUDENT, 'thpt_topic', { p_topic_id: 'GIAT-CD01' });
+    assert.deepEqual(topic.sets.map((set) => [set.set_key, set.question_count]), [['GIAT-CD01-S1#1', 20], ['GIAT-CD01-S1#2', 2]]);
+    await call(STUDENT, 'thpt_mark_lesson', { p_lesson_id: 'GIAT-CD01-LT01' });
+    await refused(call(ENGLISH_ONLY, 'thpt_mark_lesson', { p_lesson_id: 'GIAT-CD01-LT01' }), 'KHONG_CO_QUYEN');
+    const set = await call(STUDENT, 'thpt_start_set', { p_set_key: 'GIAT-CD01-S1#2', p_client_id: randomUUID() });
+    assert.deepEqual([set.seconds_left, set.title, questionsOf(set).map((question) => question.number)], [null, 'Chuyên đề giả', [21, 22]]);
+    await refused(call(STUDENT, 'thpt_start_practice', { p_skill: 'toan_cd01', p_count: 5, p_client_id: randomUUID(), p_has_key: true }), 'KHONG_CO_CAU_HOI');
+    const practice = await call(STUDENT, 'thpt_start_practice', { p_skill: 'toan_cd01', p_count: 5, p_client_id: randomUUID() });
+    assert.equal(practice.question_count, 5);
+    const [summary] = await call(STUDENT, 'thpt_topic_list', { p_subject: 'toan' });
+    assert.deepEqual([summary.lessons, summary.lessons_read], [1, 1]);
+  });
+  test('lịch sử, câu sai và thống kê lọc theo môn', async () => {
+    assert.ok((await call(STUDENT, 'thpt_history', { p_subject: 'toan' })).every((item) => item.subject === 'toan'));
+    assert.deepEqual(await call(STUDENT, 'thpt_history', { p_subject: 'anh' }), []);
+    assert.deepEqual(await call(STUDENT, 'thpt_mistakes', { p_subject: 'anh' }), []);
+    assert.ok((await call(STUDENT, 'thpt_mistakes', { p_subject: 'toan' })).length > 0);
+    assert.deepEqual((await call(STUDENT, 'thpt_skill_stats', { p_subject: 'toan' })).map((item) => item.skill), ['toan_cd08']);
+  });
+});
