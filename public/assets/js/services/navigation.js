@@ -13,11 +13,17 @@ export const resultPath = (id) => link('ket-qua.html', { luot: id });
 export const loginPath = (returnTo) => link('dang-nhap.html', { ve: returnTo });
 export const reviewPath = (code) => link('admin/cau-hoi.html', { ma: code });
 export const adminExamPath = (code) => link('admin/bai.html', { ma: code });
-export const readingListPath = 'de-anh.html';
-export const readingAttemptPath = (id) => link('lam-de-anh.html', { luot: id });
-export const readingResultPath = (id, question) => link('ket-qua-anh.html', { luot: id }) + (question ? `#${question}` : '');
-export const readingPracticePath = (tab) => `luyen-tap-anh.html${tab ? `#${tab}` : ''}`;
-export const adminReadingPath = (id, question) => link('admin/de-anh.html', { de: id }) + (question ? `#${question}` : '');
+export const readingListPath = (subject) => link('de-thi.html', { mon: subject });
+export const readingAttemptPath = (id) => link('lam-de.html', { luot: id });
+export const readingResultPath = (id, question) => link('ket-qua-de.html', { luot: id }) + (question ? `#${question}` : '');
+export const readingPracticePath = (subject, tab) => link('luyen-tap.html', { mon: subject }) + (tab ? `#${tab}` : '');
+export const topicListPath = (subject) => link('on-chuyen-de.html', { mon: subject });
+export const topicPath = (id) => link('on-chuyen-de.html', { ma: id });
+export const adminReadingPath = (id, question) => link('admin/de-thi.html', { de: id }) + (question ? `#${question}` : '');
+export const adminBankPath = (subject, tab) => link('admin/de-thi.html', { mon: subject }) + (tab ? `#${tab}` : '');
+export const adminKeysPath = (id) => link('admin/dap-an.html', { de: id });
+/** Trang của một khóa: khóa ở bộ câu hỏi thpt_* có trang riêng theo loại khóa. */
+export const courseHomePath = (course, subject) => (course.engine !== 'reading' ? coursePath(course.code) : course.kind === 'topic' ? topicListPath(subject) : readingListPath(subject));
 export const learningPath = 'hoc-tap.html';
 
 /** Địa chỉ quay lại sau đăng nhập. Chỉ nhận trang trong website này, để không bị dẫn sang trang lạ. */

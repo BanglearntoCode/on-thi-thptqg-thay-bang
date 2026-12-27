@@ -1,5 +1,6 @@
 /** Bài đọc và câu hỏi của đề đọc hiểu: khi làm bài và khi xem lại. */
 import { el, icon } from './dom.js';
+import { answerInput, answerReview, imageStem } from './image-question.js';
 import { plainText, richText } from './rich-text.js';
 
 const TAGS = { title: 'h2', heading: 'h3', source: 'p', bullet: 'li', paragraph: 'p' };
@@ -18,6 +19,7 @@ export function passageBody(passage, blank) {
 }
 
 export function questionStem(question) {
+  if (question.content) return imageStem(question);
   if (question.arrange) {
     const { intro, items, outro } = question.arrange;
     return el('div', { class: 'reading-stem', lang: 'en' },
@@ -37,7 +39,8 @@ export function optionColumns(options) {
 const optionList = (question, className, children) => el('div', { class: `options options--${optionColumns(question.options)} ${className}`.trim() }, children);
 
 /** Vẽ một lần; gọi draw(choice) mỗi khi lựa chọn đổi, nên không mất vị trí con trỏ bàn phím. */
-export function optionInputs(question, label, choice, onChoose) {
+export function optionInputs(question, label, choice, onChoose, { type, onFocus } = {}) {
+  if (question.content) return answerInput(type, question, label, choice, onChoose, onFocus);
   const inputs = question.options.map((option) => el('input', { type: 'radio', name: `cau-${question.id}`, value: option.id, onchange: () => onChoose(option.id) }));
   const clear = el('button', { type: 'button', class: 'link-button', 'aria-label': `Bỏ chọn câu ${label}`, onclick: () => onChoose(null) }, 'Bỏ chọn');
   const draw = (value) => {
@@ -51,7 +54,8 @@ export function optionInputs(question, label, choice, onChoose) {
 }
 
 /** Phương án khi xem lại: đáp án đúng và lựa chọn đều có chữ, không chỉ phân biệt bằng màu. */
-export function optionReview(question, correct = question.correct, choice = question.choice) {
+export function optionReview(question, { type, correct = question.correct, choice = question.choice } = {}) {
+  if (question.content) return answerReview(type, question, correct, choice);
   return optionList(question, 'options--review', question.options.map((option) => {
     const isRight = option.id === correct;
     const isChosen = option.id === choice;

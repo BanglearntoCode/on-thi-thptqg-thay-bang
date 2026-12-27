@@ -39,7 +39,7 @@ async function openZoom(images) {
   document.body.append(dialog);
   dialog.showModal();
   try {
-    const urls = await signMedia(images.map((image) => image.path));
+    const urls = await signMedia(images.map((image) => image.path), { bucket: images[0].bucket });
     view.replaceChildren(...images.map((image) => el('img', { src: urls.get(image.path), alt: image.alt ?? 'Nội dung câu hỏi', 'data-width': image.width })));
     resize(1);
   } catch {
@@ -52,7 +52,7 @@ function mediaFigure(media) {
   const load = async (force) => {
     host.replaceChildren(el('span', { class: 'crop__wait' }, media.height > 60 ? 'Đang tải ảnh…' : ''));
     try {
-      const url = (await signMedia([media.path], { force })).get(media.path);
+      const url = (await signMedia([media.path], { bucket: media.bucket, force })).get(media.path);
       if (!url) throw new Error('Không ký được');
       const image = el('img', { src: url, width: media.width, height: media.height, alt: media.alt ?? 'Nội dung câu hỏi', decoding: 'async' });
       await image.decode();

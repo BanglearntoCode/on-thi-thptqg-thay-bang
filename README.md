@@ -51,7 +51,7 @@ public/                     Toàn bộ những gì trình duyệt được phép
   quyen-rieng-tu.html        Quyền riêng tư, Google yêu cầu có khi mở đăng nhập
   admin/, teacher/          Khu quản trị và giáo viên
   khoa-hoc, chuyen-de, ly-thuyet, lam-bai, ket-qua, hoc-tap.html   Các trang học
-  de-anh, lam-de-anh, ket-qua-anh, luyen-tap-anh.html              Đề đọc hiểu Tiếng Anh
+  de-thi, lam-de, ket-qua-de, luyen-tap.html              Đề đọc hiểu Tiếng Anh
   assets/js/config/         Cấu hình website và danh mục môn học
   assets/js/repositories/   Truy cập dữ liệu
   assets/js/services/       Quy tắc nghiệp vụ phía giao diện

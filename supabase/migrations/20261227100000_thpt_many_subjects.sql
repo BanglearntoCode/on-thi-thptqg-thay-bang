@@ -111,8 +111,10 @@ $$;
 -- Đáp án dùng được: đã có và đã duyệt.
 create function private.thpt_keys(p_ids text[]) returns jsonb
 language sql stable security definer set search_path = '' as $$
-  select coalesce(jsonb_object_agg(question_id, correct), '{}') from private.thpt_answers
-   where question_id = any(p_ids) and correct is not null and review_status = 'ok';
+  -- Môn Tiếng Anh giữ quy tắc cũ: đáp án lấy từ tài liệu nguồn vẫn dùng để chấm trong lúc chờ kiểm tra lại.
+  select coalesce(jsonb_object_agg(k.question_id, k.correct), '{}') from private.thpt_answers k
+    join private.thpt_questions q on q.id = k.question_id join private.thpt_exams e on e.id = q.exam_id
+   where k.question_id = any(p_ids) and k.correct is not null and (k.review_status = 'ok' or e.subject = 'anh');
 $$;
 
 -- ===== Chấm. Câu chưa có đáp án thì để chờ; gọi lại sau khi có đáp án sẽ chấm nốt. =====
@@ -204,7 +206,7 @@ begin
       'school', e.school, 'province', e.province, 'round', e.round, 'school_year', e.school_year, 'credit', e.credit,
       'duration_minutes', e.duration_minutes, 'question_count', e.question_count, 'status', e.status,
       'has_full_key', not exists (select 1 from private.thpt_questions q join private.thpt_answers k on k.question_id = q.id
-                                  where q.exam_id = e.id and (k.correct is null or k.review_status <> 'ok')),
+                                  where q.exam_id = e.id and (k.correct is null or (k.review_status <> 'ok' and e.subject <> 'anh'))),
       'open_attempt', (select id from private.thpt_attempts where user_id = u and exam_id = e.id and submitted_at is null),
       'attempts', (select count(*) from private.thpt_attempts where user_id = u and exam_id = e.id and submitted_at is not null),
       'pending', (select count(*) from private.thpt_attempts where user_id = u and exam_id = e.id and pending_count > 0),
@@ -232,7 +234,7 @@ language plpgsql stable security definer set search_path = '' as $$
 declare u uuid := private.thpt_uid();
 begin
   if not private.thpt_can_access(u, p_topic_id) then raise exception 'KHONG_CO_QUYEN' using errcode = '42501'; end if;
-  return (select jsonb_build_object('id', e.id, 'title', e.title, 'credit', e.credit,
+  return (select jsonb_build_object('id', e.id, 'subject', e.subject, 'title', e.title, 'credit', e.credit,
       'lessons', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'title', l.title, 'pages', l.pages,
                    'read', exists (select 1 from private.thpt_lesson_reads r where r.lesson_id = l.id and r.user_id = u)) order by l.position)
                   from private.thpt_lessons l where l.exam_id = e.id), '[]'),

@@ -5,7 +5,7 @@ import { alertBox, badge, breadcrumb, emptyState, linkButton, lockedBadge, progr
 import { getCourse, listExams } from '../repositories/learning-repository.js';
 import { getCourses, getSubject, getSubjectPath } from '../services/subject-service.js';
 import { tidyTitle } from '../services/format.js';
-import { coursePath, learningPath, modulePath, readingListPath } from '../services/navigation.js';
+import { courseHomePath, coursePath, learningPath, modulePath } from '../services/navigation.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const PAGE_SIZE = 20;
@@ -79,9 +79,10 @@ function examList(course) {
 await runPage(async () => {
   const course = await getCourse(params.get('khoa'));
   const subject = await getSubject(course.subject);
-  // Khóa đề đọc hiểu có trang riêng. Địa chỉ cũ của khóa vẫn phải tới được đề.
-  if (course.modules.length === 0 && (await getCourses(course.subject)).some((item) => item.code === course.code && item.engine === 'reading')) {
-    location.replace(siteUrl(readingListPath));
+  // Khóa ở bộ câu hỏi thpt_* có trang riêng. Địa chỉ cũ của khóa vẫn phải tới được đề.
+  const own = course.modules.length === 0 ? (await getCourses(course.subject)).find((item) => item.code === course.code && item.engine === 'reading') : null;
+  if (own) {
+    location.replace(siteUrl(courseHomePath(own, course.subject)));
     return [];
   }
   setTitle(course.title);

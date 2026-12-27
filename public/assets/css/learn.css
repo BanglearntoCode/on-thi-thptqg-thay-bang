@@ -317,14 +317,20 @@
   font-size: 1rem;
 }
 
-.row h3 a::after {
+.row :is(h2, h3) a::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
+/* Nút nằm trên vùng bấm của cả dòng. */
+.row > :is(.button, .action, a) {
+  position: relative;
+  z-index: 1;
+}
+
 .course-card:has(a:hover),
-.row:has(h3 a:hover) {
+.row:has(:is(h2, h3) a:hover) {
   background: #eff4ff;
 }
 
