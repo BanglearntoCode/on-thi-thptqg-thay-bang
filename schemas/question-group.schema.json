@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "question-group.schema.json",
+  "title": "Nhóm câu hỏi dùng chung dữ kiện",
+  "description": "Bài đọc hiểu, đoạn điền từ hoặc dữ kiện chung. Câu con tham chiếu bằng group_id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "subject",
+    "kind",
+    "stimulus",
+    "source"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "subject": {
+      "$ref": "common.schema.json#/$defs/subjectCode"
+    },
+    "kind": {
+      "enum": [
+        "reading",
+        "cloze_passage",
+        "shared_context"
+      ]
+    },
+    "instruction": {
+      "$ref": "common.schema.json#/$defs/content"
+    },
+    "stimulus": {
+      "$ref": "common.schema.json#/$defs/content"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/sourceRef"
+    }
+  }
+}

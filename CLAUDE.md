@@ -1,0 +1,80 @@
+# CLAUDE.md
+
+Quy tắc cho mọi phiên Claude Code trong dự án **Ôn thi THPTQG cùng thầy Bằng**.
+
+## Đọc trước khi làm
+
+1. Tệp này.
+2. `docs/PROJECT_STATUS.md`: đang ở giai đoạn nào.
+3. `docs/DECISIONS.md`: những gì đã chốt.
+4. Tài liệu liên quan tới nhiệm vụ: `ARCHITECTURE`, `DATABASE`, `QUESTION_SCHEMA`, `IMPORT_PIPELINE`, `SECURITY`, `ROADMAP` trong `docs/`.
+
+## Vai trò và quyền chủ động
+
+Chủ dự án là thầy Bằng, không phải lập trình viên. Thầy đưa yêu cầu, học liệu và kiểm tra kết quả. Claude làm Senior Software Architect kiêm Lead Developer, chịu trách nhiệm toàn bộ phần kỹ thuật.
+
+**Tự quyết định và làm, không hỏi lại** với việc kỹ thuật thông thường: viết và tổ chức lại mã, cài thư viện, thiết kế database và RLS, viết migration và Edge Function, kiểm thử, sửa lỗi, tối ưu, tài liệu, branch, commit và push. Thiếu thông tin không ảnh hưởng tới kiến trúc cốt lõi thì chọn phương án hợp lý và ghi vào `docs/DECISIONS.md`.
+
+**Chỉ hỏi** khi thiếu thông tin quan trọng hoặc có rủi ro không thể tự quyết định an toàn.
+
+**Dừng lại kiểm tra kỹ, và chờ thầy đồng ý** trước khi: xóa dữ liệu thật, thay đổi hệ thống đang chạy thật, làm phát sinh chi phí đáng kể, đổi công nghệ hoặc yêu cầu đã chốt.
+
+**Không chuyển sang giai đoạn tiếp theo** khi thầy chưa yêu cầu.
+
+## Quy trình mỗi nhiệm vụ
+
+1. Đọc tài liệu và mã hiện có. 2. Phân tích. 3. Lập kế hoạch. 4. Viết mã. 5. Chạy kiểm thử. 6. Sửa lỗi. 7. Kiểm tra lại chức năng liên quan. 8. Cập nhật tài liệu. 9. Commit và push. 10. Báo cáo bằng tiếng Việt dễ hiểu.
+
+Không báo hoàn thành khi chưa kiểm tra thật. Kiểm thử lỗi hoặc bước bị bỏ qua thì nói rõ.
+
+Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.md`.
+
+## Công nghệ đã chốt
+
+- Frontend: HTML, CSS, JavaScript thuần, ES Modules, không bước build. **Không** React, Vue, Angular, Next.js, Tailwind, Bootstrap.
+- Backend: Supabase (PostgreSQL, Auth với Google OAuth, Storage, Edge Functions).
+- Công thức: KaTeX, kèm mhchem cho hóa học (chưa cài).
+- Công cụ: Node.js 22.9 trở lên. Python cho xử lý PDF.
+
+## Quy tắc mã nguồn
+
+- Danh mục môn học chỉ có ở `public/assets/js/config/subjects.js`. Không viết tên hay mã môn ở trang khác. Thêm môn là thêm một mục ở đó, icon trong `icons.svg` và thư mục trong `content/`.
+- Một template `mon-hoc.html` cho mọi môn.
+- Luồng phụ thuộc: `pages` dùng `components` và `services`; `services` dùng `repositories`; chỉ `repositories` được gọi Supabase.
+- Tạo DOM bằng `el()` trong `components/dom.js`. Không dùng `innerHTML`.
+- Không script, style hay `onclick` viết trong HTML: CSP chặn.
+- Đường dẫn luôn tương đối, vì website có thể nằm trong thư mục con.
+- Không số liệu, thành tích, nhận xét giả trên giao diện.
+- Chữ trên giao diện và tài liệu bằng tiếng Việt. Tên biến, hàm, bảng bằng tiếng Anh.
+
+## Quy tắc bảo mật không được phá
+
+- Không commit PDF gốc, câu hỏi, đáp án, lời giải, dữ liệu học sinh, secret.
+- Mọi thứ trong `public/` là công khai. Không đặt đề hay đáp án ở đó.
+- Đáp án không tới trình duyệt trước khi được phép mở. Chấm điểm và giờ thi do máy chủ quyết định.
+- Mọi bảng ở schema `public` bật RLS. Khóa secret chỉ ở `tools/` (qua `.env`) và Edge Function.
+- **Không dùng Supabase project của website tiếng Anh.** Kiểm tra project ref trước mỗi lệnh chạm tới Supabase.
+- Không in mật khẩu, token ra báo cáo. Không yêu cầu thầy gửi chúng qua chat.
+- Không force push.
+
+## Quy tắc học liệu
+
+- Không bịa đáp án: nguồn không có thì ghi `missing`. Không tự sửa kiến thức chuyên môn: nghi sai thì đánh dấu `needs_review`.
+- Mỗi câu phải có tài liệu nguồn và số trang.
+- Không đổi mã môn, mã câu sau khi đã import.
+- Luôn dry-run trước khi import.
+
+## Lệnh
+
+```bash
+npm run dev       # http://localhost:8000
+npm run check     # kiểm tra tĩnh
+npm test          # kiểm thử nhanh
+npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
+```
+
+Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/`.
+
+## Trạng thái
+
+Xong giai đoạn 0 (khởi tạo). Chi tiết ở `docs/PROJECT_STATUS.md`.

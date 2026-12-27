@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "solution.schema.json",
+  "title": "Lời giải",
+  "description": "Tệp riêng tư, không commit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "question_id",
+    "origin",
+    "content"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "question_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "origin": {
+      "enum": [
+        "source",
+        "teacher"
+      ]
+    },
+    "content": {
+      "$ref": "common.schema.json#/$defs/content"
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/sourceRef"
+    }
+  },
+  "if": {
+    "properties": {
+      "origin": {
+        "const": "source"
+      }
+    },
+    "required": [
+      "origin"
+    ]
+  },
+  "then": {
+    "required": [
+      "source"
+    ]
+  }
+}

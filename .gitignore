@@ -1,0 +1,40 @@
+# Secret và cấu hình riêng
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Thư viện và tệp tạm
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+Thumbs.db
+*.log
+test-results/
+supabase/.temp/
+supabase/.branches/
+
+# Học liệu, đáp án, dữ liệu học sinh: không bao giờ lên GitHub.
+# Trong content/ chỉ giữ khung thư mục, README và manifest nguồn (không chứa câu hỏi hay đáp án).
+content/**
+!content/README.md
+!content/*/
+!content/*/*/
+!content/*/*/.gitkeep
+!content/*/manifests/*.source.json
+
+# Chặn theo loại tệp ở mọi nơi trong kho mã
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.ppt
+*.pptx
+*.csv
+*.zip
+*.rar
+*.7z

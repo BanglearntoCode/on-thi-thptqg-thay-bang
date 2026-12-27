@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "question.schema.json",
+  "title": "Câu hỏi",
+  "description": "Chỉ chứa phần học sinh được xem khi làm bài. Đáp án ở answer-key.schema.json, lời giải ở solution.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "subject",
+    "type",
+    "stem",
+    "source",
+    "review_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "subject": {
+      "$ref": "common.schema.json#/$defs/subjectCode"
+    },
+    "type": {
+      "enum": [
+        "single_choice",
+        "true_false_group",
+        "short_answer",
+        "numeric",
+        "fill_blank"
+      ]
+    },
+    "group_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "group_position": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "stem": {
+      "$ref": "common.schema.json#/$defs/content"
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "content"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "common.schema.json#/$defs/localKey"
+          },
+          "content": {
+            "$ref": "common.schema.json#/$defs/content"
+          }
+        }
+      },
+      "minItems": 2,
+      "description": "Số phương án không cố định"
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "content"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "common.schema.json#/$defs/localKey"
+          },
+          "content": {
+            "$ref": "common.schema.json#/$defs/content"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "blanks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key"
+        ],
+        "properties": {
+          "key": {
+            "$ref": "common.schema.json#/$defs/localKey"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "content"
+              ],
+              "properties": {
+                "key": {
+                  "$ref": "common.schema.json#/$defs/localKey"
+                },
+                "content": {
+                  "$ref": "common.schema.json#/$defs/content"
+                }
+              }
+            },
+            "minItems": 2,
+            "description": "Bỏ trống khi học sinh tự điền"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "answer_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "unit": {
+          "type": "string"
+        },
+        "instruction": {
+          "type": "string"
+        },
+        "max_length": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "description": "Hướng dẫn nhập, ví dụ đơn vị hoặc cách làm tròn"
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classified_by"
+      ],
+      "properties": {
+        "grade": {
+          "enum": [
+            10,
+            11,
+            12
+          ]
+        },
+        "chapter": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "topic": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "level": {
+          "enum": [
+            "nhan_biet",
+            "thong_hieu",
+            "van_dung"
+          ]
+        },
+        "classified_by": {
+          "enum": [
+            "source",
+            "tool",
+            "teacher"
+          ]
+        }
+      }
+    },
+    "source": {
+      "$ref": "common.schema.json#/$defs/sourceRef"
+    },
+    "review_status": {
+      "enum": [
+        "extracted",
+        "normalized",
+        "needs_review",
+        "approved",
+        "rejected"
+      ]
+    },
+    "content_hash": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    }
+  },
+  "dependentRequired": {
+    "group_id": [
+      "group_position"
+    ],
+    "group_position": [
+      "group_id"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "single_choice"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "statements": false,
+          "blanks": false
+        },
+        "required": [
+          "options"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "true_false_group"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "options": false,
+          "blanks": false
+        },
+        "required": [
+          "statements"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "short_answer"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "options": false,
+          "statements": false,
+          "blanks": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "numeric"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "options": false,
+          "statements": false,
+          "blanks": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "fill_blank"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "options": false,
+          "statements": false
+        },
+        "required": [
+          "blanks"
+        ]
+      }
+    }
+  ]
+}

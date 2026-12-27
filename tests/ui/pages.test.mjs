@@ -1,0 +1,104 @@
+/** Kiểm thử giao diện trên trình duyệt thật. Lần đầu cần chạy: npm run test:ui:install */
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { chromium } from 'playwright';
+import { SUBJECTS } from '../../public/assets/js/config/subjects.js';
+import { createDevServer } from '../../tools/dev-server.mjs';
+
+const VIEWPORTS = [
+  { name: 'điện thoại nhỏ', width: 320, height: 640 },
+  { name: 'điện thoại', width: 390, height: 844 },
+  { name: 'tablet', width: 768, height: 1024 },
+  { name: 'PC', width: 1440, height: 900 },
+];
+const PAGES = ['/', ...SUBJECTS.map(({ code }) => `/mon-hoc.html?mon=${code}`), '/mon-hoc.html?mon=khong-co', '/admin/', '/teacher/'];
+
+let server;
+let browser;
+let origin;
+
+before(async () => {
+  server = createDevServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  origin = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  await new Promise((resolve) => server.close(resolve));
+});
+
+/** Mở trang và gom mọi lỗi: JavaScript, console, CSP, tệp không tải được, yêu cầu ra ngoài. */
+async function open(url, viewport = VIEWPORTS[3]) {
+  const page = await browser.newPage({ viewport });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(`JavaScript: ${error.message}`));
+  page.on('console', (message) => message.type() === 'error' && errors.push(`console: ${message.text()}`));
+  page.on('response', (response) => response.status() >= 400 && errors.push(`${response.status()} ${response.url()}`));
+  page.on('request', (request) => !request.url().startsWith(origin) && errors.push(`yêu cầu ra ngoài: ${request.url()}`));
+  await page.goto(origin + url, { waitUntil: 'networkidle' });
+  return { page, errors };
+}
+
+for (const viewport of VIEWPORTS) {
+  test(`mọi trang không lỗi và không tràn ngang trên ${viewport.name} (${viewport.width}px)`, async () => {
+    for (const url of PAGES) {
+      const { page, errors } = await open(url, viewport);
+      assert.deepEqual(errors, [], url);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${url} bị tràn ngang`);
+      assert.equal(await page.locator('h1').count(), 1, `${url} phải có đúng một h1`);
+      await page.close();
+    }
+  });
+}
+
+test('trang chủ hiển thị đủ bảy môn từ cấu hình', async () => {
+  const { page } = await open('/');
+  const cards = page.locator('#subject-list .subject-card');
+  assert.deepEqual(await cards.locator('h3').allTextContents(), SUBJECTS.map(({ name }) => name));
+  assert.deepEqual(await cards.locator('.badge').allTextContents(), SUBJECTS.map(() => 'Đang cập nhật'));
+  await cards.first().click();
+  await page.waitForURL(/mon-hoc\.html\?mon=toan$/);
+  assert.equal(await page.locator('h1').textContent(), 'Toán');
+  await page.close();
+});
+
+test('trang môn học dùng chung template, icon hiển thị được', async () => {
+  for (const { code, name } of SUBJECTS) {
+    const { page } = await open(`/mon-hoc.html?mon=${code}`);
+    assert.equal(await page.locator('h1').textContent(), name);
+    assert.ok((await page.title()).startsWith(name));
+    const box = await page.locator('.subject-hero use').evaluate((node) => node.getBBox().width);
+    assert.ok(box > 0, `${code}: icon trống`);
+    await page.close();
+  }
+});
+
+test('mã môn lạ báo không tìm thấy, và không chèn được HTML', async () => {
+  const { page, errors } = await open(`/mon-hoc.html?mon=${encodeURIComponent('<img src=x onerror=alert(1)>')}`);
+  assert.equal(await page.locator('h1').textContent(), 'Không tìm thấy môn học này');
+  assert.equal(await page.locator('main img').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('chọn môn thì cấu trúc đề đổi theo', async () => {
+  const { page } = await open('/');
+  assert.match(await page.locator('#exam-panel').textContent(), /90 phút/);
+  await page.locator('#exam-picker button', { hasText: 'Tiếng Anh' }).click();
+  assert.match(await page.locator('#exam-panel').textContent(), /50 phút cho 40 câu/);
+  assert.equal(await page.locator('#exam-picker [aria-pressed="true"]').textContent(), 'Tiếng Anh');
+  await page.close();
+});
+
+test('menu trên điện thoại mở, đóng bằng nút và phím Escape', async () => {
+  const { page } = await open('/', VIEWPORTS[1]);
+  const nav = page.locator('#site-nav');
+  assert.equal(await nav.isVisible(), false);
+  await page.locator('.nav-toggle').click();
+  assert.equal(await nav.isVisible(), true);
+  await page.keyboard.press('Escape');
+  assert.equal(await nav.isVisible(), false);
+  await page.close();
+});

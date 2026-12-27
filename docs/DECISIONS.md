@@ -1,0 +1,27 @@
+# Các quyết định
+
+Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu thay đổi, thêm mục mới và ghi "Thay thế Qxx".
+
+"Thầy Bằng" là yêu cầu đã chốt, không tự đổi. "Kỹ thuật" là lựa chọn của người phát triển, đổi được khi có lý do.
+
+| Mã | Quyết định | Lý do | Nguồn |
+|---|---|---|---|
+| Q01 | HTML, CSS, JavaScript thuần, ES Modules; không framework giao diện | Yêu cầu dự án | Thầy Bằng |
+| Q02 | Supabase cho database, đăng nhập, lưu trữ, xử lý máy chủ; project mới, tách hẳn website tiếng Anh | Yêu cầu dự án | Thầy Bằng |
+| Q03 | Repository private; không commit PDF, đáp án, dữ liệu học sinh, secret | Yêu cầu dự án | Thầy Bằng |
+| Q04 | Bảy môn, mã môn cố định, một nguồn cấu hình `config/subjects.js` | Mã môn là khóa của database và thư mục học liệu | Thầy Bằng |
+| Q05 | Viết mới, không chép mã website tiếng Anh, dù README cũ khuyên chép | Yêu cầu dự án độc lập, và website cũ có những giới hạn nêu ở `ARCHITECTURE.md` mục 6 | Thầy Bằng |
+| Q06 | Câu hỏi, đáp án và lời giải là các tệp và bảng riêng, không phải một bản đầy đủ rồi lọc bỏ đáp án | Website cũ phải viết quy tắc lọc cho từng loại đề; quên một quy tắc là lộ đáp án. Tách sẵn thì không có gì để lộ | Kỹ thuật |
+| Q07 | Toàn bộ ngân hàng câu hỏi nằm trong schema `private`, trình duyệt chỉ nhận câu của lượt làm bài đang mở | Đọc thẳng bảng câu hỏi sẽ cho phép tải cả ngân hàng | Kỹ thuật |
+| Q08 | Câu hỏi có phiên bản bất biến; đề và lượt làm trỏ tới phiên bản | Sửa câu không làm đổi bài đã nộp, và một câu dùng cho nhiều đề mà không nhân bản | Kỹ thuật |
+| Q09 | Chỉ có một bộ chấm, đặt ở Edge Function; trình duyệt không chấm | Website cũ giữ hai bản chép phải đồng bộ tay | Kỹ thuật |
+| Q10 | "Đọc hiểu" và "dữ kiện chung" là nhóm câu (`question-group`), không phải dạng câu | Câu trong một bài đọc có thể thuộc bất kỳ dạng nào | Kỹ thuật |
+| Q11 | Nội dung câu hỏi lưu thành khối (chữ, công thức LaTeX, media, bảng), không lưu HTML | Tránh chèn mã độc, đổi giao diện không phải sửa dữ liệu | Kỹ thuật |
+| Q12 | Trang môn học dùng `mon-hoc.html?mon=<mã>` | Chạy trên mọi hosting tĩnh, không cần cấu hình chuyển hướng | Kỹ thuật |
+| Q13 | Không bước build; phông chữ đặt trong dự án, không gọi CDN | Mở nhanh, không gửi dữ liệu học sinh cho bên thứ ba, CSP chặt | Kỹ thuật |
+| Q14 | Máy chủ local tự viết, chỉ phục vụ `public/` | Máy chủ tĩnh thông thường chạy ở thư mục gốc sẽ phục vụ cả `content/` và `.env` | Kỹ thuật |
+| Q15 | Manifest nguồn (`*.source.json`: tên tệp, mã băm, số trang) được commit; học liệu thì không | Giữ được dấu vết nguồn mà không lộ nội dung | Kỹ thuật |
+| Q16 | Hai thư viện, chỉ dùng khi phát triển: `ajv` (kiểm tra schema), `playwright` (kiểm thử trình duyệt) | Website không phụ thuộc thư viện nào | Kỹ thuật |
+| Q17 | Dùng khóa publishable và secret mới của Supabase, không dùng khóa anon và service_role | Supabase thông báo ngừng khóa cũ đầu năm 2027 | Kỹ thuật |
+| Q18 | Claude Code có quyền chủ động về kỹ thuật, theo mục "Vai trò và quyền chủ động" trong `CLAUDE.md` | Yêu cầu ngày 27/12/2026 | Thầy Bằng |
+| Q19 | Quy tắc chấm (điểm mỗi phần, thang điểm đúng sai theo số ý) lưu theo đề, không viết cứng trong bộ chấm | Bộ Giáo dục có thể đổi cấu trúc đề | Kỹ thuật |

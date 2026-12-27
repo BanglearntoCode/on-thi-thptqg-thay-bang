@@ -1,0 +1,67 @@
+# Ôn thi THPTQG cùng thầy Bằng
+
+Website luyện thi tốt nghiệp THPT cho bảy môn: Toán, Vật lý, Hóa học, Sinh học, Lịch sử, Địa lý, Tiếng Anh.
+
+Dự án đang ở giai đoạn khởi tạo. Đã có trang chủ, trang môn học và khung dự án. Chưa có đăng nhập, câu hỏi hay thi thử. Tình trạng mới nhất ở [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+
+## Chạy trên máy
+
+Cần [Node.js](https://nodejs.org) 22.9 trở lên.
+
+```bash
+git clone https://github.com/BanglearntoCode/on-thi-thptqg-thay-bang
+cd on-thi-thptqg-thay-bang
+npm install
+npm run dev
+```
+
+Mở http://localhost:8000. Dừng bằng `Ctrl + C`.
+
+Không mở tệp HTML bằng cách bấm đúp: trình duyệt chặn ES Modules khi không có máy chủ.
+
+## Các lệnh
+
+| Lệnh | Việc |
+|---|---|
+| `npm run dev` | Chạy website tại http://localhost:8000. Đổi cổng bằng biến `PORT` |
+| `npm run check` | Kiểm tra danh mục môn, cấu trúc thư mục, liên kết, secret, tệp cấm |
+| `npm test` | Kiểm thử môn học, máy chủ local, schema câu hỏi, `.gitignore` |
+| `npm run test:ui` | Kiểm thử trên Chromium ở bốn cỡ màn hình. Lần đầu chạy `npm run test:ui:install` |
+
+## Cấu trúc
+
+```
+public/                     Toàn bộ những gì trình duyệt được phép tải
+  index.html                Trang chủ
+  mon-hoc.html              Template chung cho mọi môn: mon-hoc.html?mon=toan
+  admin/, teacher/          Khu quản trị và giáo viên (mới có trang chờ)
+  assets/js/config/         Cấu hình website và danh mục môn học
+  assets/js/repositories/   Truy cập dữ liệu
+  assets/js/services/       Quy tắc nghiệp vụ phía giao diện
+  assets/js/components/     Thành phần giao diện
+  assets/js/pages/          Mã khởi động của từng trang
+supabase/                   Migration, Edge Function, seed, kiểm thử database
+content/<môn>/              Học liệu trên máy, không lên GitHub
+schemas/                    Định dạng câu hỏi, đáp án, lời giải, tài liệu nguồn
+tools/                      Máy chủ local, kiểm tra, công cụ học liệu
+tests/                      Kiểm thử
+docs/                       Tài liệu
+```
+
+## Tài liệu
+
+| Tệp | Nội dung |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Quy tắc bắt buộc cho mọi phiên làm việc |
+| [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) | Đã làm gì, chưa làm gì |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Các quyết định và lý do |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Kiến trúc tổng thể |
+| [docs/DATABASE.md](docs/DATABASE.md) | Thiết kế database |
+| [docs/QUESTION_SCHEMA.md](docs/QUESTION_SCHEMA.md) | Định dạng câu hỏi |
+| [docs/IMPORT_PIPELINE.md](docs/IMPORT_PIPELINE.md) | Quy trình từ PDF tới câu hỏi |
+| [docs/SECURITY.md](docs/SECURITY.md) | Quy tắc bảo mật |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Các giai đoạn tiếp theo |
+
+## Bản quyền phông chữ
+
+Be Vietnam Pro dùng theo SIL Open Font License, xem `public/assets/fonts/OFL.txt`.

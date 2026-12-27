@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "source-document.schema.json",
+  "title": "Tài liệu nguồn",
+  "description": "Một tệp <mã>.source.json trong content/<môn>/manifests/. Không chứa câu hỏi hay đáp án.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "subject",
+    "title",
+    "file_name",
+    "sha256",
+    "page_count",
+    "answer_availability"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "subject": {
+      "$ref": "common.schema.json#/$defs/subjectCode"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "file_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sha256": {
+      "$ref": "common.schema.json#/$defs/sha256"
+    },
+    "page_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "academic_year": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{4}$"
+    },
+    "publisher": {
+      "type": "string"
+    },
+    "received_on": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "answer_availability": {
+      "enum": [
+        "in_document",
+        "separate_document",
+        "none",
+        "unknown"
+      ]
+    },
+    "answer_document_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "rights_note": {
+      "type": "string",
+      "description": "Ghi chú về quyền sử dụng tài liệu"
+    }
+  }
+}

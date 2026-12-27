@@ -1,0 +1,102 @@
+/**
+ * NGUỒN DUY NHẤT của danh mục môn học.
+ *
+ * Mọi trang, menu, footer và công cụ đều đọc từ tệp này. Không viết lại tên
+ * môn, mã môn, màu hay trạng thái ở nơi khác (npm run check sẽ báo lỗi).
+ *
+ * code        Mã môn: cố định vĩnh viễn, dùng làm khóa trong database và content/.
+ * status      Một trong SUBJECT_STATUS.
+ * examFormat  Số câu và điểm tối đa mỗi phần của đề thi tốt nghiệp THPT,
+ *             theo Quyết định 764/QĐ-BGDĐT (áp dụng từ kỳ thi năm 2025).
+ */
+
+export const SUBJECT_STATUS = Object.freeze({
+  COMING_SOON: 'coming_soon',
+  ACTIVE: 'active',
+  HIDDEN: 'hidden',
+});
+
+const part = (type, count, points) => Object.freeze({ type, count, points });
+
+const formatWithShortAnswer = Object.freeze({
+  minutes: 50,
+  parts: Object.freeze([
+    part('single_choice', 18, 4.5),
+    part('true_false_group', 4, 4),
+    part('short_answer', 6, 1.5),
+  ]),
+});
+
+export const SUBJECTS = Object.freeze(
+  [
+    {
+      code: 'toan',
+      name: 'Toán',
+      icon: 'toan',
+      color: '#2563EB',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Hàm số, mũ và logarit, nguyên hàm và tích phân, hình học không gian, xác suất và thống kê.',
+      examFormat: {
+        minutes: 90,
+        parts: [part('single_choice', 12, 3), part('true_false_group', 4, 4), part('short_answer', 6, 3)],
+      },
+    },
+    {
+      code: 'vat-ly',
+      name: 'Vật lý',
+      icon: 'vat-ly',
+      color: '#7C3AED',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Vật lý nhiệt, khí lý tưởng, từ trường và vật lý hạt nhân.',
+      examFormat: formatWithShortAnswer,
+    },
+    {
+      code: 'hoa-hoc',
+      name: 'Hóa học',
+      icon: 'hoa-hoc',
+      color: '#0F766E',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Ester và lipid, carbohydrate, hợp chất chứa nitrogen, polymer, điện hóa và kim loại.',
+      examFormat: formatWithShortAnswer,
+    },
+    {
+      code: 'sinh-hoc',
+      name: 'Sinh học',
+      icon: 'sinh-hoc',
+      color: '#15803D',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Di truyền học, tiến hóa, sinh thái học và môi trường.',
+      examFormat: formatWithShortAnswer,
+    },
+    {
+      code: 'lich-su',
+      name: 'Lịch sử',
+      icon: 'lich-su',
+      color: '#B45309',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Lịch sử thế giới và Việt Nam, rèn kỹ năng đọc tư liệu và nhận định đúng sai.',
+      examFormat: {
+        minutes: 50,
+        parts: [part('single_choice', 24, 6), part('true_false_group', 4, 4)],
+      },
+    },
+    {
+      code: 'dia-ly',
+      name: 'Địa lý',
+      icon: 'dia-ly',
+      color: '#0369A1',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Địa lý tự nhiên, dân cư, các ngành kinh tế và các vùng của Việt Nam, đọc biểu đồ và số liệu.',
+      examFormat: formatWithShortAnswer,
+    },
+    {
+      code: 'tieng-anh',
+      name: 'Tiếng Anh',
+      icon: 'tieng-anh',
+      color: '#BE185D',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Đọc hiểu, điền từ vào đoạn văn, sắp xếp câu, từ vựng và ngữ pháp trong ngữ cảnh.',
+      examFormat: { minutes: 50, parts: [part('single_choice', 40, 10)] },
+    },
+  ].map((subject) => Object.freeze(subject)),
+);
