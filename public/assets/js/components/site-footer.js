@@ -23,7 +23,7 @@ export async function mountSiteFooter(host) {
         el('p', {}, 'Website đang được xây dựng. Học liệu của từng môn sẽ mở sau khi được thầy kiểm duyệt.'),
       ),
       linkList('Môn học', subjects.map(({ name, code }) => ({ label: name, href: getSubjectPath(code) }))),
-      linkList('Trên website', NAVIGATION),
+      linkList('Trên website', [...NAVIGATION, { label: 'Quyền riêng tư', href: 'quyen-rieng-tu.html' }]),
     ),
   );
 }

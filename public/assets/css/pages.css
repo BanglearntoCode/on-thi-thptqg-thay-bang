@@ -277,3 +277,25 @@
     align-items: flex-start;
   }
 }
+
+.prose {
+  max-width: 760px;
+}
+
+.prose h2 {
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+
+.prose :is(p, ul) {
+  margin-top: 0.75rem;
+}
+
+.prose ul {
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.prose li + li {
+  margin-top: 0.5rem;
+}
