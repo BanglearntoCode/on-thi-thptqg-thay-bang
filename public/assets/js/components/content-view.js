@@ -83,7 +83,7 @@ function mediaTools(images) {
     content.classList.toggle('is-fit', isFit());
     wide.textContent = isFit() ? 'Chữ to' : 'Vừa màn hình';
   };
-  return [draw, el('div', { class: 'content__tools' }, wide, el('button', { type: 'button', class: 'link-button', onclick: () => openZoom(images) }, icon('zoom', 'icon icon--small'), 'Phóng to'))];
+  return [draw, el('div', { class: 'content__tools' }, el('span', { class: 'content__swipe' }, 'Vuốt ngang để xem hết'), wide, el('button', { type: 'button', class: 'link-button', onclick: () => openZoom(images) }, icon('zoom', 'icon icon--small'), 'Phóng to'))];
 }
 
 export function contentView(blocks, media = {}) {

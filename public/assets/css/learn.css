@@ -607,6 +607,8 @@ input:disabled {
 
 .content__tools {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 1rem;
 }
@@ -617,8 +619,21 @@ input:disabled {
   gap: 0.375rem;
 }
 
+.content__swipe {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.is-fit .content__swipe,
 .content__tools .content__wide {
   display: none;
+}
+
+@media (min-width: 701px) {
+  .content__swipe {
+    display: none;
+  }
 }
 
 .content__body > * + * {

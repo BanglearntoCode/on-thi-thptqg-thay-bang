@@ -61,8 +61,8 @@ export async function resolvePublicFile(rootDir, rawUrl) {
   }
 }
 
-/** backend: gắn Supabase lúc phục vụ, không sửa tệp trong public/. */
-export function createDevServer(rootDir = PUBLIC_DIR, backend = null) {
+/** backend: thay Supabase đã ghi trong public/ lúc phục vụ, không sửa tệp. null là chạy không có máy chủ, bỏ trống là giữ nguyên. */
+export function createDevServer(rootDir = PUBLIC_DIR, backend = undefined) {
   return createServer(async (request, response) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       response.writeHead(405, { ...HEADERS, Allow: 'GET, HEAD' }).end();
@@ -82,7 +82,7 @@ export function createDevServer(rootDir = PUBLIC_DIR, backend = null) {
     const type = MIME_TYPES[path.extname(target.file).toLowerCase()] ?? 'application/octet-stream';
     response.writeHead(status, { ...HEADERS, 'Content-Type': type });
     if (request.method === 'HEAD') response.end();
-    else if (backend && /\.(html|js)$/.test(target.file)) {
+    else if (backend !== undefined && /\.(html|js)$/.test(target.file)) {
       const file = path.relative(await realpath(rootDir), target.file).replaceAll('\\', '/');
       response.end(applyBackend(file, await readFile(target.file, 'utf8'), backend));
     }
@@ -92,7 +92,7 @@ export function createDevServer(rootDir = PUBLIC_DIR, backend = null) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT ?? 8000);
-  const server = createDevServer(PUBLIC_DIR, readBackend(process.env));
+  const server = createDevServer(PUBLIC_DIR, readBackend(process.env) ?? undefined);
   server.on('error', (error) => {
     if (error.code !== 'EADDRINUSE') throw error;
     console.error(`Cổng ${port} đang được dùng. Chọn cổng khác bằng biến PORT, ví dụ PORT=8001.`);

@@ -18,7 +18,7 @@ let browser;
 let origin;
 
 before(async () => {
-  server = createDevServer();
+  server = createDevServer(undefined, null); // không gọi máy chủ thật khi kiểm thử
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
   browser = await chromium.launch();
