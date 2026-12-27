@@ -4,7 +4,13 @@ Nguồn: gói `VatLy_V2` (SQLite và ảnh hình vẽ) cùng bộ ảnh đối c
 
 ## Trạng thái
 
-**Chưa ghi lên Supabase thật.** Mọi số liệu dưới đây đo trên PostgreSQL chạy trong Node (PGlite) ngày 27/12/2026.
+Đã nhập vào Supabase thật `xjiaogrnzhjfssmfkdhj` ngày 27/12/2026, sau khi hai migration đã chạy và giao diện đã gộp. Khóa và cả 57 đề ở trạng thái nháp, 0 câu và 0 đáp án đã duyệt.
+
+- Bảng đối chiếu bên dưới khớp trên database thật. Chạy thử lại sau khi nhập: thêm 0, sửa 0.
+- 3.654 ảnh đều được đọc lại sau khi tải lên và khớp mã băm.
+- Thân của 146 hàm trên database thật giống hệt bản kiểm thử trên máy.
+- Lần ghi đầu dừng giữa chừng vì tải ảnh lâu, chạy lại thì tiếp tục đúng chỗ. Lô đó ghi `failed` trong `import_batches`.
+- Khách và học sinh thấy tên khóa cùng số đề ở trang môn, ghi là chưa mở, không vào được đề.
 
 ## Ánh xạ
 
@@ -25,7 +31,7 @@ Nguồn: gói `VatLy_V2` (SQLite và ảnh hình vẽ) cùng bộ ảnh đối c
 
 Làm đúng thứ tự. Bước 1, 2 và 5 đổi hệ thống đang chạy, phải có thầy đồng ý.
 
-1. Sao lưu database (`pg_dump`), vì gói miễn phí không có sao lưu tự động. Kiểm tra project ref là `xjiaogrnzhjfssmfkdhj`.
+1. Sao lưu database, vì gói miễn phí không có sao lưu tự động. Lần này chép 60 bảng `public` và `private` sang schema `backup_20261227_vat_ly` trong cùng database (không gồm tài khoản đăng nhập và tệp ảnh); xóa schema đó khi không còn cần. Kiểm tra project ref là `xjiaogrnzhjfssmfkdhj`.
 2. Áp dụng `20261227090000_shared_context_practice.sql` rồi `20261227090100_review_and_import.sql`. Phải làm trước khi gộp mã, vì giao diện mới gọi hàm mới.
 3. Gộp mã vào `main`.
 4. Chạy thử, đọc kết quả:
@@ -35,6 +41,8 @@ Làm đúng thứ tự. Bước 1, 2 và 5 đổi hệ thống đang chạy, ph�
    ```
 
 5. Ghi thật bằng cùng lệnh, thêm `--apply`. Đứt giữa chừng thì chạy lại đúng lệnh đó.
+
+Lần nhập đầu đi qua Edge Function tạm `nhap-vat-ly` dùng mã một lần, vì máy chạy không có khóa secret. Cổng đã đóng, xóa được trên trang Supabase. Các lần sau dùng lệnh trên với khóa trong `.env`.
 
 `.env` cần `SUPABASE_PROJECT_REF`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY`.
 
@@ -90,4 +98,4 @@ npm run test:ui
 - Thời gian làm từng câu.
 - Độ khó lấy từ gói, chưa hiệu chỉnh theo bài làm thật.
 - Sửa kết luận hai câu có trùng nhau hay không.
-- Thử với đăng nhập và Storage của Supabase thật.
+- Thử giao diện trên website thật bằng tài khoản quản trị và học sinh.

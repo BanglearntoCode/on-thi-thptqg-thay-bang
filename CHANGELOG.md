@@ -2,7 +2,7 @@
 
 ## Chưa phát hành: Vật lý
 
-- Công cụ nhập 56 đề Vật lý (`npm run import:physics`), kèm ảnh đề và ảnh lời giải gốc để đối chiếu. Chưa nhập lên Supabase thật.
+- Công cụ nhập 56 đề Vật lý (`npm run import:physics`), kèm ảnh đề và ảnh lời giải gốc để đối chiếu. Đã nhập lên Supabase thật ở dạng nháp.
 - Trang duyệt câu hai cột: ảnh gốc cạnh nội dung, sửa có xem trước công thức, đánh dấu từng ý, phím tắt, lịch sử và lấy lại bản cũ.
 - Dữ kiện dùng chung cho nhiều câu, phần "Cho biết" ở đầu đề.
 - Luyện chuyên đề theo dạng, độ khó, câu từng sai; tỉ lệ đúng theo dạng kèm số câu đã làm; luyện lại đúng bộ câu.

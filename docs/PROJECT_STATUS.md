@@ -7,7 +7,7 @@ Cập nhật: 27/12/2026. **Website đã lên mạng, đăng nhập Google và t
 - Database, quyền, bộ chấm, lưu trữ ảnh riêng tư. Kết quả kiểm thử ở [TEST_REPORT_MATH.md](TEST_REPORT_MATH.md).
 - Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, quản trị, giáo viên.
 - Luyện đề Toán và Tiếng Anh dùng chung: danh sách, phòng thi, kết quả, luyện tập, câu sai, quản trị. Toán có thêm trang chuyên đề và trang nhập, duyệt đáp án. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
-- Vật lý: mã, migration và công cụ nhập 56 đề đã xong và kiểm thử trên máy, **chưa** đưa lên Supabase thật. Xem [PHYSICS_2026_IMPORT.md](PHYSICS_2026_IMPORT.md).
+- Vật lý: 56 đề, 1.568 câu và ảnh đối chiếu đã nhập lên Supabase thật ở trạng thái nháp, học sinh chưa làm được. Xem [PHYSICS_2026_IMPORT.md](PHYSICS_2026_IMPORT.md).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
 ## Supabase
@@ -36,7 +36,7 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 | Quyền dùng tài liệu Toán | Thầy báo đã có đủ quyền dùng đề (27/12/2026). Hai khóa vẫn ở dạng nháp, thầy tự mở |
 | Tên miền riêng | Chưa mua, đang dùng địa chỉ miễn phí `pages.dev` |
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
-| Vật lý trên website thật | Thầy đồng ý áp dụng hai migration và nhập dữ liệu; xác nhận quyền dùng nguồn; duyệt 1.568 câu |
+| Mở đề Vật lý | Xác nhận quyền dùng nguồn từng đề; duyệt 1.568 câu |
 | Giao bài cho lớp | Chưa làm |
 | Các môn chưa có học liệu | Gói học liệu theo [CONTENT_FORMAT.md](CONTENT_FORMAT.md) |
 
