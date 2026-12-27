@@ -1,0 +1,131 @@
+{
+ "format": "loi-giai-1",
+ "subject": "vat-ly",
+ "batch": "MAU",
+ "questions": [
+  {
+   "id": "MAU-Q01",
+   "type": "single_choice",
+   "context": "",
+   "stem": "Người ta đun $0{,}5\\ \\mathrm{kg}$ nước từ $20\\,^\\circ\\mathrm{C}$ đến $80\\,^\\circ\\mathrm{C}$. Biết nhiệt dung riêng của nước là $4200\\ \\mathrm{J/(kg.K)}$. Nhiệt lượng nước nhận được là",
+   "options": {
+    "A": "$126\\ \\mathrm{kJ}$.",
+    "B": "$168\\ \\mathrm{kJ}$.",
+    "C": "$42\\ \\mathrm{kJ}$.",
+    "D": "$252\\ \\mathrm{kJ}$."
+   },
+   "figure": "",
+   "answer": "A",
+   "source_match": "khop",
+   "source_note": "",
+   "topic": "vl_nhiet",
+   "form": "NH-04",
+   "level": "thong_hieu",
+   "idea": "Nước chỉ nóng lên, chưa chuyển thể, nên dùng $Q=mc\\Delta t$.",
+   "steps": [
+    "Độ tăng nhiệt độ: $\\Delta t=80-20=60\\ \\mathrm{K}$. Hiệu nhiệt độ tính theo $^\\circ\\mathrm{C}$ hay theo $\\mathrm{K}$ đều bằng nhau.",
+    "Nhiệt lượng nước nhận: $Q=mc\\Delta t=0{,}5\\cdot 4200\\cdot 60=126000\\ \\mathrm{J}$.",
+    "Đổi đơn vị: $126000\\ \\mathrm{J}=126\\ \\mathrm{kJ}$."
+   ],
+   "statements": null,
+   "wrong_options": {
+    "B": "Dùng nhầm nhiệt độ cuối $80$ thay cho độ tăng nhiệt độ $60$.",
+    "C": "Dùng nhầm nhiệt độ đầu $20$ thay cho độ tăng nhiệt độ $60$.",
+    "D": "Lấy khối lượng $1\\ \\mathrm{kg}$ thay cho $0{,}5\\ \\mathrm{kg}$."
+   },
+   "conclusion": "Nước nhận nhiệt lượng $126\\ \\mathrm{kJ}$. Chọn A.",
+   "knowledge": [
+    "Nhiệt lượng làm vật nóng lên: $Q=mc\\Delta t$"
+   ],
+   "common_mistake": "Thay nhiệt độ cuối vào công thức thay vì độ tăng nhiệt độ.",
+   "quick_way": "",
+   "check": "Tính ngược: $126000/(0{,}5\\cdot 4200)=60\\ \\mathrm{K}$, đúng bằng độ tăng nhiệt độ của đề.",
+   "confidence": "chac",
+   "issue": ""
+  },
+  {
+   "id": "MAU-Q02",
+   "type": "true_false",
+   "context": "",
+   "stem": "Một lượng khí lí tưởng có thể tích $2{,}0$ lít, áp suất $1{,}0\\cdot 10^5\\ \\mathrm{Pa}$ và nhiệt độ $27\\,^\\circ\\mathrm{C}$. Khí được nén đẳng nhiệt đến thể tích $0{,}5$ lít, sau đó được đun nóng đẳng tích đến $127\\,^\\circ\\mathrm{C}$. Lấy $T(\\mathrm{K})=t(^\\circ\\mathrm{C})+273$.",
+   "options": {
+    "a": "Áp suất khí sau khi nén là $4{,}0\\cdot 10^5\\ \\mathrm{Pa}$.",
+    "b": "Nhiệt độ tuyệt đối ban đầu của khí là $27\\ \\mathrm{K}$.",
+    "c": "Áp suất khí ở trạng thái cuối xấp xỉ $5{,}3\\cdot 10^5\\ \\mathrm{Pa}$.",
+    "d": "Trong giai đoạn đun nóng, động năng tịnh tiến trung bình của phân tử khí tăng $\\dfrac{127}{27}$ lần."
+   },
+   "figure": "",
+   "answer": "TFTF",
+   "source_match": "khop",
+   "source_note": "",
+   "topic": "vl_khi",
+   "form": "KH-05",
+   "level": "van_dung",
+   "idea": "Tách hai giai đoạn: đẳng nhiệt dùng định luật Boyle, đẳng tích dùng tỉ số áp suất và nhiệt độ tuyệt đối.",
+   "steps": [
+    "Đổi nhiệt độ: $T_1=T_2=27+273=300\\ \\mathrm{K}$, $T_3=127+273=400\\ \\mathrm{K}$."
+   ],
+   "statements": {
+    "a": {
+     "answer": true,
+     "reason": "Nén đẳng nhiệt nên $p_1V_1=p_2V_2$, suy ra $p_2=\\dfrac{1{,}0\\cdot 10^5\\cdot 2{,}0}{0{,}5}=4{,}0\\cdot 10^5\\ \\mathrm{Pa}$."
+    },
+    "b": {
+     "answer": false,
+     "reason": "Nhiệt độ tuyệt đối là $27+273=300\\ \\mathrm{K}$, còn $27$ là số chỉ theo thang Celsius."
+    },
+    "c": {
+     "answer": true,
+     "reason": "Đẳng tích nên $\\dfrac{p_3}{p_2}=\\dfrac{T_3}{T_2}$, suy ra $p_3=4{,}0\\cdot 10^5\\cdot\\dfrac{400}{300}\\approx 5{,}3\\cdot 10^5\\ \\mathrm{Pa}$."
+    },
+    "d": {
+     "answer": false,
+     "reason": "Động năng tịnh tiến trung bình $W_\\text{đ}=\\dfrac{3}{2}kT$ tỉ lệ với nhiệt độ tuyệt đối, nên chỉ tăng $\\dfrac{400}{300}=\\dfrac{4}{3}$ lần."
+    }
+   },
+   "wrong_options": null,
+   "conclusion": "a) Đúng, b) Sai, c) Đúng, d) Sai.",
+   "knowledge": [
+    "Định luật Boyle",
+    "Quá trình đẳng tích: $\\dfrac{p}{T}$ không đổi",
+    "Động năng tịnh tiến trung bình của phân tử: $\\dfrac{3}{2}kT$"
+   ],
+   "common_mistake": "Lập tỉ số bằng nhiệt độ Celsius thay vì nhiệt độ tuyệt đối.",
+   "quick_way": "",
+   "check": "Dùng $\\dfrac{pV}{T}$ cho trạng thái đầu và cuối: $\\dfrac{10^5\\cdot 2}{300}\\approx 666{,}7$ và $\\dfrac{5{,}333\\cdot 10^5\\cdot 0{,}5}{400}\\approx 666{,}6$, khớp nhau.",
+   "confidence": "chac",
+   "issue": ""
+  },
+  {
+   "id": "MAU-Q03",
+   "type": "short_answer",
+   "context": "Dùng thông tin sau cho câu 3 và câu 4: Một khung dây phẳng gồm $50$ vòng, mỗi vòng có diện tích $20\\ \\mathrm{cm^2}$, đặt trong từ trường đều có đường sức vuông góc với mặt phẳng khung. Cảm ứng từ thay đổi theo thời gian như đồ thị.",
+   "stem": "Độ lớn suất điện động cảm ứng trong khung trong khoảng thời gian từ $0$ đến $0{,}1\\ \\mathrm{s}$ bằng bao nhiêu milivôn?",
+   "options": {},
+   "figure": "Đồ thị $B$ theo $t$: đoạn thẳng đi từ điểm $(0;\\,0{,}4\\ \\mathrm{T})$ xuống điểm $(0{,}1\\ \\mathrm{s};\\,0)$.",
+   "answer": "400",
+   "source_match": "khop",
+   "source_note": "",
+   "topic": "vl_tu",
+   "form": "TU-05",
+   "level": "van_dung",
+   "idea": "Từ thông giảm đều nên suất điện động không đổi, dùng định luật Faraday $|e|=N\\dfrac{|\\Delta\\Phi|}{\\Delta t}$.",
+   "steps": [
+    "Đọc đồ thị: trong $0{,}1\\ \\mathrm{s}$, cảm ứng từ giảm từ $0{,}4\\ \\mathrm{T}$ về $0$, nên $|\\Delta B|=0{,}4\\ \\mathrm{T}$.",
+    "Đổi đơn vị diện tích: $S=20\\ \\mathrm{cm^2}=20\\cdot 10^{-4}\\ \\mathrm{m^2}$. Đường sức vuông góc với khung nên $|\\Delta\\Phi|=S|\\Delta B|=8\\cdot 10^{-4}\\ \\mathrm{Wb}$ cho mỗi vòng.",
+    "Suất điện động: $|e|=50\\cdot\\dfrac{8\\cdot 10^{-4}}{0{,}1}=0{,}4\\ \\mathrm{V}=400\\ \\mathrm{mV}$."
+   ],
+   "statements": null,
+   "wrong_options": null,
+   "conclusion": "Độ lớn suất điện động là $400\\ \\mathrm{mV}$. Trả lời: $400$.",
+   "knowledge": [
+    "Định luật Faraday về cảm ứng điện từ"
+   ],
+   "common_mistake": "Quên nhân số vòng dây, hoặc đổi $\\mathrm{cm^2}$ sang $\\mathrm{m^2}$ bằng $10^{-2}$.",
+   "quick_way": "",
+   "check": "Tốc độ biến thiên $|\\Delta B|/\\Delta t=4\\ \\mathrm{T/s}$, nhân $NS=50\\cdot 0{,}002=0{,}1\\ \\mathrm{m^2}$ được $0{,}4\\ \\mathrm{V}$, khớp.",
+   "confidence": "chac",
+   "issue": ""
+  }
+ ]
+}

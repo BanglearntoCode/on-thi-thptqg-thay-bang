@@ -1,0 +1,91 @@
+{
+  "format": "loi-giai-1",
+  "subject": "toan",
+  "batch": "MAU",
+  "questions": [
+    {
+      "id": "MAU-Q01",
+      "type": "single_choice",
+      "stem": "Giá trị lớn nhất của hàm số $y=x^3-3x+1$ trên đoạn $[0;2]$ bằng",
+      "options": { "A": "$1$", "B": "$-1$", "C": "$3$", "D": "$5$" },
+      "figure": "",
+      "answer": "C",
+      "topic": "toan_cd08",
+      "form": "CD08-03",
+      "level": "thong_hieu",
+      "idea": "Hàm số liên tục trên đoạn nên chỉ cần so sánh giá trị tại hai đầu mút và tại các điểm đạo hàm bằng $0$.",
+      "steps": [
+        "Ta có $y'=3x^2-3$. Cho $y'=0$ được $x=1$ hoặc $x=-1$. Chỉ $x=1$ thuộc $(0;2)$.",
+        "Tính các giá trị: $y(0)=1$, $y(1)=1-3+1=-1$, $y(2)=8-6+1=3$.",
+        "So sánh ba số $1$, $-1$, $3$: số lớn nhất là $3$, đạt tại $x=2$."
+      ],
+      "statements": null,
+      "wrong_options": {
+        "A": "Đây là giá trị tại $x=0$, chưa so sánh với đầu mút còn lại.",
+        "B": "Đây là giá trị nhỏ nhất, đạt tại $x=1$.",
+        "D": "Không ứng với giá trị nào của hàm số trên đoạn $[0;2]$."
+      },
+      "conclusion": "Giá trị lớn nhất bằng $3$. Chọn C.",
+      "knowledge": ["Quy tắc tìm giá trị lớn nhất, nhỏ nhất của hàm số liên tục trên một đoạn"],
+      "common_mistake": "Lấy cả nghiệm $x=-1$ dù nằm ngoài đoạn đang xét.",
+      "quick_way": "Dùng chức năng bảng giá trị của máy tính với $x$ chạy từ $0$ đến $2$, bước $0{,}25$.",
+      "check": "Lập bảng giá trị với bước $0{,}25$: giá trị lớn nhất là $3$ tại $x=2$, khớp đáp án C.",
+      "confidence": "chac",
+      "issue": ""
+    },
+    {
+      "id": "MAU-Q02",
+      "type": "true_false",
+      "stem": "Một hộp có $6$ viên bi đỏ và $4$ viên bi xanh. Lấy ngẫu nhiên lần lượt hai viên, không hoàn lại. Gọi $A$ là biến cố “viên thứ nhất màu đỏ”, $B$ là biến cố “viên thứ hai màu đỏ”.",
+      "options": { "a": "$P(A)=\\dfrac{3}{5}$.", "b": "$P(B\\mid A)=\\dfrac{3}{5}$.", "c": "$P(B)=\\dfrac{3}{5}$.", "d": "$P(A\\mid B)=\\dfrac{2}{3}$." },
+      "figure": "",
+      "answer": "TFTF",
+      "topic": "toan_cd07",
+      "form": "CD07-02",
+      "level": "van_dung",
+      "idea": "Tính $P(A)$, rồi $P(B\\mid A)$ và $P(B\\mid\\overline{A})$ theo số bi còn lại, sau đó dùng công thức xác suất toàn phần và công thức Bayes.",
+      "steps": [],
+      "statements": {
+        "a": { "answer": true, "reason": "Có $10$ viên, trong đó $6$ viên đỏ nên $P(A)=\\dfrac{6}{10}=\\dfrac{3}{5}$." },
+        "b": { "answer": false, "reason": "Sau khi lấy một viên đỏ còn $9$ viên, trong đó $5$ viên đỏ, nên $P(B\\mid A)=\\dfrac{5}{9}$, không phải $\\dfrac{3}{5}$." },
+        "c": { "answer": true, "reason": "$P(B)=P(A)P(B\\mid A)+P(\\overline{A})P(B\\mid\\overline{A})=\\dfrac{3}{5}\\cdot\\dfrac{5}{9}+\\dfrac{2}{5}\\cdot\\dfrac{6}{9}=\\dfrac{27}{45}=\\dfrac{3}{5}$." },
+        "d": { "answer": false, "reason": "$P(A\\mid B)=\\dfrac{P(A)P(B\\mid A)}{P(B)}=\\dfrac{1/3}{3/5}=\\dfrac{5}{9}$, khác $\\dfrac{2}{3}$." }
+      },
+      "wrong_options": null,
+      "conclusion": "a) Đúng, b) Sai, c) Đúng, d) Sai.",
+      "knowledge": ["Xác suất có điều kiện", "Công thức xác suất toàn phần", "Công thức Bayes"],
+      "common_mistake": "Quên rằng không hoàn lại nên lần lấy thứ hai chỉ còn $9$ viên.",
+      "quick_way": "",
+      "check": "Đếm trực tiếp trên $10\\cdot 9=90$ cách lấy có thứ tự: $B$ có $6\\cdot 9=54$ cách, $54/90=3/5$; $AB$ có $30$ cách, $30/54=5/9$.",
+      "confidence": "chac",
+      "issue": ""
+    },
+    {
+      "id": "MAU-Q03",
+      "type": "short_answer",
+      "stem": "Người ta gò một tấm tôn hình vuông cạnh $12$ dm thành một chiếc hộp không nắp bằng cách cắt bỏ bốn hình vuông bằng nhau ở bốn góc như hình vẽ. Thể tích lớn nhất của hộp bằng bao nhiêu đềximét khối?",
+      "options": {},
+      "figure": "Hình vuông lớn, bốn góc có bốn hình vuông nhỏ bằng nhau được tô đậm, cạnh hình vuông nhỏ ghi $x$, cạnh hình vuông lớn ghi $12$ dm.",
+      "answer": "128",
+      "topic": "toan_cd08",
+      "form": "CD08-07",
+      "level": "van_dung",
+      "idea": "Gọi cạnh hình vuông cắt bỏ là $x$, viết thể tích hộp theo $x$ rồi tìm giá trị lớn nhất.",
+      "steps": [
+        "Gọi $x$ (dm) là cạnh hình vuông cắt bỏ, $0<x<6$. Hộp có đáy là hình vuông cạnh $12-2x$ và chiều cao $x$.",
+        "Thể tích hộp là $V(x)=x(12-2x)^2=4x^3-48x^2+144x$.",
+        "Ta có $V'(x)=12x^2-96x+144=12(x-2)(x-6)$. Trên $(0;6)$, $V'(x)=0$ khi $x=2$.",
+        "$V'$ đổi dấu từ dương sang âm khi qua $x=2$ nên $V$ lớn nhất tại $x=2$, $V(2)=2\\cdot 8^2=128$."
+      ],
+      "statements": null,
+      "wrong_options": null,
+      "conclusion": "Thể tích lớn nhất là $128$ dm³. Trả lời: $128$.",
+      "knowledge": ["Ứng dụng đạo hàm để giải bài toán tối ưu"],
+      "common_mistake": "Viết cạnh đáy là $12-x$ thay vì $12-2x$.",
+      "quick_way": "",
+      "check": "Thử các giá trị lân cận: $V(1{,}9)\\approx 127{,}8$ và $V(2{,}1)\\approx 127{,}8$, đều nhỏ hơn $128$.",
+      "confidence": "chac",
+      "issue": ""
+    }
+  ]
+}
