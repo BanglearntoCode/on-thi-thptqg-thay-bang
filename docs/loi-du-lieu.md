@@ -1,10 +1,14 @@
 # Dữ liệu Tiếng Anh cần thầy xem
 
-Chỉ ghi mã câu, không ghi nội dung hay đáp án. Phần mềm không tự sửa câu nào.
+Chỉ ghi mã câu, không ghi nội dung hay đáp án. Phần mềm không tự sửa câu nào; chỉ sửa khi thầy đồng ý.
 
 ## Đáp án và lời giải không khớp
 
-- `TA26-40-Q21`: lời giải ghi ĐÚNG ở hai phương án, trong khi phần giải thích của một phương án lại nói câu đó mâu thuẫn với bài đọc.
+Không còn câu nào chờ xem.
+
+Đã xử lý:
+
+- `TA26-40-Q21`: lời giải ghi ĐÚNG ở hai phương án. Ngày 27/12/2026 thầy giữ nguyên đáp án đã lưu và đồng ý sửa một nhãn ghi nhầm trong lời giải, các chữ khác không đổi. Đã sửa trực tiếp trong database và ghi `reviewed_at`, nên nhập lại gói không ghi đè. Bản gốc vẫn còn trong gói đề thầy gửi.
 
 ## Câu trùng chưa đánh dấu
 
