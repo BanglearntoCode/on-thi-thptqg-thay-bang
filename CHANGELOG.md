@@ -9,6 +9,7 @@
 - Quản trị: trang Quản lý học liệu (bốn trạng thái, nhãn dẫn tới câu lỗi, phát hành nhiều đề có xem trước), sửa câu Toán cạnh ảnh gốc và khôi phục, thay câu Vật lý, tab Lượt làm, tab Lộ trình, cấp quyền từng chuyên đề.
 - Giới hạn 15 lượt cho mỗi chuyên đề và mỗi đề, lộ trình mở khóa đề. Học sinh chọn chuyên đề khi luyện hoặc luyện lại câu sai. Migration `20261228150000_study_access.sql`, `20261228160000_admin_library.sql`.
 - Giao diện học sinh: trang chủ hiện ngay các môn với hai lối vào, trạng thái kèm việc cần làm, số lượt còn lại trên 15, danh sách chuyên đề còn thiếu, bài dở, bộ lọc giữ trên địa chỉ, hết phiên không mất bài. Migration `20261228170000_student_home.sql`.
+- Thống kê học tập một cách tính cho mọi môn: tổng quan, lần đầu và lần gần nhất, tiến độ chuyên đề, gợi ý ôn, lịch sử có bộ lọc (`docs/STATISTICS.md`). Migration `20261228180000_study_stats.sql`.
 - Nghiệm thu lần A: bảng 36 ca có bằng chứng (`node tools/acceptance.mjs --run A`), quét quyền mọi hàm công khai, đối chiếu điểm với cách tính độc lập, chạy được kiểm thử trên Supabase Local.
 - Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
 

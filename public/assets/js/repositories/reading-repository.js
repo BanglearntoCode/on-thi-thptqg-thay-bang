@@ -17,7 +17,6 @@ export const submitReadingAttempt = (id) => rpc('thpt_submit', { p_attempt_id: i
 
 export const getReadingHistory = (subject) => rpc('thpt_history', { p_limit: 100, p_subject: subject });
 export const getReadingMistakes = (subject) => rpc('thpt_mistakes', { p_limit: 200, p_subject: subject });
-export const getSkillStats = (subject) => rpc('thpt_skill_stats', { p_subject: subject });
 
 /** Quản trị. Máy chủ từ chối nếu chưa xác thực hai lớp. */
 export const getAdminReadingExam = (id) => rpc('thpt_admin_exam', { p_exam_id: id });

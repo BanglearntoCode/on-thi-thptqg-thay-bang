@@ -59,7 +59,7 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 
 ## Quy tắc học liệu
 
-- Đáp án do AI giải chỉ là bản nháp (`answer_proposals`), không bao giờ tự duyệt.
+- Đáp án do AI giải chỉ là bản nháp (`answer_proposals`), không tự duyệt. Riêng Toán và Vật lý: thầy ủy quyền ngày 28/12/2026 cho Claude duyệt câu đã giải độc lập và khớp, có lưu bằng chứng, ghi rõ là kiểm duyệt tự động (Q79).
 - Không bịa đáp án: nguồn không có thì ghi `missing`. Không tự sửa kiến thức chuyên môn: nghi sai thì đánh dấu `needs_review`.
 - Mỗi câu phải có tài liệu nguồn và số trang.
 - Không đổi mã môn, mã câu sau khi đã import.

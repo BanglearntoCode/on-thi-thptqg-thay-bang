@@ -1,12 +1,13 @@
 /** Luyện tập và tiến bộ của một môn: luyen-tap.html?mon=<mã môn>, các tab #dang, #da-lam, #cau-sai, #diem-manh-yeu. */
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, badge, breadcrumb, emptyState, field, hashTabs, linkButton, lockedBadge, selectBox } from '../components/ui.js';
-import { getReadingHistory, getReadingMistakes, getSkillStats, listSkills } from '../repositories/reading-repository.js';
+import { getReadingHistory, getReadingMistakes, listSkills } from '../repositories/reading-repository.js';
 import { accessStatus, codePath } from '../services/access-service.js';
 import { formatDateTime, formatNumber } from '../services/format.js';
 import { readingAttemptPath, readingListPath, readingResultPath, topicListPath } from '../services/navigation.js';
-import { describeChoice, MIN_ANSWERS_FOR_STATS, PART_NAMES, startPractice, weakestSkill } from '../services/reading-service.js';
+import { describeChoice, PART_NAMES, startPractice } from '../services/reading-service.js';
 import { getExamSubject, getSubjectPath } from '../services/subject-service.js';
+import { progressPanel } from './progress-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const GROUPS = { cloze_word: 'Điền ô trống', cloze_sentence: 'Điền ô trống', arrangement: 'Sắp xếp câu', reading: 'Đọc hiểu' };
@@ -65,19 +66,7 @@ async function mistakesTab(subject) {
         el('h3', {}, el('a', { href: siteUrl(readingResultPath(item.attempt_id, item.question_id)) }, `Câu ${item.number}, ${item.exam_title}`)), el('p', {}, `Bạn trả lời ${describeChoice(item.choice)}, làm ngày ${formatDateTime(item.submitted_at)}`)))))))];
 }
 
-async function statsTab(subject) {
-  const [stats, skills] = await Promise.all([getSkillStats(subject.examBank), listSkills(subject.examBank)]);
-  if (stats.length === 0) return emptyState('Chưa đủ dữ liệu', 'Bạn làm một đề hoặc một bài luyện, rồi xem lại ở đây.', linkButton(readingListPath(subject.code), 'Xem danh sách đề'));
-  const weakest = weakestSkill(stats);
-  const done = new Map(stats.map((item) => [item.skill, item]));
-  return [isByTopic(skills) ? el('p', { class: 'hint' }, 'Chỉ tính câu đã có đáp án. Câu trong đề thi được xếp chuyên đề tự động nên số liệu có thể lệch đôi chút.') : null, weakest ? el('div', { class: 'panel suggestion' }, el('div', {}, el('h2', {}, `Nên luyện: ${weakest.name}`), el('p', {}, `Bạn đúng ${weakest.correct}/${weakest.answered} câu, thấp nhất trong các dạng đã làm đủ ${MIN_ANSWERS_FOR_STATS} câu.`)), actionButton('Luyện 10 câu', () => open(weakest.skill, 10))) : null,
-    el('ul', { class: 'skill-bars panel' }, skills.map((skill) => {
-      const item = done.get(skill.id) ?? { answered: 0, correct: 0 };
-      const enough = item.answered >= MIN_ANSWERS_FOR_STATS;
-      return el('li', {}, el('span', {}, skill.name), el('span', { class: 'skill-bars__bar', 'aria-hidden': 'true', vars: { '--done': `${enough ? (item.correct / item.answered) * 100 : 0}%` } }),
-        el('b', {}, enough ? `${Math.round((item.correct / item.answered) * 100)}% (${item.correct}/${item.answered})` : 'Chưa đủ dữ liệu'));
-    }))].filter(Boolean);
-}
+const statsTab = (subject) => progressPanel([subject], { history: false });
 
 const TABS = [['dang', 'Luyện tập', skillsTab], ['da-lam', 'Bài đã làm', historyTab], ['cau-sai', 'Câu sai', mistakesTab], ['diem-manh-yeu', 'Điểm mạnh, điểm yếu', statsTab]];
 

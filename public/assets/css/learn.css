@@ -823,12 +823,6 @@ input:disabled {
   margin-top: 1rem;
 }
 
-.topic-progress {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
-  gap: 1rem 2rem;
-}
-
 .login {
   display: grid;
   min-height: 60vh;

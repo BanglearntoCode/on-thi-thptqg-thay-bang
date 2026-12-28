@@ -3,8 +3,6 @@ import * as api from '../repositories/reading-repository.js';
 import { ApiError } from '../repositories/supabase-client.js';
 import { AttemptSession, DRAFT_PREFIX } from './attempt-session.js';
 
-export const MIN_ANSWERS_FOR_STATS = 5;
-
 /**
  * Mã lượt làm giữ trên máy tới khi máy chủ nhận, nên bấm lại sau khi mất mạng vẫn là cùng một lượt.
  * Khóa dùng chung tiền tố với bản nháp để được xóa khi đăng xuất.
@@ -93,12 +91,6 @@ export function summarizeSkills(attempt, skills) {
     const list = questions.filter((question) => question.skill === skill.id && !question.pending);
     return { ...skill, total: list.length, correct: list.filter((question) => question.is_correct).length };
   }).filter((skill) => skill.total > 0);
-}
-
-/** Dạng có tỉ lệ đúng thấp nhất, chỉ xét dạng đủ dữ liệu và chưa đúng hết. */
-export function weakestSkill(stats) {
-  return stats.filter((item) => item.answered >= MIN_ANSWERS_FOR_STATS && item.correct < item.answered)
-    .sort((a, b) => a.correct / a.answered - b.correct / b.answered)[0] ?? null;
 }
 
 /** Đáp án giáo viên nhập: trả về dạng viết chuẩn, hoặc null khi sai dạng. */

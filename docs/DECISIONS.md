@@ -83,3 +83,5 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q75 | Trang chủ và trang môn chỉ có hai lối vào mỗi môn: Chuyên đề, Đề luyện. Khi một môn có nhiều khóa cùng loại, máy chủ chọn khóa có học liệu đã mở | Học sinh không phải chọn giữa khóa cũ và khóa mới | Kỹ thuật, theo prompt 05 |
 | Q76 | Mọi trạng thái học sinh thấy lấy từ `study_access` và `study_home`; trình duyệt chỉ chọn chữ. `status` trong `subjects.js` chỉ dùng để ẩn môn | Hai nơi quyết định sẽ lệch nhau | Kỹ thuật |
 | Q77 | Trang học sinh gọi người học là "bạn", gọi mã là "mã học" | Trước đây lẫn "em" và "bạn", "mã kích hoạt" khó hiểu | Kỹ thuật |
+| Q78 | Mọi thống kê học tập lấy từ một hàm `private.study_stats`, dùng chung cho học sinh và giáo viên; định nghĩa ở `docs/STATISTICS.md` | Hai nơi tính sẽ lệch nhau | Kỹ thuật |
+| Q79 | Thầy ủy quyền cho Claude kiểm duyệt và phát hành Toán, Vật lý đã xác minh, thay quy tắc "đáp án do AI giải không tự duyệt" cho hai môn này. Mỗi câu phải có bằng chứng giải độc lập, ghi là kiểm duyệt tự động, không ghi tên thầy là người kiểm tra | Yêu cầu bổ sung ngày 28/12/2026 | Thầy Bằng |
