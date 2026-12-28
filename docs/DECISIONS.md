@@ -72,3 +72,6 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q64 | Đối chiếu nội dung lưu bằng dấu vân tay từng câu; đổi một ký tự thì câu về "chưa đối chiếu" | Máy không phân biệt được sai nghĩa khi công thức vẫn đúng cú pháp | Kỹ thuật |
 | Q65 | Khóa Vật lý theo chuyên đề dùng lại câu của 25 đề, không chép thành câu mới. Bài lý thuyết và câu soạn thêm luôn là nháp chờ thầy duyệt | Một câu chỉ có một bản, sửa một chỗ là đủ | Kỹ thuật |
 | Q66 | Câu Vật lý nằm trong bài chuyên đề hiện hằng số của đề gốc nó. Đề gốc chưa xác nhận hằng số thì chặn phát hành, không dùng hằng số chung | Các đề lấy g và khối lượng hạt khác nhau, dùng nhầm là sai đáp án | Kỹ thuật |
+| Q67 | Câu lỗi được thay bằng cách đổi liên kết ở đúng vị trí trong đề, ưu tiên câu cùng dạng có sẵn; không có thì soạn mới. Không sửa đè câu gốc, câu thay luôn chờ thầy duyệt | Bài đã làm và câu gốc giữ nguyên, hoàn tác được từng đề | Kỹ thuật |
+| Q68 | Thiếu lời giải, trùng câu, thiếu nội dung chặn phát hành lần mới. Đề đã mở không bị đóng, chỉ cảnh báo | Học sinh đang làm không bị ngắt giữa chừng | Kỹ thuật |
+| Q69 | Bộ `thpt_*` lưu bản cũ của câu khi nội dung đổi; bài đã làm hiện đúng bản lúc làm. Đáp án đã duyệt về lại chờ duyệt khi câu đổi | Theo Q08, giống ngân hàng chung | Kỹ thuật |

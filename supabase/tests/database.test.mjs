@@ -303,7 +303,7 @@ describe('đề và lượt làm', () => {
 
   test('đề nháp chứa được câu chưa xong, nhưng không phát hành được', async () => {
     const publish = "update public.exams set status = 'published' where title = 'Nháp'";
-    await rejects([...draft, addItem(3), publish], /toan-gia\.c003: Chưa có đáp án được duyệt/);
+    await rejects([...draft, addItem(3), publish], /toan-gia\.c003: Chưa có đáp án/);
     await rejects([...draft, `update private.questions set review_status = 'needs_review' where id = '${Q(1)}'`, addItem(1), publish], /toan-gia\.c001: Nội dung chưa duyệt/);
     await rejects([...draft, addItem(1), `insert into private.review_issues (question_id, code, detail) values ('${Q(1)}', 'x', 'x')`, publish], /Còn cờ kiểm duyệt/);
     await trial(async (sql) => { for (const statement of [...draft, addItem(1), publish]) await sql(statement); });

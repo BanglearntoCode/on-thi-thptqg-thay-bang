@@ -78,6 +78,7 @@ npm run import:english -- --package <thư mục>  # nhập đề Tiếng Anh, m�
 npm run import:math -- --package <goi-toan> --images <anh>  # nhập đề Toán, mặc định chạy thử
 npm run import:physics -- --package <thư mục> --review <thư mục>  # nhập đề Vật lý, mặc định chạy thử
 npm run import:release -- --package <gói>  # thay học liệu bằng gói đã chuẩn hóa, --restore để quay lại, mặc định chạy thử
+npm run replace:questions -- --plan <tệp>  # thay câu lỗi trong đề Vật lý, --undo để hoàn tác, mặc định chạy thử
 npm run check:solutions -- --package <goi-toan> --file <tệp>  # kiểm tra lời giải Toán, Vật lý nhận từ ngoài
 npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)

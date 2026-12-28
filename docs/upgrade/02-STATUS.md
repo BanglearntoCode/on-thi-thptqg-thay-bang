@@ -46,6 +46,6 @@ Gói và báo cáo riêng ở thư mục tệp của dự án, `vat-ly/chuyen-de
 
 1. Áp dụng migration `20261228130000_physics_topics.sql`.
 2. `npm run import:release -- --package <goi>` để chạy thử, thêm `--apply` để ghi. Khóa, bài học và bài kiểm tra đều ở dạng nháp.
-3. Quay lại: `npm run import:release -- --restore VL26-CD1`, chạy thử trước rồi thêm `--apply`.
+3. Quay lại: `npm run import:release -- --package <goi> --restore`, chạy thử trước rồi thêm `--apply`.
 
 Bước kế: nhiệm vụ 03. Hoàn tác phần mã: đảo ngược commit.

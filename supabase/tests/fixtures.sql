@@ -45,6 +45,8 @@ insert into private.answer_keys (question_version_id, status, answer, source_doc
   ('40000000-0000-0000-0000-000000000001', 'from_source', '{"type": "single_choice", "option": "B"}', '20000000-0000-0000-0000-000000000001', 9, 9),
   ('40000000-0000-0000-0000-000000000002', 'from_source', '{"type": "true_false_group", "statements": {"a": true, "b": false}}', '20000000-0000-0000-0000-000000000001', 9, 9);
 insert into private.answer_keys (question_version_id, status) values ('40000000-0000-0000-0000-000000000003', 'missing');
+insert into private.solutions (question_version_id, origin, content)
+  select id, 'teacher', '[{"kind": "text", "text": "Lời giải giả"}]' from private.question_versions;
 insert into private.question_sources (question_id, source_document_id, page_start, page_end)
   select id, '20000000-0000-0000-0000-000000000001', 2, 2 from private.questions;
 update private.question_versions set sealed_at = now();

@@ -260,3 +260,52 @@ describe('thay bộ đề', () => {
     for (const who of [STUDENT, ADMIN]) await refused(call(who, 'thpt_import_snapshot', { p_subject: 'toan', p_ids: ['GIAT-01'] }), '42501');
   });
 });
+
+describe('sửa câu sau khi đã có bài làm', () => {
+  const EXAM = 'GIAT-07';
+  const q = (number) => `${EXAM}-Q${String(number).padStart(2, '0')}`;
+  const readiness = async () => call(ADMIN, 'admin_readiness', { p_resource: `reading:exam:${EXAM}` });
+  const codes = (report, question) => report.problems.filter((row) => row.question_id === question).map((row) => row.code);
+  const load = (item) => importMath({ ...quiet, exams: [item] });
+
+  test('bài cũ giữ đề, đáp án, lời giải lúc làm; bài mới dùng bản mới; đáp án đã duyệt phải duyệt lại', async () => {
+    const item = textExam(EXAM, { sort: 5007 });
+    const [first, second] = item.exam.questions.map((question) => question.id);
+    await load(item);
+    await call(ADMIN, 'thpt_admin_approve_exam', { p_exam_id: EXAM });
+    const attempt = await start(STUDENT, EXAM);
+    const before = questionsOf(attempt);
+    const right = item.key.answers[0].correct;
+    await save(STUDENT, attempt.id, first, right);
+
+    const changed = structuredClone(item);
+    changed.exam.questions[0].content.blocks[0].text = 'Câu đã sửa $y$';
+    changed.key.answers[0].correct = right === 'A' ? 'B' : 'A';
+    changed.key.answers[0].explanation = ['Lời giải mới'];
+    await load(changed);
+    assert.ok(codes(await readiness(), first).includes('answer_not_approved'));
+    assert.ok(!codes(await readiness(), second).includes('answer_not_approved'), 'câu không đổi thì không phải duyệt lại');
+
+    assert.deepEqual(questionsOf(await read(STUDENT, attempt.id)).map((row) => row.content), before.map((row) => row.content));
+    await submit(STUDENT, attempt.id);
+    const done = questionsOf(await read(STUDENT, attempt.id))[0];
+    assert.deepEqual([done.correct, done.is_correct, done.explanation], [right, true, item.key.answers[0].explanation]);
+    assert.match(JSON.stringify(questionsOf(await start(STUDENT, EXAM))[0].content), /Câu đã sửa/);
+  });
+
+  test('đánh giá đề: thiếu ảnh, trùng nội dung khi đảo phương án, thiếu lời giải, sai kiểu đáp án', async () => {
+    const item = textExam('GIAT-08', { sort: 5008 });
+    const [one, two] = item.exam.questions;
+    two.content.blocks = structuredClone(one.content.blocks);
+    two.options.forEach((option, index) => { option.content = structuredClone(one.options[3 - index].content); });
+    item.key.answers[2].explanation = [];
+    await load(item);
+    const report = await call(ADMIN, 'admin_readiness', { p_resource: 'reading:exam:GIAT-08' });
+    assert.equal(report.technical_ok, false);
+    assert.ok(codes(report, one.id).includes('duplicate') && codes(report, two.id).includes('duplicate'));
+    assert.ok(codes(report, item.exam.questions[2].id).includes('no_solution'));
+    assert.ok(codes(report, one.id).includes('missing_media'), 'ảnh gốc chưa tải lên kho');
+    assert.equal((await call(ADMIN, 'admin_readiness', { p_resource: 'reading:exam:GIAT-01' })).resource_id, 'reading:exam:GIAT-01');
+    await assert.rejects(call(ADMIN, 'admin_readiness', { p_resource: 'reading:topic:GIAT-01' }), /Không tìm thấy/);
+  });
+});
