@@ -1,0 +1,50 @@
+# Tiến độ gói nâng cấp 12 prompt
+
+Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md), rồi prompt và `NN-STATUS.md` của nhiệm vụ đang làm.
+
+| Thứ tự | Nhiệm vụ | Cần trước | Trạng thái |
+|---|---|---|---|
+| 1 | 00 Khởi động, quy tắc | | Xong, từ `c2daf3d` |
+| 2 | 01 Chuyên đề Toán | 00 | Chưa làm |
+| 3 | 02 Chuyên đề Vật lý | 00 | Chưa làm |
+| 4 | 03 Thay câu lỗi | 01, 02 | Chưa làm |
+| 5 | 04 Quản trị, 15 lượt, mở khóa | 03 | Chưa làm |
+| 6 | 05 Giao diện học sinh | 04 | Chưa làm |
+| 7 | 06 Nghiệm thu lần A | 05 | Chưa làm |
+| 8 | 07 Thống kê | 04, 06A | Chưa làm |
+| 9 | 08 Sổ câu sai | 04, 07 | Chưa làm |
+| 10 | 09 Lớp học, giao bài | 04, 07 | Chưa làm |
+| 11 | 10 Vận hành, sao lưu | 04 đến 09 | Chưa làm |
+| 12 | 11 Báo lỗi câu hỏi | 03, 04 | Chưa làm |
+| 13 | 06 Nghiệm thu lần B | 11 | Chưa làm |
+
+Thầy Bằng yêu cầu làm lần lượt cả gói và báo cáo sau mỗi prompt, nên làm tiếp prompt sau không cần chờ. Mọi nhiệm vụ dùng nhánh `claude/project-thread-bwjow3`.
+
+**Bước kế:** 01, bắt đầu bằng ma trận độ phủ Toán từ các nguồn dưới đây.
+
+## Nguồn học liệu riêng
+
+Trong thư mục tệp của dự án (`/mnt/project-files/`), không có trong Git. Giải nén vào thư mục tạm ngoài kho mã.
+
+| Tệp | Dùng cho |
+|---|---|
+| `goi-toan.zip` | Bộ Toán đang dùng: đề, đáp án đề xuất, lời giải, 1.965 ảnh, `math-needs-review.csv` |
+| `toan-2026/chatgpt/toan-ca-bo-191-dot.zip` | Ảnh câu hỏi của toàn bộ 3.914 câu Toán, gồm phần đang ẩn |
+| `toan-anh.zip` | Ảnh gốc từng câu và trang lý thuyết của bộ Toán cũ |
+| `toan-2026/hoan-tac/` | Tệp trạng thái để hoàn tác lần thay bộ Toán |
+| `vat-ly/database-moi/VatLy_2026_V3.zip` | Vật lý V3: SQLite, hình, báo cáo |
+| `DoiChieu_V2.zip` | Ảnh gốc đề và lời giải Vật lý, đủ 56 đề |
+
+Còn thiếu: văn bản chương trình môn Toán, Vật lý và phạm vi thi năm 2027. Cần cho phần chứng nhận độ phủ ở 01, 02.
+
+## Kiểm tra chỉ đọc và chạy thử
+
+```bash
+npm ci
+npm run check
+npm test                 # database tạm trong bộ nhớ, dữ liệu giả ở tests/fixtures
+npm run test:ui          # trình duyệt, dữ liệu giả
+npm run import:math -- --package <gói> --images <gói>/anh       # cần .env; không có --apply thì không ghi
+```
+
+Không có `.env` thì mở gói bằng SQLite ở chế độ chỉ đọc hoặc nhập vào database tạm qua `createDatabase()` trong `supabase/tests/database.mjs`.
