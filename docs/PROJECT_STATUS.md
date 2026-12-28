@@ -14,6 +14,7 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 - Vật lý chuẩn hóa: 25 đề (01 đến 26, không có đề 15), 700 câu đã nằm trên Supabase thật ở dạng nháp, học sinh chưa làm được. Đề 27 đến 57 đã cất. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
 - Toán dạng chữ và công thức (49 đề, 6 chuyên đề, 1.643 câu có đáp án đề xuất và lời giải): đã nằm trên Supabase thật, chờ thầy duyệt đáp án. 75 đề TT, 7 chuyên đề và 45 câu của chuyên đề 07 đang tạm ẩn. Xem [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 - Chuyên đề Toán 07 đến 13: 621 câu đang ẩn đã chuyển xong, gói đã diễn tập trên database tạm, **chưa nhập lên Supabase thật** ([upgrade/01-STATUS.md](upgrade/01-STATUS.md)).
+- Vật lý theo chuyên đề: 42 bài lý thuyết, 51 câu soạn thêm, 4 bài kiểm tra đã diễn tập trên database tạm, **chưa nhập lên Supabase thật** ([upgrade/02-STATUS.md](upgrade/02-STATUS.md)).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
 ## Supabase

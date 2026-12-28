@@ -1,0 +1,226 @@
+{
+ "year": "2026",
+ "source": {
+  "name": "Khối lượng kiến thức môn Vật lí cấp THPT, Phụ lục I dự thảo Thông tư của Bộ GDĐT năm 2022, mục 12 đến 15 (lớp 12)",
+  "url": "https://sgd.bacgiang.gov.vn/documents/21471/15620885/820221203174540.pdf/1cc25b3a-179b-4967-a68a-295cbb819082",
+  "read_on": "2026-12-28",
+  "limits": "Đây là bản dự thảo dùng cho giáo dục thường xuyên, bám theo Chương trình GDPT môn Vật lí (Thông tư 32/2018/TT-BGDĐT). Chưa đọc được toàn văn chương trình môn Vật lí và chưa có văn bản phạm vi thi năm 2027, nên chưa xác nhận đủ chương trình."
+ },
+ "curriculum": [
+  {
+   "id": "VL12-NHIET-01",
+   "title": "Cấu trúc chất rắn, chất lỏng, chất khí theo mô hình động học phân tử",
+   "forms": [
+    "NH-01"
+   ]
+  },
+  {
+   "id": "VL12-NHIET-02",
+   "title": "Giải thích sự nóng chảy, sự hoá hơi",
+   "forms": [
+    "NH-01",
+    "NH-08"
+   ]
+  },
+  {
+   "id": "VL12-NHIET-03",
+   "title": "Nội năng và năng lượng của các phân tử",
+   "forms": [
+    "NH-03"
+   ]
+  },
+  {
+   "id": "VL12-NHIET-04",
+   "title": "Định luật I của nhiệt động lực học và vận dụng",
+   "forms": [
+    "NH-03"
+   ]
+  },
+  {
+   "id": "VL12-NHIET-05",
+   "title": "Chiều truyền nhiệt, cân bằng nhiệt",
+   "forms": [
+    "NH-02",
+    "NH-05"
+   ]
+  },
+  {
+   "id": "VL12-NHIET-06",
+   "title": "Thang Celsius, thang Kelvin, độ không tuyệt đối, đổi thang",
+   "forms": [
+    "NH-02"
+   ]
+  },
+  {
+   "id": "VL12-NHIET-07",
+   "title": "Nhiệt dung riêng, nhiệt nóng chảy riêng, nhiệt hoá hơi riêng",
+   "forms": [
+    "NH-04",
+    "NH-06",
+    "NH-07"
+   ]
+  },
+  {
+   "id": "VL12-NHIET-08",
+   "title": "Thực hành đo ba đại lượng nhiệt",
+   "forms": [
+    "NH-09"
+   ]
+  },
+  {
+   "id": "VL12-KHI-01",
+   "title": "Chuyển động Brown và thuyết động học phân tử chất khí",
+   "forms": [
+    "KH-01"
+   ]
+  },
+  {
+   "id": "VL12-KHI-02",
+   "title": "Định luật Boyle, thí nghiệm khảo sát",
+   "forms": [
+    "KH-02",
+    "KH-11"
+   ]
+  },
+  {
+   "id": "VL12-KHI-03",
+   "title": "Định luật Charles, thí nghiệm minh hoạ",
+   "forms": [
+    "KH-03",
+    "KH-11"
+   ]
+  },
+  {
+   "id": "VL12-KHI-04",
+   "title": "Phương trình trạng thái và vận dụng",
+   "forms": [
+    "KH-04",
+    "KH-05"
+   ]
+  },
+  {
+   "id": "VL12-TU-01",
+   "title": "Từ trường, đường sức từ",
+   "forms": [
+    "TU-01"
+   ]
+  },
+  {
+   "id": "VL12-TU-02",
+   "title": "Lực từ lên đoạn dây dẫn, cảm ứng từ B",
+   "forms": [
+    "TU-02"
+   ]
+  },
+  {
+   "id": "VL12-TU-03",
+   "title": "Đo cảm ứng từ bằng cân dòng điện",
+   "forms": [
+    "TU-10"
+   ]
+  },
+  {
+   "id": "VL12-TU-04",
+   "title": "Từ thông, đơn vị vêbe",
+   "forms": [
+    "TU-04"
+   ]
+  },
+  {
+   "id": "VL12-TU-05",
+   "title": "Cảm ứng điện từ, định luật Faraday, định luật Lenz, ứng dụng",
+   "forms": [
+    "TU-05"
+   ]
+  },
+  {
+   "id": "VL12-TU-06",
+   "title": "Mô hình sóng điện từ, thang sóng điện từ",
+   "forms": [
+    "TU-09"
+   ]
+  },
+  {
+   "id": "VL12-TU-07",
+   "title": "Tạo ra dòng điện xoay chiều, chu kì, tần số, giá trị cực đại và hiệu dụng, an toàn điện",
+   "forms": [
+    "TU-07"
+   ]
+  },
+  {
+   "id": "VL12-HN-01",
+   "title": "Thí nghiệm tán xạ hạt alpha, kích thước hạt nhân, kí hiệu hạt nhân, mô hình nguyên tử",
+   "forms": [
+    "HN-01"
+   ]
+  },
+  {
+   "id": "VL12-HN-02",
+   "title": "Phương trình phân rã hạt nhân",
+   "forms": [
+    "HN-03"
+   ]
+  },
+  {
+   "id": "VL12-HN-03",
+   "title": "Hệ thức E = mc², năng lượng liên kết riêng và độ bền",
+   "forms": [
+    "HN-02"
+   ]
+  },
+  {
+   "id": "VL12-HN-04",
+   "title": "Phân hạch, tổng hợp hạt nhân, công nghiệp hạt nhân",
+   "forms": [
+    "HN-04"
+   ]
+  },
+  {
+   "id": "VL12-HN-05",
+   "title": "Bản chất tự phát, ngẫu nhiên của phóng xạ, tính chất tia",
+   "forms": [
+    "HN-05"
+   ]
+  },
+  {
+   "id": "VL12-HN-06",
+   "title": "Độ phóng xạ, hằng số phóng xạ, chu kì bán rã, quy luật hàm mũ",
+   "forms": [
+    "HN-06"
+   ]
+  },
+  {
+   "id": "VL12-HN-07",
+   "title": "Biển báo và nguyên tắc an toàn phóng xạ, ứng dụng",
+   "forms": [
+    "HN-07"
+   ]
+  }
+ ],
+ "outside": {
+  "id": "TAI-LIEU-THAY",
+  "title": "Có trong 25 đề nguồn, chưa thấy ở văn bản đã đọc",
+  "forms": [
+   "KH-06",
+   "KH-07",
+   "KH-08",
+   "KH-09",
+   "KH-10",
+   "TU-03",
+   "TU-06",
+   "TU-08"
+  ]
+ },
+ "optional": {
+  "id": "LOP-10-11",
+  "title": "Kiến thức lớp 10, 11 và câu không thuộc dạng nào, chỉ ôn thêm",
+  "forms": [
+   "KC-01",
+   "KC-02",
+   "KC-03",
+   "KC-04",
+   "KC-05",
+   "KC-99"
+  ]
+ }
+}

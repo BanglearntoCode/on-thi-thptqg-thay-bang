@@ -6,7 +6,7 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 |---|---|---|---|
 | 1 | 00 Khởi động, quy tắc | | Xong, từ `c2daf3d` |
 | 2 | [01 Chuyên đề Toán](01-STATUS.md) | 00 | Đủ 621 câu, gói đã diễn tập; còn thiếu nguồn hai nội dung, 41 bài lý thuyết dạng ảnh; chưa nhập thật |
-| 3 | 02 Chuyên đề Vật lý | 00 | Chưa làm |
+| 3 | [02 Chuyên đề Vật lý](02-STATUS.md) | 00 | Đủ 42 bài lý thuyết, 4 bài kiểm tra, gói đã diễn tập; 75 câu có cờ chuyển sang 03; chưa nhập thật |
 | 4 | 03 Thay câu lỗi | 01, 02 | Chưa làm |
 | 5 | 04 Quản trị, 15 lượt, mở khóa | 03 | Chưa làm |
 | 6 | 05 Giao diện học sinh | 04 | Chưa làm |
@@ -20,7 +20,7 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 
 Thầy Bằng yêu cầu làm lần lượt cả gói và báo cáo sau mỗi prompt, nên làm tiếp prompt sau không cần chờ. Mọi nhiệm vụ dùng nhánh `claude/project-thread-bwjow3`.
 
-**Bước kế:** 02, chuyên đề Vật lý.
+**Bước kế:** 03, thay câu lỗi.
 
 ## Nguồn học liệu riêng
 
@@ -34,6 +34,7 @@ Trong thư mục tệp của dự án (`/mnt/project-files/`), không có trong 
 | `toan-2026/chuyen-de/` | Lời giải 651 câu, 6 bài học, gói nhập v2, bảng độ phủ, sổ đối chiếu của nhiệm vụ 01 |
 | `toan-2026/hoan-tac/` | Tệp trạng thái để hoàn tác lần thay bộ Toán |
 | `vat-ly/database-moi/VatLy_2026_V3.zip` | Vật lý V3: SQLite, hình, báo cáo |
+| `vat-ly/chuyen-de/` | Bài lý thuyết, câu soạn thêm, gói nhập, bảng độ phủ của nhiệm vụ 02 |
 | `DoiChieu_V2.zip` | Ảnh gốc đề và lời giải Vật lý, đủ 56 đề |
 
 Còn thiếu: văn bản chương trình môn Toán, Vật lý và phạm vi thi năm 2027. Cần cho phần chứng nhận độ phủ ở 01, 02.

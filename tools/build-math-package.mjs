@@ -48,15 +48,17 @@ const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').repla
 const line = (label, text) => (text ? [`${label}: ${text}`] : []);
 
 /** Các dòng lời giải, theo thứ tự trang kết quả đang hiển thị. */
-export function explanationOf(item) {
+export function explanationLines(item) {
   return [
     ...line('Hướng giải', item.idea), ...item.steps,
     ...Object.entries(item.statements ?? {}).map(([key, { answer, reason }]) => `${key}) ${answer ? 'Đúng' : 'Sai'}. ${reason}`),
     ...(item.type === 'true_false' ? [] : line('Kết luận', item.conclusion)), ...line('Cách nhanh', item.quick_way),
     ...Object.entries(item.wrong_options ?? {}).map(([key, reason]) => `Vì sao ${key} sai: ${reason}`),
     ...line('Kiến thức', item.knowledge.map((text) => text.replace(/\.$/, '')).join('; ')), ...line('Lỗi hay gặp', item.common_mistake), ...line('Kiểm tra lại', item.check),
-  ].map(escape);
+  ];
 }
+
+export const explanationOf = (item) => explanationLines(item).map(escape);
 
 const NOTES = { chac: '', can_xem: 'Cần thầy xác nhận: ', khong_giai_duoc: 'Đề lỗi, chưa có đáp án: ' };
 

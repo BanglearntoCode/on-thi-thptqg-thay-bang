@@ -70,3 +70,5 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q62 | Bài lý thuyết `thpt_lessons.pages` nhận thêm trang dạng chữ `{source, blocks}` cạnh trang ảnh `{img, w, h}`; không đổi cấu trúc bảng | Bài biên soạn thêm không có ảnh gốc | Kỹ thuật |
 | Q63 | Dạng thiếu bài luyện được bù bằng câu tự biên soạn, nối cuối chuyên đề, đánh dấu `source = bien_soan`, luôn chờ thầy duyệt. Không lấy câu của đề MH sang luyện | Học sinh không gặp trước câu trong đề đánh giá | Kỹ thuật |
 | Q64 | Đối chiếu nội dung lưu bằng dấu vân tay từng câu; đổi một ký tự thì câu về "chưa đối chiếu" | Máy không phân biệt được sai nghĩa khi công thức vẫn đúng cú pháp | Kỹ thuật |
+| Q65 | Khóa Vật lý theo chuyên đề dùng lại câu của 25 đề, không chép thành câu mới. Bài lý thuyết và câu soạn thêm luôn là nháp chờ thầy duyệt | Một câu chỉ có một bản, sửa một chỗ là đủ | Kỹ thuật |
+| Q66 | Câu Vật lý nằm trong bài chuyên đề hiện hằng số của đề gốc nó. Đề gốc chưa xác nhận hằng số thì chặn phát hành, không dùng hằng số chung | Các đề lấy g và khối lượng hạt khác nhau, dùng nhầm là sai đáp án | Kỹ thuật |

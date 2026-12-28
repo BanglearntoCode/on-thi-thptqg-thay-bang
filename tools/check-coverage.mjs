@@ -26,8 +26,8 @@ const twinKey = (question) => digest(partsOf(question).map((blocks) => blocks.ma
 const textsOf = (question) => partsOf(question).flat().flatMap((block) => (block.kind === 'text' ? [block.text] : block.kind === 'table' ? [...block.header, ...block.rows.flat()] : []));
 const pad = (examId, number) => `${examId}-Q${String(number).padStart(examId.includes('-CD') ? 3 : 2, '0')}`;
 
-/** Mọi vấn đề của gói, từng dòng { id, kind, detail }. block: câu đó chưa dùng để tính độ phủ. */
-export function findIssues({ exams, expected, ledger, hasImage }) {
+/** Mọi vấn đề của gói, từng dòng { id, kind, detail }. block: câu đó chưa dùng để tính độ phủ. codeOf: cách ghép mã câu từ mã đề và số thứ tự. */
+export function findIssues({ exams, expected, ledger, hasImage, codeOf = pad }) {
   const issues = [];
   const add = (id, kind, detail, block = true) => issues.push({ id, kind, detail, block });
   const twins = new Map();
@@ -41,7 +41,7 @@ export function findIssues({ exams, expected, ledger, hasImage }) {
     const exam = exams.find((item) => item.exam.exam.id === examId);
     if (!exam) { add(examId, 'thieu_de', 'không có trong gói'); continue; }
     const ids = exam.exam.questions.map((question) => question.id);
-    for (let number = 1; number <= count; number += 1) if (!ids.includes(pad(examId, number))) add(pad(examId, number), 'thieu_cau', 'nguồn có câu này nhưng gói không có');
+    for (let number = 1; number <= count; number += 1) if (!ids.includes(codeOf(examId, number))) add(codeOf(examId, number), 'thieu_cau', 'nguồn có câu này nhưng gói không có');
   }
   for (const { exam, key } of exams) {
     const answers = new Map(key.answers.map((answer) => [answer.question_id, answer]));
@@ -50,7 +50,7 @@ export function findIssues({ exams, expected, ledger, hasImage }) {
       const { id } = question;
       if (seen.has(id)) add(id, 'lap_ma', `mã câu lặp ở vị trí ${index + 1}`);
       seen.add(id);
-      if (id !== pad(exam.exam.id, index + 1)) add(id, 'sai_vi_tri', `đứng ở vị trí ${index + 1}`);
+      if (id !== codeOf(exam.exam.id, index + 1)) add(id, 'sai_vi_tri', `đứng ở vị trí ${index + 1}`);
       if (question.content.format !== 'text') { add(id, 'chi_co_anh', 'chưa chuyển sang dạng chữ'); return; }
       const errors = textsOf(question).flatMap(textErrors);
       if (errors.length > 0) add(id, 'cong_thuc_loi', errors[0]);
@@ -73,19 +73,20 @@ export function findIssues({ exams, expected, ledger, hasImage }) {
   return issues;
 }
 
-/** Bảng độ phủ theo từng dạng. Mỗi dạng phải có bài học, bài luyện và bài đánh giá dùng được. */
-export function coverage({ exams, scope, forms, formOf, issues, lessons }) {
+/** Bảng độ phủ theo từng dạng. Mỗi dạng phải có bài học, bài luyện và bài đánh giá dùng được. usesOf: câu dùng để luyện (topic) hay đánh giá (exam). */
+export function coverage({ exams, scope, forms, formOf, issues, lessons, usesOf = (question, kind) => [kind] }) {
+  const parentOf = (form) => Object.keys(forms).find((key) => forms[key].forms[form]);
   const blocked = new Set(issues.filter((issue) => issue.block).map((issue) => issue.id));
-  const all = exams.flatMap(({ exam }) => exam.questions.map((question) => ({ id: question.id, kind: exam.exam.kind, form: formOf.get(question.id) })));
+  const all = exams.flatMap(({ exam }) => exam.questions.map((question) => ({ id: question.id, uses: usesOf(question, exam.exam.kind), form: formOf.get(question.id) })));
   const required = [...scope.curriculum, scope.outside].filter(Boolean);
   return required.flatMap((item) => (item.forms.length > 0 ? item.forms : [null]).map((form) => {
     const items = all.filter((question) => form && question.form === form);
     const usable = items.filter((question) => !blocked.has(question.id));
-    const pick = (kind) => usable.filter((question) => question.kind === kind).map((question) => question.id);
+    const pick = (kind) => usable.filter((question) => question.uses.includes(kind)).map((question) => question.id);
     const wanted = (form && scope.lessons[form]) || [];
     const read = wanted.filter((id) => lessons.has(id));
     const row = {
-      curriculum_id: item.id, topic_id: form ? `toan_${form.slice(0, 4).toLowerCase()}` : '', skill_id: form ?? '', skill: form ? forms[`toan_${form.slice(0, 4).toLowerCase()}`].forms[form] : item.title,
+      curriculum_id: item.id, topic_id: form ? parentOf(form) : '', skill_id: form ?? '', skill: form ? forms[parentOf(form)].forms[form] : item.title,
       lesson_ids: read, practice_ids: pick('topic'), assessment_ids: pick('exam'), expected_items: items.length, normalized_items: usable.length, source_ref: item === scope.outside ? 'Tài liệu nguồn của thầy' : scope.source.name,
     };
     const blockers = form
@@ -112,6 +113,22 @@ const cell = (value) => `"${(Array.isArray(value) ? value.join(' ') : String(val
 export const toCsv = (rows, columns) => `\ufeff${[columns.join(','), ...rows.map((row) => columns.map((name) => cell(row[name])).join(','))].join('\n')}\n`;
 const COLUMNS = ['curriculum_id', 'topic_id', 'skill_id', 'skill', 'lesson_ids', 'practice_ids', 'assessment_ids', 'expected_items', 'normalized_items', 'source_ref', 'blockers'];
 
+/** Ghi coverage.csv, issues.csv, manifest.json vào vùng riêng và in số tổng hợp. */
+export function writeReport({ out, scope, exams, rows, issues }) {
+  const summary = rates({ exams, rows, issues });
+  const count = Object.fromEntries([...Map.groupBy(issues, (issue) => issue.kind)].map(([kind, list]) => [kind, list.length]));
+  mkdirSync(out, { recursive: true });
+  writeFileSync(path.join(out, 'coverage.csv'), toCsv(rows, COLUMNS));
+  writeFileSync(path.join(out, 'issues.csv'), toCsv(issues, ['id', 'kind', 'detail', 'block']));
+  writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({
+    created_at: new Date().toISOString(), scope: scope.source, rates: summary, issues: count,
+    exams: exams.map(({ exam }) => ({ id: exam.exam.id, questions: exam.questions.length, lessons: exam.lessons.length, hash: digest(exam.questions.map(fingerprint)) })),
+  }, null, 1));
+  for (const [name, [done, total]] of Object.entries(summary)) console.log(`${name}: ${done}/${total}`);
+  console.log('Vấn đề:', JSON.stringify(count));
+  for (const row of rows) if (row.blockers.length > 0) console.log(`  ${row.curriculum_id} ${row.skill_id} ${row.skill}: ${row.blockers.join(', ')}`);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const many = { type: 'string', multiple: true };
   const one = { type: 'string' };
@@ -135,16 +152,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const lessons = new Set(exams.flatMap(({ exam }) => exam.lessons).filter((lesson) => lesson.pages.every((page) => page.blocks || hasImage(page.img))).map((lesson) => lesson.id));
   const forms = JSON.parse(readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../docs/loi-giai/dang-bai-toan.json'), 'utf8'));
   const rows = coverage({ exams, scope, forms, formOf, issues, lessons });
-  const summary = rates({ exams, rows, issues });
-  const count = Object.fromEntries([...Map.groupBy(issues, (issue) => issue.kind)].map(([kind, list]) => [kind, list.length]));
-  mkdirSync(values.out, { recursive: true });
-  writeFileSync(path.join(values.out, 'coverage.csv'), toCsv(rows, COLUMNS));
-  writeFileSync(path.join(values.out, 'issues.csv'), toCsv(issues, ['id', 'kind', 'detail', 'block']));
-  writeFileSync(path.join(values.out, 'manifest.json'), JSON.stringify({
-    created_at: new Date().toISOString(), scope: scope.source, rates: summary, issues: count,
-    exams: exams.map(({ exam }) => ({ id: exam.exam.id, questions: exam.questions.length, lessons: exam.lessons.length, hash: digest(exam.questions.map(fingerprint)) })),
-  }, null, 1));
-  for (const [name, [done, total]] of Object.entries(summary)) console.log(`${name}: ${done}/${total}`);
-  console.log('Vấn đề:', JSON.stringify(count));
-  for (const row of rows) if (row.blockers.length > 0) console.log(`  ${row.curriculum_id} ${row.skill_id} ${row.skill}: ${row.blockers.join(', ')}`);
+  writeReport({ out: values.out, scope, exams, rows, issues });
 }
