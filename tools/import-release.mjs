@@ -7,6 +7,7 @@
  *
  * --only VL26-03,VL26-07-12  chỉ làm các đề hoặc câu này (không cất đề nào)
  * --keep-others              không cất các đề khác của khóa
+ * Gói chuyên đề (có tệp chuyen-de.json, dựng bằng physics-topics.mjs) nhập vào khóa riêng: không cất, không đổi trạng thái đề nào của khóa đề thi.
  * Lỗi giữa chừng thì chạy lại lệnh cũ: phần đã ghi được bỏ qua. Định dạng gói: docs/CONTENT_FORMAT.md.
  */
 import { createHash } from 'node:crypto';
@@ -17,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { connectFromEnv, importPackage, webpSize } from './import-content.mjs';
 import { COURSE_ROW, examTitle, headerNote, MODULE_ROWS, SECTIONS, scoringOf, TYPES } from './import-physics.mjs';
+import { readTopicPackage, TOPIC_FILE } from './physics-topics.mjs';
 
 const FORMAT = 'vat-ly-v3';
 
@@ -116,10 +118,11 @@ export function expectedRelease(content) {
   const questions = step.release_question;
   const count = (test) => questions.filter(test).length;
   return {
-    status: 'active', questions: questions.length, converted: count((row) => row.conversion === 'converted'), groups: step.group.length, answers: step.answer.length,
+    status: 'active', questions: questions.length, converted: count((row) => row.conversion === 'converted'), groups: (step.group ?? []).length, answers: step.answer.length,
     blocked: count((row) => row.status === 'needs_review'), vetted: count((row) => row.is_vetted), open_issues: questions.flatMap((row) => row.issues).filter((row) => row.blocking).length,
-    media: step.release_media.filter((row) => row.usage === 'display').length, media_unverified: 0,
+    media: (step.release_media ?? []).filter((row) => row.usage === 'display').length, media_unverified: 0,
     ...(step.release_hide ? { exams: step.exam.length, topics: step.release_hide[0].topics.length } : {}),
+    ...(step.topic_module ? { exams: step.exam.length, topics: step.topic_module.length, lessons: step.topic_lesson.length } : {}),
     types: Object.fromEntries([...Map.groupBy(questions, (row) => row.type)].map(([type, list]) => [type, list.length])),
   };
 }
@@ -131,7 +134,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const { values } = parseArgs({ options: { package: { type: 'string' }, only: { type: 'string' }, 'keep-others': { type: 'boolean', default: false },
     apply: { type: 'boolean', default: false }, check: { type: 'boolean', default: false }, restore: { type: 'boolean', default: false } } });
   if (!values.package) throw new Error('Cần --package <thư mục gói>');
-  const content = readRelease(values.package, { only: values.only?.split(',').map((item) => item.trim()).filter(Boolean), keepOthers: values['keep-others'] });
+  const isTopic = existsSync(path.join(values.package, TOPIC_FILE));
+  if (isTopic && values.only) throw new Error('Gói chuyên đề nhập cả gói, không dùng --only');
+  const content = isTopic ? readTopicPackage(values.package) : readRelease(values.package, { only: values.only?.split(',').map((item) => item.trim()).filter(Boolean), keepOthers: values['keep-others'] });
   const { client, ref } = connectFromEnv();
   const report = async () => {
     // Duyệt câu hay xử lý cờ làm số "blocked" và "open_issues" giảm dần, đó là bình thường.

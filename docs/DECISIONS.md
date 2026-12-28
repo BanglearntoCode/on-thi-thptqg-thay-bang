@@ -67,3 +67,8 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q59 | Thay Q29 cho bộ Toán mới: câu hiện bằng chữ, LaTeX, bảng và hình riêng (`content.format = 'text'`). Ảnh gốc giữ để đối chiếu, đánh dấu `source_only` | Đọc rõ trên điện thoại, tải nhẹ hơn; gói đã chuyển đổi và đối chiếu với PDF | Thầy Bằng |
 | Q60 | Môn Toán chỉ dùng 49 đề MH và chuyên đề 01, 02, 03, 04, 06, 07. Phần còn lại tạm ẩn, không xóa, chuyển đổi và mở lại sau | Phần còn lại chưa có dạng chữ, đáp án và lời giải | Thầy Bằng |
 | Q61 | Câu 141 đến 185 của chuyên đề 07 dời sang đề ẩn `TOAN-CD07-AN`, giữ mã câu | Chuyên đề đang dùng chỉ còn câu đã chuyển đổi, bài làm cũ vẫn xem được | Kỹ thuật |
+| Q62 | Bài lý thuyết `thpt_lessons.pages` nhận thêm trang dạng chữ `{source, blocks}` cạnh trang ảnh `{img, w, h}`; không đổi cấu trúc bảng | Bài biên soạn thêm không có ảnh gốc | Kỹ thuật |
+| Q63 | Dạng thiếu bài luyện được bù bằng câu tự biên soạn, nối cuối chuyên đề, đánh dấu `source = bien_soan`, luôn chờ thầy duyệt. Không lấy câu của đề MH sang luyện | Học sinh không gặp trước câu trong đề đánh giá | Kỹ thuật |
+| Q64 | Đối chiếu nội dung lưu bằng dấu vân tay từng câu; đổi một ký tự thì câu về "chưa đối chiếu" | Máy không phân biệt được sai nghĩa khi công thức vẫn đúng cú pháp | Kỹ thuật |
+| Q65 | Khóa Vật lý theo chuyên đề dùng lại câu của 25 đề, không chép thành câu mới. Bài lý thuyết và câu soạn thêm luôn là nháp chờ thầy duyệt | Một câu chỉ có một bản, sửa một chỗ là đủ | Kỹ thuật |
+| Q66 | Câu Vật lý nằm trong bài chuyên đề hiện hằng số của đề gốc nó. Đề gốc chưa xác nhận hằng số thì chặn phát hành, không dùng hằng số chung | Các đề lấy g và khối lượng hạt khác nhau, dùng nhầm là sai đáp án | Kỹ thuật |

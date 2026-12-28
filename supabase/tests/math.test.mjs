@@ -8,7 +8,7 @@ import { before, describe, test } from 'node:test';
 import { imageExam, imageTopic, textExam } from '../../tests/fixtures/image-exam.mjs';
 import { readingExam } from '../../tests/fixtures/reading-exam.mjs';
 import { importEnglish } from '../../tools/import-english.mjs';
-import { importMath, replaceSet, restoreSet, syncImages, unhideSet } from '../../tools/import-math.mjs';
+import { importMath, replaceSet, restoreSet, restoreSnapshot, syncImages, takeSnapshot, unhideSet } from '../../tools/import-math.mjs';
 import { createDatabase } from './database.mjs';
 
 const user = (suffix) => `00000000-0000-0000-0000-0000000000${suffix}`;
@@ -225,5 +225,38 @@ describe('thay bộ đề', () => {
     const client = { list: async () => [{ name: 'GIAT-01-Q01.webp', metadata: { size: 3 } }, { name: 'GIAT-01-Q02.webp', metadata: { size: 9 } }], upload: async (bucket, name) => sent.push(name) };
     await syncImages({ client, exams: [item], imageDir: folder, apply: true, log: () => {} });
     assert.deepEqual([sent.length, sent.includes('toan/GIAT-01/GIAT-01-Q01.webp'), sent.includes('toan/GIAT-01/GIAT-01-Q02.webp')], [7, false, true]);
+  });
+  test('nhập đè rồi quay lại bản chụp: nội dung, vị trí, trạng thái như trước; phần thêm sau chỉ bị ẩn', async () => {
+    const state = async () => (await rows(`select e.id, e.status, case when e.status <> 'archived' then e.question_count end as size, case when e.status <> 'archived' then s.last_no end as last_no, q.id as question, q.section_id, q.content, q.options, k.correct, k.explanation
+      from private.thpt_exams e join private.thpt_questions q on q.exam_id = e.id join private.thpt_sections s on s.id = q.section_id join private.thpt_answers k on k.question_id = q.id
+      where e.subject = 'toan' and q.id <> 'GIAT-CD01-Q023' order by q.id`)).map((row) => JSON.stringify(row));
+    const lessons = async () => (await rows("select id from private.thpt_lessons where exam_id = 'GIAT-CD01' order by id")).map((lesson) => lesson.id);
+    // Đang có: 21 câu ở chuyên đề, câu 22 ở phần ẩn, đề 02 bị ẩn.
+    const current = [textExam('GIAT-01'), shorter()];
+    await replaceSet({ ...quiet, exams: current });
+    await importMath({ ...quiet, exams: current });
+    const before = await state();
+    const next = imageTopic();
+    const added = structuredClone(next.exam.questions.at(-1));
+    next.exam.questions.push({ ...added, id: 'GIAT-CD01-Q023', number: 23 });
+    next.exam.questions[0].content.text = 'Đề đã sửa';
+    next.key.answers.push({ ...next.key.answers.at(-1), question_id: 'GIAT-CD01-Q023' });
+    next.exam.exam.question_count = 23;
+    next.exam.sections[0].last_no = 23;
+    next.exam.lessons.push({ id: 'GIAT-CD01-LT02', position: 2, title: 'Bài dạng chữ', pages: [{ blocks: [{ kind: 'text', text: 'Bài giả' }] }] });
+    const exams = [next, imageExam('GIAT-02', { sort: 5002, collection: 'chuan' })];
+    const snapshot = JSON.parse(JSON.stringify(await takeSnapshot({ rpc, exams })));
+    await importMath({ ...quiet, exams });
+    await unhideSet({ ...quiet, exams });
+    assert.notDeepEqual(await state(), before);
+    assert.deepEqual(await lessons(), ['GIAT-CD01-LT01', 'GIAT-CD01-LT02']);
+    const changed = await state();
+    await restoreSnapshot({ ...quiet, snapshot, apply: false });
+    assert.deepEqual(await state(), changed, 'chạy thử không được đổi gì');
+    await restoreSnapshot({ ...quiet, snapshot });
+    assert.deepEqual((await state()).filter((row, index) => row !== before[index]), []);
+    assert.deepEqual(await lessons(), ['GIAT-CD01-LT01']);
+    assert.equal((await rows("select exam_id from private.thpt_questions where id = 'GIAT-CD01-Q023'"))[0].exam_id, 'GIAT-CD01-AN');
+    for (const who of [STUDENT, ADMIN]) await refused(call(who, 'thpt_import_snapshot', { p_subject: 'toan', p_ids: ['GIAT-01'] }), '42501');
   });
 });

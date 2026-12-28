@@ -1,6 +1,6 @@
 /**
  * Gói Vật lý đã chuẩn hóa, bản giả: đề 1 và 2 của physics-package.mjs, nội dung tự đặt, không chứa đề thật.
- * Câu 1 có bảng, câu 3 có hình cắt riêng, câu 5 và 6 chung dữ kiện, câu 3 của đề 2 bị chặn.
+ * Câu 1 có bảng, câu 3 có hình cắt riêng, câu 5 và 6 chung dữ kiện (đề 1 có thêm đồ thị chung), câu 3 của đề 2 bị chặn.
  */
 import { createHash } from 'node:crypto';
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,7 +54,11 @@ export function writeReleasePackage(old, { figure } = {}) {
     const source = before.prepare('select * from exams where id = ?').get(exam);
     insert('exams', { code, title: '', source: source.source, position: exam, minutes: source.minutes, pages: source.pages, header: source.header, note: 'Cho biết: $R=8{,}31$' });
     const group = `VL26-V3-DK-${id(exam, 5).slice(5)}`;
-    insert('groups', { code: group, exam: code, content: JSON.stringify([text(`Dữ kiện chuẩn hóa của đề ${exam}`)]), page: 2 });
+    insert('groups', { code: group, exam: code, content: JSON.stringify([text(`Dữ kiện chuẩn hóa của đề ${exam}`), ...(exam === 1 ? [{ kind: 'media', media_id: `${group}.F1` }] : [])]), page: 2 });
+    if (exam === 1) {
+      writeFileSync(path.join(packageDir, 'media', 'hinh', `${group}.F1.webp`), Buffer.concat([figure ?? readFileSync(path.join(old.reviewDir, 'q', `${id(1, 5)}.webp`)), Buffer.from(group)]));
+      media({ code: `${group}.F1`, path: `hinh/${group}.F1.webp`, kind: 'graph', usage: 'display', alt: 'Đồ thị dùng chung', caption: null, is_essential: 1, owner: group, exam: code, page: 2, position: 1 });
+    }
     for (let position = 1; position <= 28; position += 1) {
       const question = id(exam, position);
       const kind = kindOf(position);

@@ -93,6 +93,10 @@ npm run test:ui
 
 `tests/ui/practice.test.mjs` dựng database trong Node với gói giả và tự tạo hai tài khoản (quản trị, học sinh), không cần mật khẩu hay Docker. Gói thật không dùng trong kiểm thử của kho mã.
 
+## Khóa theo chuyên đề
+
+`tools/physics-topics.mjs` dựng gói `chuyen-de.json` từ gói V3, bài lý thuyết, câu soạn thêm và bảng gán dạng. Nhập bằng `npm run import:release` như gói đề. `tools/physics-coverage.mjs` lập bảng độ phủ theo `docs/loi-giai/do-phu-vat-ly.json`. Cách nhập và quay lại: [upgrade/02-STATUS.md](upgrade/02-STATUS.md).
+
 ## Chưa có
 
 - Thời gian làm từng câu.

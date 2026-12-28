@@ -1,5 +1,5 @@
 /** Luyện theo chuyên đề: on-chuyen-de.html?mon=<mã môn> (danh sách) và ?ma=<mã chuyên đề> (lý thuyết, các bộ luyện). */
-import { contentView } from '../components/content-view.js';
+import { contentView, questionBlocks } from '../components/content-view.js';
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, badge, breadcrumb, linkButton } from '../components/ui.js';
 import { getTopic, listTopics, markTopicLesson } from '../repositories/reading-repository.js';
@@ -33,8 +33,10 @@ function lessonItem(lesson) {
   const state = el('span', {}, lesson.read ? badge('Đã đọc', 'active') : null);
   const panel = el('details', { class: 'panel topic-lesson', ontoggle: () => {
     if (!panel.open || panel.childElementCount > 1) return;
-    const media = Object.fromEntries(lesson.pages.map((page, index) => [page.img, { path: page.img, bucket: 'thpt-media', width: page.w, height: page.h, alt: `${lesson.title}, trang ${index + 1}` }]));
-    panel.append(contentView(lesson.pages.map((page) => ({ kind: 'media', media_id: page.img })), media),
+    const scans = lesson.pages.filter((page) => page.img);
+    const media = Object.fromEntries(scans.map((page, index) => [page.img, { path: page.img, bucket: 'thpt-media', width: page.w, height: page.h, alt: `${lesson.title}, trang ${index + 1}` }]));
+    panel.append(...(scans.length > 0 ? [contentView(scans.map((page) => ({ kind: 'media', media_id: page.img })), media)] : []),
+      ...lesson.pages.filter((page) => page.blocks).map((page) => questionBlocks(page.blocks)),
       actionButton('Đã đọc xong', async () => { await markTopicLesson(lesson.id); state.replaceChildren(badge('Đã đọc', 'active')); }, { variant: 'button--small' }));
   } }, el('summary', {}, `${lesson.title} `, state));
   return panel;
