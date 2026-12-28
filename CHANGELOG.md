@@ -15,6 +15,7 @@
 - Sổ câu sai chung cho mọi môn: chưa khắc phục, đã khắc phục, ghim, lọc, mọi lần gặp câu, tạo bộ luyện theo chuyên đề. Migration `20261228200000_notebook.sql`.
 - Lớp học: nhập danh sách CSV có xem trước, danh sách chờ, chuyển lớp, cấp cả môn, tách quyền riêng và quyền qua lớp, lịch sử. Giao bài có hạn nộp. Báo cáo lớp cho cả ba môn. Migration `20261228210000_classes.sql`.
 - Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
+- Vận hành: sổ câu sai, thống kê và kho học liệu nhanh hơn (số đo ở `docs/upgrade/10-STATUS.md`), mục dung lượng hệ thống, giữ tệp tĩnh theo phiên bản, công cụ sao lưu và khôi phục có mã hóa (`docs/BACKUP.md`), đo tải trên máy (`npm run load`). Migration `20261228220000_performance.sql`.
 
 ## Chưa phát hành: Toán dạng chữ và công thức
 

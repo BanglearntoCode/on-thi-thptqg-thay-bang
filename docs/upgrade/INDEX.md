@@ -14,14 +14,14 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 | 8 | [07 Thống kê](07-STATUS.md) | 04, 06A | Xong, đã gộp PR 24 |
 | bổ sung | [12 Mở Toán, Vật lý](12-STATUS.md) | 03, 04 | Xong 28/12/2026; còn 41 bài lý thuyết Toán dạng ảnh và phần Giới hạn |
 | 9 | [08 Sổ câu sai](08-STATUS.md) | 04, 07 | Xong 28/12/2026 |
-| 10 | [09 Lớp học, giao bài](09-STATUS.md) | 04, 07 | Xong mã và kiểm thử, chờ áp dụng migration thật |
-| 11 | 10 Vận hành, sao lưu | 04 đến 09 | Chưa làm |
+| 10 | [09 Lớp học, giao bài](09-STATUS.md) | 04, 07 | Xong 28/12/2026, migration đã áp dụng thật |
+| 11 | [10 Vận hành, sao lưu](10-STATUS.md) | 04 đến 09 | Xong 28/12/2026; chưa có bản sao lưu thật, chờ thầy chọn nơi lưu |
 | 12 | 11 Báo lỗi câu hỏi | 03, 04 | Chưa làm |
 | 13 | 06 Nghiệm thu lần B | 11 | Chưa làm |
 
 Thầy Bằng yêu cầu làm lần lượt cả gói và báo cáo sau mỗi prompt, nên làm tiếp prompt sau không cần chờ. Mọi nhiệm vụ dùng nhánh `claude/project-thread-bwjow3`.
 
-**Bước kế:** 09, rồi 10, 11, 06 lần B. Song song: 41 bài lý thuyết Toán dạng ảnh, chuyên đề 05.
+**Bước kế:** 11, 06 lần B. Song song: 41 bài lý thuyết Toán dạng ảnh, chuyên đề 05.
 
 ## Nguồn học liệu riêng
 

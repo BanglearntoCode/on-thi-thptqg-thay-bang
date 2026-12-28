@@ -21,6 +21,9 @@
     "import:physics": "node --env-file-if-exists=.env tools/import-physics.mjs",
     "replace:questions": "node --env-file-if-exists=.env tools/replace-questions.mjs",
     "import:release": "node --env-file-if-exists=.env tools/import-release.mjs",
+    "backup": "node --env-file-if-exists=.env tools/backup.mjs",
+    "restore": "node --env-file-if-exists=.env.khoi-phuc tools/restore.mjs",
+    "load": "node tests/load/run.mjs",
     "configure": "node --env-file-if-exists=.env tools/configure.mjs",
     "test:ui:install": "playwright install chromium"
   },

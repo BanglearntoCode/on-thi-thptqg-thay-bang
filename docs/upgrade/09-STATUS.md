@@ -43,6 +43,10 @@ Kết quả mong đợi khi `hocsinh1`, `hocsinh2` đã có tài khoản: 1 thê
 | Giao diện khác | Học sinh 12, đọc 8, trang chung 9, quản lý học liệu 3: đạt |
 | `tests/ui/learning.test.mjs`, Supabase Local có đăng nhập thật | 18/18 |
 
+## Trên hệ thống thật
+
+Migration `20261228210000_classes.sql` đã áp dụng ngày 28/12/2026. Mã băm các hàm khớp với bản trên máy. Thử trong giao dịch luôn hủy: nhập danh sách, chờ tài khoản rồi tự vào lớp, không có quyền thì không vào được bài, cấp quyền thì vào được, bài giao hiện ở góc học tập và bảng lớp.
+
 ## Chưa làm
 
 - Nhập XLSX trực tiếp: dự án không có thư viện đọc XLSX và không có bước build. Dùng Excel, Lưu thành, CSV UTF-8.

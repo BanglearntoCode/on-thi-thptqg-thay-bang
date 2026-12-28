@@ -5,8 +5,8 @@ import { el, icon, siteUrl } from './dom.js';
 let katex;
 function loadKatex() {
   katex ??= new Promise((resolve, reject) => {
-    const script = el('script', { src: siteUrl('assets/vendor/katex/katex.min.js'), onload: () => resolve(globalThis.katex), onerror: reject });
-    document.head.append(el('link', { rel: 'stylesheet', href: siteUrl('assets/vendor/katex/katex.min.css') }), script);
+    const script = el('script', { src: siteUrl('assets/vendor/katex-0.19.3/katex.min.js'), onload: () => resolve(globalThis.katex), onerror: reject });
+    document.head.append(el('link', { rel: 'stylesheet', href: siteUrl('assets/vendor/katex-0.19.3/katex.min.css') }), script);
   });
   return katex;
 }

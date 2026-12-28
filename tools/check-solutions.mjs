@@ -28,7 +28,7 @@ const REQUIRED = ['stem', 'idea', 'conclusion', 'check'];
 // KaTeX là tệp cho trình duyệt (UMD), nên nạp qua một module giả.
 const katex = (() => {
   const module = { exports: {} };
-  new Function('module', 'exports', read('public/assets/vendor/katex/katex.min.js'))(module, module.exports);
+  new Function('module', 'exports', read('public/assets/vendor/katex-0.19.3/katex.min.js'))(module, module.exports);
   return module.exports;
 })();
 

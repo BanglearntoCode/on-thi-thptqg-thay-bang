@@ -105,6 +105,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await page.getByLabel('Mã 6 số').fill(totp(secret));
     await page.getByRole('button', { name: 'Xác nhận' }).click();
     await page.getByRole('tab', { name: 'Tổng quan' }).click();
+    await page.getByRole('heading', { name: 'Dung lượng hệ thống' }).waitFor();
     await heading(page, `Khóa thử ${fixture.run}`);
   });
 

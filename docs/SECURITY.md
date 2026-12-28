@@ -30,6 +30,8 @@
 
 ## Dữ liệu học sinh
 
+Bản sao lưu chứa dữ liệu học sinh và đáp án: luôn mã hóa, để ngoài kho mã, mật khẩu cất nơi khác ([BACKUP.md](BACKUP.md)).
+
 Chỉ thu thập những gì cần để dạy: họ tên, email đăng nhập, lớp, kết quả học. Không đưa dữ liệu thật vào kiểm thử, ảnh chụp hay báo cáo. Đa số học sinh dưới 18 tuổi, nên cần thông báo cho phụ huynh và có cách xóa dữ liệu trước khi mở cho học sinh thật.
 
 ## Khi lộ secret

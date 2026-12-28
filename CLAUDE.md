@@ -80,6 +80,9 @@ npm run import:physics -- --package <thư mục> --review <thư mục>  # nhập
 npm run import:release -- --package <gói>  # thay học liệu bằng gói đã chuẩn hóa, --restore để quay lại, mặc định chạy thử
 npm run replace:questions -- --plan <tệp>  # thay câu lỗi trong đề Vật lý, --undo để hoàn tác, mặc định chạy thử
 npm run check:solutions -- --package <goi-toan> --file <tệp>  # kiểm tra lời giải Toán, Vật lý nhận từ ngoài
+npm run backup -- --dir <thư mục>  # sao lưu database và ảnh, mặc định chạy thử, xem docs/BACKUP.md
+npm run restore -- --dir <thư mục>  # khôi phục vào project trống, đọc .env.khoi-phuc, mặc định chạy thử
+npm run load      # đo tải, chỉ trên Supabase Local
 npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
 ```

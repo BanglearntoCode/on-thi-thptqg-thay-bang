@@ -5,6 +5,7 @@ import * as admin from '../repositories/admin-repository.js';
 import { getPracticeOptions } from '../repositories/learning-repository.js';
 import { DIFFICULTY_LABELS, formatDateTime, formatNumber, tidyTitle, topicOptions } from '../services/format.js';
 import { fromVietnamTime } from '../services/class-service.js';
+import { describeUsage, formatSize } from '../services/usage-service.js';
 import { parseAnswerRows } from '../services/answer-import.js';
 import { adminBankPath, adminExamPath, lessonPath, reviewPath } from '../services/navigation.js';
 import { classesTab, grantChoices, historyBox, revokeButton } from './admin-classes.js';
@@ -33,17 +34,26 @@ async function fill(panel, load) {
 /** Khóa đã lưu trữ chỉ hiện ở tab Tổng quan. */
 const usedCourses = async () => (await admin.getOverview()).filter((course) => course.status !== 'archived');
 
+function usagePanel(usage) {
+  const { rows, isHigh } = describeUsage(usage);
+  return el('section', { class: 'panel overview' }, el('div', { class: 'overview__head' }, el('h2', {}, 'Dung lượng hệ thống'), badge(isHigh ? 'Sắp đầy' : 'Còn chỗ', isHigh ? '' : 'active')),
+    rows.map((row) => el('p', {}, `${row.label}: ${formatSize(row.used)} trên ${formatSize(row.limit)} của gói miễn phí (${formatNumber(Math.round(row.share * 100))}%)`)),
+    usage.copy_bytes > 0 ? el('p', {}, `Trong đó ${formatSize(usage.copy_bytes)} là bản chép dữ liệu cũ, có thể dọn khi không cần quay lại nữa.`) : null,
+    el('p', {}, `${formatNumber(usage.attempts)} lượt làm bài, ${formatNumber(usage.attempts_week)} lượt trong 7 ngày qua.`),
+    isHigh ? alertBox('Đã dùng hơn 70% một mức của gói. Nên dọn bản chép cũ hoặc tính việc nâng gói trước khi đầy.', 'error') : null);
+}
+
 const overviewTab = async (reload) => {
-  const courses = await admin.getOverview();
+  const [courses, usage] = await Promise.all([admin.getOverview(), admin.getUsage().catch(() => null)]); // thiếu số dung lượng thì vẫn hiện các khóa
   if (courses.length === 0) return emptyState('Chưa có khóa học', 'Nhập gói học liệu bằng công cụ import để bắt đầu.');
-  return courses.toSorted((a, b) => (a.status === 'archived') - (b.status === 'archived')).map((course) => el('section', { class: 'panel overview' },
+  return [usage ? usagePanel(usage) : null, ...courses.toSorted((a, b) => (a.status === 'archived') - (b.status === 'archived')).map((course) => el('section', { class: 'panel overview' },
     el('div', { class: 'overview__head' }, el('h2', {}, course.title), badge({ active: 'Đang mở', archived: 'Đã lưu trữ' }[course.status] ?? 'Chưa mở', course.status === 'active' ? 'active' : ''),
       course.status === 'active' ? actionButton('Đóng khóa', async () => { await admin.setCourseStatus(course.code, 'draft'); reload(); }, { variant: 'button--plain button--small', confirm: { title: 'Đóng khóa học?', body: 'Học sinh sẽ không bắt đầu được bài mới. Bài đang làm vẫn tiếp tục.' } })
         : actionButton('Mở khóa', async () => { await admin.setCourseStatus(course.code, 'active'); reload(); }, { variant: 'button--small', confirm: { title: 'Mở khóa học?', body: 'Học sinh đã được cấp quyền sẽ vào được các bài đã phát hành. Bài chưa duyệt vẫn khóa.' } })),
     course.status === 'archived' ? el('p', {}, 'Khóa đã được thay bằng khóa mới. Học sinh không thấy, dữ liệu vẫn giữ.') : course.engine === 'reading' ? [el('p', {}, `${course.open_exams}/${course.exams} ${course.kind === 'topic' ? 'chuyên đề' : 'đề'} sẵn sàng${course.status === 'active' ? '' : ', học sinh thấy khi khóa mở'}.`), el('a', { class: 'button button--small button--plain', href: siteUrl(adminBankPath(course.subject_code)) }, 'Quản lý đề và đáp án')] : el('dl', { class: 'stats' }, [
       ['Câu hỏi', course.questions], ['Sẵn sàng dùng', course.ready], ['Nội dung đã duyệt', course.approved], ['Bị chặn', course.blocked], ['Có đáp án duyệt', course.with_key],
       ['Có đáp án nháp', course.with_draft_key], ['Còn cờ kiểm tra', course.with_issues], ['Thiếu ảnh', course.missing_media], ['Bài đang mở', `${course.open_exams}/${course.exams}`], ['Lý thuyết đang mở', `${course.open_lessons}/${course.lessons}`],
-    ].map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, typeof value === 'number' ? formatNumber(value) : value))))));
+    ].map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, typeof value === 'number' ? formatNumber(value) : value))))))].filter(Boolean);
 };
 
 const contentTab = async () => {

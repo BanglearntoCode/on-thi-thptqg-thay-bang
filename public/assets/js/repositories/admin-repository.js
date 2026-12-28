@@ -2,6 +2,7 @@
 import { rpc } from './supabase-client.js';
 
 export const getOverview = () => rpc('admin_overview');
+export const getUsage = () => rpc('admin_usage');
 export const getAdminModule = (code) => rpc('admin_module', { p_module: code });
 export const getAdminExam = (code) => rpc('admin_exam', { p_exam: code });
 export const updateExam = (code, { durationSeconds, maxAttempts, answerPolicy, scoring }) => rpc('admin_update_exam', {
