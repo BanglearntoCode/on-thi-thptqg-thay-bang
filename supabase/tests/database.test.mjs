@@ -56,7 +56,7 @@ describe('cấu trúc an toàn', () => {
       from pg_proc p where pronamespace in ('public'::regnamespace, 'private'::regnamespace, 'app'::regnamespace)`);
     assert.ok(functions.length > 20);
     for (const fn of functions) {
-      assert.equal(fn.guest, fn.name === 'course_catalog(text)', fn.name);
+      assert.equal(fn.guest, ['course_catalog(text)', 'study_home(text)'].includes(fn.name), fn.name);
       assert.ok(fn.config?.includes('search_path=""'), fn.name);
     }
   });

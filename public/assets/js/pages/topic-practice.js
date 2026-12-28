@@ -1,10 +1,12 @@
 /** Luyện chuyên đề: luyen-chuyen-de.html?khoa=<mã khóa>. Chọn bộ lọc, máy chủ chọn câu. Bên dưới là tỉ lệ đúng theo dạng bài. */
+import { accessNote } from '../components/access-note.js';
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, breadcrumb, emptyState, field, linkButton, progress, selectBox } from '../components/ui.js';
 import { QUESTION_TYPE_LABELS } from '../config/site.js';
-import { getMySkills, getPracticeOptions, startPractice } from '../repositories/learning-repository.js';
+import { getAccess, getMySkills, getPracticeOptions, startPractice } from '../repositories/learning-repository.js';
+import { attemptsText, codePath } from '../services/access-service.js';
 import { DIFFICULTY_LABELS, formatDateTime, topicOptions } from '../services/format.js';
-import { attemptPath, coursePath, learningPath, topicPracticePath } from '../services/navigation.js';
+import { attemptPath, coursePath, topicPracticePath } from '../services/navigation.js';
 import { getSubject, getSubjectPath } from '../services/subject-service.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
@@ -25,6 +27,19 @@ function practiceForm(options) {
   const seed = el('input', { type: 'text', maxlength: 64, autocomplete: 'off' });
   const available = el('p', { class: 'hint', role: 'status' });
 
+  const turns = el('div', { 'aria-live': 'polite' });
+  /** Lượt tính theo chuyên đề gốc, nên hỏi máy chủ mỗi khi đổi chuyên đề. */
+  const drawTurns = async () => {
+    const asked = topic.value;
+    if (!asked || preview.checked) { turns.replaceChildren(); return; }
+    let root = asked;
+    while (parents.get(root)) root = parents.get(root);
+    try {
+      const [access] = await getAccess([`standard:topic:${root}`]);
+      if (asked === topic.value) turns.replaceChildren(accessNote(access) ?? el('p', { class: 'hint' }, attemptsText(access, 'chuyên đề này, tính chung mọi bài luyện')));
+    } catch { /* không tải được số lượt thì vẫn bắt đầu được, máy chủ kiểm tra lại */ }
+  };
+
   const chosenLevels = () => levels.filter(([, input]) => input.checked).map(([value]) => value);
   const draw = () => {
     if (!topic.value && !preview.checked) { available.textContent = 'Bạn chọn một chuyên đề. Lượt luyện được tính cho chuyên đề đó.'; return; }
@@ -40,14 +55,17 @@ function practiceForm(options) {
     field('Số câu', count, 'Từ 1 đến 50 câu.'), check(mistakes, 'Chỉ lấy câu bạn từng làm sai'),
     options.can_preview ? check(preview, 'Làm thử với nhóm câu gói đã kiểm tra, chưa duyệt (chỉ quản trị thấy)') : null,
     el('details', {}, el('summary', {}, 'Tạo lại một bộ câu cũ'), field('Mã bộ câu', seed, 'Mã hiện ở trang kết quả. Chọn đúng các mục như lần trước thì ra cùng danh sách câu.')),
-    available,
+    available, turns,
     actionButton('Bắt đầu luyện', async () => {
       if (!topic.value && !preview.checked) throw new Error('Bạn chọn một chuyên đề trước');
       const filter = { topic: topic.value || null, type: type.value || null, difficulty: chosenLevels(), count: Number(count.value), mistakes: mistakes.checked };
       location.assign(siteUrl(attemptPath(await startPractice(options.code, clientId, filter, { seed: seed.value.trim() || null, preview: preview.checked }))));
     }));
   form.addEventListener('change', draw);
+  topic.addEventListener('change', drawTurns);
+  preview.addEventListener('change', drawTurns);
   draw();
+  drawTurns();
   return form;
 }
 
@@ -74,8 +92,8 @@ await runPage(async () => {
   return [section(
     breadcrumb([['Trang chủ', 'index.html'], [subject.name, getSubjectPath(subject.code)], [options.title, coursePath(options.code)], ['Luyện chuyên đề']]),
     el('div', { class: 'page-head' }, el('h1', {}, 'Luyện chuyên đề')),
-    options.is_open || options.can_preview ? null : alertBox('Khóa học chưa mở. Nội dung sẽ mở khi thầy duyệt xong.'),
-    options.is_open && !options.has_access && !options.can_preview ? el('div', { class: 'alert alert--warning' }, 'Tài khoản của bạn chưa được mở khóa này. Nếu có mã kích hoạt, bạn ', el('a', { href: siteUrl(learningPath) }, 'nhập mã ở Góc học tập'), '.') : null,
+    options.is_open || options.can_preview ? null : alertBox('Khóa học đang được chuẩn bị.'),
+    options.is_open && !options.has_access && !options.can_preview ? el('div', { class: 'alert alert--warning' }, 'Tài khoản của bạn chưa được mở khóa này. ', el('a', { href: siteUrl(codePath) }, 'Nhập mã học')) : null,
     options.open_attempt ? el('div', { class: 'entry' }, el('div', {}, el('h2', {}, 'Bạn còn một lượt luyện chưa nộp'), el('p', {}, 'Nộp lượt này rồi mới tạo được lượt mới.')), linkButton(attemptPath(options.open_attempt), 'Làm tiếp')) : null,
     el('div', { class: 'practice' },
       canStart && !options.open_attempt ? el('section', { class: 'panel' }, el('h2', {}, 'Chọn bộ câu'), practiceForm(options)) : null,

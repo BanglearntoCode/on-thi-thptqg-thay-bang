@@ -1,14 +1,16 @@
 /** Làm bài. lam-bai.html?de=<mã> là trang thông tin trước khi làm; ?luot=<id> là màn hình làm bài. */
+import { accessNote } from '../components/access-note.js';
 import { preloadMedia } from '../components/content-view.js';
 import { el, icon, siteUrl } from '../components/dom.js';
 import { answerInput, questionContent } from '../components/question-view.js';
-import { actionButton, alertBox, askConfirm, breadcrumb, linkButton, lockedBadge } from '../components/ui.js';
+import { actionButton, alertBox, askConfirm, breadcrumb, linkButton } from '../components/ui.js';
 import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import { getAttempt, getExam, startAttempt } from '../repositories/learning-repository.js';
+import { attemptsText } from '../services/access-service.js';
 import { AttemptSession } from '../services/attempt-session.js';
 import { answeredParts, formatClock, formatDateTime, formatMinutes, formatNumber, formatScore, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, resultPath, topicPracticePath } from '../services/navigation.js';
-import { params, runPage, section, setTitle } from './shell.js';
+import { failureNotice, params, runPage, section, setTitle } from './shell.js';
 
 // Trước khi làm ---------------------------------------------------------------
 
@@ -22,7 +24,7 @@ async function introPage() {
   const clientId = crypto.randomUUID(); // bấm lại khi mạng lỗi vẫn là cùng một lượt
   const begin = (preview) => async () => location.assign(siteUrl(attemptPath(await startAttempt(exam.code, clientId, preview))));
   const back = exam.course.kind === 'exam' ? coursePath(exam.course.code, exam.module.code) : modulePath(exam.module.code, 'luyen-tap');
-  const canStart = exam.state === 'open';
+  const canStart = exam.access.allowed_actions.includes('start');
   return [section(
     breadcrumb([[exam.course.title, coursePath(exam.course.code)], [tidyTitle(exam.module.title), back], [exam.title]]),
     el('div', { class: 'intro' },
@@ -33,20 +35,19 @@ async function introPage() {
           el('div', {}, el('dt', {}, 'Thời gian'), el('dd', {}, formatMinutes(exam.duration_seconds))),
           el('div', {}, el('dt', {}, 'Thang điểm'), el('dd', {}, formatNumber(exam.total_points))),
           exam.is_generated ? el('div', {}, el('dt', {}, 'Kiểu đề'), el('dd', {}, 'Ngẫu nhiên')) : null,
-          exam.max_attempts ? el('div', {}, el('dt', {}, 'Số lượt'), el('dd', {}, `${exam.attempts}/${exam.max_attempts}`)) : null),
+          el('div', {}, el('dt', {}, 'Lượt còn lại'), el('dd', {}, `${exam.access.remaining}/${exam.access.limit}`))),
         el('ol', { class: 'sections' }, exam.sections.map((item) => el('li', {}, el('b', {}, item.title), el('span', {}, `${item.questions} câu ${QUESTION_TYPE_LABELS[item.type].toLowerCase()}, ${scoringText(item)}`)))),
         el('ul', { class: 'rules' },
           exam.is_generated ? el('li', {}, 'Mỗi lượt là một đề mới, lấy từ các câu đã duyệt theo đúng cấu trúc trên.') : null,
           exam.duration_seconds ? el('li', {}, 'Đồng hồ do máy chủ giữ và vẫn chạy khi bạn đóng trang. Hết giờ, bài được tính với các câu đã lưu.') : el('li', {}, 'Không giới hạn giờ. Bạn có thể dừng rồi quay lại làm tiếp.'),
           el('li', {}, 'Câu trả lời tự lưu sau mỗi lần chọn.'),
           el('li', {}, { after_submit: 'Đáp án mở sau khi nộp bài.', after_due: 'Đáp án mở sau hạn nộp.', manual: 'Đáp án mở khi thầy cho phép.' }[exam.answer_policy])),
-        exam.state === 'draft' ? el('div', { class: 'locked' }, lockedBadge('Chưa mở'), el('p', {}, 'Bài đang chờ thầy duyệt nội dung và đáp án.'))
-          : exam.state === 'locked' ? el('div', { class: 'locked' }, lockedBadge('Chưa kích hoạt'), el('p', {}, 'Bạn cần được cấp quyền khóa học này. ', el('a', { href: siteUrl(learningPath) }, 'Nhập mã kích hoạt'))) : null,
+        exam.open_attempt ? null : canStart ? el('p', { class: 'hint' }, attemptsText(exam.access, exam.course.kind === 'exam' ? 'đề này' : 'chuyên đề này, tính chung mọi bài luyện'), ' Mỗi lần bấm bắt đầu là dùng một lượt.') : accessNote(exam.access, { history: exam.history.length > 0 ? `${examPath(exam.code)}#bai-da-lam` : undefined }),
         el('div', { class: 'intro__actions' },
           exam.open_attempt ? linkButton(attemptPath(exam.open_attempt), 'Làm tiếp bài dở')
             : canStart ? actionButton(exam.attempts > 0 ? 'Làm lại từ đầu' : 'Bắt đầu làm bài', begin(false)) : null,
           exam.can_preview && !exam.open_attempt ? actionButton('Làm thử (quản trị)', begin(true), { variant: 'button--plain' }) : null)),
-      exam.history.length > 0 ? el('div', { class: 'panel' }, el('h2', {}, 'Lượt đã làm'), el('ul', { class: 'row-list' }, exam.history.map((item) => el('li', { class: 'row' },
+      exam.history.length > 0 ? el('div', { class: 'panel', id: 'bai-da-lam' }, el('h2', {}, 'Lượt đã làm'), el('ul', { class: 'row-list' }, exam.history.map((item) => el('li', { class: 'row' },
         el('div', { class: 'row__body' }, el('a', { href: siteUrl(resultPath(item.id)) }, formatDateTime(item.submitted_at))), el('b', {}, formatScore(item.score, item.max_score)))))) : null))];
 }
 
@@ -158,6 +159,7 @@ async function playerPage() {
       showResult();
     } catch (error) {
       if (error.status === 404) throw error;
+      if (error.status === 401) { notice.replaceChildren(failureNotice(error)); return; }
       notice.replaceChildren(el('div', { class: 'alert alert--error', role: 'alert' }, `Chưa nộp được: ${error.message}. `, el('button', { type: 'button', class: 'link-button', onclick: submit }, 'Nộp lại')));
     }
   };
@@ -183,7 +185,7 @@ async function playerPage() {
     if (detail === items[index]) drawAnswer();
     drawPalette();
   });
-  session.addEventListener('failed', ({ detail }) => showNotice(detail.message, 'error'));
+  session.addEventListener('failed', ({ detail }) => notice.replaceChildren(failureNotice(detail)));
   session.addEventListener('closed', showResult);
   addEventListener('online', () => session.flush());
   addEventListener('beforeunload', (event) => { if (!leaving && session.hasUnsaved) event.preventDefault(); });

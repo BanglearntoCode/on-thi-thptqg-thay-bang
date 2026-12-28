@@ -80,3 +80,6 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q72 | Lộ trình bắt buộc soạn thành bản nháp có phiên bản, chỉ bật được khi mọi chuyên đề của môn đã xếp và chuyên đề bắt buộc đã mở. Học sinh giữ phiên bản đã nhận | Không khóa nhầm khi danh mục chưa đủ | Kỹ thuật |
 | Q73 | Sửa bộ đếm chỉ loại lượt trống bị trùng, có lý do, tính lại được; không xóa và không cho thêm lượt | Giữ dữ liệu học tập, không thành cách cấp lượt thứ 16 | Kỹ thuật |
 | Q74 | Quản trị sửa nội dung câu `thpt_*` thì đáp án luôn về chờ duyệt | Đáp án cũ có thể không còn đúng với đề mới | Kỹ thuật |
+| Q75 | Trang chủ và trang môn chỉ có hai lối vào mỗi môn: Chuyên đề, Đề luyện. Khi một môn có nhiều khóa cùng loại, máy chủ chọn khóa có học liệu đã mở | Học sinh không phải chọn giữa khóa cũ và khóa mới | Kỹ thuật, theo prompt 05 |
+| Q76 | Mọi trạng thái học sinh thấy lấy từ `study_access` và `study_home`; trình duyệt chỉ chọn chữ. `status` trong `subjects.js` chỉ dùng để ẩn môn | Hai nơi quyết định sẽ lệch nhau | Kỹ thuật |
+| Q77 | Trang học sinh gọi người học là "bạn", gọi mã là "mã học" | Trước đây lẫn "em" và "bạn", "mã kích hoạt" khó hiểu | Kỹ thuật |

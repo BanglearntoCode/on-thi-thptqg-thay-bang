@@ -145,7 +145,7 @@ test('quản trị dán bảng đáp án; bài đang chờ được chấm, kế
   assert.equal(await page.locator('.score b').innerText(), '1,75');
   assert.deepEqual(await page.locator('.part-scores li').allInnerTexts(), ['Trắc nghiệm: 0,25/0,75', 'Đúng sai: 0,5/1', 'Trả lời ngắn: 1/1']);
   await page.getByRole('button', { name: 'Câu 4, Đúng một phần' }).click();
-  await page.locator('.truth-row[data-result="wrong"]', { hasText: 'Em chọn Sai' }).waitFor();
+  await page.locator('.truth-row[data-result="wrong"]', { hasText: 'Bạn chọn Sai' }).waitFor();
   await close();
 });
 
@@ -198,7 +198,7 @@ test('ảnh lỗi: có nút tải lại; học sinh không có quyền không th
   const other = '00000000-0000-0000-0000-0000000000a9';
   await backend.rows('insert into auth.users values ($1)', [other]);
   const stranger = await open('/de-thi.html?mon=toan', { userId: other });
-  await stranger.page.getByRole('link', { name: 'Nhập mã kích hoạt' }).waitFor();
+  await stranger.page.getByRole('link', { name: 'Nhập mã học' }).waitFor();
   assert.equal(await stranger.page.locator('.row').count(), 0);
   await stranger.close();
 });

@@ -9,7 +9,7 @@ import { formatClock } from '../services/format.js';
 import { readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
 import { isAnswered, isPartial, PART_NAMES, ReadingSession, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
-import { params, runPage, setTitle } from './shell.js';
+import { failureNotice, params, runPage, setTitle } from './shell.js';
 
 const SAVE_LABELS = { saved: 'Đã lưu', saving: 'Đang lưu…', offline: 'Chưa lưu, sẽ tự gửi lại', error: 'Chưa lưu được' };
 
@@ -147,6 +147,7 @@ await runPage(async () => {
       await session.submit();
       showResult();
     } catch (error) {
+      if (error.status === 401) { notice.replaceChildren(failureNotice(error)); return; }
       notice.replaceChildren(el('div', { class: 'alert alert--error', role: 'alert' }, `Chưa nộp được: ${error.message}. `, el('button', { type: 'button', class: 'link-button', onclick: submit }, 'Nộp lại')));
     }
   };
@@ -155,7 +156,7 @@ await runPage(async () => {
     const empty = items.filter((item) => !isAnswered(item.answer.choice)).map((item) => item.label);
     const flagged = items.filter((item) => item.answer.flagged).length;
     if (await askConfirm({ title: 'Nộp bài?', accept: 'Nộp bài', cancel: 'Làm tiếp', body: el('ul', { class: 'rules' },
-      el('li', {}, empty.length > 0 ? `Còn ${empty.length} câu ${hasImages ? 'chưa làm xong' : 'chưa làm'}: ${empty.slice(0, 12).join(', ')}${empty.length > 12 ? '…' : ''}.` : 'Em đã làm hết các câu.'),
+      el('li', {}, empty.length > 0 ? `Còn ${empty.length} câu ${hasImages ? 'chưa làm xong' : 'chưa làm'}: ${empty.slice(0, 12).join(', ')}${empty.length > 12 ? '…' : ''}.` : 'Bạn đã làm hết các câu.'),
       flagged > 0 ? el('li', {}, `Có ${flagged} câu đánh dấu xem lại.`) : null,
       session.secondsLeft === null ? null : el('li', {}, `Thời gian còn lại ${formatClock(session.secondsLeft)}.`),
       el('li', {}, 'Nộp rồi thì không sửa được nữa.')) })) await submit();
@@ -166,7 +167,7 @@ await runPage(async () => {
     saveState.dataset.state = session.state;
   });
   session.addEventListener('change', ({ detail }) => { current.cards.get(detail)?.draw(); drawPalette(); });
-  session.addEventListener('failed', ({ detail }) => notice.replaceChildren(alertBox(detail.message, 'error')));
+  session.addEventListener('failed', ({ detail }) => notice.replaceChildren(failureNotice(detail)));
   session.addEventListener('closed', showResult);
   addEventListener('online', () => session.flush());
   addEventListener('beforeunload', (event) => { if (!leaving && session.hasUnsaved) event.preventDefault(); });

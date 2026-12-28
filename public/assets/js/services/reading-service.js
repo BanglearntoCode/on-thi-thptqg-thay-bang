@@ -81,7 +81,7 @@ export class ReadingSession extends AttemptSession {
 
   /** Còn câu chưa gửi được thì không nộp, để không mất câu trả lời. */
   async submit() {
-    if (!(await this.flush()) && !this.closed) throw new ApiError('Còn câu chưa lưu được, em kiểm tra lại mạng', 0);
+    if (!(await this.flush()) && !this.closed) throw new ApiError('Còn câu chưa lưu được, bạn kiểm tra lại mạng', 0);
     if (!this.closed) await super.submit();
   }
 }

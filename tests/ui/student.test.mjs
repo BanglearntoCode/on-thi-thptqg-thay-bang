@@ -1,0 +1,274 @@
+/** Hành trình của học sinh từ trang chủ tới kết quả, và mọi trạng thái quyền. Hàm SQL thật, học liệu giả của ba môn trong cùng một database. */
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+import { after, afterEach, before, test } from 'node:test';
+import { chromium } from 'playwright';
+import { createDevServer } from '../../tools/dev-server.mjs';
+import { readPhysicsPackage } from '../../tools/import-physics.mjs';
+import { imageExam, imageTopic } from '../fixtures/image-exam.mjs';
+import { id, KEYS, writePhysicsPackage } from '../fixtures/physics-package.mjs';
+import { readingExam } from '../fixtures/reading-exam.mjs';
+import { createBankBackend } from './bank-backend.mjs';
+import { ADMIN, BACKEND, createReadingBackend } from './reading-backend.mjs';
+
+const PHONE = { width: 360, height: 740 };
+const PC = { width: 1440, height: 900 };
+const person = (n) => `00000000-0000-0000-0000-0000000000b${n}`;
+const STRANGER = person(1); const PART = person(2); const FULL = person(3);
+/** ANH=<thư mục>: lưu ảnh chụp từng bước để đưa vào báo cáo. */
+const SHOTS = process.env.ANH;
+let server; let browser; let origin; let reading; let bank;
+const contexts = []; const errors = [];
+
+async function open(userId, { viewport = PC, backend = reading } = {}) {
+  const context = await browser.newContext({ viewport });
+  contexts.push(context);
+  context.setDefaultTimeout(8000);
+  const network = await backend.connect(context, userId);
+  const page = await context.newPage();
+  page.on('pageerror', (error) => errors.push(`${page.url()} ${error.message}`));
+  page.on('console', (message) => message.type() === 'error' && !/Failed to load resource/.test(message.text()) && errors.push(`${page.url()} ${message.text()}`));
+  const go = async (url) => { await page.goto(origin + url); await page.locator('main h1').first().waitFor(); };
+  return { page, network, go };
+}
+const topicOf = (code, sort) => { const topic = imageTopic(code); return { ...topic, exam: { ...topic.exam, exam: { ...topic.exam.exam, sort } } }; };
+const admin = (name, args) => bank.rpc(ADMIN, name, args);
+const fits = async (page, name) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} bị tràn ngang`);
+const shot = async (page, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }); } };
+const entry = (page, subject, label) => page.locator(`.subject-card[data-subject="${subject}"] .subject-entry`, { hasText: label });
+const loaded = (page) => page.locator('.subject-card .subject-entry small', { hasText: /./ }).first().waitFor();
+const saved = (page) => page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
+const hand = async (page) => {
+  if (await page.locator('.player__toggle').isVisible()) await page.locator('.player__toggle').click();
+  await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
+  await page.waitForURL(/ket-qua/);
+  await page.locator('main h1').first().waitFor();
+};
+/** Mọi liên kết trong trang đều dẫn tới tệp có thật. */
+const noDeadEnd = async (page) => {
+  const links = await page.locator('main a[href]').evaluateAll((list) => [...new Set(list.map((link) => link.href.split('#')[0]))]);
+  for (const link of links.filter((href) => href.startsWith(origin))) assert.equal((await page.request.get(link)).status(), 200, link);
+};
+/** Tạo sẵn các lượt đã nộp để tới giới hạn mà không phải làm từng lượt. */
+const useUp = (userId, exam, times) => reading.rows(`insert into private.thpt_attempts (user_id, client_id, mode, exam_id, question_ids, answer_key, points_per_question, scoring, submitted_at, correct_count, score, pending_count)
+  select $1, gen_random_uuid(), 'exam', $2, (select array_agg(id order by number) from private.thpt_questions where exam_id = $2), '{}', 1, '{}', now(), 0, 0, 0 from generate_series(1, $3::int)`, [userId, exam, times]);
+
+before(async () => {
+  reading = await createReadingBackend([readingExam()], { mathExams: [imageExam('GIAT-01'), imageExam('GIAT-02', { sort: 5002, collection: 'chuan' }), imageTopic(), topicOf('GIAT-CD02', 4002)] });
+  const { packageDir, reviewDir } = writePhysicsPackage();
+  bank = await createBankBackend({ db: reading.db, content: readPhysicsPackage(packageDir, reviewDir) });
+  await reading.rows('insert into auth.users select unnest($1::uuid[])', [[STRANGER, PART, FULL]]);
+  await reading.rows("update public.courses set status = 'active' where code like 'toan-%-2026' and engine = 'reading'");
+  for (let position = 1; position <= 28; position += 1) {
+    const { proposals } = await admin('admin_question', { p_question: id(1, position) });
+    await admin('admin_finish_review', { p_question: id(1, position), p_proposal: proposals[0].id, p_checked: ['a', 'b', 'c', 'd'] });
+  }
+  await admin('admin_confirm_exam_note', { p_exam: 'VL26-01', p_text: 'Cho biết: $R = 8{,}31$' });
+  await admin('admin_confirm_rights', { p_exam: 'VL26-01' });
+  await admin('admin_set_exam_status', { p_exam: 'VL26-01', p_status: 'published', p_confirm_settings: true });
+  await admin('admin_set_course_status', { p_course: 'vat-ly-2026', p_status: 'active' });
+  await admin('admin_grant_resource', { p_resource: 'reading:topic:GIAT-CD01', p_student: PART });
+  for (const course of ['toan-de-thi-2026', 'toan-theo-chuyen-de-2026', 'anh-luyen-de-2026', 'vat-ly-2026']) await admin('admin_grant_course', { p_course: course, p_student: FULL });
+  server = createDevServer(undefined, BACKEND);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  origin = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch();
+});
+afterEach(async () => {
+  for (const context of contexts.splice(0)) await context.close();
+  assert.deepEqual(errors.splice(0), []);
+});
+after(async () => { await browser?.close(); server?.close(); });
+
+test('khách: mỗi môn đúng hai lối vào, bấm vào thì đăng nhập rồi quay về đúng trang', async () => {
+  const { page, go } = await open(null);
+  await go('/');
+  await loaded(page);
+  for (const card of await page.locator('.subject-card').all()) assert.deepEqual(await card.locator('.subject-entry b').allTextContents(), ['Chuyên đề', 'Đề luyện']);
+  await shot(page, 'trang-chu-khach');
+  assert.equal(await entry(page, 'toan', 'Chuyên đề').locator('small').textContent(), 'Đăng nhập để học');
+  await entry(page, 'toan', 'Chuyên đề').click();
+  await page.waitForURL(/dang-nhap\.html\?ve=on-chuyen-de\.html%3Fmon%3Dtoan/);
+});
+
+test('chưa có quyền: trang chủ dẫn tới ô nhập mã, danh sách không hiện đề', async () => {
+  const { page, go } = await open(STRANGER);
+  await go('/');
+  await loaded(page);
+  assert.equal(await entry(page, 'toan', 'Đề luyện').locator('small').textContent(), 'Nhập mã học');
+  await entry(page, 'toan', 'Đề luyện').click();
+  await page.waitForURL(/hoc-tap\.html#ma-hoc$/);
+  await page.getByLabel('Mã học').waitFor();
+  await go('/de-thi.html?mon=toan');
+  await page.getByRole('link', { name: 'Nhập mã học' }).waitFor();
+  assert.equal(await page.locator('.row').count(), 0);
+  await go('/on-chuyen-de.html?ma=GIAT-CD01'); // mở thẳng đường dẫn chưa có quyền
+  await page.getByRole('link', { name: 'Nhập mã học' }).waitFor();
+});
+
+test('Toán, có quyền một phần: từ trang chủ tới kết quả, bài dở được mở lại, Quay lại của trình duyệt không mất bài', async () => {
+  const { page, go } = await open(PART, { viewport: PHONE });
+  await go('/');
+  await loaded(page);
+  assert.equal(await entry(page, 'toan', 'Chuyên đề').locator('small').textContent(), 'Được học 1/2 chuyên đề');
+  await fits(page, 'trang chủ');
+  await shot(page, 'toan-1-trang-chu');
+  await entry(page, 'toan', 'Chuyên đề').click();
+  await page.locator('.row').first().waitFor();
+  assert.equal(await page.locator('.row').count(), 1);
+  await page.locator('.row', { hasText: 'Còn 15/15 lượt' }).getByRole('link').first().click();
+  await page.getByText('Bạn còn 15/15 lượt cho chuyên đề này').waitFor();
+  await fits(page, 'chuyên đề');
+  await page.getByRole('button', { name: 'Làm bài' }).first().click();
+  await page.waitForURL(/lam-de/);
+  await page.locator('.exam-room').waitFor();
+  await page.goBack();
+  await page.getByText('Bạn còn 14/15 lượt cho chuyên đề này').waitFor();
+  await go('/');
+  await page.getByRole('link', { name: 'Tiếp tục bài' }).first().waitFor();
+  await shot(page, 'toan-2-bai-do');
+  await page.locator('.resume-list a').click();
+  await page.locator('.exam-room').waitFor();
+  await hand(page);
+  await fits(page, 'kết quả');
+  await shot(page, 'toan-3-ket-qua');
+  assert.equal(await page.getByText('Xem giải ngay').count(), 0);
+  await noDeadEnd(page);
+});
+
+test('Vật lý: dữ kiện chung và hình, số lượt trước khi làm, phiên hết hạn vẫn giữ câu trả lời, cỡ chữ 200%', async () => {
+  const { page, go } = await open(FULL, { viewport: PHONE, backend: bank });
+  await go('/');
+  await loaded(page);
+  await entry(page, 'vat-ly', 'Đề luyện').click();
+  await page.waitForURL(/khoa-hoc/);
+  await page.locator('.row', { hasText: 'Còn 15/15 lượt' }).getByRole('link').first().click();
+  await page.getByText('Bạn còn 15/15 lượt cho đề này').waitFor();
+  await shot(page, 'ly-1-truoc-khi-lam');
+  await page.getByRole('button', { name: 'Bắt đầu làm bài' }).click();
+  await page.locator('.player').waitFor();
+  await page.goto(`${page.url().split('#')[0]}#5`);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Dữ kiện dùng cho câu 5 và 6' }).waitFor();
+  await shot(page, 'ly-2-du-kien-chung');
+  await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+  assert.ok(await page.locator('.player__clock').isVisible(), 'cỡ chữ 200%: mất đồng hồ');
+  await page.locator(`.choice input[value=${KEYS.single}]`).check();
+  await fits(page, 'cỡ chữ 200%');
+  await shot(page, 'ly-3-chu-200');
+  await saved(page);
+  await hand(page);
+  await noDeadEnd(page);
+});
+
+test('Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài thì có lối đăng nhập và câu trả lời còn nguyên', async () => {
+  const { page, network, go } = await open(FULL);
+  await go('/');
+  await loaded(page);
+  assert.equal(await entry(page, 'tieng-anh', 'Chuyên đề').locator('small').textContent(), 'Luyện theo dạng bài');
+  await entry(page, 'tieng-anh', 'Đề luyện').click();
+  await page.getByRole('button', { name: /^Làm bài/ }).click();
+  await page.getByText('Bạn còn 15/15 lượt cho đề này').waitFor();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu làm bài' }).click();
+  await page.locator('.exam-room').waitFor();
+  const room = page.url();
+  await shot(page, 'anh-1-phong-thi');
+  const option = page.locator('.exam-room input[type=radio]').first();
+  await option.check({ force: true });
+  await saved(page);
+  network.expired = true;
+  await page.locator('.exam-room input[type=radio]').nth(1).check({ force: true });
+  const login = page.getByRole('link', { name: 'Đăng nhập lại để làm tiếp' });
+  await login.waitFor();
+  assert.match(await login.getAttribute('href'), /dang-nhap\.html\?ve=lam-de\.html/);
+  network.expired = false; // đăng nhập lại xong thì quay về đúng bài
+  await page.goto(`${origin}/quyen-rieng-tu.html`);
+  await page.goto(room);
+  await page.locator('.exam-room').waitFor();
+  assert.ok(await page.locator('.exam-room input[type=radio]').nth(1).isChecked(), 'mất câu trả lời khi phiên hết hạn');
+  await saved(page);
+  await hand(page);
+  await shot(page, 'anh-2-ket-qua');
+  await noDeadEnd(page);
+  await go('/hoc-tap.html');
+  await page.locator('#bai-da-lam .row', { hasText: 'Đề giả GIA26-01' }).waitFor();
+  await page.locator('#bai-da-lam .row', { hasText: 'Đề 1' }).waitFor(); // hai kho bài trong một danh sách
+  await shot(page, 'goc-hoc-tap');
+});
+
+test('đề bị khóa vì thiếu chuyên đề: nói rõ còn mục nào và dẫn tới mục đó', async () => {
+  await admin('admin_save_learning_path', { p_subject: 'toan', p_items: JSON.parse(JSON.stringify((await admin('admin_learning_path', { p_subject: 'toan' })).catalog.map((item) => ({ resource_id: item.resource_id, required: item.release_state === 'released', reason: 'Chưa mở' })))) });
+  const { draft } = await admin('admin_learning_path', { p_subject: 'toan' });
+  await admin('admin_activate_learning_path', { p_subject: 'toan', p_version: draft.version });
+  const { page, go } = await open(FULL, { viewport: PHONE });
+  await go('/');
+  await loaded(page);
+  assert.equal(await entry(page, 'toan', 'Đề luyện').locator('small').textContent(), 'Còn 2 chuyên đề');
+  await entry(page, 'toan', 'Đề luyện').click();
+  await page.getByText('Bạn cần hoàn thành 2 chuyên đề nữa để mở đề luyện').waitFor();
+  assert.equal(await page.getByRole('button', { name: /^Làm bài/ }).count(), 0);
+  await fits(page, 'đề bị khóa');
+  await shot(page, 'de-bi-khoa');
+  await page.locator('.missing-topics a').first().click();
+  await page.waitForURL(/on-chuyen-de\.html\?ma=/);
+  await admin('admin_activate_learning_path', { p_subject: 'toan', p_version: null });
+});
+
+test('hết 15 lượt: không còn nút làm bài, vẫn xem lại được; bộ lọc nằm trên địa chỉ', async () => {
+  await useUp(FULL, 'GIAT-01', 15);
+  const { page, go } = await open(FULL);
+  await go('/de-thi.html?mon=toan');
+  const row = page.locator('.row', { hasText: 'Đề giả GIAT-01' });
+  await row.getByRole('link', { name: 'Hết lượt · Xem lại' }).waitFor();
+  assert.equal(await row.getByRole('button').count(), 0);
+  await shot(page, 'het-luot');
+  await page.getByLabel('Lọc theo tiến độ').selectOption('done');
+  assert.equal(await page.locator('.row').count(), 1);
+  await row.getByRole('link', { name: 'Hết lượt · Xem lại' }).click();
+  await page.waitForURL(/luyen-tap\.html\?mon=toan#da-lam$/);
+  await page.locator('.row').first().waitFor();
+  await page.goBack();
+  await page.waitForURL(/loc=done/);
+  await page.locator('.row').first().waitFor();
+  assert.equal(await page.locator('.row').count(), 1);
+  assert.equal(await page.getByLabel('Lọc theo tiến độ').inputValue(), 'done');
+});
+
+test('không tải được khóa học: báo lỗi và Thử lại được, khác với môn chưa có học liệu', async () => {
+  const { page, network, go } = await open(FULL);
+  network.broken = 'study_home';
+  for (const url of ['/', '/mon-hoc.html?mon=toan']) {
+    network.broken = 'study_home';
+    await go(url);
+    await page.getByText('Chưa tải được khóa học').waitFor();
+    assert.equal(await page.getByText('đang được chuẩn bị').count(), 0);
+    if (url === '/') await shot(page, 'loi-tai');
+    network.broken = null;
+    await page.getByRole('button', { name: 'Thử lại' }).click();
+    await page.locator('.subject-entry small', { hasText: /chuyên đề/ }).first().waitFor();
+  }
+});
+
+test('quản trị xem trước vẫn làm thử được và thấy đúng nhãn', async () => {
+  const { page, go } = await open(ADMIN);
+  await go('/de-thi.html?mon=toan');
+  await page.getByText('Bạn đang xem bằng tài khoản quản trị').waitFor();
+  assert.ok(await page.getByRole('button', { name: /^Làm bài/ }).count() > 0);
+  await go('/on-chuyen-de.html?ma=GIAT-CD01');
+  assert.ok(await page.getByRole('button', { name: /^Làm/ }).count() > 0);
+});
+
+test('mọi trang học sinh không tràn ngang ở 360, 390, 768, 1440 px', async () => {
+  const urls = ['/', '/mon-hoc.html?mon=toan', '/mon-hoc.html?mon=vat-ly', '/on-chuyen-de.html?mon=toan', '/on-chuyen-de.html?ma=GIAT-CD01', '/de-thi.html?mon=toan', '/luyen-tap.html?mon=tieng-anh', '/hoc-tap.html', '/khoa-hoc.html?khoa=vat-ly-2026', '/lam-bai.html?de=VL26-01', '/luyen-chuyen-de.html?khoa=vat-ly-2026'];
+  await Promise.all([360, 390, 768, 1440].map(async (width) => {
+    const { page, go } = await open(FULL, { viewport: { width, height: 800 } });
+    for (const url of urls) {
+      await go(url);
+      await page.waitForLoadState('networkidle');
+      await fits(page, `${url} ở ${width}px`);
+      if (width === 360) await noDeadEnd(page);
+    }
+  }));
+});

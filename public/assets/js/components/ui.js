@@ -10,6 +10,9 @@ export const alertBox = (text, kind = 'warning') => el('p', { class: `alert aler
 export const breadcrumb = (items) => el('nav', { class: 'breadcrumb', 'aria-label': 'Vị trí trang' }, el('ol', {}, items.map(([label, path]) =>
   el('li', {}, path ? el('a', { href: siteUrl(path) }, label) : el('span', { 'aria-current': 'page' }, label)))));
 
+/** Không tải được danh sách khóa: nói rõ là lỗi tải, không phải là chưa có khóa. */
+export const catalogError = (retry) => el('div', { class: 'alert alert--error', role: 'alert' }, 'Chưa tải được khóa học. ', el('button', { type: 'button', class: 'link-button', onclick: retry }, 'Thử lại'));
+
 /** Thanh tiến độ có mẫu số rõ ràng. */
 export const progress = (done, total, unit) => el('div', { class: 'progress' },
   el('div', { class: 'progress__bar', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': total, 'aria-valuenow': done, 'aria-label': unit, vars: { '--done': `${total > 0 ? (done / total) * 100 : 0}%` } }),

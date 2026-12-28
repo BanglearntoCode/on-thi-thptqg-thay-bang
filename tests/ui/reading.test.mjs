@@ -54,7 +54,7 @@ after(async () => {
 test('chưa có quyền: không thấy đề, được chỉ tới chỗ nhập mã', async () => {
   await backend.rows('insert into auth.users values ($1)', [OTHER]);
   const { page, close } = await open('/de-thi.html?mon=tieng-anh', { userId: OTHER });
-  await page.getByRole('link', { name: 'Nhập mã kích hoạt' }).waitFor();
+  await page.getByRole('link', { name: 'Nhập mã học' }).waitFor();
   assert.equal(await page.locator('.row').count(), 0);
   await close();
 });
@@ -114,7 +114,7 @@ test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộ
   await page.locator('.palette__item').nth(6).click();
   const card = page.locator('#GIA26-01-Q07');
   await card.getByText('Đáp án đúng').waitFor();
-  await card.getByText('Em chọn', { exact: true }).waitFor();
+  await card.getByText('Bạn chọn', { exact: true }).waitFor();
   await card.getByText('lời giải giả câu 7').waitFor();
   await page.getByText('Bản dịch bài đọc').click();
   await page.getByText('Bản dịch giả đoạn hai.').waitFor();
@@ -193,7 +193,7 @@ test('quản trị xem và làm thử được đề khi khóa đang đóng, sau
   await locked.close();
   const { page, close } = await open('/admin/de-thi.html?mon=tieng-anh', { userId: ADMIN });
   await page.getByRole('link', { name: 'Làm thử đề' }).click();
-  await page.getByText('Khóa đang đóng với học sinh').waitFor();
+  await page.getByText('Học sinh chưa thấy khóa này').waitFor();
   await begin(page);
   await page.keyboard.press('a');
   await page.locator('.palette__item[data-state="done"]').waitFor();
@@ -203,7 +203,7 @@ test('quản trị xem và làm thử được đề khi khóa đang đóng, sau
   assert.equal(await page.locator('.score b').innerText(), '1,25');
   await close();
   const student = await open('/de-thi.html?mon=tieng-anh');
-  await student.page.getByText('Khóa học đang đóng').waitFor();
+  await student.page.getByText('Khóa học đang được chuẩn bị').waitFor();
   await student.close();
   await backend.rows("update public.courses set status = 'active' where code = 'anh-luyen-de-2026'");
 });

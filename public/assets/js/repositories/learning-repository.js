@@ -2,6 +2,10 @@
 import { rpc } from './supabase-client.js';
 
 export const getCatalog = (subject) => rpc('course_catalog', { p_subject: subject });
+/** Trang chủ và trang môn: khách cũng gọi được. */
+export const getStudyHome = (subject) => rpc('study_home', { p_subject: subject });
+/** Quyền, số lượt còn lại, bài dở của từng chuyên đề hoặc đề. */
+export const getAccess = (resources) => rpc('study_access', { p_resources: resources });
 export const getCourse = (code) => rpc('course_outline', { p_course: code });
 export const getModule = (code) => rpc('module_detail', { p_module: code });
 export const listExams = ({ module, search = '', progress = 'all', offset = 0, limit = 20 }) =>

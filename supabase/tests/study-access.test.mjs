@@ -185,6 +185,37 @@ describe('quyền và lộ trình', () => {
   });
 });
 
+describe('trang chủ của học sinh', () => {
+  const home = async (who, subject = 'toan') => Object.fromEntries((await call(who, 'study_home', { p_subject: subject }, who ? {} : { role: 'anon' })).map((item) => [item.kind, item]));
+
+  test('trạng thái theo từng người: khách, chưa có quyền, một phần, bài dở, thiếu chuyên đề', async () => {
+    await rows("update private.thpt_exams set status = 'published'");
+    assert.deepEqual(Object.values(await home(null)).map((item) => [item.kind, item.state, item.units, item.granted]), [['topic', 'guest', 3, 0], ['exam', 'guest', 2, 0]]);
+    const stranger = user('c1');
+    await rows('insert into auth.users values ($1)', [stranger]);
+    assert.equal((await home(stranger)).topic.state, 'code');
+    await call(ADMIN, 'admin_grant_resource', { p_resource: SECOND, p_student: stranger });
+    const part = await home(stranger);
+    assert.deepEqual([part.topic.state, part.topic.granted, part.exam.state], ['open', 1, 'code']);
+    const open = await startSet(stranger, 'TOAN-CD02-S1#1');
+    assert.deepEqual((await home(stranger)).topic.resume, { id: open.id, title: 'Chuyên đề giả', engine: 'reading' });
+    const recent = (await call(stranger, 'my_learning')).attempts;
+    assert.deepEqual([recent.length, recent[0].engine, recent[0].status, recent[0].subject], [1, 'reading', 'in_progress', 'toan']);
+    await submit(stranger, open.id);
+    await call(ADMIN, 'admin_grant_course', { p_course: 'toan-de-thi-2026', p_student: stranger });
+    await call(ADMIN, 'admin_save_learning_path', { p_subject: 'toan', p_items: ['TOAN-CD01', 'TOAN-CD02', 'TOAN-CD03'].map((id) => ({ resource_id: `reading:topic:${id}`, required: true })) });
+    const { version } = (await call(ADMIN, 'admin_learning_path', { p_subject: 'toan' })).draft;
+    await call(ADMIN, 'admin_activate_learning_path', { p_subject: 'toan', p_version: version });
+    assert.deepEqual([(await home(stranger)).exam.state, (await home(stranger)).exam.missing], ['locked', 3]);
+    await call(ADMIN, 'admin_activate_learning_path', { p_subject: 'toan', p_version: null });
+    await rows("update public.courses set status = 'draft' where code = 'toan-de-thi-2026'");
+    assert.equal((await home(stranger)).exam.state, 'preparing');
+    await rows("update public.courses set status = 'active' where code = 'toan-de-thi-2026'");
+    assert.deepEqual(await call(null, 'study_home', { p_subject: 'khong-co' }, { role: 'anon' }), []);
+    await rows("update private.thpt_exams set status = 'draft' where id = 'GIAT-03'");
+  });
+});
+
 describe('quản lý học liệu', () => {
   const library = (state, more = {}) => call(ADMIN, 'admin_library', { p_subject: 'toan', p_kind: 'exam', p_state: state, ...more });
   const release = (items, action, apply = false) => call(ADMIN, 'admin_release', { p_items: items, p_action: action, p_apply: apply });

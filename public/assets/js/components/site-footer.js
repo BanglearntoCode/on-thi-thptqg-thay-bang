@@ -20,7 +20,7 @@ export async function mountSiteFooter(host) {
         'div',
         { class: 'site-footer__about' },
         el('p', { class: 'site-footer__name' }, SITE.name),
-        el('p', {}, 'Website đang được xây dựng. Học liệu của từng môn sẽ mở sau khi được thầy kiểm duyệt.'),
+        el('p', {}, 'Học theo chuyên đề, luyện đề và xem lại câu sai.'),
       ),
       linkList('Môn học', subjects.map(({ name, code }) => ({ label: name, href: getSubjectPath(code) }))),
       linkList('Trên website', [...NAVIGATION, { label: 'Quyền riêng tư', href: 'quyen-rieng-tu.html' }]),

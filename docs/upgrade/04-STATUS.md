@@ -35,13 +35,12 @@ SHA nền `07f3dbc`. Phạm vi: máy chủ và giao diện quản trị cho hai 
 
 | Việc | Cần gì |
 |---|---|
-| Áp dụng ba migration lên hệ thống thật | Thầy đồng ý và có mặt để xác nhận |
 | Bật lộ trình | Toán còn 7 chuyên đề nháp, thầy duyệt và phát hành trước |
 | Hiển thị lượt còn lại, lý do khóa cho học sinh | Nhiệm vụ 05 |
 
 ## Đưa lên hệ thống thật
 
-**Áp dụng migration trước, gộp PR sau**, vì website tự cập nhật từ `main` và trang mới gọi các hàm mới. Giao diện cũ vẫn chạy với database mới.
+**Đã áp dụng ngày 28/12/2026**, mã băm của 277 hàm và 584 cột khớp với kho mã; 5 và 7 lượt làm cũ đều nhận ra chuyên đề hoặc đề. Quy trình đã theo: **áp dụng migration trước, gộp PR sau**, vì website tự cập nhật từ `main` và trang mới gọi các hàm mới. Giao diện cũ vẫn chạy với database mới.
 
 1. `20261228140000_exam_readiness.sql`, `20261228150000_study_access.sql`, `20261228160000_admin_library.sql`, theo thứ tự.
 2. So mã băm nội dung hàm với kho mã, đếm lại lượt làm và quyền học.

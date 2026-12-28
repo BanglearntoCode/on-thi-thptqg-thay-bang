@@ -53,14 +53,15 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test('trang chủ hiển thị đủ bảy môn từ cấu hình', async () => {
+test('trang chủ hiển thị đủ bảy môn từ cấu hình, môn chưa có học liệu nằm trong danh sách gọn', async () => {
   const { page } = await open('/');
-  const cards = page.locator('#subject-list .subject-card');
-  assert.deepEqual(await cards.locator('h3').allTextContents(), SUBJECTS.map(({ name }) => name));
-  assert.deepEqual(await cards.locator('.badge').allTextContents(), SUBJECTS.map(() => 'Đang cập nhật'));
-  await cards.first().click();
+  const links = page.locator('#subject-more .subject-link');
+  assert.deepEqual(await links.allTextContents(), SUBJECTS.map(({ name }) => name));
+  assert.equal(await page.locator('#subject-list .subject-card').count(), 0);
+  await links.first().click();
   await page.waitForURL(/mon-hoc\.html\?mon=toan$/);
   assert.equal(await page.locator('h1').textContent(), 'Toán');
+  await page.getByText('Học liệu môn này đang được chuẩn bị').waitFor();
   await page.close();
 });
 
