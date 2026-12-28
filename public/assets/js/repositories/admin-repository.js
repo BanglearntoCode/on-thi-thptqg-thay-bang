@@ -54,6 +54,7 @@ export const removeTeacher = (id) => rpc('admin_remove_teacher', { p_assignment:
 
 /** Quản lý học liệu. id là mã tài nguyên, mark là dấu nội dung lúc xem: nội dung đổi thì máy chủ bắt xem lại. */
 export const listLibrary = ({ subject, kind, state, search, offset }) => rpc('admin_library', { p_subject: subject, p_kind: kind, p_state: state, p_search: search, p_offset: offset });
+export const getLibraryReport = (subject) => rpc('admin_library_report', { p_subject: subject });
 export const releaseUnits = (items, action, apply) => rpc('admin_release', { p_items: items, p_action: action, p_apply: apply });
 export const getReplacements = (exam, question) => rpc('admin_replacement_options', { p_exam: exam, p_question: question });
 export const replaceQuestion = (exam, row, apply) => rpc('admin_replace_question', { p_exam: exam, p_row: row, p_apply: apply });

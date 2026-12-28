@@ -6,6 +6,15 @@ import { createDevServer } from '../../tools/dev-server.mjs';
 import { imageExam, imageTopic, textExam } from '../fixtures/image-exam.mjs';
 import { ADMIN, BACKEND, createReadingBackend, STUDENT } from './reading-backend.mjs';
 
+/** Chuyên đề giả có thêm một bài lý thuyết dạng chữ. */
+const topicWithText = () => {
+  const topic = imageTopic();
+  const { id } = topic.exam.exam;
+  topic.exam.lessons.push({ id: `${id}-LT02`, position: 2, title: 'Bài dạng chữ giả', pages: [{ source: 'chep_lai', blocks: [
+    { kind: 'text', text: '1. Công thức', heading: true }, { kind: 'text', lead: 'Nhãn $a$.', text: 'Nhãn $a$. Với $0<a\\ne1$ ta có $a^0=1$.' },
+    { kind: 'media', path: `toan/${id}/${id}-LT02.h1.webp`, width: 600, height: 300, alt: 'Hình giả' }] }] });
+  return topic;
+};
 const PHONE = { width: 375, height: 700 };
 let server; let browser; let origin; let backend;
 const errors = [];
@@ -43,7 +52,7 @@ const hand = async (page) => {
 };
 
 before(async () => {
-  backend = await createReadingBackend([], { mathExams: [imageExam('GIAT-01'), imageExam('GIAT-02', { sort: 5002, collection: 'chuan', proposed: [1, 2] }), imageTopic(), { ...textExam(), exam: { ...textExam().exam, exam: { ...textExam().exam.exam, status: 'draft' } } }] });
+  backend = await createReadingBackend([], { mathExams: [imageExam('GIAT-01'), imageExam('GIAT-02', { sort: 5002, collection: 'chuan', proposed: [1, 2] }), topicWithText(), { ...textExam(), exam: { ...textExam().exam, exam: { ...textExam().exam.exam, status: 'draft' } } }] });
   await backend.rows("update public.courses set status = 'active' where code like 'toan-%'");
   for (const course of ['toan-de-thi-2026', 'toan-theo-chuyen-de-2026']) await backend.grant(STUDENT, course);
   server = createDevServer(undefined, BACKEND);
@@ -166,6 +175,13 @@ test('chuyên đề: lý thuyết, bộ 20 câu; luyện ngẫu nhiên nhắc kh
   await page.locator('.topic-lesson img').nth(1).waitFor();
   await page.getByRole('button', { name: 'Đã đọc xong' }).click();
   await page.getByText('Đã đọc', { exact: true }).waitFor();
+  const text = page.locator('.topic-lesson', { hasText: 'Bài dạng chữ giả' });
+  await text.locator('summary').click();
+  await text.getByRole('heading', { name: '1. Công thức' }).waitFor();
+  await text.getByText('Chép lại thành chữ từ tài liệu gốc').waitFor();
+  await text.locator('p > b .katex').waitFor();
+  assert.doesNotMatch(await text.innerText(), /\$|<b/);
+  await text.locator('.math-figure img').waitFor();
   await fits(page, 'chuyên đề');
   await page.locator('.row', { hasText: 'Bộ 2' }).getByRole('button', { name: 'Làm bài' }).click();
   await page.waitForURL(/lam-de/);

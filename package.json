@@ -18,6 +18,7 @@
     "import:english": "node --env-file-if-exists=.env tools/import-english.mjs",
     "import:math": "node --env-file-if-exists=.env tools/import-math.mjs",
     "check:solutions": "node tools/check-solutions.mjs",
+    "import:lessons": "node --env-file-if-exists=.env tools/import-lessons.mjs",
     "import:physics": "node --env-file-if-exists=.env tools/import-physics.mjs",
     "replace:questions": "node --env-file-if-exists=.env tools/replace-questions.mjs",
     "import:release": "node --env-file-if-exists=.env tools/import-release.mjs",

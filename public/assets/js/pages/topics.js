@@ -37,6 +37,12 @@ async function listView() {
           topic.question_count > 0 ? `${formatNumber(topic.question_count)} câu luyện tập${topic.answered > 0 ? `, đã làm ${topic.answered}` : ''}` : 'chỉ có lý thuyết'].filter(Boolean).join('; '))), topicStatus(topic)))), credit(credits))];
 }
 
+/** Nguồn của bài dạng chữ, để học sinh biết phần nào không có trong tài liệu gốc. */
+const ORIGIN = {
+  chep_lai: 'Chép lại thành chữ từ tài liệu gốc. Phần ghi "biên soạn thêm" không có trong tài liệu gốc.',
+  bien_soan: 'Bài biên soạn thêm, không có trong tài liệu gốc.',
+};
+
 function lessonItem(lesson) {
   const state = el('span', {}, lesson.read ? badge('Đã đọc', 'active') : null);
   const panel = el('details', { class: 'panel topic-lesson', ontoggle: () => {
@@ -44,7 +50,7 @@ function lessonItem(lesson) {
     const scans = lesson.pages.filter((page) => page.img);
     const media = Object.fromEntries(scans.map((page, index) => [page.img, { path: page.img, bucket: 'thpt-media', width: page.w, height: page.h, alt: `${lesson.title}, trang ${index + 1}` }]));
     panel.append(...(scans.length > 0 ? [contentView(scans.map((page) => ({ kind: 'media', media_id: page.img })), media)] : []),
-      ...lesson.pages.filter((page) => page.blocks).map((page) => questionBlocks(page.blocks)),
+      ...lesson.pages.filter((page) => page.blocks).flatMap((page) => [...(ORIGIN[page.source] ? [el('p', { class: 'topic-lesson__origin' }, ORIGIN[page.source])] : []), questionBlocks(page.blocks)]),
       actionButton('Đã đọc xong', async () => { await markTopicLesson(lesson.id); state.replaceChildren(badge('Đã đọc', 'active')); }, { variant: 'button--small' }));
   } }, el('summary', {}, `${lesson.title} `, state));
   return panel;

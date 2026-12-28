@@ -383,6 +383,20 @@
   cursor: pointer;
 }
 
+.topic-lesson__origin {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.math-text h3 {
+  margin: 1.25em 0 0.5em;
+  font-size: 1.1em;
+}
+
+.math-text h3:first-child {
+  margin-top: 0.5em;
+}
+
 /* Nhập đáp án */
 
 .key-entry {

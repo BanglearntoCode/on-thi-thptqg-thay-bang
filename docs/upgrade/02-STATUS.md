@@ -49,3 +49,13 @@ Gói và báo cáo riêng ở thư mục tệp của dự án, `vat-ly/chuyen-de
 3. Quay lại: `npm run import:release -- --package <goi> --restore`, chạy thử trước rồi thêm `--apply`.
 
 Bước kế: nhiệm vụ 03. Hoàn tác phần mã: đảo ngược commit.
+
+## Phạm vi thi năm 2027 (tra ngày 28/12/2026)
+
+| Nội dung | Nguồn | Tình trạng |
+|---|---|---|
+| Nội dung thi bám chương trình THPT, "chủ yếu là chương trình lớp 12" | [Quy chế thi, văn bản hợp nhất 02/VBHN-BGDĐT năm 2026, Điều 4](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/4/02-vbhn-bgddt-kem.pdf) | Đang dùng |
+| Vật lý 50 phút: 18 câu nhiều lựa chọn, 4 câu đúng sai, 6 câu trả lời ngắn | [Quyết định 764/QĐ-BGDĐT ngày 08/3/2024](https://luatvietnam.vn/giao-duc/quyet-dinh-764-qd-bgddt-2024-cau-truc-de-thi-ky-thi-tot-nghiep-thpt-tu-2025-302643-d1.html) | Áp dụng cho kỳ thi từ năm 2025 |
+| Kỳ thi 2027 giữ ổn định như 2026 | [Báo Chính phủ, 27/11/2026](https://baochinhphu.vn/de-xuat-quy-che-thi-tot-nghiep-trung-hoc-pho-thong-moi-102261127090339597.htm) | Quy chế mới còn là **dự thảo** |
+
+Chưa tìm thấy đề tham khảo 2027 hay ma trận số câu theo từng chuyên đề của Bộ. Các bảng ma trận trên trang luyện thi là do trang đó tự lập, không dùng làm căn cứ. Bốn bài kiểm tra 18 + 4 + 6 câu và bốn chuyên đề lớp 12 của khóa này khớp hai văn bản trên. Độ phủ 41/41 vẫn là **tham chiếu tạm thời**, cần xem lại khi quy chế 2027 được ban hành.

@@ -52,3 +52,21 @@ Gói và báo cáo riêng ở thư mục tệp của dự án, `toan-2026/chuyen
 4. Quay lại: `npm run import:math -- --restore-snapshot <bản chụp> --apply`.
 
 Bước kế: nhiệm vụ 02. Hoàn tác phần mã: đảo ngược commit.
+
+## Bổ sung 28/12/2026: bài lý thuyết dạng chữ, câu còn thiếu
+
+| Việc | Số lượng |
+|---|---|
+| Bài lý thuyết chuyển từ ảnh sang chữ, công thức, bảng | 41 |
+| Bài biên soạn mới: Giới hạn của hàm số, Hàm số liên tục (chuyên đề 02) | 2 |
+| Hình cắt riêng trong bài | 44 |
+| Câu biên soạn cho chuyên đề 05 (trước đó không có câu nào) | 20 |
+| Câu biên soạn cho dạng CD13-01, CD13-02 | 6 |
+
+Cả 49 bài lý thuyết Toán đều là chữ, 13 chuyên đề đều mở. CD04-01 đã có 13 câu luyện nên không soạn thêm. Trang học ghi rõ bài nào chép từ tài liệu, bài nào biên soạn. Mỗi bài chép có thêm một ví dụ và một lỗi hay gặp, ghi "(biên soạn thêm)".
+
+**Chỗ in sai trong tài liệu đã sửa khi chép:** CD01-LT01 dấu của cot a trừ cot b; CD02-LT02 kí hiệu tổng cấp số nhân lùi vô hạn và điều kiện q khác 1; CD03-LT01 giá trị e và điều kiện a dương của căn; CD04-LT01 điều kiện hai mặt phẳng vuông góc, đường vuông góc mặt phẳng; CD04-LT02 mặt phẳng của góc nhị diện; CD05-LT02 định lí bắt tay (số cạnh, không phải số đỉnh); CD07-LT01 tách biến cố độc lập và biến cố bất kì; CD08-LT01 điều kiện đơn điệu trên khoảng; CD08-LT02 dấu của a; CD09-LT02 tọa độ điểm theo ba vectơ đơn vị; CD09-LT03 tích có hướng bằng vectơ không; CD10-LT03 thiếu bình phương trong thể tích; CD12-LT01 điều kiện vuông góc và cắt nhau; CD13 ghi chú về đỉnh bậc 2.
+
+**Kiểm tra:** 2.182 công thức vẽ không lỗi. 43 bài xem ở 1.100 px và 375 px không tràn trang; sau đó đổi cách in đậm đề mục, chỉ xem lại ở khổ máy tính. Đáp số 20 câu chuyên đề 05 và 6 câu chuyên đề 13 đã tính lại bằng script. Chưa có giáo viên đọc lại. Trên database thật: chạy lại công cụ nhập báo 43 bài giữ nguyên, 44/44 hình có trong kho, 9 lượt làm cũ không đổi.
+
+**Hoàn tác:** `select private.undo_lessons('bai-hoc-chu-2026-12-28');` trả bài ảnh cũ, `select private.undo_batch('toan-cau-bien-soan-2026-12-28');` đưa 26 câu và chuyên đề 05 về nháp. Bản chụp trước khi thay: `toan-2026/hoan-tac/truoc-bai-hoc-chu-2026-12-28.json`.

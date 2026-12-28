@@ -2,13 +2,15 @@
 
 hinh.json: {"TOAN-CD08-Q020": [{"part": "stem", "box": [x, y, rộng, cao]}, ...]}, tọa độ theo khung rộng 542 của câu.
 Ghi ảnh gốc, hình đã cắt và hinh-da-cat.json (kích thước ảnh, cho build-math-package.mjs). Không gọi mạng.
+
+Hình của bài lý thuyết: thay --questions bằng --lessons, --boxes là tệp do import-lessons.mjs ghi. Nền màu và chữ chìm được tẩy trắng.
 """
 import argparse
 import json
 import shutil
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 FRAME = 542
 MARGIN_X = 5
@@ -27,12 +29,37 @@ def crop(image, box):
     return image.crop((max(left, 0), max(top, 0), min(right, image.width), min(bottom, image.height)))
 
 
+def whiten(image):
+    """Điểm ảnh nhạt (nền hồng, xanh, chữ chìm) thành trắng, nét vẽ giữ nguyên."""
+    light = [channel.point(lambda value: 255 if value > 196 else 0) for channel in image.split()]
+    mask = ImageChops.darker(ImageChops.darker(light[0], light[1]), light[2])
+    return Image.composite(Image.new('RGB', image.size, 'white'), image, mask)
+
+
+def crop_lessons(args):
+    sizes = {}
+    for item in json.loads(args.boxes.read_text('utf8')):
+        with Image.open(args.images / item['source']) as opened:
+            figure = whiten(crop(opened.convert('RGB'), item['box']))
+        target = args.out / item['path']
+        target.parent.mkdir(parents=True, exist_ok=True)
+        figure.save(target, 'WEBP', quality=90)
+        sizes[item['path']] = {'width': figure.width, 'height': figure.height}
+    (args.out / 'hinh-bai-hoc.json').write_text(json.dumps(sizes, ensure_ascii=False), 'utf8')
+    print(f'{len(sizes)} hình bài lý thuyết')
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ('boxes', 'images', 'out'):
         parser.add_argument(f'--{name}', type=Path, required=True)
-    parser.add_argument('--questions', type=Path, required=True, help='JSON: danh sách mã câu cần ảnh gốc')
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument('--questions', type=Path, help='JSON: danh sách mã câu cần ảnh gốc')
+    group.add_argument('--lessons', action='store_true', help='cắt hình của bài lý thuyết')
     args = parser.parse_args()
+    if args.lessons:
+        crop_lessons(args)
+        return
     boxes = json.loads(args.boxes.read_text('utf8'))
     result = {}
     for question_id in json.loads(args.questions.read_text('utf8')):

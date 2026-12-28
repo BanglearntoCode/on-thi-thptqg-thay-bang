@@ -32,7 +32,7 @@ const EXPORT = `select jsonb_build_object(
 
 /** Hình riêng của câu dạng chữ, gồm hình trong phương án. */
 const figuresOf = ({ content, options }) => [...(content.blocks ?? []), ...options.flatMap((option) => option.content ?? [])].filter((block) => block.kind === 'media').map((block) => block.path);
-export const imagesOf = ({ exam }) => [...exam.questions.flatMap((question) => [question.content.img, ...figuresOf(question)].filter(Boolean)), ...exam.lessons.flatMap((lesson) => lesson.pages.map((page) => page.img).filter(Boolean))];
+export const imagesOf = ({ exam }) => [...exam.questions.flatMap((question) => [question.content.img, ...figuresOf(question)].filter(Boolean)), ...exam.lessons.flatMap((lesson) => lesson.pages.flatMap((page) => [page.img, ...(page.blocks ?? []).map((block) => block.path)]).filter(Boolean))];
 
 const BLOCKS = {
   text: (block) => typeof block.text === 'string' && block.text.trim() !== '' && block.text.split('$').length % 2 === 1,
@@ -67,7 +67,7 @@ function check({ exam, key }) {
     else if (selfMade || question.content.stem.length === 0 || question.options.some((option) => option.blocks.length === 0)) fail(`${question.id} thiếu nội dung`);
   });
   for (const lesson of exam.lessons) for (const page of lesson.pages) {
-    if (page.blocks ? !page.blocks.every((block) => ['text', 'table'].includes(block.kind) && BLOCKS[block.kind](block)) : !page.img?.startsWith(`toan/${id}/${lesson.id}-`)) fail(`${lesson.id} có trang sai dạng`);
+    if (page.blocks ? !page.blocks.every((block) => BLOCKS[block.kind]?.(block)) : !page.img?.startsWith(`toan/${id}/${lesson.id}-`)) fail(`${lesson.id} có trang sai dạng`);
   }
   if (key.answers.some((answer) => answer.review_status === 'ok')) fail('có đáp án tự duyệt, đáp án phải do thầy duyệt');
 }

@@ -42,7 +42,7 @@ export function judge(cases, results) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const run = process.argv[process.argv.indexOf('--run') + 1];
   if (!/^[AB]$/.test(run ?? '')) throw new Error('Cần --run A hoặc --run B');
-  const cases = JSON.parse(readFileSync(path.join(FOLDER, '06-ca-nghiem-thu.json'), 'utf8'));
+  const cases = JSON.parse(readFileSync(path.join(FOLDER, '06-ca-nghiem-thu.json'), 'utf8')).filter(([id]) => run === 'B' || id.startsWith('A')); // lần B gồm mọi ca của lần A
   const files = [...new Set(cases.map((item) => item[7]))];
   const results = new Map();
   await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let file = files.shift(); file; file = files.shift()) results.set(file, readTap(await runFile(file))); }));

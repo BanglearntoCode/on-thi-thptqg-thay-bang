@@ -147,3 +147,18 @@ test('lập lộ trình, bật, đếm lượt và cấp quyền theo chuyên đ
   await student.getByText('Quyền cấp riêng (2)').waitFor();
   await close();
 });
+
+test('tổng quan học liệu: mở khung mới tải, ghi rõ duyệt cả loạt, đổi môn thì đếm lại', async () => {
+  for (const viewport of [{ width: 1280, height: 860 }, { width: 375, height: 800 }]) {
+    const { page, close } = await open('/admin/index.html', { viewport });
+    await page.getByLabel('Môn').selectOption('toan');
+    await page.getByText('Tổng quan và lịch sử học liệu của môn').click();
+    await page.getByRole('rowheader', { name: 'Duyệt cả loạt theo quyền chủ dự án giao' }).waitFor();
+    await page.getByRole('heading', { name: 'Từng chuyên đề' }).waitFor();
+    await fits(page, `tổng quan ${viewport.width}`);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-${viewport.width}.png`, fullPage: true });
+    await page.getByLabel('Môn').selectOption('anh').catch(() => page.getByLabel('Môn').selectOption({ index: 2 }));
+    await page.getByRole('heading', { name: 'Từng chuyên đề' }).waitFor({ state: 'detached' });
+    await close();
+  }
+});

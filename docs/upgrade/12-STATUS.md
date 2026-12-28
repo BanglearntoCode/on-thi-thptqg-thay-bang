@@ -33,9 +33,13 @@ Phép thử này chứng minh máy chấm đúng theo đáp án đang lưu. Nó 
 - Đáp án duyệt theo đợt chưa có người đọc lại từng câu. Toán mới giải độc lập đối chiếu 327 câu, khớp cả 327. Vật lý dựa vào khóa nguồn và lời giải đã có.
 - Khoảng 20 câu Toán có hai cách hiểu đã ghi chú ở `review_note` (bắt đầu bằng "Cần thầy xác nhận").
 - Ba câu CD07 số 122, 181, 184 gần như cùng một đề, chỉ khác hình.
-- Chuyên đề Toán 05 chưa có câu hỏi nên chưa mở. 41 bài lý thuyết Toán vẫn là ảnh.
+- Đã xong sau đó trong ngày: chuyên đề Toán 05 có 20 câu và đã mở, 41 bài lý thuyết đã thành chữ ([01-STATUS.md](01-STATUS.md)).
 - Hai khóa Toán cũ dạng ảnh: khoảng 3.860 trong 3.916 câu không có đáp án, không chấm được, giữ nháp.
 
 ## Hoàn tác
 
 `select private.undo_batch('toan-2026-12-28');` và `select private.undo_batch('vat-ly-2026-12-28');` đưa đề, bài và đáp án về trạng thái cũ. Đề đã có người làm được cất, không về nháp, bài làm giữ nguyên. Câu Vật lý đã thay hoàn tác bằng `npm run replace:questions -- --undo`. Câu Toán lấy lại bản cũ ở trang quản trị.
+
+## Số liệu trên trang quản trị
+
+Tab Quản lý học liệu có khung "Tổng quan và lịch sử học liệu của môn": số câu đang mở, nháp, lưu trữ; đã thành chữ, có đáp án, đã duyệt; tách câu có người duyệt, câu duyệt cả loạt theo quyền chủ dự án giao, câu có sẵn đáp án khi nhập; từng chuyên đề; câu nên xem lại có đường dẫn; 30 thay đổi gần nhất. Migration `20261228250000_library_report.sql`, chỉ đọc, đã áp dụng thật.

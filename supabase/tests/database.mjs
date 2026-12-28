@@ -4,13 +4,17 @@ import { PGlite } from '@electric-sql/pglite';
 import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
 
 const folder = (name) => new URL(`../${name}/`, import.meta.url);
-const sqlFiles = (name) => readdirSync(folder(name)).filter((file) => file.endsWith('.sql')).sort()
+const sqlFiles = (name, keep = () => true) => readdirSync(folder(name)).filter((file) => file.endsWith('.sql') && keep(file)).sort()
   .map((file) => readFileSync(new URL(file, folder(name)), 'utf8'));
 
-export async function createDatabase() {
+/** until: chỉ chạy migration tới phiên bản này; gọi upgrade() để chạy phần còn lại, như lúc cập nhật bản đang dùng. */
+export async function createDatabase({ until = null } = {}) {
   const db = await PGlite.create({ extensions: { pg_trgm } });
+  const isOld = (file) => until === null || file.slice(0, until.length) <= until;
+  const run = async (list) => { for (const sql of list) await db.exec(sql); };
   await db.exec(readFileSync(new URL('supabase-stub.sql', import.meta.url), 'utf8'));
-  for (const sql of [...sqlFiles('migrations'), ...sqlFiles('seed')]) await db.exec(sql);
+  await run([...sqlFiles('migrations', isOld), ...sqlFiles('seed')]);
+  const upgrade = () => run(sqlFiles('migrations', (file) => !isOld(file)));
 
   const rows = async (sql, params) => (await db.query(sql, params)).rows;
 
@@ -30,5 +34,5 @@ export async function createDatabase() {
     });
     return result;
   };
-  return { db, rows, as, trial };
+  return { db, rows, as, trial, upgrade };
 }

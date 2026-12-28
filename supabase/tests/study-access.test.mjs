@@ -268,3 +268,29 @@ describe('quản lý học liệu', () => {
     assert.equal(KEYS.length, 6);
   });
 });
+
+describe('tổng quan học liệu', () => {
+  const report = () => call(ADMIN, 'admin_library_report', { p_subject: 'toan' });
+
+  test('chỉ quản trị xem được; câu duyệt cả loạt không bị tính là có người duyệt', async () => {
+    await denied(call(ONE, 'admin_library_report', { p_subject: 'toan' }), 403);
+    await denied(call(ADMIN, 'admin_library_report', { p_subject: 'toan' }, { aal: 'aal1' }), 403);
+    const total = ({ questions }, key) => Object.values(questions).reduce((sum, state) => sum + state[key], 0);
+    const before = await report();
+    const [{ n }] = await rows("select count(*)::int as n from private.thpt_questions q join private.thpt_exams e on e.id = q.exam_id where e.subject = 'toan'");
+    assert.equal(total(before, 'total'), n + (await rows("select count(*)::int as n from private.questions q join public.subjects s on s.id = q.subject_id where s.code = 'toan'"))[0].n);
+    assert.equal(total(before, 'approved'), total(before, 'by_person') + total(before, 'by_batch') + total(before, 'by_import'));
+
+    await rows("update private.thpt_answers set correct = 'B', key_source = 'de_xuat', review_status = 'can_duyet', reviewed_by = null, review_note = 'Cần thầy xác nhận: thử' where question_id = 'GIAT-03-Q02'");
+    const waiting = await report();
+    await rows("select private.batch_open_reading('dot-tong-quan', 'Mở theo yêu cầu', array['GIAT-03'])");
+    const after = await report();
+    assert.equal(total(after, 'by_batch'), total(waiting, 'by_batch') + 1);
+    assert.equal(total(after, 'by_person'), total(waiting, 'by_person'));
+    assert.match(after.history.find((event) => event.detail === 'Mở theo yêu cầu').title, /Duyệt cả loạt 1 câu/);
+    assert.equal(total(after, 'needs_look') >= 1, true);
+    assert.doesNotMatch(JSON.stringify(after), /"correct"/);
+    await rows("select private.undo_batch('dot-tong-quan')");
+    assert.equal(total(await report(), 'by_batch'), total(waiting, 'by_batch'));
+  });
+});

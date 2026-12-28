@@ -76,6 +76,7 @@ npm run seed:build  # sinh lại danh mục môn cho database sau khi sửa subj
 npm run import    # nhập gói học liệu, mặc định chạy thử
 npm run import:english -- --package <thư mục>  # nhập đề Tiếng Anh, mặc định chạy thử
 npm run import:math -- --package <goi-toan> --images <anh>  # nhập đề Toán, mặc định chạy thử
+npm run import:lessons -- --text <thư mục> --images <hình> --batch <mã đợt>  # nhập bài lý thuyết Toán dạng chữ, mặc định chạy thử
 npm run import:physics -- --package <thư mục> --review <thư mục>  # nhập đề Vật lý, mặc định chạy thử
 npm run import:release -- --package <gói>  # thay học liệu bằng gói đã chuẩn hóa, --restore để quay lại, mặc định chạy thử
 npm run replace:questions -- --plan <tệp>  # thay câu lỗi trong đề Vật lý, --undo để hoàn tác, mặc định chạy thử
@@ -91,4 +92,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Toán và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42). Vật lý dùng ngân hàng chung. Từ ngày 28/12/2026 đã mở: Toán 49 đề MH và 12 chuyên đề (chuyên đề 05 chưa có câu hỏi nên còn nháp), Vật lý 25 đề (01 đến 26, không có đề 15), 1 đề tự tạo, 4 bài kiểm tra, 42 bài lý thuyết. Đáp án được duyệt theo đợt (Q80), hoàn tác bằng `private.undo_batch`. 75 đề TT Toán và đề Vật lý 27 đến 57 vẫn cất. Hai khóa Toán cũ dạng ảnh không có đáp án, để nháp. Chi tiết ở `docs/PROJECT_STATUS.md` và `docs/upgrade/12-STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Toán và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42). Vật lý dùng ngân hàng chung. Từ ngày 28/12/2026 đã mở: Toán 49 đề MH và 13 chuyên đề với 49 bài lý thuyết dạng chữ, Vật lý 25 đề (01 đến 26, không có đề 15), 1 đề tự tạo, 4 bài kiểm tra, 42 bài lý thuyết. Đáp án được duyệt theo đợt (Q80), hoàn tác bằng `private.undo_batch`. 75 đề TT Toán và đề Vật lý 27 đến 57 vẫn cất. Hai khóa Toán cũ dạng ảnh không có đáp án, để nháp. Chi tiết ở `docs/PROJECT_STATUS.md` và `docs/upgrade/12-STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.

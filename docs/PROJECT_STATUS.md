@@ -4,7 +4,7 @@ Cập nhật: 28/12/2026. **Toán, Vật lý và Tiếng Anh đã mở trên web
 
 ## Đang làm
 
-Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.md](upgrade/INDEX.md), quy tắc chung ở [upgrade/RULES.md](upgrade/RULES.md).
+Gói nâng cấp 12 prompt đã làm hết, nghiệm thu lần B đạt 59/59 ca ([upgrade/06-STATUS-B.md](upgrade/06-STATUS-B.md)). Tiến độ ở [upgrade/INDEX.md](upgrade/INDEX.md), quy tắc chung ở [upgrade/RULES.md](upgrade/RULES.md).
 
 ## Đã có
 
@@ -14,7 +14,7 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 - Vật lý chuẩn hóa: 25 đề (01 đến 26, không có đề 15), 700 vị trí câu, đã mở ngày 28/12/2026. Đề 27 đến 57 đã cất. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
 - Toán dạng chữ và công thức (49 đề, 6 chuyên đề, 1.643 câu có đáp án đề xuất và lời giải): đã nằm trên Supabase thật, đã mở ngày 28/12/2026. 75 đề TT đang tạm ẩn. Xem [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 - Sổ câu sai chung cho mọi môn: xong, migration đã áp dụng thật ngày 28/12/2026 ([upgrade/08-STATUS.md](upgrade/08-STATUS.md)).
-- Chuyên đề Toán 07 đến 13: đã nhập lên Supabase thật ngày 28/12/2026. Đủ 13 chuyên đề, 1.216 câu dạng chữ; đã mở 12 chuyên đề, chuyên đề 05 còn nháp vì chưa có câu hỏi ([upgrade/01-STATUS.md](upgrade/01-STATUS.md)).
+- Chuyên đề Toán 07 đến 13: đã nhập lên Supabase thật ngày 28/12/2026. Đủ 13 chuyên đề đã mở, 1.242 câu và 49 bài lý thuyết dạng chữ ([upgrade/01-STATUS.md](upgrade/01-STATUS.md)).
 - Vật lý theo chuyên đề: 42 bài lý thuyết, 51 câu soạn thêm, 4 bài kiểm tra đã mở ngày 28/12/2026 ([upgrade/02-STATUS.md](upgrade/02-STATUS.md)).
 - Thay câu lỗi: 51 câu Vật lý và 8 câu Toán đã thay trên Supabase thật ([upgrade/03-STATUS.md](upgrade/03-STATUS.md)).
 - Quản lý học liệu, 15 lượt, lộ trình mở khóa: đã chạy trên hệ thống thật ([upgrade/04-STATUS.md](upgrade/04-STATUS.md)).
@@ -30,16 +30,16 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
 | Migration, danh mục môn | `20261228120000_thpt_import_snapshot`, `20261228130000_physics_topics`, `20261228140000` đến `160000` áp dụng ngày 28/12/2026, nội dung hàm khớp mã băm với kho mã; danh sách trên Supabase ghi mốc giờ lúc áp dụng (`20261228104948` cho tệp đầu) thay vì mốc trong tên tệp. `20261228030000_content_releases` và `20261228100000_thpt_replace_set` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu, hai migration Vật lý `20261227090000`, `20261227090100` và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
-| Mới nhất | Mọi migration tới `20261228230000_error_reports` đã áp dụng ngày 28/12/2026 |
+| Mới nhất | Mọi migration tới `20261228250000_library_report` đã áp dụng, cấu trúc khớp bản cài mới, ngày 28/12/2026 |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
-| Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (13 chuyên đề, 47 bài lý thuyết, 1.216 câu đang dùng, 12 chuyên đề đã mở, chuyên đề 05 là bản nháp); 1.650 câu đề TT tạm ẩn. Hai khóa đang mở, chưa cấp quyền cho ai. Ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
+| Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (13 chuyên đề đã mở, 49 bài lý thuyết dạng chữ, 1.242 câu đang dùng); 1.650 câu đề TT tạm ẩn. Hai khóa đang mở, chưa cấp quyền cho ai. Ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026`: đọc lại ngày 28/12/2026 thấy đang mở, mọi đề bên trong là nháp. Chờ thầy quyết định có cất lại không |
 | Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
 | Website | Đã gắn project này trong `runtime.js` và CSP |
 | Hosting | Cloudflare Pages, https://on-thi-thptqg-thay-bang.pages.dev, tự cập nhật từ `main`, chỉ xuất bản thư mục `public`, không có lệnh build |
 | Đăng nhập | Chỉ dùng Google (OAuth ở chế độ In production). Đăng ký bằng email và mật khẩu đã tắt |
 | Quản trị | Đã cấp cho một tài khoản, đã bật xác thực hai lớp |
-| Edge Function `nhap-lieu` | Cổng tạm để nhập lần đầu, đã khóa. Xóa được trên trang Supabase |
+| Edge Function `nhap-lieu`, `nhap-toan` | Cổng nhập tạm, đã khóa. Xóa được trên trang Supabase |
 
 Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng project sau một thời gian không ai dùng và không có sao lưu tự động: cần giữ gói học liệu gốc, và cân nhắc gói trả phí trước khi có học sinh thật.
 
@@ -47,7 +47,7 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 
 | Hạng mục | Cần gì |
 |---|---|
-| Đáp án Toán | 1.643 đáp án đề xuất kèm lời giải chờ thầy duyệt. Phần đang ẩn chưa có đáp án, trừ 23 câu. Bài thi có câu thiếu đáp án sẽ chờ điểm |
+| Đáp án Toán | Phần đang mở đã duyệt theo đợt, 25 câu có ghi chú nên xem lại. Phần đang ẩn chưa có đáp án, trừ 23 câu. Bài thi có câu thiếu đáp án sẽ chờ điểm |
 | Quyền dùng tài liệu Toán | Thầy báo đã có đủ quyền dùng đề (27/12/2026). Hai khóa vẫn ở dạng nháp, thầy tự mở |
 | Tên miền riêng | Chưa mua, đang dùng địa chỉ miễn phí `pages.dev` |
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |

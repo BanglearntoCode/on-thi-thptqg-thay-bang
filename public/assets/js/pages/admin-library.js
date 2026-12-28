@@ -1,6 +1,7 @@
 /** Tab Quản lý học liệu: chọn môn, chuyên đề hoặc đề luyện, xem tình trạng từng đề, phát hành và lưu trữ nhiều đề một lần. */
 import { el, icon, siteUrl } from '../components/dom.js';
 import { alertBox, askConfirm, actionButton, emptyState, field, selectBox } from '../components/ui.js';
+import { libraryReport } from './admin-library-report.js';
 import * as admin from '../repositories/admin-repository.js';
 import { formatNumber } from '../services/format.js';
 import { LIBRARY_STATES, libraryLabels, RELEASE_ACTIONS, releasedWarning } from '../services/library-service.js';
@@ -57,6 +58,7 @@ export async function libraryTab() {
   const filter = { subject: subjects[0].code, kind: 'topic', state: 'todo', search: '', offset: 0, ...JSON.parse(sessionStorage.getItem(FILTER_KEY) ?? '{}') };
   const tabs = el('div', { class: 'tabs', role: 'group', 'aria-label': 'Trạng thái' });
   const list = el('div', {});
+  const report = libraryReport();
   let ticket = 0;
 
   const load = async (message = null) => {
@@ -95,8 +97,9 @@ export async function libraryTab() {
 
   let timer;
   load();
+  report.show(filter.subject);
   return [el('p', { class: 'hint' }, 'Duyệt và phát hành là hai bước riêng: duyệt trong từng câu, phát hành ở đây. Máy chủ kiểm tra lại mọi điều kiện trước khi mở.'),
-    el('div', { class: 'filters filters--grid' }, field('Môn', selectBox({ onchange: (event) => set({ subject: event.target.value }) }, subjects.map((subject) => [subject.code, subject.name]), filter.subject)),
+    el('div', { class: 'filters filters--grid' }, field('Môn', selectBox({ onchange: (event) => { report.show(event.target.value); set({ subject: event.target.value }); } }, subjects.map((subject) => [subject.code, subject.name]), filter.subject)),
       field('Loại', selectBox({ onchange: (event) => set({ kind: event.target.value }) }, [['topic', 'Chuyên đề'], ['exam', 'Đề luyện']], filter.kind)),
-      field('Tìm', el('input', { type: 'search', value: filter.search, placeholder: 'Mã hoặc tên', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => set({ search: event.target.value }), 400); } }))), tabs, list];
+      field('Tìm', el('input', { type: 'search', value: filter.search, placeholder: 'Mã hoặc tên', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => set({ search: event.target.value }), 400); } }))), report.node, tabs, list];
 }
