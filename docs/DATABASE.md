@@ -160,6 +160,7 @@ Trình duyệt chỉ làm việc qua các hàm này. Mỗi hàm tự kiểm tra 
 | Bộ `thpt_*`, học sinh | `thpt_exam_list`, `thpt_topic_list`, `thpt_topic`, `thpt_mark_lesson`, `thpt_start_exam`, `thpt_start_set`, `thpt_start_practice`, `thpt_get_attempt`, `thpt_save_answer`, `thpt_submit`, `thpt_history`, `thpt_mistakes`, `thpt_skill_list`, `thpt_skill_stats`, `thpt_media_ok` |
 | Bộ `thpt_*`, quản trị | `thpt_admin_*`: xem đề, nhập và duyệt đáp án, đổi trạng thái. Tự kiểm tra bằng `private.thpt_staff_uid()` |
 | Chỉ khóa secret, bộ `thpt_*` | `thpt_import_exam`, `thpt_import_finish`, `thpt_import_replace_set`, `thpt_import_restore_set`, `thpt_import_return_held`, `thpt_import_snapshot`, `thpt_import_hold_lessons` |
+| Đủ điều kiện phát hành | `admin_readiness`, `admin_course_readiness` (quản trị); `import_readiness`, `import_question_versions`, `import_replace_items`, `import_undo_replacements` (khóa secret). Bảng `private.exam_item_replacements` ghi câu đã thay, `private.thpt_history` giữ bản cũ của câu `thpt_*` |
 | Chỉ khóa secret | `restore_release`, `release_report`, `import_start`, `import_content`, `import_finish`, `import_counts`, `import_course_counts` |
 
 Lỗi có mã `PT4xx` trở thành mã HTTP tương ứng, kèm thông báo tiếng Việt. Ảnh: trình duyệt tự xin đường dẫn có chữ ký, policy trên `storage.objects` gọi `app.can_read_media()` để chỉ cho ảnh của bài đang mở với người đó.

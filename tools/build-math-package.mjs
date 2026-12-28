@@ -1,9 +1,10 @@
 /**
  * Dựng gói nhập Toán từ tệp lời giải "loi-giai-1":
- *   node tools/build-math-package.mjs --frame khung.json --solutions <thư mục> --figures <anh/hinh-da-cat.json> [--lessons bai-hoc.json] --out <thư mục gói>
+ *   node tools/build-math-package.mjs --frame khung.json --solutions <thư mục> --figures <anh/hinh-da-cat.json> [--lessons bai-hoc.json] [--replacements cau-thay.json] --out <thư mục gói>
  *
  * khung.json: { base: [{ exam, key }], frames: [{ exam, sections, lessons }] }. base là đề đang dùng, giữ nguyên câu cũ và chỉ nối thêm câu mới.
  * bai-hoc.json: [{ exam, title, text }], bài lý thuyết dạng chữ nối sau các bài có sẵn; bảng viết kiểu Markdown.
+ * cau-thay.json: tệp loi-giai-1 gồm câu biên soạn thay cho câu gốc bị lỗi, giữ nguyên mã và vị trí. Chỉ nhận câu mà bản gốc ghi "khong_giai_duoc".
  * Ghi <out>/de/<mã đề>.json, đọc được bằng readMathPackage. Không gọi mạng. Gói là dữ liệu riêng, không đưa vào Git.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -73,7 +74,7 @@ export function questionOf(item, { examId, sectionId, number, image }) {
   };
   const options = Object.entries(item.options).map(([id, value]) => ({ id, blocks: [], text: plainText(value.replaceAll(FIGURE, '')), content: blocksOf(value, figures(id)) }));
   const correct = item.confidence === 'khong_giai_duoc' ? null : normalizeAnswer(item.type, item.answer);
-  const note = [image ? '' : 'Câu biên soạn thêm cho dạng còn thiếu bài luyện. ', item.issue ? `${NOTES[item.confidence]}${item.issue}` : ''].join('').trim();
+  const note = [image ? '' : item.replaces ? `Câu biên soạn thay câu gốc bị lỗi (${item.replaces}) ` : 'Câu biên soạn thêm cho dạng còn thiếu bài luyện. ', item.issue ? `${NOTES[item.confidence]}${item.issue}` : ''].join('').trim();
   return {
     question: { id: item.id, exam_id: examId, section_id: sectionId, number, skill: item.topicSkill, stem_html: '', arrange: null, copied_from: null, skill_auto: false, content, options },
     answer: {
@@ -122,7 +123,24 @@ export function addLessons(built, lessons) {
   return built;
 }
 
-export function buildPackage({ frame, solutions, images, lessons = [] }) {
+/** Đổi câu gốc bị lỗi thành câu biên soạn cùng mã, cùng dạng bài, cùng kiểu trả lời. */
+export function replaceBroken(solutions, replacements) {
+  const waiting = new Map(replacements.map((item) => [item.id, item]));
+  const result = solutions.map((file) => ({ ...file, questions: file.questions.map((old) => {
+    const item = waiting.get(old.id);
+    if (!item) return old;
+    waiting.delete(old.id);
+    if (old.confidence !== 'khong_giai_duoc') throw new Error(`${old.id}: câu gốc không bị lỗi, không thay`);
+    if (item.type !== old.type || item.form !== old.form || item.level !== old.level) throw new Error(`${old.id}: câu thay khác kiểu, khác dạng hoặc khác mức`);
+    return { ...item, replaces: old.issue };
+  }) }));
+  if (waiting.size > 0) throw new Error(`Không có câu gốc cho ${[...waiting.keys()].join(', ')}`);
+  return result;
+}
+
+export function buildPackage({ frame, solutions: files, images: pictures, lessons = [], replacements = [] }) {
+  const solutions = replaceBroken(files, replacements);
+  const images = Object.fromEntries(Object.entries(pictures).filter(([id]) => !replacements.some((item) => item.id === id)));
   const items = Map.groupBy(solutions.flatMap((file) => file.questions), (item) => examOf(item.id));
   const base = frame.base.map(({ exam, key }) => ({ ...exam, answers: key.answers }));
   const known = [...base, ...frame.frames];
@@ -137,11 +155,12 @@ export function buildPackage({ frame, solutions, images, lessons = [] }) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values } = parseArgs({ options: { frame: { type: 'string' }, solutions: { type: 'string' }, figures: { type: 'string' }, lessons: { type: 'string' }, out: { type: 'string' } } });
+  const { values } = parseArgs({ options: { frame: { type: 'string' }, solutions: { type: 'string' }, figures: { type: 'string' }, lessons: { type: 'string' }, replacements: { type: 'string' }, out: { type: 'string' } } });
   if (!values.frame || !values.solutions || !values.figures || !values.out) throw new Error('Cần --frame, --solutions, --figures, --out');
   const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
   const files = readdirSync(values.solutions).filter((name) => name.endsWith('.json')).map((name) => read(path.join(values.solutions, name))).filter((data) => data.format === 'loi-giai-1');
-  const exams = buildPackage({ frame: read(values.frame), solutions: files, images: read(values.figures), lessons: values.lessons ? read(values.lessons) : [] });
+  const exams = buildPackage({ frame: read(values.frame), solutions: files, images: read(values.figures), lessons: values.lessons ? read(values.lessons) : [],
+    replacements: values.replacements ? read(values.replacements).questions : [] });
   mkdirSync(path.join(values.out, 'de'), { recursive: true });
   for (const item of exams) writeFileSync(path.join(values.out, 'de', `${item.exam.exam.id}.json`), JSON.stringify(item));
   console.log(`${exams.length} chuyên đề, ${exams.reduce((sum, { exam }) => sum + exam.questions.length, 0)} câu`);

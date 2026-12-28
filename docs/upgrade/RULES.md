@@ -42,9 +42,9 @@ môn -> khóa -> tài nguyên -> câu (mã cố định) -> phiên bản câu
 | ACCESS-3 | Danh mục rỗng hoặc chưa đủ thì không mở và không khóa oan | T | Chỉ áp dụng khi lộ trình đã được quản trị bật | Cảnh báo cho quản trị | 04 | Chưa làm |
 | LIMIT-1 | Tối đa 15 lượt mỗi học sinh, mỗi tài nguyên logic | T | Đếm và khóa trong cùng giao dịch tạo lượt | "Còn n trên 15 lượt" | 04, 06 | Một phần: chỉ `start_attempt`, khi có đặt số |
 | LIMIT-2 | Tải lại, gửi lại, tiếp tục, xem lại không trừ lượt | T | `client_id`, bài dở | | 04, 06 | Một phần: có sẵn ở cả hai luồng |
-| RELEASE-1 | Duyệt gắn với phiên bản; sửa thì duyệt lại | T | Trigger `questions`; bổ sung cho `thpt_*` | Trang quản trị | 03, 04 | Một phần: luồng `standard` |
-| RELEASE-2 | Sửa đề không đổi bài cũ | T, Q08 | `attempt_items`; bổ sung chụp nội dung cho `thpt_attempts` | Trang kết quả | 03, 06 | Một phần: luồng `standard` |
-| RELEASE-3 | Thiếu hình, đáp án, còn cờ chặn thì không phát hành được | T | `exam_problems`; bổ sung cho `thpt_*` | Lý do theo mã câu | 03, 04 | Một phần: luồng `standard` |
+| RELEASE-1 | Duyệt gắn với phiên bản; sửa thì duyệt lại | T | Trigger `questions`, `thpt_answers` | Trang quản trị | 03, 04 | Xong ở máy chủ |
+| RELEASE-2 | Sửa đề không đổi bài cũ | T, Q08 | `attempt_items`, `private.thpt_history` | Trang kết quả | 03, 06 | Xong |
+| RELEASE-3 | Thiếu hình, đáp án, còn cờ chặn thì không phát hành được | T | `exam_findings`, `thpt_findings`, `resource_readiness` | Lý do theo mã câu | 03, 04 | Một phần: luồng `standard` |
 
 ## 4. Quy tắc tính
 

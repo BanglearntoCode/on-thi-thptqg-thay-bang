@@ -28,7 +28,7 @@ const letters = { single_choice: ['A', 'B', 'C', 'D'], true_false_group: ['a', '
 const keyOf = { single_choice: 'B', true_false_group: { a: false, b: true, c: false, d: true }, short_answer: '-4.41' };
 const rightAnswer = { single_choice: { option: 'B' }, true_false_group: { statements: keyOf.true_false_group }, short_answer: { text: '−4,41' } };
 
-const question = (exam, type, index, text = 'Câu giả') => ({
+const question = (exam, type, index, text = `Câu giả ${index + 1}`) => ({
   code: code(exam, index), source: 'GIA', module: exam === 'DE' ? 'GIA-DE' : 'GIA-CD', type, status: 'normalized',
   stem: [{ kind: 'text', text }, ...(index === 0 ? [{ kind: 'media', media_id: `GIA-${exam}.01` }] : [])],
   parts: letters[type].map((key) => ({ kind: type === 'single_choice' ? 'option' : 'statement', key, content: null })),
@@ -57,7 +57,7 @@ const content = [
   ['lesson', [{ code: 'GIA-LT1', module: 'GIA-CD', title: 'Bài 1', position: 1, source: 'GIA', content: [{ kind: 'media', media_id: 'GIA-LT.01' }], page_start: 1, page_end: 1 }]],
   ['question', [...TYPES, 'short_answer'].map((type, index) => question('DE', type, index)).concat([0, 1, 2].map((index) => question('CD', 'single_choice', index)))],
   ['issue', [{ code: 'GIA-CD-003-x', question: code('CD', 2), issue: 'page_break', detail: 'x' }]],
-  ['answer', [...TYPES.map((type, index) => ({ code: code('DE', index), question: code('DE', index), answer: keyOf[type], explanation: 'Vì thế', provenance: 'Bản nháp giả' })), { code: code('CD', 0), question: code('CD', 0), answer: 'A', explanation: '', provenance: 'Bản nháp giả' }]],
+  ['answer', [...TYPES.map((type, index) => ({ code: code('DE', index), question: code('DE', index), answer: keyOf[type], explanation: 'Vì thế', provenance: 'Bản nháp giả' })), { code: code('CD', 0), question: code('CD', 0), answer: 'A', explanation: 'Vì thế', provenance: 'Bản nháp giả' }]],
   ['exam', [examRow, practiceRow]],
 ];
 
@@ -153,12 +153,12 @@ describe('duyệt', () => {
 
   test('đáp án sai dạng bị từ chối; bản nháp không thành đáp án chấm', async () => {
     await assert.rejects(call(ADMIN, 'admin_save_answer', { p_question: code('CD', 1), p_answer: { type: 'single_choice', option: 'E' }, p_explanation: '', p_provenance: 'x' }), /không khớp/);
-    await call(ADMIN, 'admin_save_answer', { p_question: code('CD', 1), p_answer: { type: 'single_choice', option: 'C' }, p_explanation: '', p_provenance: 'Giáo viên' });
+    await call(ADMIN, 'admin_save_answer', { p_question: code('CD', 1), p_answer: { type: 'single_choice', option: 'C' }, p_explanation: 'Vì thế', p_provenance: 'Giáo viên' });
     assert.equal((await rows('select 1 from private.answer_keys')).length, 0);
   });
 
   test('nhập đáp án theo tệp: xem trước, báo lỗi, chỉ ghi khi sạch', async () => {
-    const good = { question_id: code('CD', 1), question_version: 1, answer: 'D' };
+    const good = { question_id: code('CD', 1), question_version: 1, answer: 'D', explanation: 'Vì thế' };
     const preview = await call(ADMIN, 'admin_import_answers', { p_rows: [good, good, { question_id: 'KHONG-CO', answer: 'A' }, { question_id: code('CD', 0), answer: { a: true } }], p_provenance: 'Tệp' });
     assert.deepEqual(preview.rows.map((row) => row.action), ['insert', 'error', 'error', 'error']);
     await denied(call(ADMIN, 'admin_import_answers', { p_rows: [good, good], p_provenance: 'Tệp', p_apply: true }), 400);

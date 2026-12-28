@@ -42,6 +42,17 @@ describe('dựng gói', () => {
     const more = build([...[1, 2, 3, 4, 5].map((number) => item(number)), item(6, { type: 'true_false', options: { a: '1', b: '2', c: '3', d: '4' }, answer: 'TFTF', statements: { a: { answer: true, reason: 'x' } } })]);
     assert.deepEqual(more.exam.sections.map((section) => [section.type, section.first_no, section.last_no]), [['short_answer', 1, 5], ['true_false', 6, 6]]);
   });
+  test('câu thay chỉ nhận chỗ của câu gốc bị lỗi, cùng kiểu cùng dạng; mã giữ nguyên, ghi rõ là câu biên soạn', () => {
+    const items = [item(1), item(2, { answer: null, confidence: 'khong_giai_duoc', issue: 'thiếu dữ kiện' })];
+    const swap = (list) => buildPackage({ frame: { base: [], frames: [structuredClone(frame)] }, solutions: [{ questions: items }], images: Object.fromEntries(items.map((entry) => [entry.id, image])), replacements: list })[0];
+    const { exam, key } = swap([item(2, { stem: 'Câu giả thay thế.', answer: '7' })]);
+    assert.deepEqual([exam.questions.length, exam.questions[1].id, exam.questions[1].content.source, exam.questions[1].content.img], [2, items[1].id, 'bien_soan', undefined]);
+    assert.deepEqual([key.answers[1].correct, key.answers[1].key_source], ['7', 'de_xuat']);
+    assert.match(key.answers[1].review_note, /thay câu gốc bị lỗi \(thiếu dữ kiện\)/);
+    assert.throws(() => swap([item(1)]), /không bị lỗi/);
+    assert.throws(() => swap([item(2, { form: 'CD07-02' })]), /khác dạng/);
+    assert.throws(() => swap([item(9)]), /Không có câu gốc/);
+  });
 });
 
 describe('độ phủ phát hiện ba lỗi cố ý', () => {
