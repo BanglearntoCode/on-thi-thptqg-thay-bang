@@ -7,8 +7,7 @@ Cập nhật: 28/12/2026. **Website đã lên mạng, đăng nhập Google và t
 - Database, quyền, bộ chấm, lưu trữ ảnh riêng tư. Kết quả kiểm thử ở [TEST_REPORT_MATH.md](TEST_REPORT_MATH.md).
 - Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, quản trị, giáo viên.
 - Luyện đề Toán và Tiếng Anh dùng chung: danh sách, phòng thi, kết quả, luyện tập, câu sai, quản trị. Toán có thêm trang chuyên đề và trang nhập, duyệt đáp án. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
-- Vật lý: 56 đề, 1.568 câu và ảnh đối chiếu đã nhập lên Supabase thật ở trạng thái nháp, học sinh chưa làm được. Xem [PHYSICS_2026_IMPORT.md](PHYSICS_2026_IMPORT.md).
-- Vật lý chuẩn hóa: gói V3 gồm 25 đề, 700 câu đã sẵn sàng, **chưa nhập lên Supabase thật**. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
+- Vật lý chuẩn hóa: 25 đề (01 đến 26, không có đề 15), 700 câu đã nằm trên Supabase thật ở dạng nháp, học sinh chưa làm được. Đề 27 đến 57 đã cất. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
 ## Supabase
@@ -16,7 +15,7 @@ Cập nhật: 28/12/2026. **Website đã lên mạng, đăng nhập Google và t
 | Mục | Giá trị |
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
-| Migration, danh mục môn | Đã áp dụng 13 migration đầu và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
+| Migration, danh mục môn | `20261228030000_content_releases` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
 | Toán 2026 | Khóa `toan-de-thi-2026` (124 đề, 2.728 câu) và `toan-theo-chuyen-de-2026` (13 chuyên đề, 41 bài lý thuyết, 1.186 câu), cả hai ở dạng nháp. 3.992 ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026` đã lưu trữ, dữ liệu còn nguyên |
@@ -37,7 +36,7 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 | Quyền dùng tài liệu Toán | Thầy báo đã có đủ quyền dùng đề (27/12/2026). Hai khóa vẫn ở dạng nháp, thầy tự mở |
 | Tên miền riêng | Chưa mua, đang dùng địa chỉ miễn phí `pages.dev` |
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
-| Mở đề Vật lý | Nhập gói V3; xác nhận quyền dùng nguồn và hằng số từng đề; duyệt 625 câu bằng nút duyệt cả đề, 75 câu có cờ duyệt từng câu |
+| Mở đề Vật lý | Xác nhận quyền dùng nguồn và hằng số từng đề; duyệt 625 câu bằng nút duyệt cả đề, 75 câu có cờ duyệt từng câu |
 | Giao bài cho lớp | Chưa làm |
 | Các môn chưa có học liệu | Gói học liệu theo [CONTENT_FORMAT.md](CONTENT_FORMAT.md) |
 
