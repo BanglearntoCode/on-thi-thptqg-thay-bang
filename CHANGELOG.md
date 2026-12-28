@@ -17,6 +17,9 @@
 - Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
 - Báo lỗi câu hỏi: nút ở từng câu, hàng chờ quản trị theo đúng nội dung, chặn phát hành đề có lỗi đã xác nhận, danh sách bài bị ảnh hưởng. Migration `20261228230000_error_reports.sql`.
 - Vận hành: sổ câu sai, thống kê và kho học liệu nhanh hơn (số đo ở `docs/upgrade/10-STATUS.md`), mục dung lượng hệ thống, giữ tệp tĩnh theo phiên bản, công cụ sao lưu và khôi phục có mã hóa (`docs/BACKUP.md`), đo tải trên máy (`npm run load`). Migration `20261228220000_performance.sql`.
+- Bài lý thuyết Toán: 41 bài ảnh thành chữ, công thức, bảng và hình riêng; thêm bài Giới hạn của hàm số, Hàm số liên tục; 20 câu cho chuyên đề 05 (đã mở), 6 câu cho chuyên đề 13. Công cụ `npm run import:lessons`, hoàn tác được. Migration `20261228240000_lesson_text.sql`.
+- Quản trị: khung tổng quan và lịch sử học liệu từng môn, ghi rõ câu duyệt cả loạt. Migration `20261228250000_library_report.sql`.
+- Nghiệm thu lần B: 59 ca, có phép thử cập nhật từ bản cũ so với cài mới (`docs/upgrade/06-STATUS-B.md`).
 
 ## Chưa phát hành: Toán dạng chữ và công thức
 

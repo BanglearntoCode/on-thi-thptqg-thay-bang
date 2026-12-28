@@ -107,9 +107,12 @@ export function contentView(blocks, media = {}) {
   return content;
 }
 
+/** lead: phần đầu của đoạn, in đậm làm nhãn. */
+const leadText = ({ text, lead }) => (lead && text.startsWith(lead) ? [el('b', {}, richText(lead)), ...richText(text.slice(lead.length))] : richText(text));
+
 function contentBlocks(blocks, media) {
   return (blocks ?? []).map((block) => {
-    if (block.kind === 'text') return el('p', {}, richText(block.text));
+    if (block.kind === 'text') return el(block.heading ? 'h3' : 'p', {}, leadText(block));
     if (block.kind === 'formula') return formula(block.latex, true);
     if (block.kind === 'media') return media[block.media_id] ? mediaFigure(media[block.media_id]) : el('p', { class: 'crop__error' }, 'Thiếu ảnh');
     if (block.kind === 'table') {
@@ -134,7 +137,7 @@ const glue = (text) => text.replace(/\$([^$\n]+)\$([.,;:?])(?=\s|$)/g, '$$$1\\te
 
 export function questionBlocks(blocks) {
   return el('div', { class: 'math-text' }, blocks.flatMap((block) => {
-    if (block.kind !== 'media') return contentBlocks([block.kind === 'text' ? { ...block, text: glue(block.text) } : block], {});
+    if (block.kind !== 'media') return contentBlocks([block.kind === 'text' ? { ...block, text: glue(block.text), lead: block.lead && glue(block.lead) } : block], {});
     const image = { ...block, bucket: EXAM_BUCKET };
     return el('figure', { class: 'math-figure' }, mediaFigure({ ...image, width: Math.round(block.width * SHOWN), height: Math.round(block.height * SHOWN) }),
       el('button', { type: 'button', class: 'link-button', 'aria-label': 'Phóng to hình trong đề', onclick: () => openZoom([image]) }, icon('zoom', 'icon icon--small'), 'Phóng to'));
