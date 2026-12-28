@@ -80,6 +80,8 @@ await runAdminPage(async () => {
   sessionStorage.setItem('on-thi-ds-cau', JSON.stringify(questions.size > 0 ? [...questions.keys()].sort((a, b) => exam.items.indexOf(a) - exam.items.indexOf(b)) : exam.items));
   const total = exam.sections.reduce((sum, part) => sum + part.questions * (part.type === 'true_false_group' ? part.scoring.true_false_scale.at(-1) : part.scoring.points_per_question), 0);
   const ready = exam.problems.length === 0;
+  // Database chưa có hàm này thì chỉ không hiện nút.
+  const approvable = questions.size > 0 && !exam.is_generated ? (await admin.approveExam(exam.code, false).catch(() => null))?.count ?? 0 : 0;
   const summary = `${exam.sections.reduce((sum, part) => sum + part.questions, 0)} câu, ${exam.duration_seconds ? `${exam.duration_seconds / 60} phút` : 'không giới hạn giờ'}, thang điểm ${formatNumber(total)}`;
   return [section(adminHead(exam.title, linkButton(examPath(exam.code), 'Xem như học sinh', 'button--plain')),
     el('p', {}, badge({ published: 'Đang mở', draft: 'Chưa mở', archived: 'Đã cất' }[exam.status], exam.status === 'published' ? 'active' : ''), ` ${summary}. Phiên bản ${exam.version}.`),
@@ -92,6 +94,9 @@ await runAdminPage(async () => {
           exam.kind === 'practice' && !ready ? actionButton('Tạo bộ nhỏ từ các câu đã sẵn sàng', async () => location.assign(siteUrl(adminExamPath(await admin.createSubset(exam.code)))), { variant: 'button--plain' }) : null,
           exam.status === 'published' && exam.answer_policy !== 'after_submit' && !exam.answers_released_at ? actionButton('Mở đáp án ngay', async () => { await admin.releaseAnswers(exam.code); reload(); }, { variant: 'button--plain', confirm: { title: 'Mở đáp án cho mọi học sinh đã nộp?', body: 'Bước này không thu lại được.' } }) : null),
         exam.items.length > 0 ? linkButton(reviewPath(questions.keys().next().value ?? exam.items[0]), questions.size > 0 ? 'Bắt đầu duyệt từ câu đầu tiên' : 'Xem lại từng câu', 'button--plain button--small') : null,
+        approvable > 0 ? el('div', {}, el('p', {}, `${approvable} câu có đáp án trùng với tài liệu gốc và không có ghi chú nào cần xem.`),
+          actionButton(`Duyệt ${approvable} câu này một lần`, async () => { await admin.approveExam(exam.code, true); reload(); }, { variant: 'button--plain', confirm: { title: `Duyệt ${approvable} câu cùng lúc?`,
+            accept: 'Duyệt', body: 'Nội dung, đáp án và lời giải của các câu này được coi là bạn đã kiểm tra. Các câu còn lại vẫn duyệt từng câu. Đề chỉ tới học sinh khi bạn bấm mở.' } })) : null,
         questions.size > 0 ? el('ul', { class: 'problem-list' }, [...questions].map(([code, problems]) => el('li', {}, el('a', { href: siteUrl(reviewPath(code)) }, code), el('span', {}, problems.join('. '))))) : null),
       el('div', { class: 'admin-side' }, exam.is_generated ? blueprintForm(exam) : null, noteForm(exam), rightsBox(exam), settingsForm(exam))))];
 });
