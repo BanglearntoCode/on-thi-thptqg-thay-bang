@@ -8,6 +8,6 @@
 | Tạo thử trên database tạm | 17 lượt cùng một đề ở luồng `reading` không bị chặn |
 | Thay đổi mã chạy | Không có |
 
-Vướng mắc: phiên này không truy cập được Supabase thật `xjiaogrnzhjfssmfkdhj`, nên số liệu thật là theo báo cáo. Chưa có văn bản phạm vi thi năm 2027.
+Vướng mắc: đã đọc lại Supabase thật `xjiaogrnzhjfssmfkdhj` (chỉ đọc), khớp báo cáo; chỗ khác duy nhất là hai khóa Toán cũ đang mở chứ không lưu trữ. Chưa có văn bản phạm vi thi năm 2027.
 
 Bước kế: nhiệm vụ 01. Hoàn tác: đảo ngược commit, chỉ gồm tài liệu.
