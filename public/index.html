@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="assets/css/base.css">
   <link rel="stylesheet" href="assets/css/components.css">
   <link rel="stylesheet" href="assets/css/pages.css">
+  <link rel="stylesheet" href="assets/css/learn.css">
   <script type="module" src="assets/js/pages/home.js"></script>
 </head>
 <body>
@@ -17,41 +18,19 @@
   <header class="site-header" id="site-header"></header>
   <main id="main">
     <noscript><p class="notice">Website cần JavaScript để hiển thị. Bạn hãy bật JavaScript trong trình duyệt rồi tải lại trang.</p></noscript>
-    <section class="hero">
-      <div class="wrap hero__inner">
-        <div class="hero__text">
-          <h1>Ôn thi THPTQG cùng thầy Bằng</h1>
-          <p>Luyện từng chuyên đề, làm quen đủ các dạng câu của đề thi tốt nghiệp THPT và xem lại những câu mình đã sai.</p>
-          <div class="hero__actions">
-            <a class="button button--light" href="#mon-hoc">Chọn môn học</a>
-            <a class="button button--ghost" href="#thi-thu">Xem cấu trúc đề thi</a>
-          </div>
-        </div>
-        <img class="hero__art" src="assets/img/phieu-tra-loi.svg" width="620" height="560" alt="Minh họa phiếu trả lời gồm ba phần: trắc nghiệm, đúng sai và trả lời ngắn">
-      </div>
-    </section>
-
-    <section class="band" id="mon-hoc">
+    <section class="band band--compact" id="mon-hoc">
       <div class="wrap">
-        <h2>Môn học</h2>
-        <p class="lead">Các môn đang được chuẩn bị học liệu và sẽ mở dần.</p>
+        <h1>Chọn môn để học</h1>
         <ul class="subject-grid" id="subject-list"></ul>
-      </div>
-    </section>
-
-    <section class="band band--white" id="luyen-tap">
-      <div class="wrap">
-        <h2>Luyện tập</h2>
-        <p class="lead">Những tính năng đang được xây dựng cho học sinh.</p>
-        <ul class="feature-grid" id="feature-list"></ul>
+        <div id="subject-more"></div>
       </div>
     </section>
 
     <section class="band band--navy" id="thi-thu">
       <div class="wrap exam">
         <div class="exam__intro">
-          <h2>Thi thử đúng cấu trúc đề</h2>
-          <p>Đồng hồ do máy chủ giữ, bài được chấm sau khi nộp. Phần thi thử chưa mở. Trong lúc chờ, bạn có thể xem cấu trúc đề của từng môn.</p>
+          <h2>Cấu trúc đề thi</h2>
+          <p>Số câu, thời gian và điểm của từng phần trong đề thi tốt nghiệp THPT.</p>
           <h3>Cách tính điểm câu đúng sai</h3>
           <ol class="score-steps">
             <li><b>0,1</b> đúng 1 ý</li>

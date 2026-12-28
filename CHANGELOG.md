@@ -8,6 +8,7 @@
 - Đánh giá đủ điều kiện từng đề theo mã câu cho cả hai luồng, thay câu lỗi và hoàn tác (`npm run replace:questions`), bài đã làm giữ nguyên nội dung khi câu bị sửa. Migration `20261228140000_exam_readiness.sql`, chưa áp dụng trên Supabase thật.
 - Quản trị: trang Quản lý học liệu (bốn trạng thái, nhãn dẫn tới câu lỗi, phát hành nhiều đề có xem trước), sửa câu Toán cạnh ảnh gốc và khôi phục, thay câu Vật lý, tab Lượt làm, tab Lộ trình, cấp quyền từng chuyên đề.
 - Giới hạn 15 lượt cho mỗi chuyên đề và mỗi đề, lộ trình mở khóa đề. Học sinh chọn chuyên đề khi luyện hoặc luyện lại câu sai. Migration `20261228150000_study_access.sql`, `20261228160000_admin_library.sql`, chưa áp dụng trên Supabase thật.
+- Giao diện học sinh: trang chủ hiện ngay các môn với hai lối vào, trạng thái kèm việc cần làm, số lượt còn lại trên 15, danh sách chuyên đề còn thiếu, bài dở, bộ lọc giữ trên địa chỉ, hết phiên không mất bài. Migration `20261228170000_student_home.sql`.
 - Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
 
 ## Chưa phát hành: Toán dạng chữ và công thức

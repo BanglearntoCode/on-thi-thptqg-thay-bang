@@ -259,7 +259,6 @@
 
 /* Danh sách */
 
-.course-list,
 .row-list {
   margin-top: 1.25rem;
   border: 1px solid var(--line);
@@ -267,7 +266,6 @@
   background: var(--white);
 }
 
-.course-card,
 .row {
   position: relative;
   display: flex;
@@ -276,37 +274,25 @@
   padding: 1rem 1.25rem;
 }
 
-.course-card + .course-card,
 .row + .row {
   border-top: 1px solid var(--line);
 }
 
-.course-card > div,
 .row__body {
   flex: 1;
 }
 
-.course-card__icon {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  color: var(--blue);
-}
-
-.course-card p,
 .row p {
   color: var(--muted);
   font-size: 0.9375rem;
 }
 
-.course-card h3 a::after,
 .module-card h2 a::after {
   content: '';
   position: absolute;
   inset: 0;
 }
 
-.course-card h3 a,
 .module-card h2 a,
 .row__body a {
   color: var(--navy);
@@ -329,7 +315,6 @@
   z-index: 1;
 }
 
-.course-card:has(a:hover),
 .row:has(:is(h2, h3) a:hover) {
   background: #eff4ff;
 }
@@ -1043,14 +1028,6 @@ input:disabled {
 
   .row__body {
     flex-basis: 70%;
-  }
-
-  .course-card {
-    flex-wrap: wrap;
-  }
-
-  .course-card > div {
-    flex-basis: 60%;
   }
 
   .sheet,

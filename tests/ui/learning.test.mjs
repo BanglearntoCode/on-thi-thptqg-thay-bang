@@ -172,15 +172,15 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await card.getByLabel('Giáo viên').selectOption(teacher.id);
     await card.getByRole('button', { name: 'Phân công' }).click();
     await card.getByText('Giáo viên thử, Toán').waitFor();
-    await card.getByRole('button', { name: 'Tạo mã kích hoạt' }).click();
-    code = (await card.getByLabel('Mã kích hoạt mới').inputValue()).split('\n')[0];
+    await card.getByRole('button', { name: 'Tạo mã học' }).click();
+    code = (await card.getByLabel('Mã học mới').inputValue()).split('\n')[0];
   });
 
   test('học sinh nhập mã, xem lý thuyết, làm bài bằng bàn phím và chuột, được trọn điểm', async () => {
     const page = people.student;
     await go(page, '/hoc-tap.html');
-    await page.getByLabel('Mã kích hoạt').fill(code.toLowerCase());
-    await page.getByRole('button', { name: 'Kích hoạt' }).click();
+    await page.getByLabel('Mã học').fill(code.toLowerCase());
+    await page.getByRole('button', { name: 'Dùng mã' }).click();
     await page.getByText(`Lớp: ${fixture.run}`).waitFor();
     await go(page, `/chuyen-de.html?ma=${fixture.module}`);
     await page.getByRole('link', { name: 'Lý thuyết thử' }).click();

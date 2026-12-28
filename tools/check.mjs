@@ -158,7 +158,6 @@ export function checkSyntax(root, files) {
 export async function runChecks(root = ROOT) {
   const config = (name) => import(pathToFileURL(path.join(root, 'public/assets/js/config', name)).href);
   const { SUBJECTS, SUBJECT_STATUS } = await config('subjects.js');
-  const { FEATURES } = await config('site.js');
   const files = listFiles(root);
   return [
     ['Danh mục môn học', checkSubjects(SUBJECTS, SUBJECT_STATUS)],
@@ -167,7 +166,7 @@ export async function runChecks(root = ROOT) {
     ['Secret', checkSecrets(root, files)],
     ['Môn học không viết cứng', checkSubjectHardcoding(root, files, SUBJECTS)],
     ['Giao diện và liên kết', checkFrontend(root, files)],
-    ['Icon', checkIcons(root, [...SUBJECTS, ...FEATURES].map((item) => item.icon))],
+    ['Icon', checkIcons(root, SUBJECTS.map((item) => item.icon))],
     ['Cú pháp', checkSyntax(root, files)],
   ];
 }

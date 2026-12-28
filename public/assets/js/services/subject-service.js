@@ -1,12 +1,7 @@
 import { SUBJECT_STATUS } from '../config/subjects.js';
-import { getCatalog } from '../repositories/learning-repository.js';
+import { getCatalog, getStudyHome as fetchStudyHome } from '../repositories/learning-repository.js';
 import { findSubjectByCode, listSubjects } from '../repositories/subject-repository.js';
 import { ApiError, isConfigured } from '../repositories/supabase-client.js';
-
-const STATUS_LABELS = Object.freeze({
-  [SUBJECT_STATUS.COMING_SOON]: 'Đang cập nhật',
-  [SUBJECT_STATUS.ACTIVE]: 'Đang mở',
-});
 
 export async function getVisibleSubjects() {
   const subjects = await listSubjects();
@@ -36,19 +31,12 @@ export async function getSubjectByBank(bank) {
   return (await getExamSubjects()).find((subject) => subject.examBank === bank);
 }
 
-/** Khóa học của môn. Trang môn vẫn dùng được khi chưa có máy chủ hoặc máy chủ lỗi, nên lỗi ở đây không chặn trang. */
-export async function getCourses(code) {
-  if (!isConfigured) return [];
-  try {
-    return await getCatalog(code);
-  } catch {
-    return [];
-  }
-}
+/** Khóa học của môn. Lỗi tải được báo ra ngoài, để trang phân biệt với môn chưa có khóa. */
+export const getCourses = async (code) => (isConfigured ? getCatalog(code) : []);
 
-export function getStatusLabel(status) {
-  return STATUS_LABELS[status] ?? 'Đang cập nhật';
-}
+/** Hai lối vào của từng môn kèm trạng thái, do máy chủ quyết định. */
+export const getStudyHome = async (code = null) => (isConfigured ? fetchStudyHome(code) : []);
+export const isReady = (entries) => entries.some((entry) => entry.state !== 'preparing');
 
 export function getSubjectPath(code) {
   return `mon-hoc.html?mon=${encodeURIComponent(code)}`;

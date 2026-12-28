@@ -27,7 +27,7 @@ export async function createReadingBackend(exams, { mathExams = [], readImage = 
     const keys = Object.keys(args);
     await tx.query("select set_config('request.jwt.claims', $1, true)", [claims ? JSON.stringify(claims) : '']);
     await tx.exec(`set local role ${role}`);
-    const values = keys.map((key) => (args[key] !== null && typeof args[key] === 'object' ? JSON.stringify(args[key]) : args[key]));
+    const values = keys.map((key) => (args[key] !== null && typeof args[key] === 'object' && key !== 'p_resources' ? JSON.stringify(args[key]) : args[key]));
     return (await tx.query(`select public.${name}(${keys.map((key, index) => `${key} => $${index + 1}`).join(', ')}) as value`, values)).rows[0].value;
   });
   await importEnglish({ rpc: (name, args) => call('service_role', null, name, args), exams, apply: true, log: () => {} });
@@ -36,13 +36,13 @@ export async function createReadingBackend(exams, { mathExams = [], readImage = 
   /** Cấp một khóa cho một học sinh. */
   const grant = (userId = STUDENT, course = COURSE) => rows('insert into public.access_rules (student_id, course_id) select $1, id from public.courses where code = $2', [userId, course]);
 
-  /** Nối một ngữ cảnh trình duyệt với database. offline: giả mất mạng; seen: mọi phản hồi đã trả về. */
+  /** Nối một ngữ cảnh trình duyệt với database. userId null: khách. offline: giả mất mạng; expired: phiên hết hạn; broken: tên hàm bị lỗi máy chủ; seen: mọi phản hồi đã trả về. */
   async function connect(context, userId = STUDENT, aal = userId === ADMIN ? 'aal2' : 'aal1') {
     const claims = { sub: userId, aal, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 86_400, amr: [] };
     const user = { id: userId, aud: 'authenticated', email: 'thu@thu.local', factors: userId === ADMIN ? [{ id: '00000000-0000-0000-0000-0000000000f0', factor_type: 'totp', status: 'verified' }] : [], app_metadata: {}, user_metadata: {} };
     const session = { access_token: `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(claims)}.${encode('x')}`, refresh_token: 'x', token_type: 'bearer', expires_in: 86_400, expires_at: claims.exp, user };
     const network = { offline: false, seen: [], signed: 0 };
-    await context.addInitScript((value) => localStorage.setItem('on-thi-phien', value), JSON.stringify(session));
+    if (userId) await context.addInitScript((value) => localStorage.setItem('on-thi-phien', value), JSON.stringify(session));
     await context.route(`${BACKEND.url}/**`, async (route) => {
       const request = route.request();
       if (network.offline) return route.abort('internetdisconnected');
@@ -58,8 +58,10 @@ export async function createReadingBackend(exams, { mathExams = [], readImage = 
       if (image) return network.brokenImages ? route.fulfill({ status: 400, headers: CORS }) : route.fulfill({ headers: CORS, ...await readImage(image) });
       const name = /\/rest\/v1\/rpc\/(\w+)$/.exec(pathname)?.[1];
       if (!name) return route.fulfill({ json: user, headers: CORS });
+      if (network.expired) return route.fulfill({ status: 401, json: { code: 'PGRST303', message: 'JWT expired' }, headers: CORS });
+      if (network.broken === name) return route.fulfill({ status: 503, json: { message: 'upstream' }, headers: CORS });
       try {
-        const data = await call('authenticated', claims, name, request.postDataJSON() ?? {});
+        const data = await call(userId ? 'authenticated' : 'anon', userId ? claims : null, name, request.postDataJSON() ?? {});
         network.seen.push({ name, body: JSON.stringify(data) });
         return await route.fulfill({ json: data ?? null, headers: CORS });
       } catch (error) {

@@ -95,7 +95,7 @@ await runPage(async () => {
       pending > 0 ? null : el('div', { class: 'score' }, el('b', {}, formatNumber(attempt.score)), el('span', {}, 'trên 10 điểm')),
       el('div', {}, el('h1', { class: 'page-title' }, title),
         pending > 0 ? alertBox(`Bài đã nộp. Còn ${pending} câu chờ thầy nhập đáp án, điểm sẽ có sau.`) : null,
-        el('p', {}, `${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, em đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
+        el('p', {}, `${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, bạn đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
         attempt.credit ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${attempt.credit}`) : null,
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
         el('div', { class: 'intro__actions' }, linkButton(back, topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác'), linkButton(readingPracticePath(subject.code, 'cau-sai'), 'Sổ tay câu sai', 'button--plain'), hasImages ? sizeControl() : null))),

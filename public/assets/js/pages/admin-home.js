@@ -154,8 +154,8 @@ const classesTab = async (reload) => {
       el('div', { class: 'inline-form' }, course, until, actionButton('Cấp quyền', async () => { await access.grant(course.value, { classId: item.id, expiresAt: until.value ? new Date(`${until.value}T23:59:59`).toISOString() : null }); reload(); }, { variant: 'button--small' })),
       el('h3', {}, `Học sinh (${item.students.length})`), item.students.length === 0 ? null : el('ul', { class: 'row-list' }, item.students.map((student) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, student.name || 'Chưa đặt tên'),
         actionButton('Cho ra khỏi lớp', async () => { await admin.removeStudent(item.id, student.id); reload(); }, { variant: 'button--small button--plain', confirm: { title: 'Cho học sinh ra khỏi lớp?', body: 'Kết quả đã làm vẫn được giữ.' } })))),
-      el('p', { class: 'hint' }, `Còn ${item.unused_codes} mã kích hoạt chưa dùng.`),
-      el('div', { class: 'inline-form' }, count, actionButton('Tạo mã kích hoạt', async () => {
+      el('p', { class: 'hint' }, `Còn ${item.unused_codes} mã học chưa dùng.`),
+      el('div', { class: 'inline-form' }, count, actionButton('Tạo mã học', async () => {
         const list = await admin.createCodes(item.id, Number(count.value), 30);
         codes.replaceChildren(alertBox('Chép các mã này ngay. Mỗi mã dùng một lần, hạn 30 ngày, và không xem lại được.'), el('textarea', { rows: Math.min(list.length + 1, 12), readonly: true, 'aria-label': 'Mã kích hoạt mới' }, list.join('\n')));
       }, { variant: 'button--small' })), codes,
