@@ -13,6 +13,7 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 - Luyện đề Toán và Tiếng Anh dùng chung: danh sách, phòng thi, kết quả, luyện tập, câu sai, quản trị. Toán có thêm trang chuyên đề và trang nhập, duyệt đáp án. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
 - Vật lý chuẩn hóa: 25 đề (01 đến 26, không có đề 15), 700 vị trí câu, đã mở ngày 28/12/2026. Đề 27 đến 57 đã cất. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
 - Toán dạng chữ và công thức (49 đề, 6 chuyên đề, 1.643 câu có đáp án đề xuất và lời giải): đã nằm trên Supabase thật, đã mở ngày 28/12/2026. 75 đề TT đang tạm ẩn. Xem [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
+- Sổ câu sai chung cho mọi môn: xong, migration đã áp dụng thật ngày 28/12/2026 ([upgrade/08-STATUS.md](upgrade/08-STATUS.md)).
 - Chuyên đề Toán 07 đến 13: đã nhập lên Supabase thật ngày 28/12/2026. Đủ 13 chuyên đề, 1.216 câu dạng chữ; đã mở 12 chuyên đề, chuyên đề 05 còn nháp vì chưa có câu hỏi ([upgrade/01-STATUS.md](upgrade/01-STATUS.md)).
 - Vật lý theo chuyên đề: 42 bài lý thuyết, 51 câu soạn thêm, 4 bài kiểm tra đã mở ngày 28/12/2026 ([upgrade/02-STATUS.md](upgrade/02-STATUS.md)).
 - Thay câu lỗi: 51 câu Vật lý và 8 câu Toán đã thay trên Supabase thật ([upgrade/03-STATUS.md](upgrade/03-STATUS.md)).

@@ -2,10 +2,10 @@
 import { el, icon, siteUrl } from '../components/dom.js';
 import { questionReview, RESULT_LABELS, resultState } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
-import { getResult, startPractice } from '../repositories/learning-repository.js';
+import { getPinnedPositions, getResult, startPractice } from '../repositories/learning-repository.js';
 import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
-import { attemptPath, coursePath, examPath, learningPath, modulePath, topicPracticePath } from '../services/navigation.js';
-import { mistakeButton } from './mistake-practice.js';
+import { attemptPath, coursePath, examPath, learningPath, modulePath, notebookPath, topicPracticePath } from '../services/navigation.js';
+import { pinButton } from './notebook-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 function sectionTable(result) {
@@ -30,6 +30,8 @@ await runPage(async () => {
   }
   const open = result.answers_open;
   const answered = result.items.some((item) => Object.keys(item.response).length > 0);
+  const canPin = open && !result.student && !result.is_preview;
+  const pinned = new Set(canPin ? await getPinnedPositions(result.id) : []);
   const view = el('div', { class: 'result__question' });
   const buttons = result.items.map((item, position) => {
     const state = resultState(item, open);
@@ -40,12 +42,14 @@ await runPage(async () => {
     const item = result.items[position];
     buttons.forEach((button, index) => (index === position ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
     view.replaceChildren(el('h2', { tabindex: '-1' }, `Câu ${item.position}`), questionReview(item, open, result.items),
+      ...(canPin ? [pinButton({ attempt: result.id, position: item.position, pinned: pinned.has(item.position), onChange: (on) => (on ? pinned.add(item.position) : pinned.delete(item.position)) })] : []),
       el('div', { class: 'player__nav' },
         el('button', { type: 'button', class: 'button button--plain', disabled: position === 0, onclick: () => show(position - 1, true) }, 'Câu trước'),
         el('button', { type: 'button', class: 'button button--plain', disabled: position === result.items.length - 1, onclick: () => show(position + 1, true) }, 'Câu tiếp')));
     if (scroll) { view.scrollIntoView({ block: 'start' }); view.firstChild.focus({ preventScroll: true }); }
   };
-  show(0, false);
+  const wanted = result.items.findIndex((item) => location.hash === `#cau-${item.position}`);
+  show(Math.max(wanted, 0), false);
   const taken = (Date.parse(result.submitted_at) - Date.parse(result.started_at)) / 1000;
   return [section(
     breadcrumb([...(result.course ? [[result.course.title, coursePath(result.course.code)], [tidyTitle(result.module.title), result.course.kind === 'exam' ? coursePath(result.course.code, result.module.code) : modulePath(result.module.code, 'luyen-tap')]] : [result.practice_course ? ['Luyện chuyên đề', topicPracticePath(result.practice_course)] : ['Góc học tập', learningPath]]), ['Kết quả']]),
@@ -58,7 +62,7 @@ await runPage(async () => {
         !open ? alertBox(answered ? 'Đáp án và kết quả từng câu sẽ hiện khi thầy mở.' : 'Bài nộp trống nên đáp án không mở.') : null,
         result.student ? null : el('div', { class: 'intro__actions' }, result.exam_code ? linkButton(examPath(result.exam_code), 'Làm lại bài này') : null,
           result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview }))))) : null,
-          open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? mistakeButton(result.subject, { variant: 'button--plain' }) : null))),
+          open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? linkButton(notebookPath(result.subject), 'Sổ câu sai', 'button--plain') : null))),
     open ? sectionTable(result) : null,
     el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view))];
 });

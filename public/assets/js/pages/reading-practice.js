@@ -1,12 +1,13 @@
 /** Luyện tập và tiến bộ của một môn: luyen-tap.html?mon=<mã môn>, các tab #dang, #da-lam, #cau-sai, #diem-manh-yeu. */
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, badge, breadcrumb, emptyState, field, hashTabs, linkButton, lockedBadge, selectBox } from '../components/ui.js';
-import { getReadingHistory, getReadingMistakes, listSkills } from '../repositories/reading-repository.js';
+import { getReadingHistory, listSkills } from '../repositories/reading-repository.js';
 import { accessStatus, codePath } from '../services/access-service.js';
 import { formatDateTime, formatNumber } from '../services/format.js';
 import { readingAttemptPath, readingListPath, readingResultPath, topicListPath } from '../services/navigation.js';
-import { describeChoice, PART_NAMES, startPractice } from '../services/reading-service.js';
+import { PART_NAMES, startPractice } from '../services/reading-service.js';
 import { getExamSubject, getSubjectPath } from '../services/subject-service.js';
+import { notebookPanel } from './notebook-panel.js';
 import { progressPanel } from './progress-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
@@ -56,15 +57,7 @@ async function historyTab(subject) {
     item.pending_count > 0 ? badge(`Chờ đáp án ${item.pending_count} câu`) : item.submitted_at ? badge(`${formatNumber(item.score)} điểm, đúng ${item.correct_count}/${item.question_count}`, 'active') : badge('Đang làm dở', 'doing'))));
 }
 
-async function mistakesTab(subject) {
-  const list = await getReadingMistakes(subject.examBank);
-  if (list.length === 0) return emptyState('Không có câu sai nào', 'Câu làm sai sẽ nằm ở đây cho tới khi bạn làm đúng lại.');
-  return [el('p', { class: 'lead' }, 'Câu mà lần trả lời gần nhất vẫn sai. Làm đúng lại thì câu tự rời khỏi sổ. Câu bỏ trống không tính.'),
-    ...[...Map.groupBy(list, (item) => item.skill)].map(([skill, items]) => el('section', { class: 'practice-group' },
-      el('div', { class: 'page-head' }, el('h2', {}, `${items[0].skill_name} (${items.length})`), actionButton('Luyện dạng này', () => open(skill, 10), { variant: 'button--small button--plain' })),
-      el('ul', { class: 'row-list' }, items.map((item) => el('li', { class: 'row' }, el('div', { class: 'row__body' },
-        el('h3', {}, el('a', { href: siteUrl(readingResultPath(item.attempt_id, item.question_id)) }, `Câu ${item.number}, ${item.exam_title}`)), el('p', {}, `Bạn trả lời ${describeChoice(item.choice)}, làm ngày ${formatDateTime(item.submitted_at)}`)))))))];
-}
+const mistakesTab = (subject) => notebookPanel([subject]);
 
 const statsTab = (subject) => progressPanel([subject], { history: false });
 

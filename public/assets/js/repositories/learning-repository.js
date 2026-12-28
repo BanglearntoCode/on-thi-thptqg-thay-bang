@@ -15,9 +15,14 @@ export const markLesson = (code, done) => rpc('mark_lesson', { p_lesson: code, p
 
 export const getExam = (code) => rpc('exam_intro', { p_exam: code });
 export const startAttempt = (exam, clientId, preview = false) => rpc('start_attempt', { p_exam: exam, p_client_id: clientId, p_preview: preview });
-/** Câu sai còn phải luyện, gom theo chuyên đề được tính lượt. */
-export const listMistakeTopics = (subject) => rpc('mistake_topics', { p_subject: subject });
-export const startMistakePractice = (subject, clientId, topic) => rpc('start_mistake_practice', { p_subject: subject, p_client_id: clientId, p_topic: topic });
+/** Sổ câu sai chung cho mọi môn. state: open, wrong, partial, blank, fixed, pinned, all. */
+export const getNotebook = ({ subject, topic = null, skill = null, state = 'open', days = null }, offset = 0) =>
+  rpc('notebook', { p_subject: subject, p_topic: topic, p_skill: skill, p_state: state, p_days: days, p_offset: offset });
+/** Trả về { engine, id }. */
+export const startNotebookPractice = (subject, topic, count, clientId, withFixed) =>
+  rpc('start_notebook_practice', { p_subject: subject, p_topic: topic, p_count: count, p_client_id: clientId, p_fixed: withFixed });
+export const pinQuestion = (attempt, position, on) => rpc('pin_question', { p_attempt: attempt, p_position: position, p_on: on });
+export const getPinnedPositions = (attempt) => rpc('pinned_positions', { p_attempt: attempt });
 export const getPracticeOptions = (course) => rpc('practice_options', { p_course: course });
 export const startPractice = (course, clientId, filter, { seed = null, preview = false } = {}) =>
   rpc('start_practice', { p_course: course, p_client_id: clientId, p_filter: filter, p_seed: seed, p_preview: preview });

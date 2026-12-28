@@ -215,6 +215,69 @@ test('Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài
   await shot(page, 'thong-ke');
 });
 
+test('sổ câu sai: ghim, xem lại đúng câu, biết trước số câu thật, hủy không mất lượt, luyện rồi tải lại vẫn là bộ cũ', async () => {
+  const { page, go } = await open(FULL, { viewport: PHONE });
+  const used = async () => (await reading.rows('select count(*)::int as n from private.study_attempts where user_id = $1', [FULL]))[0].n;
+  await go('/so-cau-sai.html?mon=tieng-anh');
+  await page.locator('.notebook__item').first().waitFor();
+  await fits(page, 'sổ câu sai');
+  await shot(page, 'so-cau-sai');
+  await noDeadEnd(page);
+  await page.locator('.notebook__item').first().getByRole('button', { name: 'Ghim câu này' }).click();
+  await page.locator('.notebook__item').first().getByRole('button', { name: 'Bỏ ghim' }).waitFor();
+  await page.getByLabel('Tình trạng').selectOption('pinned');
+  await page.getByText('Đang xem 1/1 câu').waitFor();
+  await page.reload();
+  await page.getByText('Đang xem 1/1 câu').waitFor();
+  const link = page.locator('.notebook__item h3 a').first();
+  const question = decodeURIComponent((await link.getAttribute('href')).split('#')[1]);
+  await link.click();
+  await page.waitForURL(/ket-qua-de/);
+  await page.locator(`[id="${question}"]`).getByRole('button', { name: 'Bỏ ghim' }).waitFor();
+  await page.goBack();
+  await page.getByText('Đang xem 1/1 câu').waitFor();
+
+  await page.getByLabel('Tình trạng').selectOption('open');
+  const before_ = await used();
+  const ask = async () => { await page.getByRole('button', { name: 'Luyện lại' }).first().click(); await page.getByRole('dialog').getByLabel('Số câu').selectOption('40'); };
+  await ask();
+  await page.getByRole('dialog').getByText(/chỉ có \d+ câu phù hợp/).waitFor();
+  await shot(page, 'so-cau-sai-chon');
+  await page.getByRole('dialog').getByRole('button', { name: 'Quay lại' }).click();
+  assert.equal(await used(), before_, 'hủy thì không tạo lượt');
+  await ask();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu' }).click();
+  await page.waitForURL(/lam-de/);
+  await page.locator('.exam-room').waitFor();
+  const text = await page.locator('.exam-room__questions').textContent();
+  await page.reload();
+  await page.locator('.exam-room').waitFor();
+  assert.equal(await page.locator('.exam-room__questions').textContent(), text);
+  assert.equal(await used(), before_ + 1);
+  await go('/so-cau-sai.html?mon=tieng-anh');
+  await page.getByRole('link', { name: 'Tiếp tục bài' }).waitFor();
+});
+
+test('sổ câu sai Vật lý: ghim ở trang kết quả, mở lại đúng vị trí câu; mất mạng thì báo lỗi và thử lại được', async () => {
+  const { page, go, network } = await open(FULL);
+  await go('/so-cau-sai.html?mon=vat-ly');
+  const link = page.locator('.notebook__item h3 a').first();
+  const label = await link.textContent();
+  await link.click();
+  await page.waitForURL(/ket-qua\.html.*#cau-/);
+  await page.getByRole('heading', { name: label.split(',')[0], exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Ghim câu này' }).click();
+  await page.getByRole('button', { name: 'Bỏ ghim' }).waitFor();
+  await go('/so-cau-sai.html?mon=vat-ly&trang_thai=pinned');
+  await page.getByText('Đang xem 1/1 câu').waitFor();
+  network.offline = true;
+  await page.getByLabel('Tình trạng').selectOption('all');
+  await page.getByRole('button', { name: 'Thử lại' }).waitFor();
+  network.offline = false;
+  await page.getByRole('button', { name: 'Thử lại' }).click();
+  await page.getByText(/Đang xem \d+\/\d+ câu/).waitFor();
+});
+
 test('đề bị khóa vì thiếu chuyên đề: nói rõ còn mục nào và dẫn tới mục đó', async () => {
   await admin('admin_save_learning_path', { p_subject: 'toan', p_items: JSON.parse(JSON.stringify((await admin('admin_learning_path', { p_subject: 'toan' })).catalog.map((item) => ({ resource_id: item.resource_id, required: item.release_state === 'released', reason: 'Chưa mở' })))) });
   const { draft } = await admin('admin_learning_path', { p_subject: 'toan' });
@@ -278,7 +341,7 @@ test('quản trị xem trước vẫn làm thử được và thấy đúng nhã
 });
 
 test('mọi trang học sinh không tràn ngang ở 360, 390, 768, 1440 px', async () => {
-  const urls = ['/', '/mon-hoc.html?mon=toan', '/mon-hoc.html?mon=vat-ly', '/on-chuyen-de.html?mon=toan', '/on-chuyen-de.html?ma=GIAT-CD01', '/de-thi.html?mon=toan', '/luyen-tap.html?mon=tieng-anh', '/hoc-tap.html', '/khoa-hoc.html?khoa=vat-ly-2026', '/lam-bai.html?de=VL26-01', '/luyen-chuyen-de.html?khoa=vat-ly-2026'];
+  const urls = ['/', '/mon-hoc.html?mon=toan', '/mon-hoc.html?mon=vat-ly', '/on-chuyen-de.html?mon=toan', '/on-chuyen-de.html?ma=GIAT-CD01', '/de-thi.html?mon=toan', '/luyen-tap.html?mon=tieng-anh', '/hoc-tap.html', '/so-cau-sai.html', '/khoa-hoc.html?khoa=vat-ly-2026', '/lam-bai.html?de=VL26-01', '/luyen-chuyen-de.html?khoa=vat-ly-2026'];
   await Promise.all([360, 390, 768, 1440].map(async (width) => {
     const { page, go } = await open(FULL, { viewport: { width, height: 800 } });
     for (const url of urls) {
