@@ -2,6 +2,10 @@
 
 Cập nhật: 28/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; bộ Toán dạng chữ (49 đề, 6 chuyên đề) đã nằm trong database thật, chờ thầy duyệt đáp án và mở khóa. Khóa 45 đề Tiếng Anh thầy đã mở, chưa cấp quyền cho học sinh nào.**
 
+## Đang làm
+
+Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.md](upgrade/INDEX.md), quy tắc chung ở [upgrade/RULES.md](upgrade/RULES.md).
+
 ## Đã có
 
 - Database, quyền, bộ chấm, lưu trữ ảnh riêng tư. Kết quả kiểm thử ở [TEST_REPORT_MATH.md](TEST_REPORT_MATH.md).
@@ -16,7 +20,7 @@ Cập nhật: 28/12/2026. **Website đã lên mạng, đăng nhập Google và t
 | Mục | Giá trị |
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
-| Migration, danh mục môn | `20261228030000_content_releases` và `20261228100000_thpt_replace_set` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
+| Migration, danh mục môn | `20261228030000_content_releases` và `20261228100000_thpt_replace_set` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu, hai migration Vật lý `20261227090000`, `20261227090100` và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
 | Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (6 chuyên đề, 16 bài lý thuyết, 565 câu đang dùng), cả hai ở dạng nháp; 2.271 câu còn lại tạm ẩn. 4.289 ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026` đã lưu trữ, dữ liệu còn nguyên |

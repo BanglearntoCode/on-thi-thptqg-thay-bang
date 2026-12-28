@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Gói nâng cấp 12 prompt
+
+- Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
+
 ## Chưa phát hành: Toán dạng chữ và công thức
 
 - Câu Toán hiện bằng chữ, công thức LaTeX, bảng thật; hình và đồ thị là ảnh riêng phóng to được. Câu dạng ảnh cũ vẫn hiện được.

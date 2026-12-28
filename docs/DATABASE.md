@@ -144,7 +144,7 @@ Trigger chặn ngay cả khi mã máy chủ hay công cụ viết sai:
 - Câu trả lời bị từ chối khi hết giờ hoặc đã nộp, theo đồng hồ của máy chủ.
 - `audit_logs` chỉ thêm và không chép nội dung đáp án. Đổi quyền, lớp, quyền học, đề, bài giao, đáp án được tự ghi.
 
-Số lượt làm tối đa, chấm điểm, chốt bài hết giờ do các hàm ở mục 6 giữ. `mistakes`, `topic_progress` chỉ ghi khi đáp án của lượt đó đã được mở (ghi sớm là lộ câu đúng sai).
+Chấm điểm, chốt bài hết giờ do các hàm ở mục 6 giữ. Số lượt tối đa hiện chỉ `start_attempt` kiểm tra, khi đề có đặt `max_attempts`; các hàm tạo lượt khác chưa giới hạn (`docs/upgrade/BASELINE.md`). `mistakes`, `topic_progress` chỉ ghi khi đáp án của lượt đó đã được mở (ghi sớm là lộ câu đúng sai).
 
 ## 6. Hàm máy chủ
 
@@ -157,6 +157,9 @@ Trình duyệt chỉ làm việc qua các hàm này. Mỗi hàm tự kiểm tra 
 | Cá nhân | `my_learning`, `my_skills`, `redeem_code` |
 | Giáo viên | `teacher_classes`, `class_report` |
 | Quản trị | `admin_*`: tổng quan, duyệt câu, đáp án, bài, lớp, quyền, tài khoản |
+| Bộ `thpt_*`, học sinh | `thpt_exam_list`, `thpt_topic_list`, `thpt_topic`, `thpt_mark_lesson`, `thpt_start_exam`, `thpt_start_set`, `thpt_start_practice`, `thpt_get_attempt`, `thpt_save_answer`, `thpt_submit`, `thpt_history`, `thpt_mistakes`, `thpt_skill_list`, `thpt_skill_stats`, `thpt_media_ok` |
+| Bộ `thpt_*`, quản trị | `thpt_admin_*`: xem đề, nhập và duyệt đáp án, đổi trạng thái. Tự kiểm tra bằng `private.thpt_staff_uid()` |
+| Chỉ khóa secret, bộ `thpt_*` | `thpt_import_exam`, `thpt_import_finish`, `thpt_import_replace_set`, `thpt_import_restore_set`, `thpt_import_return_held` |
 | Chỉ khóa secret | `restore_release`, `release_report`, `import_start`, `import_content`, `import_finish`, `import_counts`, `import_course_counts` |
 
 Lỗi có mã `PT4xx` trở thành mã HTTP tương ứng, kèm thông báo tiếng Việt. Ảnh: trình duyệt tự xin đường dẫn có chữ ký, policy trên `storage.objects` gọi `app.can_read_media()` để chỉ cho ảnh của bài đang mở với người đó.

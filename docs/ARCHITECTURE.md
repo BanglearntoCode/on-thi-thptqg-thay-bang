@@ -72,7 +72,7 @@ Tài liệu nguồn -> Câu hỏi -> Phiên bản câu hỏi -> Đáp án, Lời
 | Câu hỏi số | So giá trị trong sai số cho phép |
 | Điền khuyết | Chấm từng ô |
 
-Câu chưa có đáp án (`missing`) không được đưa vào đề.
+Ở ngân hàng chung, đề có câu thiếu đáp án (`missing`) không phát hành được. Ở bộ `thpt_*`, câu thiếu đáp án vẫn làm được và bài chờ điểm (Q44).
 
 ## 6. Kế thừa từ website tiếng Anh
 
