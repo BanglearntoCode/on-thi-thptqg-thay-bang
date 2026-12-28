@@ -50,3 +50,20 @@ export const grantCourse = (course, { classId = null, studentId = null, expiresA
 export const revokeAccess = (id) => rpc('admin_revoke_access', { p_rule: id });
 export const assignTeacher = (classId, teacherId, subject) => rpc('admin_assign_teacher', { p_class: classId, p_teacher: teacherId, p_subject: subject });
 export const removeTeacher = (id) => rpc('admin_remove_teacher', { p_assignment: id });
+
+/** Quản lý học liệu. id là mã tài nguyên, mark là dấu nội dung lúc xem: nội dung đổi thì máy chủ bắt xem lại. */
+export const listLibrary = ({ subject, kind, state, search, offset }) => rpc('admin_library', { p_subject: subject, p_kind: kind, p_state: state, p_search: search, p_offset: offset });
+export const releaseUnits = (items, action, apply) => rpc('admin_release', { p_items: items, p_action: action, p_apply: apply });
+export const getReplacements = (exam, question) => rpc('admin_replacement_options', { p_exam: exam, p_question: question });
+export const replaceQuestion = (exam, row, apply) => rpc('admin_replace_question', { p_exam: exam, p_row: row, p_apply: apply });
+export const undoReplacements = (exam, apply) => rpc('admin_undo_replacements', { p_exam: exam, p_apply: apply });
+
+/** Lượt làm, lộ trình và quyền theo từng chuyên đề hoặc đề. */
+export const listAttemptCounts = ({ search, only, offset }) => rpc('admin_attempts', { p_search: search, p_only: only, p_offset: offset });
+export const listAttemptsOf = (user, resource) => rpc('admin_attempt_list', { p_user: user, p_resource: resource });
+export const correctAttempt = (id, reason, undo = false) => rpc('admin_correct_attempt', { p_attempt: id, p_reason: reason, p_undo: undo });
+export const getLearningPath = (subject) => rpc('admin_learning_path', { p_subject: subject });
+export const saveLearningPath = (subject, items) => rpc('admin_save_learning_path', { p_subject: subject, p_items: items });
+export const activateLearningPath = (subject, version) => rpc('admin_activate_learning_path', { p_subject: subject, p_version: version });
+export const grantResource = (resource, { classId = null, studentId = null, expiresAt = null }) =>
+  rpc('admin_grant_resource', { p_resource: resource, p_class: classId, p_student: studentId, p_expires_at: expiresAt });

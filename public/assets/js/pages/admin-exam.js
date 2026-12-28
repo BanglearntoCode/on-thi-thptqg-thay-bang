@@ -14,14 +14,14 @@ const POLICIES = [['after_submit', 'Ngay sau khi nộp'], ['after_due', 'Sau h�
 function settingsForm(exam) {
   const isDraft = exam.status === 'draft';
   const minutes = el('input', { type: 'number', min: 1, max: 600, value: exam.duration_seconds ? exam.duration_seconds / 60 : '', disabled: !isDraft });
-  const attempts = el('input', { type: 'number', min: 1, value: exam.max_attempts ?? '' });
+  const attempts = el('input', { type: 'number', min: 1, max: 15, value: exam.max_attempts ?? '' });
   const policy = selectBox({}, POLICIES, exam.answer_policy);
   const scores = exam.sections.map((part) => {
     const scale = part.type === 'true_false_group' ? part.scoring.true_false_scale : [part.scoring.points_per_question];
     return { part, inputs: scale.map((value, index) => el('input', { type: 'number', min: 0, step: 'any', value, disabled: !isDraft, 'aria-label': part.type === 'true_false_group' ? `${part.title}, đúng ${index + 1} ý` : `${part.title}, điểm mỗi câu` })) };
   });
   return el('section', { class: 'panel' }, el('h2', {}, 'Cài đặt'), el('div', { class: 'form' },
-    field('Thời gian (phút)', minutes, 'Để trống là không giới hạn giờ.'), field('Số lượt làm tối đa', attempts, 'Để trống là không giới hạn.'), field('Mở đáp án', policy),
+    field('Thời gian (phút)', minutes, 'Để trống là không giới hạn giờ.'), field('Số lượt làm tối đa', attempts, 'Để trống là 15 lượt, mức cao nhất cho mỗi học sinh.'), field('Mở đáp án', policy),
     scores.map(({ part, inputs }) => el('fieldset', { class: 'scores' }, el('legend', {}, `${part.title} (${part.questions} câu)`), el('span', {}, part.type === 'true_false_group' ? 'Điểm khi đúng 1, 2, 3, 4 ý' : 'Điểm mỗi câu đúng'), el('div', { class: 'scores__inputs' }, inputs))),
     isDraft ? null : el('p', { class: 'hint' }, 'Bài đang mở nên không đổi được thời gian và thang điểm.'),
     actionButton('Lưu cài đặt', async () => {
@@ -82,6 +82,7 @@ await runAdminPage(async () => {
   const ready = exam.problems.length === 0;
   // Database chưa có hàm này thì chỉ không hiện nút.
   const approvable = questions.size > 0 && !exam.is_generated ? (await admin.approveExam(exam.code, false).catch(() => null))?.count ?? 0 : 0;
+  const undoable = exam.status === 'draft' && !exam.is_generated ? await admin.undoReplacements(exam.code, false).catch(() => []) : [];
   const summary = `${exam.sections.reduce((sum, part) => sum + part.questions, 0)} câu, ${exam.duration_seconds ? `${exam.duration_seconds / 60} phút` : 'không giới hạn giờ'}, thang điểm ${formatNumber(total)}`;
   return [section(adminHead(exam.title, linkButton(examPath(exam.code), 'Xem như học sinh', 'button--plain')),
     el('p', {}, badge({ published: 'Đang mở', draft: 'Chưa mở', archived: 'Đã cất' }[exam.status], exam.status === 'published' ? 'active' : ''), ` ${summary}. Phiên bản ${exam.version}.`),
@@ -94,6 +95,8 @@ await runAdminPage(async () => {
           exam.kind === 'practice' && !ready ? actionButton('Tạo bộ nhỏ từ các câu đã sẵn sàng', async () => location.assign(siteUrl(adminExamPath(await admin.createSubset(exam.code)))), { variant: 'button--plain' }) : null,
           exam.status === 'published' && exam.answer_policy !== 'after_submit' && !exam.answers_released_at ? actionButton('Mở đáp án ngay', async () => { await admin.releaseAnswers(exam.code); reload(); }, { variant: 'button--plain', confirm: { title: 'Mở đáp án cho mọi học sinh đã nộp?', body: 'Bước này không thu lại được.' } }) : null),
         exam.items.length > 0 ? linkButton(reviewPath(questions.keys().next().value ?? exam.items[0]), questions.size > 0 ? 'Bắt đầu duyệt từ câu đầu tiên' : 'Xem lại từng câu', 'button--plain button--small') : null,
+        undoable.length === 0 ? null : el('div', {}, el('p', {}, `Đề đang có ${undoable.length} câu đã thay.`), actionButton('Trả lại các câu cũ', async () => { await admin.undoReplacements(exam.code, true); reload(); },
+          { variant: 'button--plain button--small', confirm: { title: 'Trả lại các câu cũ?', body: `Đề lấy lại ${undoable.length} câu ban đầu, đúng phiên bản lúc thay. Câu đã thay vào vẫn còn trong ngân hàng.` } })),
         approvable > 0 ? el('div', {}, el('p', {}, `${approvable} câu có đáp án trùng với tài liệu gốc và không có ghi chú nào cần xem.`),
           actionButton(`Duyệt ${approvable} câu này một lần`, async () => { await admin.approveExam(exam.code, true); reload(); }, { variant: 'button--plain', confirm: { title: `Duyệt ${approvable} câu cùng lúc?`,
             accept: 'Duyệt', body: 'Nội dung, đáp án và lời giải của các câu này được coi là bạn đã kiểm tra. Các câu còn lại vẫn duyệt từng câu. Đề chỉ tới học sinh khi bạn bấm mở.' } })) : null,

@@ -28,7 +28,7 @@ môn -> khóa -> tài nguyên -> câu (mã cố định) -> phiên bản câu
                   |-> lượt làm (đếm 15)          |-> đáp án, lời giải, hình, dữ kiện
 ```
 
-- `private.resource_*` (nhiệm vụ 04) là nơi duy nhất đổi từ lượt làm hoặc đề sang mã này.
+- `private.attempt_resource`, `private.thpt_attempt_resource`, `private.exam_resource`, `private.thpt_resource` là nơi duy nhất đổi từ lượt làm hoặc đề sang mã này.
 - Mã `NK26-…` và `TOAN-…` của cùng một câu là hai kho; lịch sử kho cũ giữ để xem, không cộng vào số lượt của kho mới. **K**
 
 ## 3. Bốn quy tắc xuyên suốt
@@ -37,14 +37,14 @@ môn -> khóa -> tài nguyên -> câu (mã cố định) -> phiên bản câu
 |---|---|---|---|---|---|---|
 | COVER-1 | Mỗi mục bắt buộc có phần học, luyện, đánh giá và nguồn đối chiếu | T, 01, 02 | Công cụ lập ma trận, chạy ngoài Git | Báo cáo tổng hợp | 01, 02 | Chưa làm |
 | COVER-2 | Mục có tên nhưng thiếu bài được báo riêng, không bỏ khỏi mẫu số | T | như trên | Trang quản trị | 01, 04 | Chưa làm |
-| ACCESS-1 | Danh sách, trang chi tiết và lúc bắt đầu trả cùng một lý do | T | Một hàm quyết định quyền, mọi hàm tạo lượt gọi vào | Nút và nhãn lấy từ hàm này | 04, 05 | Chưa làm |
-| ACCESS-2 | Đề luyện mở khi xong mọi chuyên đề bắt buộc của môn | T | như trên | Danh sách chuyên đề còn thiếu | 04 | Chưa làm |
-| ACCESS-3 | Danh mục rỗng hoặc chưa đủ thì không mở và không khóa oan | T | Chỉ áp dụng khi lộ trình đã được quản trị bật | Cảnh báo cho quản trị | 04 | Chưa làm |
-| LIMIT-1 | Tối đa 15 lượt mỗi học sinh, mỗi tài nguyên logic | T | Đếm và khóa trong cùng giao dịch tạo lượt | "Còn n trên 15 lượt" | 04, 06 | Một phần: chỉ `start_attempt`, khi có đặt số |
-| LIMIT-2 | Tải lại, gửi lại, tiếp tục, xem lại không trừ lượt | T | `client_id`, bài dở | | 04, 06 | Một phần: có sẵn ở cả hai luồng |
+| ACCESS-1 | Danh sách, trang chi tiết và lúc bắt đầu trả cùng một lý do | T | Một hàm quyết định quyền, mọi hàm tạo lượt gọi vào | Nút và nhãn lấy từ hàm này | 04, 05 | Xong ở máy chủ, giao diện ở 05 |
+| ACCESS-2 | Đề luyện mở khi xong mọi chuyên đề bắt buộc của môn | T | như trên | Danh sách chuyên đề còn thiếu | 04 | Xong ở máy chủ, giao diện ở 05 |
+| ACCESS-3 | Danh mục rỗng hoặc chưa đủ thì không mở và không khóa oan | T | Chỉ áp dụng khi lộ trình đã được quản trị bật | Cảnh báo cho quản trị | 04 | Xong |
+| LIMIT-1 | Tối đa 15 lượt mỗi học sinh, mỗi tài nguyên logic | T | Đếm và khóa trong cùng giao dịch tạo lượt | "Còn n trên 15 lượt" | 04, 06 | Xong ở máy chủ, giao diện ở 05 |
+| LIMIT-2 | Tải lại, gửi lại, tiếp tục, xem lại không trừ lượt | T | `client_id`, bài dở | | 04, 06 | Xong |
 | RELEASE-1 | Duyệt gắn với phiên bản; sửa thì duyệt lại | T | Trigger `questions`, `thpt_answers` | Trang quản trị | 03, 04 | Xong ở máy chủ |
 | RELEASE-2 | Sửa đề không đổi bài cũ | T, Q08 | `attempt_items`, `private.thpt_history` | Trang kết quả | 03, 06 | Xong |
-| RELEASE-3 | Thiếu hình, đáp án, còn cờ chặn thì không phát hành được | T | `exam_findings`, `thpt_findings`, `resource_readiness` | Lý do theo mã câu | 03, 04 | Một phần: luồng `standard` |
+| RELEASE-3 | Thiếu hình, đáp án, còn cờ chặn thì không phát hành được | T | `exam_findings`, `thpt_findings`, `resource_readiness` | Lý do theo mã câu | 03, 04 | Xong |
 
 ## 4. Quy tắc tính
 

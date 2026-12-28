@@ -29,3 +29,7 @@ export const getKeyProgress = (subject) => rpc('thpt_admin_key_progress', { p_su
 export const importKeys = (exam, keys) => rpc('thpt_admin_import_keys', { p_exam_id: exam, p_keys: keys });
 export const approveExamKeys = (exam) => rpc('thpt_admin_approve_exam', { p_exam_id: exam });
 export const setReadingExamStatus = (id, status) => rpc('thpt_admin_set_status', { p_exam_id: id, p_status: status });
+/** Sửa nội dung một câu dạng chữ. mark: dấu nội dung lúc mở ô sửa. */
+export const getTextQuestion = (id) => rpc('thpt_admin_question', { p_question_id: id });
+export const saveTextQuestion = (id, blocks, options, mark) => rpc('thpt_admin_save_question', { p_question_id: id, p_blocks: blocks, p_options: options, p_mark: mark });
+export const restoreTextQuestion = (id, history, mark) => rpc('thpt_admin_restore_question', { p_question_id: id, p_history: history, p_mark: mark });

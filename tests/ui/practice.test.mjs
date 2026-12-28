@@ -163,6 +163,10 @@ describe('luyện chuyên đề và duyệt câu', () => {
     await go(`/luyen-chuyen-de.html?khoa=${COURSE}`);
     await fits(page, 'luyện chuyên đề');
     assert.equal(await page.getByText('chỉ quản trị thấy').count(), 0);
+    await page.getByLabel('Chuyên đề').selectOption('');
+    await page.getByRole('button', { name: 'Bắt đầu luyện' }).click();
+    await page.getByText('Bạn chọn một chuyên đề trước').waitFor();
+    await page.getByLabel('Chuyên đề').selectOption('khi-li-tuong');
     await page.getByLabel('Số câu').fill('40');
     await page.getByRole('button', { name: 'Bắt đầu luyện' }).click();
     await page.getByText(/cần 40 câu, chỉ chọn được/).waitFor();

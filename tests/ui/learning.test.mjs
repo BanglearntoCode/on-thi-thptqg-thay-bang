@@ -104,7 +104,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     const secret = await page.locator('code').textContent();
     await page.getByLabel('Mã 6 số').fill(totp(secret));
     await page.getByRole('button', { name: 'Xác nhận' }).click();
-    await page.getByRole('tab', { name: 'Tổng quan' }).waitFor();
+    await page.getByRole('tab', { name: 'Tổng quan' }).click();
     await heading(page, `Khóa thử ${fixture.run}`);
   });
 
@@ -166,8 +166,8 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await page.getByLabel('Tên lớp').fill(fixture.run);
     await page.getByRole('button', { name: 'Tạo lớp' }).click();
     const card = page.locator('.klass').filter({ has: page.getByRole('heading', { name: fixture.run }) });
-    await card.getByLabel('Khóa học').selectOption(fixture.course);
-    await card.getByRole('button', { name: 'Cấp khóa' }).click();
+    await card.getByLabel('Khóa học hoặc chuyên đề').selectOption(fixture.course);
+    await card.getByRole('button', { name: 'Cấp quyền' }).click();
     await card.getByText('Không thời hạn').waitFor();
     await card.getByLabel('Giáo viên').selectOption(teacher.id);
     await card.getByRole('button', { name: 'Phân công' }).click();
@@ -307,7 +307,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
       await Promise.all([
         visit(people.student, ['/hoc-tap.html', `/khoa-hoc.html?khoa=${fixture.course}`, `/chuyen-de.html?ma=${fixture.module}#luyen-tap`, `/ly-thuyet.html?ma=${fixture.lesson}`, `/lam-bai.html?de=${fixture.exam}`,
           ...[1, 3, 4].map((index) => `/lam-bai.html?luot=${attempt}#${index}`), `/ket-qua.html?luot=${done}`]),
-        visit(people.admin, [...['tong-quan', 'hoc-lieu', 'cau-hoi', 'dap-an', 'lop', 'tai-khoan'].map((tab) => `/admin/#${tab}`), `/admin/bai.html?ma=${fixture.exam}`, `/admin/cau-hoi.html?ma=${fixture.code(2)}`]),
+        visit(people.admin, [...['quan-ly', 'luot', 'lo-trinh', 'tong-quan', 'hoc-lieu', 'cau-hoi', 'dap-an', 'lop', 'tai-khoan'].map((tab) => `/admin/#${tab}`), `/admin/bai.html?ma=${fixture.exam}`, `/admin/cau-hoi.html?ma=${fixture.code(2)}`]),
         visit(people.teacher, ['/teacher/']),
       ]);
     });

@@ -124,6 +124,35 @@ const facts = (question) => {
   ].filter(Boolean).map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, value))));
 };
 
+/** Thay câu trong một đề nháp: chỉ nêu câu cùng dạng, cùng chuyên đề mà máy chủ xác nhận là hợp lệ. */
+function replaceBox(question, exam) {
+  const body = el('div', {});
+  const open = async (event) => {
+    if (!event.target.open || body.firstChild) return;
+    body.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tìm câu phù hợp…'));
+    try {
+      const { slot, old, old_version: oldVersion, options } = await admin.getReplacements(exam.code, question.code);
+      if (options.length === 0) { body.replaceChildren(el('p', {}, 'Ngân hàng chưa có câu nào cùng dạng, cùng chuyên đề mà đủ điều kiện.')); return; }
+      const reason = el('input', { type: 'text', maxlength: 300, placeholder: 'Ví dụ: đề thiếu dữ kiện' });
+      const picks = options.map((option) => [option, el('input', { type: 'radio', name: `thay-${exam.code}`, value: option.code })]);
+      body.replaceChildren(el('ul', { class: 'units' }, picks.map(([option, input]) => el('li', { class: 'unit' }, el('label', { class: 'check' }, input, el('span', {}, el('b', {}, option.code), ` ${DIFFICULTY_LABELS[option.difficulty] ?? 'chưa có mức'}, ${STATUS[option.status].toLowerCase()}. `, option.text)),
+        el('a', { href: siteUrl(reviewPath(option.code)), target: '_blank' }, 'Xem câu')))), field('Lý do thay', reason),
+      actionButton('Thay câu', async () => {
+        const chosen = picks.find(([, input]) => input.checked)?.[0];
+        if (!chosen) throw new Error('Bạn chọn một câu để thay vào');
+        const row = { slot, old, old_version: oldVersion, new: chosen.code, new_version: chosen.version, reason: reason.value };
+        const checked = await admin.replaceQuestion(exam.code, row, false);
+        if (checked.action === 'error') throw new Error(checked.message);
+        await admin.replaceQuestion(exam.code, row, true);
+        location.assign(siteUrl(reviewPath(chosen.code)));
+      }, { variant: 'button--small', confirm: { title: 'Thay câu trong đề?', body: `Chỉ đổi vị trí ${slot} của đề này. Câu cũ vẫn còn trong ngân hàng, và bạn trả lại được ở trang của đề.` } }));
+    } catch (error) {
+      body.replaceChildren(alertBox(error.message, 'error'));
+    }
+  };
+  return el('details', { ontoggle: open }, el('summary', {}, `Thay câu này trong đề ${exam.title}`), body);
+}
+
 const history = (question) => el('details', {}, el('summary', {}, 'Phiên bản và nhật ký'),
   el('ul', { class: 'issue-list' }, question.versions.map((item) => el('li', {}, el('p', {}, `Phiên bản ${item.version}, ${item.origin === 'teacher' ? 'sửa tay' : 'từ gói học liệu'}, ${formatDateTime(item.created_at)}`),
     item.version === question.version ? el('small', {}, 'Đang dùng') : actionButton('Lấy lại bản này', async () => { await admin.restoreVersion(question.code, item.version); reload(); }, { variant: 'button--small button--plain' })))),
@@ -170,7 +199,7 @@ await runAdminPage(async () => {
 
   const current = [el('div', { class: 'sheet' }, questionContent(question), partsList(question.parts, question.media)),
     editorBox, question.context ? el('details', {}, el('summary', {}, 'Sửa dữ kiện dùng chung'), contextForm(question)) : null];
-  const more = [facts(question), compare ? null : el('details', {}, el('summary', {}, 'Chữ trích từ PDF (chỉ để tra cứu, công thức có thể sai)'), el('pre', { class: 'raw' }, question.search_text)), history(question)];
+  const more = [facts(question), ...question.exams.filter((exam) => exam.status === 'draft' && exam.included).map((exam) => replaceBox(question, exam)), compare ? null : el('details', {}, el('summary', {}, 'Chữ trích từ PDF (chỉ để tra cứu, công thức có thể sai)'), el('pre', { class: 'raw' }, question.search_text)), history(question)];
   const checking = [
     el('section', { class: 'panel' }, el('h2', {}, '1. Nội dung'),
       question.issues.length === 0 ? el('p', {}, 'Không có cờ kiểm tra.') : el('ul', { class: 'issue-list' }, question.issues.map((issue) => el('li', { class: issue.resolved_at ? 'is-resolved' : null }, el('p', {}, issue.detail),

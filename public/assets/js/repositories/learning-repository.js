@@ -11,7 +11,9 @@ export const markLesson = (code, done) => rpc('mark_lesson', { p_lesson: code, p
 
 export const getExam = (code) => rpc('exam_intro', { p_exam: code });
 export const startAttempt = (exam, clientId, preview = false) => rpc('start_attempt', { p_exam: exam, p_client_id: clientId, p_preview: preview });
-export const startMistakePractice = (subject, clientId) => rpc('start_mistake_practice', { p_subject: subject, p_client_id: clientId });
+/** Câu sai còn phải luyện, gom theo chuyên đề được tính lượt. */
+export const listMistakeTopics = (subject) => rpc('mistake_topics', { p_subject: subject });
+export const startMistakePractice = (subject, clientId, topic) => rpc('start_mistake_practice', { p_subject: subject, p_client_id: clientId, p_topic: topic });
 export const getPracticeOptions = (course) => rpc('practice_options', { p_course: course });
 export const startPractice = (course, clientId, filter, { seed = null, preview = false } = {}) =>
   rpc('start_practice', { p_course: course, p_client_id: clientId, p_filter: filter, p_seed: seed, p_preview: preview });
