@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildAnswer, parseAnswerRows, parseTrueFalse } from '../../public/assets/js/services/answer-import.js';
 import { AttemptSession } from '../../public/assets/js/services/attempt-session.js';
+import { blocksToText, textToBlocks } from '../../public/assets/js/services/question-text.js';
 import { safeReturnPath } from '../../public/assets/js/services/navigation.js';
 import { applyBackend, readBackend } from '../../tools/site-config.mjs';
 
@@ -77,4 +78,10 @@ test('gắn máy chủ: chặn sai project và khóa secret, gỡ ra thì về n
   assert.equal(configured, '<meta content="connect-src \'self\' https://abc.supabase.co; img-src \'self\' data: https://abc.supabase.co; base-uri \'none\'">');
   assert.equal(applyBackend('a.html', configured, backend), configured);
   assert.equal(applyBackend('a.html', configured, null), html);
+});
+
+test('nội dung câu đổi sang chữ để sửa rồi đổi lại vẫn y nguyên, kể cả bảng', () => {
+  const blocks = [{ kind: 'text', text: '|q1| = |q2|' }, { kind: 'table', header: ['Lần', '$|x|$ (m)'], rows: [['1', ''], ['2', '3,5']] }, { kind: 'media', media_id: 'A-1.F1' },
+    { kind: 'table', header: null, rows: [['a', 'b']] }, { kind: 'formula', latex: 'x^2' }];
+  assert.deepEqual(textToBlocks(blocksToText(blocks)), blocks);
 });

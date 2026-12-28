@@ -18,7 +18,7 @@ import { params, section, setTitle } from './shell.js';
 const STATUS = { extracted: 'Chờ duyệt', normalized: 'Chờ duyệt', needs_review: 'Bị chặn', approved: 'Nội dung đã duyệt', rejected: 'Loại' };
 const PROPOSAL = { draft: 'Nháp', verified: 'Đã kiểm tra', approved: 'Đã duyệt', rejected: 'Bỏ' };
 const REFERENCES = [['prompt', 'Ảnh đề gốc'], ['solution', 'Ảnh lời giải gốc']];
-const HINT = 'Mỗi dòng là một đoạn. Công thức trong dòng viết $x^2$, công thức riêng dòng viết $$x^2$$. Dòng [ảnh …] là một ảnh. Phương án để trống nghĩa là nằm sẵn trong ảnh.';
+const HINT = 'Mỗi dòng là một đoạn. Công thức trong dòng viết $x^2$, công thức riêng dòng viết $$x^2$$. Dòng [ảnh …] là một ảnh. Bảng viết mỗi hàng một dòng dạng | ô | ô |, dòng |---|---| ngay dưới hàng tiêu đề. Phương án để trống nghĩa là nằm sẵn trong ảnh.';
 const SHORTCUTS = [['J', 'câu sau'], ['K', 'câu trước'], ['E', 'sửa nội dung'], ['O', 'dùng ảnh đề gốc thay chữ'], ['Ctrl + S', 'lưu nội dung đang sửa'], ['Ctrl + Enter', 'duyệt xong câu này']];
 
 const reload = () => location.reload();
@@ -48,7 +48,6 @@ function answerForm(question) {
 
 /** Sửa nội dung câu, xem trước ngay khi gõ. Luôn tạo phiên bản mới. */
 function contentEditor(question) {
-  if (question.stem.some((block) => block.kind === 'table')) return { view: el('p', {}, 'Câu có bảng, hiện chỉ sửa được bằng gói học liệu mới.') };
   const stem = el('textarea', { rows: 6 }, blocksToText(question.stem));
   const parts = question.parts.map((part) => ({ part, input: el('textarea', { rows: 2 }, blocksToText(part.content)) }));
   const preview = el('div', { class: 'preview' });

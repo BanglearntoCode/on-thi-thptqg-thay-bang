@@ -12,7 +12,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const BATCH = { question: 100, media: 250, exam: 20 };
+const BATCH = { question: 100, release_question: 50, media: 250, exam: 20 };
 const UPLOADS_AT_ONCE = 12;
 const REVIEW_STATUS = { draft: 'normalized', reviewed: 'normalized', blocked: 'needs_review' }; // gói không tự duyệt được câu
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
@@ -208,7 +208,7 @@ export async function importPackage({ client, content, apply, log = console.log 
       }
       for (const list of chunk(ready, BATCH[kind] ?? 500)) for (const entry of await send(list, apply)) count[entry.action] += 1;
       totals[kind] = count;
-      log(`${kind.padEnd(9)} thêm ${count.insert}, đổi ${count.update}, bỏ qua ${count.skip}, xung đột ${count.error}`);
+      log(`${kind.padEnd(16)} thêm ${count.insert}, đổi ${count.update}, bỏ qua ${count.skip}, xung đột ${count.error}`);
     }
     const conflicts = Object.values(totals).some((count) => count.error > 0);
     await client.rpc('import_finish', { p_batch: batch, p_status: conflicts ? 'failed' : 'succeeded', p_summary: { totals } });

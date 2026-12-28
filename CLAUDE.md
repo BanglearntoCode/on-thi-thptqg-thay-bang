@@ -77,6 +77,7 @@ npm run import    # nhập gói học liệu, mặc định chạy thử
 npm run import:english -- --package <thư mục>  # nhập đề Tiếng Anh, mặc định chạy thử
 npm run import:math -- --package <goi-toan> --images <anh>  # nhập đề Toán, mặc định chạy thử
 npm run import:physics -- --package <thư mục> --review <thư mục>  # nhập đề Vật lý, mặc định chạy thử
+npm run import:release -- --package <gói>  # thay học liệu bằng gói đã chuẩn hóa, --restore để quay lại, mặc định chạy thử
 npm run check:solutions -- --package <goi-toan> --file <tệp>  # kiểm tra lời giải Toán, Vật lý nhận từ ngoài
 npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
@@ -86,4 +87,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Toán (124 đề, 13 chuyên đề) và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42); hai khóa Toán cũ ở ngân hàng chung được lưu trữ, không xóa. Phần lớn câu Toán chưa có đáp án. 56 đề Vật lý dùng ngân hàng chung, đã nhập ở dạng nháp, chờ thầy duyệt (`docs/PHYSICS_2026_IMPORT.md`). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Toán (124 đề, 13 chuyên đề) và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42); hai khóa Toán cũ ở ngân hàng chung được lưu trữ, không xóa. Phần lớn câu Toán chưa có đáp án. 56 đề Vật lý dùng ngân hàng chung, đã nhập ở dạng nháp, chờ thầy duyệt (`docs/PHYSICS_2026_IMPORT.md`); gói V3 chuẩn hóa đề 01 đến 26 sẽ thay chúng, chưa nhập (`docs/CONTENT_NORMALIZATION_CHECKPOINT.md`). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.

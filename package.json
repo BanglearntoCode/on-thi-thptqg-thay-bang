@@ -19,6 +19,7 @@
     "import:math": "node --env-file-if-exists=.env tools/import-math.mjs",
     "check:solutions": "node tools/check-solutions.mjs",
     "import:physics": "node --env-file-if-exists=.env tools/import-physics.mjs",
+    "import:release": "node --env-file-if-exists=.env tools/import-release.mjs",
     "configure": "node --env-file-if-exists=.env tools/configure.mjs",
     "test:ui:install": "playwright install chromium"
   },

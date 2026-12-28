@@ -59,3 +59,8 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q51 | Dấu % trong công thức hiểu là phần trăm; công thức sai cú pháp hiện nguyên chữ có gạch chân | LaTeX coi % là chú thích và nuốt phần sau; cách báo lỗi của KaTeX bị CSP chặn | Kỹ thuật |
 | Q52 | Lời giải Toán, Vật lý do công cụ ngoài soạn nhận theo định dạng `loi-giai-1` (`docs/loi-giai/`): đáp án, các bước, lý do từng phương án, dạng bài, mức độ, cách kiểm tra. Tệp qua `npm run check:solutions` rồi mới nhập, luôn là bản nháp | Lỗi công thức, lệch mã câu và đáp án mâu thuẫn được bắt trước khi vào database | Kỹ thuật |
 | Q53 | Vật lý dùng danh mục 5 chuyên đề, 43 dạng (`docs/loi-giai/dang-bai-vat-ly.json`) khi soạn lời giải, dự kiến thay cách gán theo từ khóa của gói | Cách cũ dồn 393 câu vào một dạng, không luyện theo dạng được | Kỹ thuật |
+| Q54 | Vật lý thay bằng gói V3 gồm 25 đề đã chuẩn hóa (01 đến 26, không có đề 15). Toán không thuộc phạm vi này | Thầy chốt ngày 28/12/2026 | Thầy Bằng |
+| Q55 | Đề Vật lý 27 đến 57 được cất, không xóa | Khóa chỉ còn đề đã chuẩn hóa mà vẫn lấy lại được. Thầy đổi được bằng `--keep-others` | Kỹ thuật |
+| Q56 | Thay học liệu theo bản phát hành: lưu trạng thái cũ, tạo phiên bản câu mới, `--restore` để quay lại | Gói miễn phí không có sao lưu tự động; bài đã làm phải giữ nguyên | Kỹ thuật |
+| Q57 | Lỗi in của đề gốc giữ nguyên văn, đề xuất sửa để ở cờ kiểm tra | Không tự sửa chuyên môn | Thầy Bằng |
+| Q58 | Nút duyệt cả đề chỉ nhận câu có đáp án trùng nguồn và không có cờ; câu còn lại duyệt từng câu | 700 câu duyệt tay quá lâu, nhưng câu nghi ngờ phải có người đọc | Kỹ thuật |

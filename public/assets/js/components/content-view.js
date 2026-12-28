@@ -16,7 +16,11 @@ function formula(latex, displayMode) {
   // trust: false và maxExpand chặn lệnh LaTeX mở liên kết, chèn ảnh hay lặp vô hạn.
   // Công thức viết sai thì hiện nguyên chữ: cách báo lỗi của KaTeX dùng style trong thẻ, CSP chặn.
   // Dấu % trần là phần trăm, nhưng LaTeX coi là chú thích và nuốt hết phần sau.
-  loadKatex().then((library) => library.render(latex.replace(/(?<!\\)%/g, '\\%'), host, { displayMode, trust: false, maxExpand: 200 }))
+  loadKatex().then((library) => {
+    library.render(latex.replace(/(?<!\\)%/g, '\\%'), host, { displayMode, trust: false, maxExpand: 200 });
+    // KaTeX đặt bề rộng mũi tên của \vec bằng style trong thẻ, CSP chặn nên mũi tên biến mất. Đặt lại bằng script thì được.
+    for (const svg of host.querySelectorAll('svg[style]')) svg.style.width = svg.getAttribute('width');
+  })
     .catch(() => { host.textContent = latex; host.classList.add('formula-bad'); });
   return host;
 }
@@ -50,8 +54,12 @@ async function openZoom(images) {
   }
 }
 
+// Hình minh họa cắt riêng hẹp hơn 1000 điểm ảnh; ảnh chụp cả câu từ trang PDF luôn rộng hơn.
+// Hình thì thu vừa màn hình, ảnh chụp có chữ thì giữ cỡ đọc được và cuộn ngang.
+const isFigure = (media) => media.width < 1000;
+
 function mediaFigure(media) {
-  const host = el('div', { class: 'crop', vars: { '--ratio': `${media.width} / ${media.height}`, '--width': `${media.width}px` } });
+  const host = el('div', { class: isFigure(media) ? 'crop crop--figure' : 'crop', vars: { '--ratio': `${media.width} / ${media.height}`, '--width': `${media.width}px` } });
   const load = async (force) => {
     host.replaceChildren(el('span', { class: 'crop__wait' }, media.height > 60 ? 'Đang tải ảnh…' : ''));
     try {
@@ -71,7 +79,7 @@ function mediaFigure(media) {
     load(false);
   }, { rootMargin: '400px' });
   observer.observe(host);
-  return host;
+  return media.caption ? el('figure', { class: 'captioned' }, host, el('figcaption', {}, richText(media.caption))) : host;
 }
 
 const FIT_KEY = 'on-thi-vua-man-hinh';
@@ -86,7 +94,7 @@ function mediaTools(images) {
     content.classList.toggle('is-fit', isFit());
     wide.textContent = isFit() ? 'Chữ to' : 'Vừa màn hình';
   };
-  return [draw, el('div', { class: 'content__tools' }, el('span', { class: 'content__swipe' }, 'Vuốt ngang để xem hết'), wide, el('button', { type: 'button', class: 'link-button', onclick: () => openZoom(images) }, icon('zoom', 'icon icon--small'), 'Phóng to'))];
+  return [draw, el('div', { class: 'content__tools' }, images.every(isFigure) ? null : [el('span', { class: 'content__swipe' }, 'Vuốt ngang để xem hết'), wide], el('button', { type: 'button', class: 'link-button', onclick: () => openZoom(images) }, icon('zoom', 'icon icon--small'), 'Phóng to'))];
 }
 
 export function contentView(blocks, media = {}) {

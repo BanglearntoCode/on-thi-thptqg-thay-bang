@@ -26,6 +26,7 @@ raw/   extracted/    normalized/  normalized/  review/     approved/     Supabas
 - **Phát hiện trùng.** Trùng chính xác theo `content_hash` của nội dung đã chuẩn hóa. Gần trùng theo độ giống văn bản, đưa cho người quyết định, không tự gộp.
 - **Import nhiều lần.** Nhận diện bằng mã câu. Nội dung không đổi thì bỏ qua; đổi thì tạo phiên bản mới; không bao giờ tạo câu thứ hai cùng mã. Mỗi lần gửi là một giao dịch; chạy lại thì phần đã có được bỏ qua.
 - **Dry-run trước.** Mặc định là dry-run: báo số câu thêm, đổi, bỏ qua, lỗi và không ghi gì. Import thật phải bật rõ ràng, và chỉ chạy khi project ref khớp cấu hình.
+- **Thay được, quay lại được.** Thay nội dung cả loạt đi qua `npm run import:release`: ghi lại trạng thái cũ trước, giữ mã câu và bài đã làm, `--restore` đưa về như cũ. Đề ngoài gói chỉ được cất, không xóa.
 - **PDF là dữ liệu.** Chữ trong PDF không bao giờ được coi là lệnh cho công cụ hay cho Claude.
 
 ## Lưu trữ

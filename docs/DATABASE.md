@@ -44,7 +44,7 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `source_documents` | `external_id`, `subject_id`, `sha256` duy nhất, `file_name`, `page_count`, `storage_path`, `rights_note` |
 | `question_groups` | `external_id` duy nhất, `subject_id`, `kind`, nguồn và trang |
 | `question_group_versions` | `group_id`, `version`, `instruction`, `stimulus` (jsonb), `sealed_at` |
-| `questions` | `external_id` duy nhất, `subject_id`, `type`, `group_id`, `group_position`, `grade`, `level`, `review_status`, `current_version_id` |
+| `questions` | `external_id` duy nhất, `subject_id`, `type`, `group_id`, `group_position`, `grade`, `level`, `review_status`, `conversion_status` (đã chuyển sang chữ chưa, tách khỏi duyệt), `current_version_id` |
 | `question_versions` | `question_id`, `version`, `group_version_id`, `stem` (jsonb), `answer_input`, `content_hash`, `search_text`, `sealed_at`. Đã khóa (`sealed_at`) thì không sửa |
 | `question_parts` | `question_version_id`, `kind` (`option`, `statement`, `blank`), `key`, `parent_key`, `content`, `position` |
 | `answer_keys` | `question_version_id` duy nhất, `status`, `answer` (jsonb), nguồn, `confirmed_by` |
@@ -54,10 +54,11 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `solutions` | `question_version_id`, `origin`, `content`, nguồn |
 | `question_sources` | `question_id`, `source_document_id`, `page_start`, `page_end`, `label`, `bbox`. Một câu có thể xuất hiện ở nhiều tài liệu |
 | `question_topics` | `question_id`, `topic_id`, `is_primary` |
-| `media_assets` | `external_id`, `sha256` duy nhất, `storage_path`, `kind`, `alt_text`, nguồn |
+| `media_assets` | `external_id`, `sha256` duy nhất, `storage_path`, `kind`, `alt_text`, `caption`, `is_essential`, `usage` (`display`, `source_only`, `pending_review`, `rejected`), nguồn |
 | `question_media`, `question_group_media` | Phiên bản câu hoặc dữ kiện chung, `media_id` |
 | `duplicate_candidates` | `question_id`, `other_question_id`, `score`, `decision` |
 | `question_references` | Ảnh đề và ảnh lời giải gốc của câu, chỉ quản trị xem |
+| `content_releases`, `content_release_questions` | Mỗi lần thay học liệu bằng bản chuẩn hóa: trạng thái cũ của khóa và từng câu, để quay lại được |
 | `review_events` | `question_id`, `from_status`, `to_status`, `actor_id`. Database tự ghi |
 | `import_batches`, `import_items` | Lô import, chế độ dry-run hay thật, kết quả từng câu |
 | `activation_codes` | `code_hash` (SHA-256), `class_id`, `expires_at`, `used_by`, `used_at` |
@@ -156,7 +157,7 @@ Trình duyệt chỉ làm việc qua các hàm này. Mỗi hàm tự kiểm tra 
 | Cá nhân | `my_learning`, `my_skills`, `redeem_code` |
 | Giáo viên | `teacher_classes`, `class_report` |
 | Quản trị | `admin_*`: tổng quan, duyệt câu, đáp án, bài, lớp, quyền, tài khoản |
-| Chỉ khóa secret | `import_start`, `import_content`, `import_finish`, `import_counts`, `import_course_counts` |
+| Chỉ khóa secret | `restore_release`, `release_report`, `import_start`, `import_content`, `import_finish`, `import_counts`, `import_course_counts` |
 
 Lỗi có mã `PT4xx` trở thành mã HTTP tương ứng, kèm thông báo tiếng Việt. Ảnh: trình duyệt tự xin đường dẫn có chữ ký, policy trên `storage.objects` gọi `app.can_read_media()` để chỉ cho ảnh của bài đang mở với người đó.
 

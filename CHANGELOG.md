@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Vật lý chuẩn hóa
+
+- Gói V3: 25 đề, 700 câu đã thành chữ, công thức, bảng và 220 hình tách riêng; 699 lời giải từng bước. Chưa nhập lên Supabase thật.
+- `npm run import:release`: thay học liệu, chạy thử, đếm lại, quay lại bản cũ.
+- Quản trị: duyệt cả đề một lần với câu không có cờ; sửa được câu có bảng.
+- Hình minh họa thu vừa màn hình điện thoại, có chú thích; lời giải xuống dòng đúng chỗ.
+- Sửa mũi tên vectơ không hiện trong công thức, áp dụng cho mọi môn.
+
 ## Chưa phát hành: Lời giải Toán và Vật lý
 
 - Định dạng, prompt và danh mục dạng bài để soạn lời giải chi tiết bằng công cụ ngoài (`docs/loi-giai/`). Vật lý thêm dữ kiện dùng chung và kết quả so với lời giải nguồn.

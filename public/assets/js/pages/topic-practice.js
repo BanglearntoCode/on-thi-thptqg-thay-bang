@@ -50,7 +50,7 @@ function practiceForm(options) {
 }
 
 const skillRow = (course, skill) => el('li', { class: 'row' },
-  el('div', { class: 'row__body' }, el('h3', {}, skill.title), el('p', {}, `${skill.chapter}, ${skill.topic}. ${skill.questions} câu đã làm, lần gần nhất ${formatDateTime(skill.last_at)}.`),
+  el('div', { class: 'row__body' }, el('h3', {}, skill.title), el('p', {}, `${[skill.chapter, skill.topic].filter(Boolean).join(', ')}. ${skill.questions} câu đã làm, lần gần nhất ${formatDateTime(skill.last_at)}.`),
     progress(skill.correct_units, skill.total_units, 'ý đúng')),
   linkButton(topicPracticePath(course, skill.code), 'Luyện dạng này', 'button--plain button--small'));
 

@@ -27,6 +27,8 @@ export const saveAnswer = (code, answer, explanation, provenance) =>
 /** checked: các ý đúng sai đã đối chiếu. Câu đúng sai phải đủ mọi ý mới duyệt được. */
 export const setAnswerStatus = (id, status, checked = null) => rpc('admin_set_answer_status', { p_proposal: id, p_status: status, p_checked: checked });
 export const finishReview = (code, proposal, checked = null) => rpc('admin_finish_review', { p_question: code, p_proposal: proposal, p_checked: checked });
+/** Duyệt mọi câu đủ điều kiện của đề. apply = false: chỉ cho biết sẽ duyệt câu nào. */
+export const approveExam = (code, apply) => rpc('admin_approve_exam', { p_exam: code, p_apply: apply });
 export const restoreVersion = (code, version) => rpc('admin_restore_version', { p_question: code, p_version: version });
 export const editContext = (code, content) => rpc('admin_edit_context', { p_question: code, p_content: content });
 export const confirmExamNote = (exam, text) => rpc('admin_confirm_exam_note', { p_exam: exam, p_text: text });

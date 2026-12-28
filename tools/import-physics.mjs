@@ -16,11 +16,16 @@ import { connectFromEnv, importPackage, webpSize } from './import-content.mjs';
 const COURSE = 'vat-ly-2026';
 const EXAMS = 'VL26-DE';
 const GENERATED = 'VL26-TH';
-const TYPES = { single: 'single_choice', tf: 'true_false_group', short: 'short_answer' };
-const SECTIONS = [
+export const TYPES = { single: 'single_choice', tf: 'true_false_group', short: 'short_answer' };
+export const SECTIONS = [
   ['single', 'Phần I. Trắc nghiệm nhiều phương án lựa chọn'],
   ['tf', 'Phần II. Trắc nghiệm đúng sai'],
   ['short', 'Phần III. Trắc nghiệm trả lời ngắn'],
+];
+export const COURSE_ROW = { code: COURSE, subject: 'vat-ly', title: 'Luyện thi Vật lý 2026', kind: 'exam', position: 1 };
+export const MODULE_ROWS = [
+  { code: EXAMS, course: COURSE, title: 'Đề thi thử các trường và sở', position: 1, is_topic: false },
+  { code: GENERATED, course: COURSE, title: 'Đề tự tạo theo cấu trúc 2026', position: 2, is_topic: false },
 ];
 const NO_EXPLANATION = 'Đề gốc chưa tách được diễn giải.';
 const WATERMARK_REPEATS = 20;
@@ -54,6 +59,8 @@ export function examTitle(id, source) {
 export function headerNote(header) {
   return /Cho biết[\s\S]*?(?=\n\s*PHẦN\s*(?:I|1)\b|$)/iu.exec(header.normalize('NFC'))?.[0].trim() ?? null;
 }
+
+export const scoringOf = (kind, points) => ({ points_per_question: points.at(-1), ...(kind === 'tf' ? { true_false_scale: points.slice(1) } : {}) });
 
 function issuesOf(row, { hasFigure, unsplit, check, note, oldAnswer }) {
   const flags = new Set(row.flags.split(',').filter(Boolean));
@@ -194,10 +201,7 @@ export function readPhysicsPackage(packageDir, reviewDir) {
   }
 
   const blueprint = new Map(all('select * from blueprint').map((row) => [row.kind, row]));
-  const scoring = (kind) => {
-    const points = JSON.parse(blueprint.get(kind).points_json);
-    return { points_per_question: points.at(-1), ...(kind === 'tf' ? { true_false_scale: points.slice(1) } : {}) };
-  };
+  const scoring = (kind) => scoringOf(kind, JSON.parse(blueprint.get(kind).points_json));
   const itemsOf = Map.groupBy([...rows].sort((a, b) => a.position - b.position), (row) => row.exam_id);
 
   const sources = exams.map((row) => ({ code: examCode(row.id), subject: 'vat-ly', title: examTitle(row.id, row.source), author: null,
@@ -208,11 +212,8 @@ export function readPhysicsPackage(packageDir, reviewDir) {
     watermarks: watermarks.length, subject: 'vat-ly', source: 'VL26', sha256: createHash('sha256').update(readFileSync(file)).digest('hex'), course: COURSE,
     steps: [
       ['source', sources],
-      ['course', [{ code: COURSE, subject: 'vat-ly', title: 'Luyện thi Vật lý 2026', kind: 'exam', position: 1 }]],
-      ['module', [
-        { code: EXAMS, course: COURSE, title: 'Đề thi thử các trường và sở', position: 1, is_topic: false },
-        { code: GENERATED, course: COURSE, title: 'Đề tự tạo theo cấu trúc 2026', position: 2, is_topic: false },
-      ]],
+      ['course', [COURSE_ROW]],
+      ['module', MODULE_ROWS],
       ['topic', [...topics.values()]],
       ['media', media],
       ['group', all('select * from stimuli order by id').map((row) => ({ code: groupCode(row.id), source: groupSource.get(row.id), content: text(row.body.trim()), page: row.page }))],
