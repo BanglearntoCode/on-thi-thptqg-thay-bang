@@ -17,7 +17,7 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 - Vật lý theo chuyên đề: 42 bài lý thuyết, 51 câu soạn thêm, 4 bài kiểm tra đã nhập lên Supabase thật ngày 28/12/2026 ở dạng nháp ([upgrade/02-STATUS.md](upgrade/02-STATUS.md)).
 - Thay câu lỗi: 51 câu Vật lý và 8 câu Toán đã có câu thay, diễn tập xong, **chưa ghi lên Supabase thật** ([upgrade/03-STATUS.md](upgrade/03-STATUS.md)).
 - Quản lý học liệu, 15 lượt, lộ trình mở khóa: đã chạy trên hệ thống thật ([upgrade/04-STATUS.md](upgrade/04-STATUS.md)).
-- Giao diện học sinh (hai lối vào mỗi môn, trạng thái quyền rõ ràng, số lượt còn lại): xong mã và kiểm thử, migration `20261228170000` **chưa áp dụng lên Supabase thật** ([upgrade/05-STATUS.md](upgrade/05-STATUS.md)).
+- Giao diện học sinh (hai lối vào mỗi môn, trạng thái quyền rõ ràng, số lượt còn lại): xong, migration `20261228170000` đã áp dụng lên Supabase thật ([upgrade/05-STATUS.md](upgrade/05-STATUS.md)).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
 ## Supabase

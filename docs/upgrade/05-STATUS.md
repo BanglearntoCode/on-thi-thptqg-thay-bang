@@ -1,6 +1,6 @@
 # 05. Giao diện học sinh
 
-Cập nhật: 28/12/2026. Nền: `main` sau PR 21. SHA: commit chứa tệp này. Trạng thái: **xong mã và kiểm thử, migration `20261228170000_student_home.sql` chưa áp dụng lên Supabase thật.**
+Cập nhật: 28/12/2026. Nền: `main` sau PR 21. SHA: commit chứa tệp này. Trạng thái: **xong mã và kiểm thử, migration `20261228170000_student_home.sql` đã áp dụng lên Supabase thật, 280 hàm khớp mã băm với kho mã.** Giao diện lên website khi gộp PR 22.
 
 Phạm vi: 16/16 trang HTML công khai (không tính `admin/`, `teacher/`) đã rà.
 
@@ -71,11 +71,11 @@ Test nằm trong `tests/ui/student.test.mjs`, trừ khi ghi khác.
 
 - Ngưỡng 1000 px để coi ảnh là "ảnh chụp trang" giữ nguyên: dữ liệu ảnh chưa có loại ảnh. Cần thêm một cột khi nhập, chưa làm vì gói thật không còn ảnh chụp trang.
 - Đường báo lỗi công thức: nhiệm vụ 11.
-- Vật lý hiện "Đang chuẩn bị" ở lối vào Chuyên đề vì khóa `vat-ly-chuyen-de-2026` còn nháp. Luyện ngẫu nhiên vẫn vào được từ trang Đề luyện.
+- Vật lý nằm ở dòng "Đang chuẩn bị học liệu" trên website thật vì chưa có đề hay chuyên đề nào được phát hành. Phát hành đề đầu tiên thì môn tự hiện thành thẻ.
 
 ## Đưa lên hệ thống thật
 
-Áp dụng `20261228170000_student_home.sql` **trước**, gộp PR **sau**. Migration chỉ thêm và thay hàm, không đổi bảng hay dữ liệu. Giao diện cũ vẫn chạy với database mới.
+Migration đã áp dụng ngày 28/12/2026, còn lại là gộp PR. Migration chỉ thêm và thay hàm, không đổi bảng hay dữ liệu. Giao diện cũ vẫn chạy với database mới.
 
 Nghiệm thu: mở trang chủ ở cửa sổ ẩn danh, bấm Chuyên đề của môn Toán, đăng nhập, kiểm tra quay về đúng trang.
 
