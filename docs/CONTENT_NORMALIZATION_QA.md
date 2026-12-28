@@ -1,6 +1,6 @@
 # Kiểm tra bản chuẩn hóa Vật lý
 
-Chạy ngày 28/12/2026 trên PostgreSQL trong máy (PGlite) với gói thật và ảnh thật. **Chưa ghi gì lên database thật.**
+Chạy ngày 28/12/2026 trên PostgreSQL trong máy (PGlite) với gói thật và ảnh thật. Phần cuối là kết quả sau khi ghi lên database thật.
 
 ## Database
 
@@ -34,9 +34,15 @@ Trình duyệt vẫn ghi một cảnh báo CSP cho mỗi mũi tên `\vec` vì c�
 - Nội dung gửi cho học sinh trước khi nộp không có đáp án, lời giải, ảnh gốc.
 - Hai bảng mới bật RLS, nằm ở schema `private`. Lệnh thay và quay lại chỉ chạy bằng khóa secret; duyệt cả đề chỉ quản trị đã xác thực hai lớp.
 
+## Trên Supabase thật
+
+- Số liệu đối chiếu khớp mọi mục; chạy lại lệnh ghi thêm 0, đổi 0.
+- So với bản sao lưu: câu Toán, Tiếng Anh, bài làm, câu Vật lý 27 đến 57 và mọi phiên bản cũ giống hệt.
+- Khách không gọi được hàm mới, không mở được đề Vật lý.
+
 ## Chưa kiểm tra
 
-- Chạy trên Supabase thật: tốc độ tải 220 ảnh và giới hạn thời gian của cổng API.
+- Xem câu trên website thật bằng tài khoản quản trị (cần đăng nhập Google và xác thực hai lớp).
 - Điện thoại thật. Kiểm tra trên bằng trình duyệt Chromium thu nhỏ khung.
 
 ## Lệnh

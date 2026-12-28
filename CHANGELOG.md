@@ -2,7 +2,7 @@
 
 ## Chưa phát hành: Vật lý chuẩn hóa
 
-- Gói V3: 25 đề, 700 câu đã thành chữ, công thức, bảng và 220 hình tách riêng; 699 lời giải từng bước. Chưa nhập lên Supabase thật.
+- Gói V3: 25 đề, 700 câu đã thành chữ, công thức, bảng và 220 hình tách riêng; 699 lời giải từng bước. Đã thay nội dung cũ trên Supabase thật ngày 28/12/2026, ở dạng nháp; đề 27 đến 57 được cất.
 - `npm run import:release`: thay học liệu, chạy thử, đếm lại, quay lại bản cũ.
 - Quản trị: duyệt cả đề một lần với câu không có cờ; sửa được câu có bảng.
 - Hình minh họa thu vừa màn hình điện thoại, có chú thích; lời giải xuống dòng đúng chỗ.
