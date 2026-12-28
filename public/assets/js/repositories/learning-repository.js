@@ -53,3 +53,7 @@ export const setTaskStatus = (id, status) => rpc('set_task_status', { p_id: id, 
 export const getMyTasks = () => rpc('my_tasks');
 /** Trả về { engine, id } của lượt làm, hoặc { resource_id } khi là chuyên đề. */
 export const startTask = (id, clientId) => rpc('start_task', { p_id: id, p_client_id: clientId });
+
+/** Báo lỗi câu hỏi. Gửi lại cùng clientId không tạo báo cáo thứ hai. */
+export const reportQuestion = ({ attempt, position, kind, part, note, clientId }) => rpc('report_question', { p_attempt: attempt, p_position: position, p_kind: kind, p_client_id: clientId, p_part: part, p_note: note });
+export const getMyReports = (attempt = null) => rpc('my_reports', { p_attempt: attempt });

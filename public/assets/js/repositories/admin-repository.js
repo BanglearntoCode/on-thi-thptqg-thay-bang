@@ -81,3 +81,10 @@ export const getRevokeImpact = (id) => rpc('admin_revoke_impact', { p_rule: id }
 export const getPerson = (id) => rpc('admin_person', { p_user: id });
 export const setCanAssign = (id, on) => rpc('admin_set_can_assign', { p_assignment: id, p_on: on });
 export const getClassHistory = ({ classId = null, userId = null }, offset = 0) => rpc('admin_class_history', { p_class: classId, p_user: userId, p_offset: offset });
+
+/** Báo lỗi câu hỏi. */
+export const listReports = ({ subject, state, kind, search, offset }) => rpc('admin_reports', { p_subject: subject || null, p_state: state, p_kind: kind || null, p_search: search, p_offset: offset });
+export const getReportCase = (id) => rpc('admin_report_case', { p_id: id });
+export const getReportImpact = (id) => rpc('admin_report_impact', { p_id: id });
+export const updateReportCase = (id, mark, changes, note) => rpc('admin_update_report_case', { p_id: id, p_mark: mark, p_changes: changes, p_note: note });
+export const getReportStats = () => rpc('admin_report_stats');

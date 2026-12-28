@@ -11,6 +11,7 @@ import { readingAttemptPath, readingListPath, readingPracticePath, readingResult
 import { listQuestions, PART_NAMES, partScores, resultOf, summarizeSkills, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
 import { pinButton } from './notebook-panel.js';
+import { loadReports, reportButton } from './report-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const STATES = { right: { label: 'Đúng', icon: 'check' }, wrong: { label: 'Sai', icon: 'cross' }, blank: { label: 'Bỏ trống', icon: 'dash' }, part: { label: 'Đúng một phần', icon: 'dash' }, wait: { label: 'Chờ đáp án', icon: 'clock' } };
@@ -26,7 +27,8 @@ function questionReview(item, skillNames, pins) {
     question.pending ? el('p', { class: 'hint' }, 'Câu này chưa có đáp án. Thầy nhập xong thì bài được chấm lại.') : question.under_review ? alertBox('Câu này đang được giáo viên kiểm tra lại đáp án') : [
       question.stem_vi ? el('details', {}, el('summary', {}, 'Dịch câu hỏi'), paragraphs([question.stem_vi])) : null,
       question.explanation?.length > 0 ? el('div', { class: 'solution' }, el('h4', {}, 'Lời giải'), solution(question)) : el('p', { class: 'hint' }, 'Câu này chưa có lời giải.')],
-    question.pending || pins.off ? null : pinButton({ attempt: pins.attempt, position: question.position, pinned: pins.positions.has(question.position), onChange: (on) => (on ? pins.positions.add(question.position) : pins.positions.delete(question.position)) }));
+    question.pending || pins.off ? null : pinButton({ attempt: pins.attempt, position: question.position, pinned: pins.positions.has(question.position), onChange: (on) => (on ? pins.positions.add(question.position) : pins.positions.delete(question.position)) }),
+    pins.off ? null : reportButton({ attempt: pins.attempt, position: question.position, label: item.label, parts: question.options.map((option) => option.id), doing: false }, pins.reports));
 }
 
 function partReview(part, items, skillNames, pins, go) {
@@ -60,7 +62,8 @@ await runPage(async () => {
     return [section(el('h1', {}, 'Bài chưa nộp'), alertBox('Bài này vẫn đang mở nên chưa có kết quả.'), linkButton(readingAttemptPath(id), 'Làm tiếp'))];
   }
 
-  const pins = { attempt: id, positions: new Set(attempt.student ? [] : await getPinnedPositions(id)), off: Boolean(attempt.student) };
+  const [positions, reports] = attempt.student ? [[], []] : await Promise.all([getPinnedPositions(id), loadReports(id)]);
+  const pins = { attempt: id, positions: new Set(positions), reports, off: Boolean(attempt.student) };
   const view = el('div', { class: 'result-part' });
   const buttons = items.map((item) => {
     const state = resultOf(item.question);

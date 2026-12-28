@@ -20,6 +20,7 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 - Quản lý học liệu, 15 lượt, lộ trình mở khóa: đã chạy trên hệ thống thật ([upgrade/04-STATUS.md](upgrade/04-STATUS.md)).
 - Giao diện học sinh (hai lối vào mỗi môn, trạng thái quyền rõ ràng, số lượt còn lại): xong, migration `20261228170000` đã áp dụng lên Supabase thật ([upgrade/05-STATUS.md](upgrade/05-STATUS.md)).
 - Lớp học và giao bài: đã chạy trên hệ thống thật ([upgrade/09-STATUS.md](upgrade/09-STATUS.md)).
+- Báo lỗi câu hỏi: đã chạy trên hệ thống thật ([upgrade/11-STATUS.md](upgrade/11-STATUS.md)).
 - Vận hành: tăng tốc đã chạy thật, công cụ sao lưu đã thử bằng dữ liệu giả, chưa có bản sao lưu thật ([upgrade/10-STATUS.md](upgrade/10-STATUS.md), [BACKUP.md](BACKUP.md)).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
@@ -29,7 +30,7 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
 | Migration, danh mục môn | `20261228120000_thpt_import_snapshot`, `20261228130000_physics_topics`, `20261228140000` đến `160000` áp dụng ngày 28/12/2026, nội dung hàm khớp mã băm với kho mã; danh sách trên Supabase ghi mốc giờ lúc áp dụng (`20261228104948` cho tệp đầu) thay vì mốc trong tên tệp. `20261228030000_content_releases` và `20261228100000_thpt_replace_set` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu, hai migration Vật lý `20261227090000`, `20261227090100` và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
-| Mới nhất | Mọi migration tới `20261228220000_performance` đã áp dụng ngày 28/12/2026 |
+| Mới nhất | Mọi migration tới `20261228230000_error_reports` đã áp dụng ngày 28/12/2026 |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
 | Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (13 chuyên đề, 47 bài lý thuyết, 1.216 câu đang dùng, 12 chuyên đề đã mở, chuyên đề 05 là bản nháp); 1.650 câu đề TT tạm ẩn. Hai khóa đang mở, chưa cấp quyền cho ai. Ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026`: đọc lại ngày 28/12/2026 thấy đang mở, mọi đề bên trong là nháp. Chờ thầy quyết định có cất lại không |

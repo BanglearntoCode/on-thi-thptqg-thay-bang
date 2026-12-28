@@ -10,6 +10,7 @@ import { attemptsText } from '../services/access-service.js';
 import { AttemptSession } from '../services/attempt-session.js';
 import { answeredParts, formatClock, formatDateTime, formatMinutes, formatNumber, formatScore, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, resultPath, topicPracticePath } from '../services/navigation.js';
+import { loadReports, reportButton } from './report-panel.js';
 import { failureNotice, params, runPage, section, setTitle } from './shell.js';
 
 // Trước khi làm ---------------------------------------------------------------
@@ -116,6 +117,8 @@ async function playerPage() {
   const previous = el('button', { type: 'button', class: 'button button--plain', onclick: () => go(index - 1) }, 'Câu trước');
   const next = el('button', { type: 'button', class: 'button', onclick: () => (index === items.length - 1 ? finish() : go(index + 1)) });
 
+  const reports = await loadReports(id);
+  const report = el('span', {});
   const drawAnswer = () => {
     const item = items[index];
     answers.replaceChildren(answerInput(item, (answer, { delayed, redraw } = {}) => {
@@ -135,6 +138,7 @@ async function playerPage() {
     history.replaceState(null, '', `#${index + 1}`);
     heading.textContent = `Câu ${item.position}`;
     sectionName.textContent = item.section;
+    report.replaceChildren(reportButton({ attempt: id, position: item.position, label: item.position, parts: item.parts.map(({ key }) => key), doing: true }, reports));
     body.replaceChildren(questionContent(item, items));
     drawAnswer();
     drawFlag();
@@ -212,7 +216,7 @@ async function playerPage() {
       el('a', { class: 'player__exit', href: siteUrl(attempt.exam_code ? examPath(attempt.exam_code) : attempt.practice_course ? topicPracticePath(attempt.practice_course) : learningPath) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
       el('p', { class: 'player__title' }, attempt.title, attempt.is_preview ? ' (làm thử)' : ''), saveState, timer === null ? null : clock, sheetToggle)),
     el('div', { class: 'wrap player__layout' },
-      el('div', { class: 'player__main' }, notice, el('div', { class: 'player__head' }, el('div', {}, sectionName, heading), flag), body, answers, el('div', { class: 'player__nav' }, previous, next)),
+      el('div', { class: 'player__main' }, notice, el('div', { class: 'player__head' }, el('div', {}, sectionName, heading), el('div', { class: 'player__tools' }, report, flag)), body, answers, el('div', { class: 'player__nav' }, previous, next)),
       sheet), announcer);
   saveState.textContent = SAVE_LABELS[session.state];
   go(index, { focus: false });

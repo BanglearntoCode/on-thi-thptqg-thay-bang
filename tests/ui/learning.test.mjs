@@ -224,7 +224,15 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await page.locator('.player__save', { hasText: 'Mất mạng' }).waitFor();
     await page.context().setOffline(false);
     await page.locator('.player__save', { hasText: 'Đã lưu' }).waitFor();
+    await page.getByRole('button', { name: 'Báo lỗi câu 1' }).click();
+    await page.getByRole('dialog').getByLabel('Lỗi ở phần nào').selectOption('figure');
+    await page.getByRole('dialog').getByRole('button', { name: 'Gửi báo lỗi' }).click();
+    await page.getByText('Đã gửi. Cảm ơn bạn').waitFor();
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'Làm bài tiếp' }).click();
+    assert.equal(await page.getByRole('radio', { name: 'D', exact: true }).isChecked(), true);
     await submit(page);
+    await page.getByText('Đã nhận').waitFor();
     assert.equal(await page.locator('.score b').textContent(), '0');
     assert.match(await page.locator('.palette__item').first().getAttribute('aria-label'), /Sai/);
   });
