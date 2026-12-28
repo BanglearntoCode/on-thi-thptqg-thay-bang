@@ -1,6 +1,6 @@
 # 01 Chuyên đề Toán
 
-SHA nền `9c3fea0`. Phạm vi: khóa `toan-theo-chuyen-de-2026`. Không xử lý đề TT đang lưu trữ. **Chưa ghi gì lên Supabase thật.**
+SHA nền `9c3fea0`. Phạm vi: khóa `toan-theo-chuyen-de-2026`. Không xử lý đề TT đang lưu trữ. **Đã nhập lên Supabase thật ngày 28/12/2026** (thầy đồng ý trong luồng), gói đã gồm 8 câu thay của nhiệm vụ 03: thêm 30, đổi 621, giữ nguyên 477 câu; tải 147 ảnh; nhập lại ra 0 thay đổi. 7 chuyên đề mới đưa về ở dạng nháp. Bản chụp để quay lại: `toan-2026/hoan-tac/` ngoài Git.
 
 ## Kết quả
 

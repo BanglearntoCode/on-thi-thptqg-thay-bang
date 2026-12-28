@@ -223,6 +223,7 @@ describe('mở cho học sinh', () => {
       }
       orders.add(codes.map((row) => row.code).join());
       await call(ONE, 'submit_attempt', { p_attempt: attempt });
+      await rows('delete from public.attempts where id = $1', [attempt]); // thử nhiều hơn 15 lần, còn học sinh thật thì bị chặn
     }
     assert.equal(orders.size, 25);
   });

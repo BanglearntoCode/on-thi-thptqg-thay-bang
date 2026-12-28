@@ -5,10 +5,10 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 | Thứ tự | Nhiệm vụ | Cần trước | Trạng thái |
 |---|---|---|---|
 | 1 | 00 Khởi động, quy tắc | | Xong, từ `c2daf3d` |
-| 2 | [01 Chuyên đề Toán](01-STATUS.md) | 00 | Đủ 621 câu, gói đã diễn tập; còn thiếu nguồn hai nội dung, 41 bài lý thuyết dạng ảnh; chưa nhập thật |
-| 3 | [02 Chuyên đề Vật lý](02-STATUS.md) | 00 | Đủ 42 bài lý thuyết, 4 bài kiểm tra, gói đã diễn tập; 75 câu có cờ chuyển sang 03; chưa nhập thật |
+| 2 | [01 Chuyên đề Toán](01-STATUS.md) | 00 | Đủ 621 câu, gói đã diễn tập; còn thiếu nguồn hai nội dung, 41 bài lý thuyết dạng ảnh; đã nhập thật 28/12/2026 |
+| 3 | [02 Chuyên đề Vật lý](02-STATUS.md) | 00 | Đủ 42 bài lý thuyết, 4 bài kiểm tra, gói đã diễn tập; 75 câu có cờ chuyển sang 03; đã nhập thật 28/12/2026 |
 | 4 | [03 Thay câu lỗi](03-STATUS.md) | 01, 02 | 75 câu Vật lý và 8 câu Toán đã phân loại, 59 câu có câu thay, đã diễn tập; chưa ghi thật |
-| 5 | 04 Quản trị, 15 lượt, mở khóa | 03 | Chưa làm |
+| 5 | [04 Quản trị, 15 lượt, mở khóa](04-STATUS.md) | 03 | Xong mã và kiểm thử; ba migration chưa áp dụng thật |
 | 6 | 05 Giao diện học sinh | 04 | Chưa làm |
 | 7 | 06 Nghiệm thu lần A | 05 | Chưa làm |
 | 8 | 07 Thống kê | 04, 06A | Chưa làm |
@@ -20,7 +20,7 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 
 Thầy Bằng yêu cầu làm lần lượt cả gói và báo cáo sau mỗi prompt, nên làm tiếp prompt sau không cần chờ. Mọi nhiệm vụ dùng nhánh `claude/project-thread-bwjow3`.
 
-**Bước kế:** 04, quản trị, giới hạn 15 lượt và mở khóa.
+**Bước kế:** 05, giao diện học sinh.
 
 ## Nguồn học liệu riêng
 

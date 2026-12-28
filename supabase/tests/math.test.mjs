@@ -85,7 +85,8 @@ describe('nhập và quyền', () => {
     await call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIAT-02', p_status: 'draft' });
     assert.equal(await seesImage(STUDENT, path), true);
     assert.equal(await seesImage(STUDENT, 'toan/GIAT-02/GIAT-02-Q99.webp'), false);
-    await call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIAT-02', p_status: 'published' });
+    await assert.rejects(call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIAT-02', p_status: 'published' }), /Chưa mở được/);
+    await rows("update private.thpt_exams set status = 'published' where id = 'GIAT-02'");
     await rows('delete from private.thpt_attempts where id = $1', [attempt.id]);
   });
 });

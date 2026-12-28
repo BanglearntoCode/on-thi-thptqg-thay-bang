@@ -1,6 +1,6 @@
 # 02 Chuyên đề Vật lý
 
-SHA nền `f3e5581`. Phạm vi: khóa mới `vat-ly-chuyen-de-2026`, dùng lại 700 câu của 25 đề V3 đang có. Đề 27 đến 57 vẫn cất, không đụng tới. **Chưa ghi gì lên Supabase thật.**
+SHA nền `f3e5581`. Phạm vi: khóa mới `vat-ly-chuyen-de-2026`, dùng lại 700 câu của 25 đề V3 đang có. Đề 27 đến 57 vẫn cất, không đụng tới. **Đã nhập lên Supabase thật ngày 28/12/2026** (thầy đồng ý trong luồng), khớp mọi số đếm, nhập lại ra 0 thay đổi, tất cả ở dạng nháp.
 
 ## Kết quả
 

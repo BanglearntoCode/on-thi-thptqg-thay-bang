@@ -97,7 +97,8 @@ describe('quyền học', () => {
     await call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIA26-02', p_status: 'draft' });
     assert.deepEqual((await list(STUDENT)).map((exam) => exam.id), ['GIA26-01']);
     await refused(start(STUDENT, 'GIA26-02'), 'KHONG_CO_QUYEN');
-    await call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIA26-02', p_status: 'published' });
+    await assert.rejects(call(ADMIN, 'thpt_admin_set_status', { p_exam_id: 'GIA26-02', p_status: 'published' }), /GIA26-02-Q05: Đáp án chưa được duyệt/);
+    await rows("update private.thpt_exams set status = 'published' where id = 'GIA26-02'");
   });
 });
 

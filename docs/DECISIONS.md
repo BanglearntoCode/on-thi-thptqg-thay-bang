@@ -75,3 +75,8 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q67 | Câu lỗi được thay bằng cách đổi liên kết ở đúng vị trí trong đề, ưu tiên câu cùng dạng có sẵn; không có thì soạn mới. Không sửa đè câu gốc, câu thay luôn chờ thầy duyệt | Bài đã làm và câu gốc giữ nguyên, hoàn tác được từng đề | Kỹ thuật |
 | Q68 | Thiếu lời giải, trùng câu, thiếu nội dung chặn phát hành lần mới. Đề đã mở không bị đóng, chỉ cảnh báo | Học sinh đang làm không bị ngắt giữa chừng | Kỹ thuật |
 | Q69 | Bộ `thpt_*` lưu bản cũ của câu khi nội dung đổi; bài đã làm hiện đúng bản lúc làm. Đáp án đã duyệt về lại chờ duyệt khi câu đổi | Theo Q08, giống ngân hàng chung | Kỹ thuật |
+| Q70 | Tối đa 15 lượt cho mỗi học sinh, mỗi chuyên đề hoặc đề, đếm trong trigger của hai bảng lượt làm. Thay quy ước "để trống là không giới hạn" | Mọi đường tạo lượt đều qua một chỗ, hai tab không tạo thừa được | Thầy Bằng (prompt 04) |
+| Q71 | Bộ luyện có chấm phải thuộc một chuyên đề, kể cả luyện câu sai. Câu cũ không có chuyên đề tính vào nhóm "khác" của môn | Bộ trộn nhiều chuyên đề là đường né hạn mức | Kỹ thuật |
+| Q72 | Lộ trình bắt buộc soạn thành bản nháp có phiên bản, chỉ bật được khi mọi chuyên đề của môn đã xếp và chuyên đề bắt buộc đã mở. Học sinh giữ phiên bản đã nhận | Không khóa nhầm khi danh mục chưa đủ | Kỹ thuật |
+| Q73 | Sửa bộ đếm chỉ loại lượt trống bị trùng, có lý do, tính lại được; không xóa và không cho thêm lượt | Giữ dữ liệu học tập, không thành cách cấp lượt thứ 16 | Kỹ thuật |
+| Q74 | Quản trị sửa nội dung câu `thpt_*` thì đáp án luôn về chờ duyệt | Đáp án cũ có thể không còn đúng với đề mới | Kỹ thuật |

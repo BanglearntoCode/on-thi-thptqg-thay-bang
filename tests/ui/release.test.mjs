@@ -64,3 +64,23 @@ test('phòng thi trên điện thoại: bảng và hình nằm gọn trong màn 
   assert.ok(await fits());
   assert.equal(await page.getByText('Vuốt ngang để xem hết').count(), 0);
 });
+
+test('thay câu trong đề nháp rồi trả lại câu cũ', async () => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await go(`/admin/cau-hoi.html?ma=${id(2, 5)}`);
+  await page.getByText(/^Thay câu này trong đề/).click();
+  await page.locator('.unit input').first().check();
+  await page.getByRole('button', { name: 'Thay câu', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý' }).click();
+  await page.getByText('Cần ghi lý do thay câu').waitFor();
+  await page.getByLabel('Lý do thay').fill('Thử thay câu');
+  await page.getByRole('button', { name: 'Thay câu', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý' }).click();
+  await page.waitForURL((url) => !String(url).includes(id(2, 5)));
+  await go('/admin/bai.html?ma=VL26-02');
+  await page.getByText('Đề đang có 1 câu đã thay.').waitFor();
+  await page.getByRole('button', { name: 'Trả lại các câu cũ' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý' }).click();
+  await page.getByText('Đề đang có 1 câu đã thay.').waitFor({ state: 'detached' });
+  assert.ok((await backend.rpc(ADMIN, 'admin_exam', { p_exam: 'VL26-02' })).items.includes(id(2, 5)));
+});

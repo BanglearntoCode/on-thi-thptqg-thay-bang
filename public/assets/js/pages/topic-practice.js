@@ -17,7 +17,7 @@ function practiceForm(options) {
   const parents = new Map(options.topics.map((topic) => [topic.code, topic.parent]));
   const isInside = (code, root) => { for (let current = code; current; current = parents.get(current)) if (current === root) return true; return false; };
   const preview = el('input', { type: 'checkbox', checked: options.can_preview && options.pool.length === 0 });
-  const topic = selectBox({}, [['', 'Tất cả chuyên đề'], ...topicOptions(options.topics)], params.get('chuyen_de') ?? '');
+  const topic = selectBox({}, [['', 'Chọn chuyên đề'], ...topicOptions(options.topics)], params.get('chuyen_de') ?? (options.topics.filter((item) => !item.parent).length === 1 ? options.topics.find((item) => !item.parent).code : ''));
   const type = selectBox({}, [['', 'Mọi dạng câu'], ...TYPES.map((key) => [key, QUESTION_TYPE_LABELS[key]])]);
   const levels = Object.entries(DIFFICULTY_LABELS).map(([value, label]) => [Number(value), el('input', { type: 'checkbox', value }), label]);
   const count = el('input', { type: 'number', min: 1, max: 50, value: 10, inputmode: 'numeric' });
@@ -27,6 +27,7 @@ function practiceForm(options) {
 
   const chosenLevels = () => levels.filter(([, input]) => input.checked).map(([value]) => value);
   const draw = () => {
+    if (!topic.value && !preview.checked) { available.textContent = 'Bạn chọn một chuyên đề. Lượt luyện được tính cho chuyên đề đó.'; return; }
     const matched = (preview.checked ? options.preview_pool : options.pool).filter((row) => (!topic.value || isInside(row.topic, topic.value))
       && (!type.value || row.type === type.value) && (chosenLevels().length === 0 || chosenLevels().includes(row.difficulty)));
     const total = matched.reduce((sum, row) => sum + (mistakes.checked ? row.wrong : row.count), 0);
@@ -41,6 +42,7 @@ function practiceForm(options) {
     el('details', {}, el('summary', {}, 'Tạo lại một bộ câu cũ'), field('Mã bộ câu', seed, 'Mã hiện ở trang kết quả. Chọn đúng các mục như lần trước thì ra cùng danh sách câu.')),
     available,
     actionButton('Bắt đầu luyện', async () => {
+      if (!topic.value && !preview.checked) throw new Error('Bạn chọn một chuyên đề trước');
       const filter = { topic: topic.value || null, type: type.value || null, difficulty: chosenLevels(), count: Number(count.value), mistakes: mistakes.checked };
       location.assign(siteUrl(attemptPath(await startPractice(options.code, clientId, filter, { seed: seed.value.trim() || null, preview: preview.checked }))));
     }));

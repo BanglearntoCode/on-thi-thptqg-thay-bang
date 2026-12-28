@@ -2,9 +2,10 @@
 import { el, icon, siteUrl } from '../components/dom.js';
 import { questionReview, RESULT_LABELS, resultState } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
-import { getResult, startMistakePractice, startPractice } from '../repositories/learning-repository.js';
+import { getResult, startPractice } from '../repositories/learning-repository.js';
 import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, topicPracticePath } from '../services/navigation.js';
+import { mistakeButton } from './mistake-practice.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 function sectionTable(result) {
@@ -57,7 +58,7 @@ await runPage(async () => {
         !open ? alertBox(answered ? 'Đáp án và kết quả từng câu sẽ hiện khi thầy mở.' : 'Bài nộp trống nên đáp án không mở.') : null,
         result.student ? null : el('div', { class: 'intro__actions' }, result.exam_code ? linkButton(examPath(result.exam_code), 'Làm lại bài này') : null,
           result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview }))))) : null,
-          open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? actionButton('Luyện lại câu sai', async () => location.assign(siteUrl(attemptPath(await startMistakePractice(result.subject, crypto.randomUUID())))), { variant: 'button--plain' }) : null))),
+          open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? mistakeButton(result.subject, { variant: 'button--plain' }) : null))),
     open ? sectionTable(result) : null,
     el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view))];
 });

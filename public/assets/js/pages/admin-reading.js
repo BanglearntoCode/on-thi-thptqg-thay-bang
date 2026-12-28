@@ -12,6 +12,7 @@ import { checkKey, describeChoice, PART_NAMES } from '../services/reading-servic
 import { getExamSubject, getSubjectByBank } from '../services/subject-service.js';
 import { adminHead, runAdminPage } from './admin-shell.js';
 import { params, section, setTitle } from './shell.js';
+import { textEditor } from './admin-text-editor.js';
 
 const STATUS_LABELS = { draft: 'Bản nháp', published: 'Đang mở', archived: 'Đã cất' };
 const STATUS_HELP = {
@@ -63,7 +64,8 @@ function questionCard(question, links, done) {
     question.stem_vi ? el('details', {}, el('summary', {}, 'Dịch câu hỏi'), paragraphs([question.stem_vi])) : null,
     question.explanation.length > 0 ? el('details', { open: Boolean(question.content) }, el('summary', {}, 'Lời giải'), solution(question)) : null,
     question.correct && question.review_status === 'can_duyet' ? actionButton('Xác nhận đáp án này', async () => { await reading.setReadingAnswer(question.id, question.correct); done(); }, { variant: 'button--small' }) : null,
-    el('button', { type: 'button', class: 'button button--small button--plain', onclick: () => editor.replaceChildren(...(editor.firstChild ? [] : [answerForm(question, links, done)])) }, question.correct ? 'Sửa đáp án' : 'Nhập đáp án'), editor);
+    el('button', { type: 'button', class: 'button button--small button--plain', onclick: () => editor.replaceChildren(...(editor.firstChild ? [] : [answerForm(question, links, done)])) }, question.correct ? 'Sửa đáp án' : 'Nhập đáp án'),
+    isText(question) ? actionButton('Sửa nội dung', async () => { editor.replaceChildren(await textEditor(question.id, done)); }, { variant: 'button--small button--plain' }) : null, editor);
 }
 
 async function examView(id) {
