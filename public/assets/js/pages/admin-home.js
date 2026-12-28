@@ -10,6 +10,7 @@ import { parseAnswerRows } from '../services/answer-import.js';
 import { adminBankPath, adminExamPath, lessonPath, reviewPath } from '../services/navigation.js';
 import { classesTab, grantChoices, historyBox, revokeButton } from './admin-classes.js';
 import { libraryTab } from './admin-library.js';
+import { reportsTab } from './admin-reports.js';
 import { runAdminPage } from './admin-shell.js';
 import { attemptsTab, learningPathTab } from './admin-study.js';
 import { section, setTitle } from './shell.js';
@@ -176,7 +177,7 @@ const peopleTab = async () => {
   return [el('input', { class: 'search', type: 'search', placeholder: 'Tìm theo tên hoặc email', 'aria-label': 'Tìm tài khoản', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => { search = event.target.value; offset = 0; load(); }, 300); } }), list];
 };
 
-const TABS = [['quan-ly', 'Quản lý học liệu', libraryTab], ['tong-quan', 'Tổng quan', overviewTab], ['hoc-lieu', 'Bài và lý thuyết', contentTab], ['cau-hoi', 'Duyệt câu hỏi', questionsTab], ['dap-an', 'Nhập đáp án', answersTab], ['lop', 'Lớp và quyền học', classesTab(usedCourses)], ['luot', 'Lượt làm', attemptsTab], ['lo-trinh', 'Lộ trình', learningPathTab], ['tai-khoan', 'Tài khoản', peopleTab]];
+const TABS = [['quan-ly', 'Quản lý học liệu', libraryTab], ['tong-quan', 'Tổng quan', overviewTab], ['hoc-lieu', 'Bài và lý thuyết', contentTab], ['cau-hoi', 'Duyệt câu hỏi', questionsTab], ['dap-an', 'Nhập đáp án', answersTab], ['lop', 'Lớp và quyền học', classesTab(usedCourses)], ['bao-loi', 'Báo lỗi', reportsTab], ['luot', 'Lượt làm', attemptsTab], ['lo-trinh', 'Lộ trình', learningPathTab], ['tai-khoan', 'Tài khoản', peopleTab]];
 
 await runAdminPage(async () => {
   setTitle('Quản trị');

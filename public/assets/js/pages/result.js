@@ -6,6 +6,7 @@ import { getPinnedPositions, getResult, startPractice } from '../repositories/le
 import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, notebookPath, topicPracticePath } from '../services/navigation.js';
 import { pinButton } from './notebook-panel.js';
+import { loadReports, reportButton } from './report-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 function sectionTable(result) {
@@ -32,6 +33,7 @@ await runPage(async () => {
   const answered = result.items.some((item) => Object.keys(item.response).length > 0);
   const canPin = open && !result.student && !result.is_preview;
   const pinned = new Set(canPin ? await getPinnedPositions(result.id) : []);
+  const reports = result.student ? [] : await loadReports(result.id);
   const view = el('div', { class: 'result__question' });
   const buttons = result.items.map((item, position) => {
     const state = resultState(item, open);
@@ -43,6 +45,7 @@ await runPage(async () => {
     buttons.forEach((button, index) => (index === position ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
     view.replaceChildren(el('h2', { tabindex: '-1' }, `Câu ${item.position}`), questionReview(item, open, result.items),
       ...(canPin ? [pinButton({ attempt: result.id, position: item.position, pinned: pinned.has(item.position), onChange: (on) => (on ? pinned.add(item.position) : pinned.delete(item.position)) })] : []),
+      ...(result.student ? [] : [reportButton({ attempt: result.id, position: item.position, label: item.position, parts: item.parts.map(({ key }) => key), doing: false }, reports)]),
       el('div', { class: 'player__nav' },
         el('button', { type: 'button', class: 'button button--plain', disabled: position === 0, onclick: () => show(position - 1, true) }, 'Câu trước'),
         el('button', { type: 'button', class: 'button button--plain', disabled: position === result.items.length - 1, onclick: () => show(position + 1, true) }, 'Câu tiếp')));

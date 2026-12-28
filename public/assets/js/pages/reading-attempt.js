@@ -9,13 +9,14 @@ import { formatClock } from '../services/format.js';
 import { readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
 import { isAnswered, isPartial, PART_NAMES, ReadingSession, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
+import { loadReports, reportButton } from './report-panel.js';
 import { failureNotice, params, runPage, setTitle } from './shell.js';
 
 const SAVE_LABELS = { saved: 'Đã lưu', saving: 'Đang lưu…', offline: 'Chưa lưu, sẽ tự gửi lại', error: 'Chưa lưu được' };
 
 await runPage(async () => {
   const id = params.get('luot');
-  const attempt = await getReadingAttempt(id);
+  const [attempt, reports] = await Promise.all([getReadingAttempt(id), loadReports(id)]);
   if (attempt.submitted_at) {
     location.replace(siteUrl(readingResultPath(id)));
     return [];
@@ -102,7 +103,7 @@ await runPage(async () => {
         drawBlank(item);
       };
       draw();
-      return [item, { draw, heading, node: el('article', { class: 'question-card', 'data-id': item.id }, el('div', { class: 'question-card__head' }, heading, flag), questionBody(item.question, questionStem(item.question), input.node)) }];
+      return [item, { draw, heading, node: el('article', { class: 'question-card', 'data-id': item.id }, el('div', { class: 'question-card__head' }, heading, el('div', { class: 'player__tools' }, reportButton({ attempt: id, position: item.question.position, label: item.label, parts: item.question.options.map((option) => option.id), doing: true }, reports), flag)), questionBody(item.question, questionStem(item.question), input.node)) }];
     }));
     const part_index = attempt.sections.indexOf(part);
     const move = (step, label) => (attempt.sections[part_index + step] ? el('button', { type: 'button', class: 'button button--plain', onclick: () => go(items.findIndex((item) => item.section === attempt.sections[part_index + step])) }, label) : null);
