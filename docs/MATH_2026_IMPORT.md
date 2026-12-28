@@ -84,8 +84,8 @@ Chạy thử trên database tạm có cùng mã câu, số thứ tự và phần
 | Chuyên đề đang dùng | 13 chuyên đề, 1.186 câu, 41 bài lý thuyết | 6 chuyên đề, 565 câu, 16 bài lý thuyết |
 | Đang ẩn | 0 | 75 đề, 7 chuyên đề và `TOAN-CD07-AN`, 2.271 câu |
 | Câu dạng chữ | 0 | 1.643 |
-| Đáp án chờ duyệt của phần đang dùng | 124 | 1.643, đều có lời giải |
-| Câu có `copied_from` của phần đang dùng | 0 | 134 |
+| Đáp án chờ duyệt của phần đang dùng | 147 | 1.643, đều có lời giải |
+| Câu có `copied_from` của phần đang dùng | 2 | 134 |
 | Ảnh trong `thpt-media/toan/` | 3.992 | 4.289 |
 
 So với bản sao lưu: không mất mã câu nào; câu và đáp án Tiếng Anh, nội dung và đáp án phần Toán đang ẩn, bài làm, khóa học không đổi. Máy nhập không có khóa secret nên đi qua Edge Function tạm `nhap-toan` dùng mã một lần, đã đóng, xóa được trên trang Supabase. Tệp trạng thái để hoàn tác nằm ngoài Git, trong thư mục tệp của dự án: `toan-2026/hoan-tac/`.
