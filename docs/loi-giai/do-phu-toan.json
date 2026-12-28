@@ -1,0 +1,162 @@
+{
+ "year": "2026",
+ "source": {
+  "name": "Chương trình GDPT môn Toán, Thông tư 32/2018/TT-BGDĐT, mục V.2 (bảng phân bố mạch nội dung)",
+  "url": "https://cdn.lawnet.vn/uploads/giao-duc/THH/CT-mon-toan.doc",
+  "read_on": "2026-12-28",
+  "limits": "Mới đối chiếu tên nội dung. Phần yêu cầu cần đạt của lớp 11, 12 chưa đọc được từ bản này; chưa có văn bản phạm vi thi năm 2027."
+ },
+ "curriculum": [
+  {
+   "id": "L11-LUONG-GIAC",
+   "title": "Lớp 11: Lượng giác",
+   "forms": ["CD01-01", "CD01-02", "CD01-03", "CD01-05"]
+  },
+  {
+   "id": "L11-DAY-SO",
+   "title": "Lớp 11: Dãy số, cấp số cộng, cấp số nhân",
+   "forms": ["CD02-01", "CD02-02", "CD02-04"]
+  },
+  {
+   "id": "L11-GIOI-HAN-DAY",
+   "title": "Lớp 11: Giới hạn của dãy số",
+   "forms": ["CD02-03"]
+  },
+  {
+   "id": "L11-GIOI-HAN-HAM",
+   "title": "Lớp 11: Giới hạn của hàm số",
+   "forms": []
+  },
+  {
+   "id": "L11-LIEN-TUC",
+   "title": "Lớp 11: Hàm số liên tục",
+   "forms": []
+  },
+  {
+   "id": "L11-DAO-HAM",
+   "title": "Lớp 11: Đạo hàm",
+   "forms": ["CD01-04"]
+  },
+  {
+   "id": "L11-MU-LOGARIT",
+   "title": "Lớp 11: Lũy thừa, mũ, lôgarit",
+   "forms": ["CD03-01", "CD03-02", "CD03-03", "CD03-04", "CD03-05"]
+  },
+  {
+   "id": "L11-SONG-SONG",
+   "title": "Lớp 11: Đường thẳng, mặt phẳng, quan hệ song song",
+   "forms": ["CD04-01"]
+  },
+  {
+   "id": "L11-VUONG-GOC",
+   "title": "Lớp 11: Quan hệ vuông góc trong không gian",
+   "forms": ["CD04-02", "CD04-03", "CD04-04", "CD04-05", "CD04-07"]
+  },
+  {
+   "id": "L11-THONG-KE",
+   "title": "Lớp 11: Một số yếu tố thống kê",
+   "forms": ["CD11-03"]
+  },
+  {
+   "id": "L11-XAC-SUAT",
+   "title": "Lớp 11: Một số yếu tố xác suất",
+   "forms": ["CD06-01", "CD06-02", "CD06-03"]
+  },
+  {
+   "id": "L12-HAM-SO",
+   "title": "Lớp 12: Đạo hàm, hàm số và đồ thị",
+   "forms": ["CD08-01", "CD08-02", "CD08-03", "CD08-04", "CD08-05", "CD08-06", "CD08-07"]
+  },
+  {
+   "id": "L12-NGUYEN-HAM",
+   "title": "Lớp 12: Nguyên hàm, tích phân",
+   "forms": ["CD10-01", "CD10-02", "CD10-03", "CD10-04", "CD10-05"]
+  },
+  {
+   "id": "L12-VECTO",
+   "title": "Lớp 12: Vectơ trong không gian",
+   "forms": ["CD09-01", "CD09-02", "CD09-03", "CD09-04"]
+  },
+  {
+   "id": "L12-TOA-DO",
+   "title": "Lớp 12: Phương pháp tọa độ trong không gian",
+   "forms": ["CD12-01", "CD12-02", "CD12-03", "CD12-04", "CD12-05", "CD12-06"]
+  },
+  {
+   "id": "L12-THONG-KE",
+   "title": "Lớp 12: Một số yếu tố thống kê",
+   "forms": ["CD11-01", "CD11-02"]
+  },
+  {
+   "id": "L12-XAC-SUAT",
+   "title": "Lớp 12: Một số yếu tố xác suất",
+   "forms": ["CD07-01", "CD07-02", "CD07-03"]
+  }
+ ],
+ "outside": {
+  "id": "TAI-LIEU-THAY",
+  "title": "Có trong tài liệu nguồn, ngoài bảng nội dung lớp 11 và 12",
+  "forms": ["CD04-06", "CD13-01", "CD13-02", "CD13-03", "CD13-04", "CD13-05", "CD13-06"]
+ },
+ "optional": ["CD13-99"],
+ "lessons": {
+  "CD01-01": ["TOAN-CD01-LT01"],
+  "CD01-02": ["TOAN-CD01-LT04"],
+  "CD01-03": ["TOAN-CD01-LT02"],
+  "CD01-04": ["TOAN-CD01-LT03"],
+  "CD01-05": ["TOAN-CD01-LT02"],
+  "CD02-01": ["TOAN-CD02-LT01"],
+  "CD02-02": ["TOAN-CD02-LT02"],
+  "CD02-03": ["TOAN-CD02-LT03"],
+  "CD02-04": ["TOAN-CD02-LT01", "TOAN-CD02-LT02"],
+  "CD03-01": ["TOAN-CD03-LT01"],
+  "CD03-02": ["TOAN-CD03-LT01"],
+  "CD03-03": ["TOAN-CD03-LT02"],
+  "CD03-04": ["TOAN-CD03-LT02"],
+  "CD03-05": ["TOAN-CD03-LT02"],
+  "CD04-01": ["TOAN-CD04-LT04"],
+  "CD04-02": ["TOAN-CD04-LT01"],
+  "CD04-03": ["TOAN-CD04-LT02"],
+  "CD04-04": ["TOAN-CD04-LT03"],
+  "CD04-05": ["TOAN-CD04-LT05"],
+  "CD04-06": ["TOAN-CD04-LT06"],
+  "CD04-07": ["TOAN-CD04-LT01", "TOAN-CD04-LT02", "TOAN-CD04-LT03"],
+  "CD06-01": ["TOAN-CD06-LT01"],
+  "CD06-02": ["TOAN-CD06-LT02"],
+  "CD06-03": ["TOAN-CD06-LT03", "TOAN-CD06-LT04"],
+  "CD07-01": ["TOAN-CD07-LT01"],
+  "CD07-02": ["TOAN-CD07-LT02"],
+  "CD07-03": ["TOAN-CD07-LT02"],
+  "CD08-01": ["TOAN-CD08-LT01"],
+  "CD08-02": ["TOAN-CD08-LT02"],
+  "CD08-03": ["TOAN-CD08-LT03"],
+  "CD08-04": ["TOAN-CD08-LT04"],
+  "CD08-05": ["TOAN-CD08-LT05"],
+  "CD08-06": ["TOAN-CD08-LT05"],
+  "CD08-07": ["TOAN-CD08-LT03"],
+  "CD09-01": ["TOAN-CD09-LT01"],
+  "CD09-02": ["TOAN-CD09-LT02"],
+  "CD09-03": ["TOAN-CD09-LT03"],
+  "CD09-04": ["TOAN-CD09-LT03"],
+  "CD10-01": ["TOAN-CD10-LT01"],
+  "CD10-02": ["TOAN-CD10-LT02"],
+  "CD10-03": ["TOAN-CD10-LT03"],
+  "CD10-04": ["TOAN-CD10-LT03"],
+  "CD10-05": ["TOAN-CD10-LT02"],
+  "CD11-01": ["TOAN-CD11-LT01"],
+  "CD11-02": ["TOAN-CD11-LT02"],
+  "CD11-03": ["TOAN-CD11-LT03"],
+  "CD12-01": ["TOAN-CD12-LT01"],
+  "CD12-02": ["TOAN-CD12-LT02"],
+  "CD12-03": ["TOAN-CD12-LT03"],
+  "CD12-04": ["TOAN-CD12-LT01", "TOAN-CD12-LT02"],
+  "CD12-05": ["TOAN-CD12-LT01", "TOAN-CD12-LT02", "TOAN-CD12-LT03"],
+  "CD12-06": ["TOAN-CD12-LT03"],
+  "CD13-01": ["TOAN-CD13-LT01"],
+  "CD13-02": ["TOAN-CD13-LT02"],
+  "CD13-03": ["TOAN-CD13-LT03"],
+  "CD13-04": ["TOAN-CD05-LT01", "TOAN-CD05-LT02", "TOAN-CD05-LT03", "TOAN-CD13-LT04"],
+  "CD13-05": ["TOAN-CD13-LT05"],
+  "CD13-06": ["TOAN-CD13-LT06"]
+ }
+}

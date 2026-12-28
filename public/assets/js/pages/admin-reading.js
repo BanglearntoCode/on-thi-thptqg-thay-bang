@@ -59,7 +59,7 @@ function questionCard(question, links, done) {
     question.review_note ? alertBox(question.review_note) : null,
     question.content && question.correct && question.review_status === 'can_duyet' ? alertBox('Đáp án đề xuất, chưa được giáo viên kiểm tra.') : null,
     ...questionBody(question, questionStem(question), optionReview(question, { type: question.type, choice: null })),
-    isText(question) ? el('details', { ontoggle: (event) => { if (event.target.open && event.target.children.length === 1) event.target.append(sourceImage(question)); } }, el('summary', {}, 'Ảnh gốc để đối chiếu')) : null,
+    isText(question) && question.content.img ? el('details', { ontoggle: (event) => { if (event.target.open && event.target.children.length === 1) event.target.append(sourceImage(question)); } }, el('summary', {}, 'Ảnh gốc để đối chiếu')) : null,
     question.stem_vi ? el('details', {}, el('summary', {}, 'Dịch câu hỏi'), paragraphs([question.stem_vi])) : null,
     question.explanation.length > 0 ? el('details', { open: Boolean(question.content) }, el('summary', {}, 'Lời giải'), solution(question)) : null,
     question.correct && question.review_status === 'can_duyet' ? actionButton('Xác nhận đáp án này', async () => { await reading.setReadingAnswer(question.id, question.correct); done(); }, { variant: 'button--small' }) : null,

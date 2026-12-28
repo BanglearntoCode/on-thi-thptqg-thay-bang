@@ -2,6 +2,8 @@
 
 ## Chưa phát hành: Gói nâng cấp 12 prompt
 
+- Toán: công cụ dựng gói từ tệp lời giải (`tools/build-math-package.mjs`), cắt hình (`tools/crop_figures.py`), bảng độ phủ và sổ đối chiếu nội dung (`tools/check-coverage.mjs`). Bài lý thuyết có thể là chữ.
+- `npm run import:math` tự chụp nội dung cũ trước khi ghi, `--restore-snapshot` để quay lại. Migration `20261228120000_thpt_import_snapshot.sql`, chưa áp dụng trên Supabase thật.
 - Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
 
 ## Chưa phát hành: Toán dạng chữ và công thức
