@@ -5,10 +5,11 @@
 - Toán: công cụ dựng gói từ tệp lời giải (`tools/build-math-package.mjs`), cắt hình (`tools/crop_figures.py`), bảng độ phủ và sổ đối chiếu nội dung (`tools/check-coverage.mjs`). Bài lý thuyết có thể là chữ.
 - `npm run import:math` tự chụp nội dung cũ trước khi ghi, `--restore-snapshot` để quay lại. Migration `20261228120000_thpt_import_snapshot.sql`. Gói 13 chuyên đề đã nhập lên Supabase thật ngày 28/12/2026.
 - Vật lý theo chuyên đề: công cụ dựng gói (`tools/physics-topics.mjs`), bảng độ phủ (`tools/physics-coverage.mjs`), nhập và quay lại bằng `npm run import:release`. Câu lấy từ đề tổng hợp mang theo hằng số, dữ kiện chung và hình của đề gốc. Migration `20261228130000_physics_topics.sql`. Đã nhập lên Supabase thật ngày 28/12/2026 ở dạng nháp.
-- Đánh giá đủ điều kiện từng đề theo mã câu cho cả hai luồng, thay câu lỗi và hoàn tác (`npm run replace:questions`), bài đã làm giữ nguyên nội dung khi câu bị sửa. Migration `20261228140000_exam_readiness.sql`, chưa áp dụng trên Supabase thật.
+- Đánh giá đủ điều kiện từng đề theo mã câu cho cả hai luồng, thay câu lỗi và hoàn tác (`npm run replace:questions`), bài đã làm giữ nguyên nội dung khi câu bị sửa. Migration `20261228140000_exam_readiness.sql`.
 - Quản trị: trang Quản lý học liệu (bốn trạng thái, nhãn dẫn tới câu lỗi, phát hành nhiều đề có xem trước), sửa câu Toán cạnh ảnh gốc và khôi phục, thay câu Vật lý, tab Lượt làm, tab Lộ trình, cấp quyền từng chuyên đề.
-- Giới hạn 15 lượt cho mỗi chuyên đề và mỗi đề, lộ trình mở khóa đề. Học sinh chọn chuyên đề khi luyện hoặc luyện lại câu sai. Migration `20261228150000_study_access.sql`, `20261228160000_admin_library.sql`, chưa áp dụng trên Supabase thật.
+- Giới hạn 15 lượt cho mỗi chuyên đề và mỗi đề, lộ trình mở khóa đề. Học sinh chọn chuyên đề khi luyện hoặc luyện lại câu sai. Migration `20261228150000_study_access.sql`, `20261228160000_admin_library.sql`.
 - Giao diện học sinh: trang chủ hiện ngay các môn với hai lối vào, trạng thái kèm việc cần làm, số lượt còn lại trên 15, danh sách chuyên đề còn thiếu, bài dở, bộ lọc giữ trên địa chỉ, hết phiên không mất bài. Migration `20261228170000_student_home.sql`.
+- Nghiệm thu lần A: bảng 36 ca có bằng chứng (`node tools/acceptance.mjs --run A`), quét quyền mọi hàm công khai, đối chiếu điểm với cách tính độc lập, chạy được kiểm thử trên Supabase Local.
 - Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
 
 ## Chưa phát hành: Toán dạng chữ và công thức

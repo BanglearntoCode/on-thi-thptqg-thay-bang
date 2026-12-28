@@ -8,9 +8,9 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 | 2 | [01 Chuyên đề Toán](01-STATUS.md) | 00 | Đủ 621 câu, gói đã diễn tập; còn thiếu nguồn hai nội dung, 41 bài lý thuyết dạng ảnh; đã nhập thật 28/12/2026 |
 | 3 | [02 Chuyên đề Vật lý](02-STATUS.md) | 00 | Đủ 42 bài lý thuyết, 4 bài kiểm tra, gói đã diễn tập; 75 câu có cờ chuyển sang 03; đã nhập thật 28/12/2026 |
 | 4 | [03 Thay câu lỗi](03-STATUS.md) | 01, 02 | 75 câu Vật lý và 8 câu Toán đã phân loại, 59 câu có câu thay, đã diễn tập; chưa ghi thật |
-| 5 | [04 Quản trị, 15 lượt, mở khóa](04-STATUS.md) | 03 | Xong mã và kiểm thử; ba migration chưa áp dụng thật |
-| 6 | 05 Giao diện học sinh | 04 | Xong, chờ gộp PR 22 ([05-STATUS](05-STATUS.md)) |
-| 7 | 06 Nghiệm thu lần A | 05 | Chưa làm |
+| 5 | [04 Quản trị, 15 lượt, mở khóa](04-STATUS.md) | 03 | Xong, đã áp dụng thật 28/12/2026 |
+| 6 | 05 Giao diện học sinh | 04 | Xong, đã gộp PR 22 ([05-STATUS](05-STATUS.md)) |
+| 7 | [06 Nghiệm thu lần A](06-STATUS.md) | 05 | Xong, 36/36 ca đạt; Toán và Vật lý chưa đủ điều kiện vì chờ duyệt đáp án |
 | 8 | 07 Thống kê | 04, 06A | Chưa làm |
 | 9 | 08 Sổ câu sai | 04, 07 | Chưa làm |
 | 10 | 09 Lớp học, giao bài | 04, 07 | Chưa làm |
@@ -20,7 +20,7 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 
 Thầy Bằng yêu cầu làm lần lượt cả gói và báo cáo sau mỗi prompt, nên làm tiếp prompt sau không cần chờ. Mọi nhiệm vụ dùng nhánh `claude/project-thread-bwjow3`.
 
-**Bước kế:** 05, giao diện học sinh.
+**Bước kế:** 07, thống kê.
 
 ## Nguồn học liệu riêng
 

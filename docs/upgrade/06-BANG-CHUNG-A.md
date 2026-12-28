@@ -1,0 +1,44 @@
+# Bằng chứng nghiệm thu lần A
+
+Tệp do `node tools/acceptance.mjs --run A` ghi. SHA mã nguồn: `f5939ae93b44eab54a16f36ebdf1706d0af18ac9` cộng thay đổi nằm trong commit chứa tệp này. Node v22.24.0.
+
+PASS 36, FAIL 0, BLOCKED 0, tổng 36. Mọi dữ liệu là giả: bảng này không chứng minh đáp án trong ngân hàng thật là đúng.
+
+| test_id | requirement_id | role | engine | fixture | expected | môi trường | actual | status | evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A01 | 1 | - | chung | mã nguồn | Kiểm tra tĩnh không lỗi | Node | Đúng kỳ vọng | PASS | tests/unit/repository.test.mjs: "npm run check không có lỗi" |
+| A02 | 2 | khách | cả hai | ba gói giả | Chỉ gọi được danh mục khóa và trang chủ, quét mọi hàm công khai | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "khách chỉ gọi được danh mục khóa và trang chủ" |
+| A03 | 2 | học sinh, giáo viên, quản trị một lớp | cả hai | ba gói giả | Không gọi được hàm quản trị nào | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "học sinh, giáo viên và quản trị chưa xác thực hai lớp không gọi được hàm quản trị nào" |
+| A04 | 2 | mọi vai trò | cả hai | ba gói giả | Không gọi được công cụ nhập từ trình duyệt | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "không ai gọi được công cụ nhập từ trình duyệt; học sinh không gọi được hàm của giáo viên" |
+| A05 | 2 | mọi vai trò | chung | database trống | Mọi bảng bật RLS | PGlite | Đúng kỳ vọng | PASS | supabase/tests/database.test.mjs: "mọi bảng ở public và private bật RLS" |
+| A06 | 2 | giáo viên | chung | lớp giả | Chỉ thấy lớp và môn được phân công | PGlite | Đúng kỳ vọng | PASS | supabase/tests/learning.test.mjs: "chỉ xem lớp và môn được phân công" |
+| A07 | 2 | giáo viên | chung | Supabase trên máy | Xem kết quả lớp mình trên trình duyệt | Supabase Local | Đúng kỳ vọng | PASS | tests/ui/learning.test.mjs: "giáo viên xem được kết quả lớp mình" |
+| A08 | 2 | học sinh khác, giáo viên | cả hai | ba gói giả | Không đọc, không nộp được bài của người khác | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "bài của người khác: không đọc, không lưu, không nộp được ở cả hai kho" |
+| A09 | 2 | người ngoài | chung | Supabase trên máy | Gọi thẳng máy chủ không đọc được bài, ảnh, dữ liệu người khác | Supabase Local | Đúng kỳ vọng | PASS | tests/ui/learning.test.mjs: "gọi thẳng máy chủ: người ngoài không đọc được bài, ảnh, dữ liệu người khác" |
+| A10 | 2 | học sinh | chung | gói giả | Nội dung trước khi nộp không có đáp án, lời giải, nguồn | PGlite | Đúng kỳ vọng | PASS | supabase/tests/learning.test.mjs: "nội dung gửi cho học sinh không chứa đáp án, lời giải, nguồn" |
+| A11 | 2 | học sinh | reading | đề Toán giả | Đáp án không lộ trước khi nộp | PGlite | Đúng kỳ vọng | PASS | supabase/tests/math.test.mjs: "ba dạng trả lời: chuẩn hóa, từ chối sai định dạng, không lộ đáp án" |
+| A12 | 2 | học sinh | standard | gói Vật lý giả | Ảnh lời giải chỉ đọc được sau khi nộp | PGlite | Đúng kỳ vọng | PASS | supabase/tests/physics.test.mjs: "nội dung gửi đi không có đáp án; ảnh lời giải chỉ đọc được sau khi nộp" |
+| A13 | 3 | học sinh | standard | đề Vật lý giả 28 câu | 14 bài ngẫu nhiên khớp điểm tính độc lập | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "Vật lý: 14 bài ngẫu nhiên, có bỏ trống, đúng sai một phần, dấu phẩy và dấu chấm" |
+| A14 | 3 | học sinh | reading | đề Toán giả 6 câu | 14 bài ngẫu nhiên khớp điểm tính độc lập | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "Toán: 14 bài ngẫu nhiên, trả lời ngắn có số âm" |
+| A15 | 3 | học sinh | reading | đề Anh giả 8 câu | 14 bài khớp điểm; nộp lại không đổi | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "Tiếng Anh: 14 bài ngẫu nhiên; nộp lại và xem lại không đổi điểm, không tạo lượt" |
+| A16 | 3 | học sinh | standard | đề giả có giờ | Hết giờ: máy chủ chốt bằng câu đã lưu | Supabase Local | Đúng kỳ vọng | PASS | tests/ui/learning.test.mjs: "hết giờ: máy chủ chốt bài với các câu đã lưu" |
+| A17 | 3 | học sinh | reading | đề Anh giả | Quá giờ không lưu thêm, bài tự nộp | PGlite | Đúng kỳ vọng | PASS | supabase/tests/reading.test.mjs: "quá giờ: không lưu thêm, bài tự nộp với câu đã lưu" |
+| A18 | 3 | học sinh | standard | Supabase trên máy | Mất mạng giữ câu trả lời, tự gửi lại | Supabase Local | Đúng kỳ vọng | PASS | tests/ui/learning.test.mjs: "mất mạng: giữ câu trả lời, tự gửi lại khi có mạng" |
+| A19 | 3 | học sinh | reading | đề Anh giả | Mất mạng, tải lại trang, nộp | API giả + PGlite | Đúng kỳ vọng | PASS | tests/ui/reading.test.mjs: "máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộp và xem lời giải" |
+| A20 | 3 | học sinh | standard | đề Vật lý giả | Dữ kiện chung, hai tab nộp ra một kết quả | API giả + PGlite | Đúng kỳ vọng | PASS | tests/ui/practice.test.mjs: "học sinh: thi nguyên đề trên điện thoại, dữ kiện chung, mất mạng, tải lại, hai tab, chấm đủ 10" |
+| A21 | 4 | học sinh | reading | lộ trình 3 chuyên đề | Khóa trước, mở sau chuyên đề cuối | PGlite | Đúng kỳ vọng | PASS | supabase/tests/study-access.test.mjs: "bật lộ trình: thiếu chuyên đề thì khóa đề và nêu tên; danh sách, chi tiết và lúc tạo cùng một lý do; đủ thì mở" |
+| A22 | 4 | học sinh | reading | 14 lượt đã dùng | Hai yêu cầu chỉ tạo lượt 15; lượt 15 dở tiếp tục được | PGlite | Đúng kỳ vọng | PASS | supabase/tests/study-access.test.mjs: "14 lượt còn một: hai yêu cầu khác nhau chỉ tạo một; lượt 15 còn dở thì tiếp tục được; khác bộ câu vẫn chung hạn mức" |
+| A23 | 4 | học sinh | standard | 14 lượt đã dùng | 8 yêu cầu HTTP cùng lúc chỉ tạo một lượt | Supabase Local | Đúng kỳ vọng | PASS | tests/ui/learning.test.mjs: "còn một lượt: tám yêu cầu tạo lượt cùng lúc qua HTTP chỉ tạo được một" |
+| A24 | 4 | học sinh | cả hai | đề đổi phiên bản | Đổi phiên bản không cấp lại lượt | PGlite | Đúng kỳ vọng | PASS | supabase/tests/study-access.test.mjs: "học sinh khác, chuyên đề khác, đề khác có hạn mức riêng; đổi phiên bản không cấp lại lượt" |
+| A25 | 4 | học sinh | reading | gói giả | Xem không tạo lượt, tiếp tục không trừ thêm | PGlite | Đúng kỳ vọng | PASS | supabase/tests/study-access.test.mjs: "0 lượt: xem không tạo lượt; gửi lại, tiếp tục không trừ thêm" |
+| A26 | 4 | - | cả hai | lượt đã có | Chuyển mã tài nguyên lần hai không đổi gì | PGlite | Đúng kỳ vọng | PASS | supabase/tests/acceptance.test.mjs: "chuyển mã tài nguyên chạy lần hai không đổi gì" |
+| A27 | 4 | quản trị | standard | gói đã chuẩn hóa giả | Quay lại thì y như trước, bài làm còn nguyên | PGlite | Đúng kỳ vọng | PASS | supabase/tests/release.test.mjs: "xem trước không đổi gì; quay lại thì y như trước khi thay; áp dụng lại không tạo phiên bản thừa" |
+| A28 | 4 | quản trị | reading | gói Toán giả | Nhập đè rồi quay lại bản chụp | PGlite | Đúng kỳ vọng | PASS | supabase/tests/math.test.mjs: "nhập đè rồi quay lại bản chụp: nội dung, vị trí, trạng thái như trước; phần thêm sau chỉ bị ẩn" |
+| A29 | 5 | quản trị | reading | đề thiếu ảnh, sai kiểu đáp án | Bị chặn phát hành | PGlite | Đúng kỳ vọng | PASS | supabase/tests/math.test.mjs: "đánh giá đề: thiếu ảnh, trùng nội dung khi đảo phương án, thiếu lời giải, sai kiểu đáp án" |
+| A30 | 5 | quản trị | reading | đề chưa đủ điều kiện | Phát hành bỏ qua kèm lý do | PGlite | Đúng kỳ vọng | PASS | supabase/tests/study-access.test.mjs: "phát hành: chưa đủ thì bỏ qua kèm lý do; xem trước không ghi; nội dung đổi sau khi xem thì phải xem lại" |
+| A31 | 5 | quản trị | cả hai | câu đã duyệt | Sửa câu thì đáp án phải duyệt lại | PGlite | Đúng kỳ vọng | PASS | supabase/tests/study-access.test.mjs: "sửa câu: giữ hình và đủ phương án, đáp án phải duyệt lại, đề đang mở hiện cảnh báo, khôi phục được" |
+| A32 | 5 | khách | cả hai | ba môn giả | Mỗi môn đúng hai lối vào | API giả + PGlite | Đúng kỳ vọng | PASS | tests/ui/student.test.mjs: "khách: mỗi môn đúng hai lối vào, bấm vào thì đăng nhập rồi quay về đúng trang" |
+| A33 | 5 | học sinh | cả hai | đề ngoài bộ mới | Đề đã cất không hiện, bài làm còn nguyên | PGlite | Đúng kỳ vọng | PASS | supabase/tests/math.test.mjs: "đề ngoài bộ mới và câu chưa chuyển đổi chỉ bị ẩn, bài làm còn nguyên, hoàn tác và nhập thêm được" |
+| A34 | 5 | học sinh | reading | Toán giả | Hành trình trang chủ tới kết quả | API giả + PGlite | Đúng kỳ vọng | PASS | tests/ui/student.test.mjs: "Toán, có quyền một phần: từ trang chủ tới kết quả, bài dở được mở lại, Quay lại của trình duyệt không mất bài" |
+| A35 | 5 | học sinh | standard | Vật lý giả | Hành trình trang chủ tới kết quả, chữ 200% | API giả + PGlite | Đúng kỳ vọng | PASS | tests/ui/student.test.mjs: "Vật lý: dữ kiện chung và hình, số lượt trước khi làm, phiên hết hạn vẫn giữ câu trả lời, cỡ chữ 200%" |
+| A36 | 5 | học sinh | reading | Tiếng Anh giả | Hành trình, hết phiên giữa bài | API giả + PGlite | Đúng kỳ vọng | PASS | tests/ui/student.test.mjs: "Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài thì có lối đăng nhập và câu trả lời còn nguyên" |
