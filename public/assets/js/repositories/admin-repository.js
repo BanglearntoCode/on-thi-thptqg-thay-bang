@@ -67,3 +67,16 @@ export const saveLearningPath = (subject, items) => rpc('admin_save_learning_pat
 export const activateLearningPath = (subject, version) => rpc('admin_activate_learning_path', { p_subject: subject, p_version: version });
 export const grantResource = (resource, { classId = null, studentId = null, expiresAt = null }) =>
   rpc('admin_grant_resource', { p_resource: resource, p_class: classId, p_student: studentId, p_expires_at: expiresAt });
+export const grantSubject = (subject, { classId = null, studentId = null, expiresAt = null }) =>
+  rpc('admin_grant_subject', { p_subject: subject, p_class: classId, p_student: studentId, p_expires_at: expiresAt });
+
+/** Danh sách lớp. changeMembers: job là mã công việc, gửi lại cùng mã không làm lần nữa; digest lấy từ lần xem trước. */
+export const listMembers = (classId, search = '', offset = 0, limit = 25) => rpc('admin_class_members', { p_class: classId, p_search: search, p_offset: offset, p_limit: limit });
+export const changeMembers = (rows, job, digest = null) => rpc('admin_change_members', { p_rows: rows, p_job: job, p_apply: digest !== null, p_expected: digest });
+export const listTeachers = () => rpc('admin_teachers');
+export const cancelWaiting = (id) => rpc('admin_cancel_waiting', { p_id: id });
+export const getLeaveImpact = (classId, studentId) => rpc('admin_leave_impact', { p_class: classId, p_student: studentId });
+export const getRevokeImpact = (id) => rpc('admin_revoke_impact', { p_rule: id });
+export const getPerson = (id) => rpc('admin_person', { p_user: id });
+export const setCanAssign = (id, on) => rpc('admin_set_can_assign', { p_assignment: id, p_on: on });
+export const getClassHistory = ({ classId = null, userId = null }, offset = 0) => rpc('admin_class_history', { p_class: classId, p_user: userId, p_offset: offset });

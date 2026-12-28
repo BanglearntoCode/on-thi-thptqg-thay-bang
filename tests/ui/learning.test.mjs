@@ -286,9 +286,13 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
   test('giáo viên xem được kết quả lớp mình', async () => {
     const page = people.teacher;
     await go(page, '/teacher/');
-    await heading(page, `Lớp ${fixture.run}`);
-    await page.getByText('Học sinh thử').click();
-    await page.getByRole('link', { name: 'Bài luyện thử' }).first().click();
+    const option = page.locator('option', { hasText: fixture.run });
+    await option.waitFor({ state: 'attached' });
+    await page.getByLabel('Lớp').selectOption(await option.getAttribute('value'));
+    await page.locator('.student summary', { hasText: 'Học sinh thử' }).click();
+    await page.getByRole('link', { name: 'lần 4' }).waitFor();
+    assert.equal(await page.getByRole('link', { name: /^lần \d+:/ }).count(), 4, 'xem được cả các lần trước');
+    await page.getByRole('link', { name: 'lần 1' }).click();
     await page.getByText('Học sinh thử.').waitFor();
   });
 

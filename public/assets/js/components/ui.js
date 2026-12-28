@@ -65,3 +65,12 @@ export function hashTabs(tabs, render) {
   draw();
   return [nav, panel];
 }
+
+/** Lưu một đoạn chữ thành tệp trên máy người dùng. */
+export function download(name, text) {
+  const address = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  const link = el('a', { download: name });
+  link.href = address;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(address), 1000);
+}

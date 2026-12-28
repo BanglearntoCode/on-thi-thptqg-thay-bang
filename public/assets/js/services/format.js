@@ -1,6 +1,6 @@
 /** Cách viết số, giờ, tên và câu trả lời trên giao diện. Không gọi mạng, không vẽ DOM. */
 const number = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 });
-const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+const dateTime = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Asia/Ho_Chi_Minh' });
 
 export const formatNumber = (value) => number.format(Number(value));
 export const formatDateTime = (value) => (value ? dateTime.format(new Date(value)) : '');

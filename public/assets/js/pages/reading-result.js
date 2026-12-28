@@ -26,7 +26,7 @@ function questionReview(item, skillNames, pins) {
     question.pending ? el('p', { class: 'hint' }, 'Câu này chưa có đáp án. Thầy nhập xong thì bài được chấm lại.') : question.under_review ? alertBox('Câu này đang được giáo viên kiểm tra lại đáp án') : [
       question.stem_vi ? el('details', {}, el('summary', {}, 'Dịch câu hỏi'), paragraphs([question.stem_vi])) : null,
       question.explanation?.length > 0 ? el('div', { class: 'solution' }, el('h4', {}, 'Lời giải'), solution(question)) : el('p', { class: 'hint' }, 'Câu này chưa có lời giải.')],
-    question.pending ? null : pinButton({ attempt: pins.attempt, position: question.position, pinned: pins.positions.has(question.position), onChange: (on) => (on ? pins.positions.add(question.position) : pins.positions.delete(question.position)) }));
+    question.pending || pins.off ? null : pinButton({ attempt: pins.attempt, position: question.position, pinned: pins.positions.has(question.position), onChange: (on) => (on ? pins.positions.add(question.position) : pins.positions.delete(question.position)) }));
 }
 
 function partReview(part, items, skillNames, pins, go) {
@@ -60,7 +60,7 @@ await runPage(async () => {
     return [section(el('h1', {}, 'Bài chưa nộp'), alertBox('Bài này vẫn đang mở nên chưa có kết quả.'), linkButton(readingAttemptPath(id), 'Làm tiếp'))];
   }
 
-  const pins = { attempt: id, positions: new Set(await getPinnedPositions(id)) };
+  const pins = { attempt: id, positions: new Set(attempt.student ? [] : await getPinnedPositions(id)), off: Boolean(attempt.student) };
   const view = el('div', { class: 'result-part' });
   const buttons = items.map((item) => {
     const state = resultOf(item.question);
@@ -99,10 +99,10 @@ await runPage(async () => {
       pending > 0 ? null : el('div', { class: 'score' }, el('b', {}, formatNumber(attempt.score)), el('span', {}, 'trên 10 điểm')),
       el('div', {}, el('h1', { class: 'page-title' }, title),
         pending > 0 ? alertBox(`Bài đã nộp. Còn ${pending} câu chờ thầy nhập đáp án, điểm sẽ có sau.`) : null,
-        el('p', {}, `${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, bạn đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
+        el('p', {}, `${attempt.student ? `${attempt.student}. ` : ''}${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, bạn đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
         attempt.credit ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${attempt.credit}`) : null,
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
-        el('div', { class: 'intro__actions' }, linkButton(back, topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác'), linkButton(readingPracticePath(subject.code, 'cau-sai'), 'Sổ câu sai', 'button--plain'), hasImages ? sizeControl() : null))),
+        attempt.student ? null : el('div', { class: 'intro__actions' }, linkButton(back, topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác'), linkButton(readingPracticePath(subject.code, 'cau-sai'), 'Sổ câu sai', 'button--plain'), hasImages ? sizeControl() : null))),
     bars.length === 0 ? '' : el('details', { class: 'panel skill-summary', open: true }, el('summary', {}, hasImages ? 'Kết quả theo chuyên đề' : 'Kết quả theo dạng'),
       hasImages && isExam ? el('p', { class: 'hint' }, 'Chuyên đề của từng câu được phân loại tự động nên có thể lệch.') : null, el('ul', { class: 'skill-bars' }, bars.map((skill) => el('li', {},
       el('span', {}, skill.name), el('span', { class: 'skill-bars__bar', 'aria-hidden': 'true', vars: { '--done': `${(skill.correct / skill.total) * 100}%` } }), el('b', {}, `${skill.correct}/${skill.total}`))))),

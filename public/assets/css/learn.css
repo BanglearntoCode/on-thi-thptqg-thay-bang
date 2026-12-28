@@ -1147,3 +1147,7 @@ input:disabled {
 .formula-bad {
   text-decoration: underline wavy var(--danger, currentColor);
 }
+
+.task-panel {
+  margin-bottom: 1.25rem;
+}

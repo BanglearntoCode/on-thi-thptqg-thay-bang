@@ -40,4 +40,16 @@ export const getStudyHistory = (filters, offset = 0) => rpc('study_history', { .
 export const redeemCode = (code) => rpc('redeem_code', { p_code: code });
 
 export const listTeacherClasses = () => rpc('teacher_classes');
-export const getClassReport = (id) => rpc('class_report', { p_class: id });
+export const getClassBoard = (id, subject, { from = null, to = null } = {}) => rpc('class_board', { p_class: id, p_subject: subject, p_from: from, p_to: to });
+export const getClassStats = (id, subject, { from = null, to = null } = {}) => rpc('class_stats', { p_class: id, p_subject: subject, p_from: from, p_to: to });
+
+/** Bài giao. Máy chủ quyết định còn nhận lượt mới hay không; bài giao không cấp quyền và không thêm lượt. */
+export const listClassTasks = (id, subject) => rpc('class_tasks', { p_class: id, p_subject: subject });
+export const getTaskChoices = (id, subject) => rpc('task_choices', { p_class: id, p_subject: subject });
+export const getTaskReadiness = (id, resource) => rpc('task_readiness', { p_class: id, p_resource: resource });
+export const saveTask = ({ id, classId, resource, opensAt, dueAt, late, note }) =>
+  rpc('save_task', { p_id: id, p_class: classId, p_resource: resource, p_opens_at: opensAt, p_due_at: dueAt, p_late: late, p_note: note });
+export const setTaskStatus = (id, status) => rpc('set_task_status', { p_id: id, p_status: status });
+export const getMyTasks = () => rpc('my_tasks');
+/** Trả về { engine, id } của lượt làm, hoặc { resource_id } khi là chuyên đề. */
+export const startTask = (id, clientId) => rpc('start_task', { p_id: id, p_client_id: clientId });
