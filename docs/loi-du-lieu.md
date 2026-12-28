@@ -41,3 +41,9 @@ Không còn câu nào chờ xem.
 | `TOAN-TT01-Q17` | Câu gốc có đáp số không thỏa điều kiện, gói đã thay bằng câu khác |
 | `TOAN-TT03-Q08` | Tài liệu thiếu đề bài, gói đã thay bằng câu khác |
 | 147 đáp án đề xuất | Chưa được giáo viên kiểm tra, chỉ dùng để chấm sau khi thầy duyệt |
+
+# Dữ liệu Toán cần thầy xem
+
+Người soạn gói ghi 13 câu nên mở "Ảnh gốc để đối chiếu" khi duyệt, vì chữ khác bản in hoặc hình bị che một nét:
+
+`TOAN-MH04-Q05`, `TOAN-MH05-Q10`, `TOAN-MH31-Q19`, `TOAN-MH33-Q04`, `TOAN-MH34-Q20`, `TOAN-MH37-Q14`, `TOAN-MH40-Q08`, `TOAN-MH40-Q09`, `TOAN-MH40-Q14`, `TOAN-MH43-Q11`, `TOAN-MH43-Q12`, `TOAN-MH47-Q16`, `TOAN-MH49-Q13`.

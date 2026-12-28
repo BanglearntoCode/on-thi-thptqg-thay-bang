@@ -8,6 +8,7 @@ Cập nhật: 28/12/2026. **Website đã lên mạng, đăng nhập Google và t
 - Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, quản trị, giáo viên.
 - Luyện đề Toán và Tiếng Anh dùng chung: danh sách, phòng thi, kết quả, luyện tập, câu sai, quản trị. Toán có thêm trang chuyên đề và trang nhập, duyệt đáp án. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
 - Vật lý chuẩn hóa: 25 đề (01 đến 26, không có đề 15), 700 câu đã nằm trên Supabase thật ở dạng nháp, học sinh chưa làm được. Đề 27 đến 57 đã cất. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
+- Toán dạng chữ và công thức (49 đề, 6 chuyên đề, 1.643 câu có đáp án đề xuất và lời giải): mã xong, đã chạy thử, chưa nhập lên Supabase thật, chờ thầy đồng ý. Xem [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
 
 ## Supabase

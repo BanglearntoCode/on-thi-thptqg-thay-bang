@@ -75,6 +75,90 @@
   margin-top: 0.75rem;
 }
 
+/* Câu dạng chữ và công thức. Cỡ chữ dùng chung biến --pt với câu dạng ảnh, nên hai nút A− A+ vẫn dùng được. */
+
+.math-text {
+  flex: 1;
+  min-width: 0;
+  font-size: calc(var(--pt) * 12);
+  line-height: 1.65;
+}
+
+.exam-room__questions .question-card > .math-text {
+  margin-top: 0.75rem;
+}
+
+.math-text p {
+  max-width: none;
+  margin: 0 0 0.5em;
+  padding-block: 0.125em;
+  overflow: auto hidden;
+  overflow-wrap: break-word;
+}
+
+.math-text > :last-child {
+  margin-bottom: 0;
+}
+
+.math-text .katex {
+  font-size: 1.08em;
+}
+
+/* Hai dòng liền nhau đều có phân số thì không chạm nhau. */
+.math-text .katex .base {
+  margin-block: 0.2em;
+}
+
+.math-text .table-scroll {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.5em auto 0.75em;
+}
+
+.math-text .table :is(th, td) {
+  padding: 0.4em 0.75em;
+  border-right: 1px solid var(--line);
+  color: inherit;
+  font-size: 1em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.math-text .table :is(th, td):last-child {
+  border-right: 0;
+}
+
+.math-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0.5em 0;
+}
+
+.math-figure .crop {
+  width: var(--width);
+  max-width: 100%;
+}
+
+.math-figure .link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  font-size: 0.875rem;
+}
+
+.math-more {
+  margin-top: 0.75em;
+}
+
+.math-more summary {
+  min-height: 44px;
+  padding-block: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* Phương án */
 
 .options--image .option {
@@ -95,7 +179,7 @@
   flex-direction: column;
 }
 
-.option__body .cut-blocks {
+.option__body :is(.cut-blocks, .math-text) {
   flex: none;
   width: 100%;
 }
@@ -359,6 +443,10 @@
 }
 
 @media (max-width: 960px) {
+  .options--image-4:has(.math-text) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .key-entry {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -371,7 +459,8 @@
 }
 
 @media (max-width: 640px) {
-  .options--image {
+  .options--image,
+  .options--image-4:has(.math-text) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -379,7 +468,7 @@
     flex-wrap: wrap;
   }
 
-  .truth-row .cut-blocks {
+  .truth-row :is(.cut-blocks, .math-text) {
     flex: 1 1 75%;
   }
 

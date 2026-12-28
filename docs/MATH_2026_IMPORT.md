@@ -62,3 +62,24 @@ Chạy lại lần hai: mọi dòng đều "bỏ qua". Dữ liệu chiếm kho�
 ## Supabase thật
 
 Nhập ngày 27/12/2026 vào `xjiaogrnzhjfssmfkdhj`: chạy thử không có xung đột, nhập thật khớp toàn bộ bảng đối chiếu trên, 4.352 ảnh đều được đọc lại và so mã băm. Khóa secret không đưa ra ngoài Supabase: lần đầu nhập qua Edge Function tạm `nhap-lieu` dùng mã một lần, sau đó đã đóng. Các lần sau dùng `npm run import` với khóa trong `.env`.
+
+## Bộ Toán dạng chữ (28/12/2026)
+
+Gói 55 đề và chuyên đề (`TOAN-MH01` đến `TOAN-MH49`, `TOAN-CD01`, `02`, `03`, `04`, `06`, `07`), 1.643 câu, 1.965 ảnh, đều có đáp án đề xuất và lời giải. Báo cáo chuẩn hóa: [MATH_NORMALIZATION_REPORT.md](MATH_NORMALIZATION_REPORT.md). Dạng nội dung: [QUESTION_SCHEMA.md](QUESTION_SCHEMA.md).
+
+```bash
+npm run import:math -- --package <gói> --images <gói>/anh --replace-set           # chạy thử
+npm run import:math -- --package <gói> --images <gói>/anh --replace-set --apply   # ghi, sinh tệp trang-thai-truoc-khi-thay-….json
+npm run import:math -- --restore-set <tệp trạng thái> --apply                     # bỏ ẩn, đưa câu về chỗ cũ
+```
+
+Chạy thử trên database tạm có cùng mã câu, số thứ tự và phần với Supabase thật: thêm 0, đổi 1.643, giữ nguyên 0, tạm ẩn 82 đề và chuyên đề, 45 câu của chuyên đề 07, xóa 0. Chạy lại không đổi gì; hoàn tác đưa trạng thái và vị trí câu về như cũ. `--restore-set` không trả lại nội dung cũ của 1.643 câu: lấy từ schema `backup_20261228_toan`, ảnh cũ lấy từ `toan-anh.zip`.
+
+Ghi lên Supabase thật: **chưa làm, chờ thầy đồng ý**.
+
+### Mở lại phần đang ẩn
+
+- Giữ nguyên dữ liệu, ảnh, mã câu của phần đang ẩn. Không dọn, không gộp, không đổi mã.
+- Gói sau cùng định dạng, chứa đề đã chuyển đổi và có lời giải. Sao lưu, chạy thử, rồi nhập bằng `npm run import:math -- --package <gói> --images <gói>/anh --unhide`. Đề trong gói chuyển từ ẩn về bản nháp để thầy duyệt.
+- **Không dùng `--replace-set` khi nhập thêm**: lệnh đó ẩn mọi đề không có trong gói.
+- Gói có chuyên đề 07 dài hơn 140 câu thì công cụ tự đưa câu đang ẩn về trước khi cập nhật.

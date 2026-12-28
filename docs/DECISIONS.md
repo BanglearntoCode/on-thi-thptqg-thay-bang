@@ -64,3 +64,6 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q56 | Thay học liệu theo bản phát hành: lưu trạng thái cũ, tạo phiên bản câu mới, `--restore` để quay lại | Gói miễn phí không có sao lưu tự động; bài đã làm phải giữ nguyên | Kỹ thuật |
 | Q57 | Lỗi in của đề gốc giữ nguyên văn, đề xuất sửa để ở cờ kiểm tra | Không tự sửa chuyên môn | Thầy Bằng |
 | Q58 | Nút duyệt cả đề chỉ nhận câu có đáp án trùng nguồn và không có cờ; câu còn lại duyệt từng câu | 700 câu duyệt tay quá lâu, nhưng câu nghi ngờ phải có người đọc | Kỹ thuật |
+| Q59 | Thay Q29 cho bộ Toán mới: câu hiện bằng chữ, LaTeX, bảng và hình riêng (`content.format = 'text'`). Ảnh gốc giữ để đối chiếu, đánh dấu `source_only` | Đọc rõ trên điện thoại, tải nhẹ hơn; gói đã chuyển đổi và đối chiếu với PDF | Thầy Bằng |
+| Q60 | Môn Toán chỉ dùng 49 đề MH và chuyên đề 01, 02, 03, 04, 06, 07. Phần còn lại tạm ẩn, không xóa, chuyển đổi và mở lại sau | Phần còn lại chưa có dạng chữ, đáp án và lời giải | Thầy Bằng |
+| Q61 | Câu 141 đến 185 của chuyên đề 07 dời sang đề ẩn `TOAN-CD07-AN`, giữ mã câu | Chuyên đề đang dùng chỉ còn câu đã chuyển đổi, bài làm cũ vẫn xem được | Kỹ thuật |

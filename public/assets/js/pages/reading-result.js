@@ -1,7 +1,7 @@
 /** Kết quả của bộ câu hỏi thpt_*: ket-qua-de.html?luot=<id>#<mã câu>. */
 import { el, icon, siteUrl } from '../components/dom.js';
 import { questionBody, signImages, sizeControl } from '../components/image-question.js';
-import { optionReview, paragraphs, passageBody, questionStem } from '../components/reading-view.js';
+import { optionReview, paragraphs, passageBody, questionStem, solution } from '../components/reading-view.js';
 import { richText } from '../components/rich-text.js';
 import { alertBox, breadcrumb, linkButton } from '../components/ui.js';
 import { getReadingAttempt, listSkills } from '../repositories/reading-repository.js';
@@ -23,7 +23,7 @@ function questionReview(item, skillNames) {
     ...questionBody(question, questionStem(question), optionReview(question, { type })),
     question.pending ? el('p', { class: 'hint' }, 'Câu này chưa có đáp án. Thầy nhập xong thì bài được chấm lại.') : question.under_review ? alertBox('Câu này đang được giáo viên kiểm tra lại đáp án') : [
       question.stem_vi ? el('details', {}, el('summary', {}, 'Dịch câu hỏi'), paragraphs([question.stem_vi])) : null,
-      question.explanation?.length > 0 ? el('div', { class: 'solution' }, el('h4', {}, 'Lời giải'), paragraphs(question.explanation)) : el('p', { class: 'hint' }, 'Câu này chưa có lời giải.')]);
+      question.explanation?.length > 0 ? el('div', { class: 'solution' }, el('h4', {}, 'Lời giải'), solution(question)) : el('p', { class: 'hint' }, 'Câu này chưa có lời giải.')]);
 }
 
 function partReview(part, items, skillNames, go) {

@@ -1,12 +1,16 @@
 /**
- * Câu hỏi dạng ảnh. Mỗi câu là một ảnh cắt từ tài liệu kèm tọa độ từng cụm chữ, nên chữ tự xuống dòng theo bề rộng màn hình.
+ * Câu hỏi môn Toán của bộ thpt_*. content.format = 'text': chữ, LaTeX và hình riêng, vẽ bằng content-view.js.
+ * Không có format: câu dạng ảnh. Mỗi câu là một ảnh cắt từ tài liệu kèm tọa độ từng cụm chữ, nên chữ tự xuống dòng theo bề rộng màn hình.
  * Đơn vị tọa độ là pt trong ảnh; biến CSS --pt quyết định cỡ chữ. Ảnh của câu nằm ở biến --page đặt trên khung .exam-image.
  */
 import { signMedia } from '../repositories/media-repository.js';
+import { figurePaths, questionBlocks } from './content-view.js';
 import { cleanNumber, describeChoice, isPartial } from '../services/reading-service.js';
 import { el, icon } from './dom.js';
 
 const BUCKET = 'thpt-media';
+export const isText = (question) => question.content?.format === 'text';
+const pathsOf = (question) => (!question.content ? [] : isText(question) ? figurePaths(question) : [question.content.img]);
 const WIDE = 230; // cụm dài hơn mức này thì cuộn ngang riêng, không đẩy tràn trang
 const px = (value) => `calc(var(--pt) * ${value})`;
 
@@ -58,14 +62,15 @@ function loadImage(path) {
 
 /** Xin đường dẫn cho mọi ảnh trong một lần gọi. Lỗi ở đây không chặn trang: từng câu tự thử lại. */
 export function signImages(questions) {
-  signing = signMedia(questions.filter((item) => item.content).map((item) => item.content.img), { bucket: BUCKET }).catch(() => {});
+  const paths = [...new Set(questions.flatMap(pathsOf))];
+  signing = paths.length === 0 ? Promise.resolve() : signMedia(paths, { bucket: BUCKET }).catch(() => {});
   return signing;
 }
 
 /** Tải trước ảnh cả đề, để mất mạng giữa chừng vẫn đọc được các câu sau. */
 export async function preloadImages(questions) {
   await signImages(questions);
-  for (const { content } of questions) if (content) await loadImage(content.img).catch(() => {});
+  for (const path of questions.flatMap(pathsOf)) await loadImage(path).catch(() => {});
 }
 
 const watcher = new IntersectionObserver((entries) => {
@@ -97,8 +102,8 @@ function imageScope(content, children) {
   return scope;
 }
 
-/** Bọc phần nội dung của câu. Câu dạng chữ thì giữ nguyên các phần tử. */
-export const questionBody = (question, ...children) => (question.content ? [imageScope(question.content, children.flat().filter(Boolean))] : children);
+/** Bọc phần nội dung của câu. Chỉ câu dạng ảnh cần khung tải ảnh. */
+export const questionBody = (question, ...children) => (question.content && !isText(question) ? [imageScope(question.content, children.flat().filter(Boolean))] : children);
 
 // Vẽ nội dung ----------------------------------------------------------------------
 function cut(content, [x, y, width, height], className, attributes = { 'aria-hidden': 'true' }) {
@@ -139,11 +144,17 @@ function blocksView(content, blocks, text) {
   }));
 }
 
-export const imageStem = ({ content }) => blocksView(content, content.stem, content.text);
-const optionView = (question, option) => blocksView(question.content, option.blocks, option.text);
+export const imageStem = (question) => (isText(question) ? questionBlocks(question.content.blocks) : blocksView(question.content, question.content.stem, question.content.text));
+const optionView = (question, option) => (isText(question) ? questionBlocks(option.content) : blocksView(question.content, option.blocks, option.text));
 
 /** Số cột theo phương án dài nhất: ngắn thì bốn cột, vừa thì hai cột. */
 function columnsOf(options) {
+  if (options.some((option) => option.content)) {
+    // Lệnh LaTeX tính như một ký tự, dấu ngoặc nhọn không hiện.
+    const lengthOf = (option) => option.content.reduce((sum, block) => sum + (block.kind === 'text' ? block.text.replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}$\\]/g, '').length : 20), 0);
+    const longest = Math.max(...options.map(lengthOf));
+    return longest <= 14 ? 4 : longest <= 34 ? 2 : 1;
+  }
   const widthOf = (block) => (block.t === 'p' ? block.w.reduce((sum, word) => sum + word[2] + 4, 0) : block.b[2] * 0.9);
   const longest = Math.max(...options.map((option) => Math.max(...option.blocks.map(widthOf))));
   return longest <= 80 ? 4 : longest <= 220 ? 2 : 1;
