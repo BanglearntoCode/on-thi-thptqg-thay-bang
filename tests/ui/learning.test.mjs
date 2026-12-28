@@ -85,7 +85,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
   test('bài chưa duyệt: học sinh chỉ thấy khóa', async () => {
     const page = people.student;
     await go(page, `/lam-bai.html?de=${fixture.exam}`);
-    await page.getByText('Bài đang chờ thầy duyệt').waitFor();
+    await page.getByText('Mục này đang được chuẩn bị').waitFor();
     assert.equal(await page.getByRole('button', { name: /Bắt đầu|Làm thử/ }).count(), 0);
     expected = [/403/];
     assert.equal((await call(page, 'start_attempt', { p_exam: fixture.exam, p_client_id: crypto.randomUUID(), p_preview: true })).status, 403);
@@ -312,6 +312,25 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
       ]);
     });
   }
+
+  test('còn một lượt: tám yêu cầu tạo lượt cùng lúc qua HTTP chỉ tạo được một', async () => {
+    const racer = await createUser('Học sinh nhiều tab');
+    const { status } = await call(people.admin, 'admin_grant_course', { p_course: fixture.course, p_student: racer.id });
+    assert.equal(status, undefined);
+    const { access_token: token } = await service('/auth/v1/token?grant_type=password', { body: { email: racer.email, password: racer.password } });
+    const own = async (name, body) => {
+      const response = await fetch(`${process.env.SUPABASE_URL}/rest/v1/rpc/${name}`, { method: 'POST', body: JSON.stringify(body), headers: { apikey: process.env.SUPABASE_PUBLISHABLE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+      return { status: response.status, data: response.status === 204 ? null : await response.json() };
+    };
+    const start = (exam) => own('start_attempt', { p_exam: exam, p_client_id: crypto.randomUUID() });
+    for (let round = 0; round < 14; round += 1) await own('submit_attempt', { p_attempt: (await start(fixture.practice)).data });
+    // Hai bài khác nhau của cùng chuyên đề, nên không được cứu bởi quy tắc "bài đang dở thì mở lại".
+    const results = await Promise.all(Array.from({ length: 8 }, (_, index) => start(index % 2 ? fixture.practice : fixture.exam)));
+    const made = new Set(results.filter((result) => result.status === 200).map((result) => result.data));
+    assert.equal(made.size, 1, JSON.stringify(results));
+    const rows = await service(`/rest/v1/attempts?student_id=eq.${racer.id}&select=id`, { method: 'GET' });
+    assert.equal(rows.length, 15);
+  });
 
   test('đóng khóa thì học sinh không bắt đầu được bài mới', async () => {
     expected = [/403/];

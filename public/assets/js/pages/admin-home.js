@@ -157,7 +157,7 @@ const classesTab = async (reload) => {
       el('p', { class: 'hint' }, `Còn ${item.unused_codes} mã học chưa dùng.`),
       el('div', { class: 'inline-form' }, count, actionButton('Tạo mã học', async () => {
         const list = await admin.createCodes(item.id, Number(count.value), 30);
-        codes.replaceChildren(alertBox('Chép các mã này ngay. Mỗi mã dùng một lần, hạn 30 ngày, và không xem lại được.'), el('textarea', { rows: Math.min(list.length + 1, 12), readonly: true, 'aria-label': 'Mã kích hoạt mới' }, list.join('\n')));
+        codes.replaceChildren(alertBox('Chép các mã này ngay. Mỗi mã dùng một lần, hạn 30 ngày, và không xem lại được.'), el('textarea', { rows: Math.min(list.length + 1, 12), readonly: true, 'aria-label': 'Mã học mới' }, list.join('\n')));
       }, { variant: 'button--small' })), codes,
       el('h3', {}, 'Giáo viên'), el('ul', { class: 'row-list' }, item.teachers.map((entry) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, `${entry.name || 'Chưa đặt tên'}, ${entry.subject}`),
         actionButton('Bỏ phân công', async () => { await admin.removeTeacher(entry.id); reload(); }, { variant: 'button--small button--plain' })))),

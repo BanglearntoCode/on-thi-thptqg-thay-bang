@@ -64,7 +64,7 @@ Test nằm trong `tests/ui/student.test.mjs`, trừ khi ghi khác.
 
 - `npm run check` đạt. `npm test` 226/226.
 - Kiểm thử giao diện 45/45, gồm 10 kiểm thử mới: khách, chưa có quyền, một phần, đã mở, khóa vì thiếu chuyên đề, hết lượt, quản trị xem trước; 11 trang ở 360, 390, 768, 1440 px; mọi liên kết trong trang mở được.
-- `learning.test.mjs` **chưa chạy**, cần Supabase chạy trên máy. Mới chỉ sửa chữ trong đó theo giao diện.
+- `learning.test.mjs`: chạy ở nhiệm vụ 06 trên Supabase Local, đạt 18/18.
 - Ảnh trước và sau (dữ liệu giả) nằm trong thư mục chung của dự án, không đưa lên Git. Chụp lại từng bước: `ANH=<thư mục> node --test tests/ui/student.test.mjs`.
 
 ## Còn thiếu

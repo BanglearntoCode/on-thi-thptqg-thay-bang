@@ -56,7 +56,7 @@ export async function importFixture(image) {
     ['module', [{ code: `${run}-CD`, course, title: 'Chuyên đề thử', position: 1, is_topic: true }]],
     ['media', [{ code: `${run}.01`, sha256: digest(image), file_name: 'anh.webp', storage_path: file, mime_type: 'image/webp', width: 1110, height: 300, alt: 'Ảnh thử', source: run, page: 1, verified: true }]],
     ['lesson', [{ code: `${run}-LT`, module: `${run}-CD`, title: 'Lý thuyết thử', position: 1, source: run, content: [{ kind: 'media', media_id: `${run}.01` }, { kind: 'text', text: 'Công thức $x^2+1$ trong dòng.' }], page_start: 1, page_end: 1 }]],
-    ['question', TYPES.map((type, index) => ({ code: code(index), source: run, module: `${run}-CD`, type, status: 'normalized', stem: [{ kind: 'media', media_id: `${run}.01` }],
+    ['question', TYPES.map((type, index) => ({ code: code(index), source: run, module: `${run}-CD`, type, status: 'normalized', stem: [{ kind: 'text', text: `Câu thử ${index + 1} ${run}: chọn đáp án đúng.` }, { kind: 'media', media_id: `${run}.01` }],
       parts: (PARTS[type][0]?.slice(1) ?? []).map((key) => ({ kind: PARTS[type][0][0], key, content: null })), search_text: `Câu thử ${index + 1}`, label: String(index + 1), unit: 'x', ordinal: index + 1, regions: [[1, 0, 0, 9, 9]], page_start: 1, page_end: 1 }))],
     ['issue', [{ code: `${code(0)}-x`, question: code(0), issue: 'page_break', detail: 'Câu nằm trên hai trang, cần xem ảnh ghép' }]],
     ['exam', [exam('BAI', 'Bài luyện thử', 1, null), exam('DE', 'Đề thử có giờ', 2, 1800)]],
