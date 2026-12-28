@@ -196,6 +196,23 @@ test('Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài
   await page.locator('#bai-da-lam .row', { hasText: 'Đề giả GIA26-01' }).waitFor();
   await page.locator('#bai-da-lam .row', { hasText: 'Đề 1' }).waitFor(); // hai kho bài trong một danh sách
   await shot(page, 'goc-hoc-tap');
+  // Số trên trang phải đúng bằng số máy chủ trả; bộ lọc nằm trên địa chỉ nên tải lại vẫn giữ.
+  await page.locator('.stat-subject', { hasText: 'Tiếng Anh' }).getByRole('button', { name: 'Xem chi tiết' }).click();
+  const { attempts, answers } = await bank.rpc(FULL, 'study_stats', { p_subject: 'tieng-anh' });
+  const tile = (label) => page.locator('.stat', { hasText: label });
+  await tile('Câu khác nhau đã trả lời').locator('dd').first().filter({ hasText: String(answers.unique) }).waitFor();
+  assert.match(await tile('Điểm trung bình đề luyện').textContent(), new RegExp(`${String(attempts.exam.average).replace('.', ',')}/10.*${attempts.exam.submitted} đã nộp`));
+  assert.match(page.url(), /mon=tieng-anh/);
+  await page.getByLabel('Thời gian').selectOption('custom');
+  await page.getByLabel('Đến ngày').fill('2020-01-01');
+  await page.getByText('Không có bài nào khớp bộ lọc.').waitFor();
+  assert.equal(await tile('Đúng ngay lần đầu').locator('dd').first().textContent(), 'Chưa có dữ liệu');
+  await page.reload();
+  await page.getByText('Không có bài nào khớp bộ lọc.').waitFor();
+  await page.getByLabel('Thời gian').selectOption('7');
+  await page.locator('#bai-da-lam .row', { hasText: 'Đề giả GIA26-01' }).waitFor();
+  await fits(page, 'thống kê');
+  await shot(page, 'thong-ke');
 });
 
 test('đề bị khóa vì thiếu chuyên đề: nói rõ còn mục nào và dẫn tới mục đó', async () => {

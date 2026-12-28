@@ -29,6 +29,9 @@ export const submitAttempt = (id) => rpc('submit_attempt', { p_attempt: id });
 export const getResult = (id) => rpc('attempt_result', { p_attempt: id });
 
 export const getMyLearning = () => rpc('my_learning');
+const statFilters = ({ subject = null, from = null, to = null, topic = null }) => ({ p_subject: subject, p_from: from, p_to: to, p_topic: topic });
+export const getStudyStats = (filters) => rpc('study_stats', statFilters(filters));
+export const getStudyHistory = (filters, offset = 0) => rpc('study_history', { ...statFilters(filters), p_offset: offset });
 export const redeemCode = (code) => rpc('redeem_code', { p_code: code });
 
 export const listTeacherClasses = () => rpc('teacher_classes');
