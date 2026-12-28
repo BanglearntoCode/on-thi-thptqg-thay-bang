@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Toán dạng chữ và công thức
+
+- Câu Toán hiện bằng chữ, công thức LaTeX, bảng thật; hình và đồ thị là ảnh riêng phóng to được. Câu dạng ảnh cũ vẫn hiện được.
+- Lời giải Toán vẽ công thức, phần "Phân tích thêm" thu gọn.
+- Quản trị: nút xem ảnh gốc để đối chiếu, duyệt cả đề, mục "Đang ẩn", duyệt theo từng đề khi có trên 200 đáp án chờ.
+- `npm run import:math` thêm `--replace-set`, `--restore-set`, `--unhide`; tải lại ảnh đã đổi nội dung. Migration `20261228100000_thpt_replace_set.sql`.
+
 ## Chưa phát hành: Vật lý chuẩn hóa
 
 - Gói V3: 25 đề, 700 câu đã thành chữ, công thức, bảng và 220 hình tách riêng; 699 lời giải từng bước. Đã thay nội dung cũ trên Supabase thật ngày 28/12/2026, ở dạng nháp; đề 27 đến 57 được cất.

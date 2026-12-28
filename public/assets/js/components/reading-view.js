@@ -1,4 +1,5 @@
 /** Bài đọc và câu hỏi của đề đọc hiểu: khi làm bài và khi xem lại. */
+import { solutionView } from './content-view.js';
 import { el, icon } from './dom.js';
 import { answerInput, answerReview, imageStem } from './image-question.js';
 import { plainText, richText } from './rich-text.js';
@@ -66,5 +67,8 @@ export function optionReview(question, { type, correct = question.correct, choic
           isRight && isChosen ? 'Em chọn đúng' : isRight ? 'Đáp án đúng' : 'Em chọn') : null));
   }));
 }
+
+/** Lời giải của câu: môn có công thức thì vẽ LaTeX, môn khác dùng thẻ b, i, u, sup, br. */
+export const solution = (question) => (question.content ? solutionView(question.explanation) : paragraphs(question.explanation));
 
 export const paragraphs = (list, className = '') => el('div', { class: `rich ${className}`.trim() }, list.map((html) => el('p', {}, richText(html))));

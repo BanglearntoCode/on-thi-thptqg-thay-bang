@@ -56,3 +56,11 @@ Dạng `<mã tài liệu>.<số thứ tự>`, ví dụ `toan-de-mau.c012`. Mã s
 ## Trạng thái kiểm duyệt
 
 `extracted` → `normalized` → `needs_review` → `approved` hoặc `rejected`. Chỉ `approved` có đáp án khác `missing` mới được đưa vào đề.
+
+## Câu Toán dạng chữ ở bảng `thpt_*`
+
+- `content.format = 'text'`, `content.blocks` là danh sách khối: `{kind:'text', text}`, `{kind:'table', header, rows}`, `{kind:'media', path, width, height, alt}`. Mỗi phương án có `content` cùng dạng.
+- Công thức nằm giữa hai dấu `$`. Hình riêng tên `toan/<mã đề>/<mã câu>.h<số>.webp`, để quyền xem ảnh xét theo câu.
+- Các trường cũ (`content.img`, `stem`, `text`, `options[].blocks`) vẫn còn; `content.source = 'source_only'` nghĩa là ảnh gốc chỉ để đối chiếu.
+- Trong `explanation`, ký tự `<`, `>`, `&` ghi thành `&lt;`, `&gt;`, `&amp;`.
+- Kiểm tra lúc nhập: hàm `checkText` trong `tools/import-math.mjs`.

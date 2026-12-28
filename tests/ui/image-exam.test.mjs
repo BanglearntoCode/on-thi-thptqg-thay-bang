@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { createDevServer } from '../../tools/dev-server.mjs';
-import { imageExam, imageTopic } from '../fixtures/image-exam.mjs';
+import { imageExam, imageTopic, textExam } from '../fixtures/image-exam.mjs';
 import { ADMIN, BACKEND, createReadingBackend, STUDENT } from './reading-backend.mjs';
 
 const PHONE = { width: 375, height: 700 };
@@ -43,7 +43,7 @@ const hand = async (page) => {
 };
 
 before(async () => {
-  backend = await createReadingBackend([], { mathExams: [imageExam('GIAT-01'), imageExam('GIAT-02', { sort: 5002, collection: 'chuan', proposed: [1, 2] }), imageTopic()] });
+  backend = await createReadingBackend([], { mathExams: [imageExam('GIAT-01'), imageExam('GIAT-02', { sort: 5002, collection: 'chuan', proposed: [1, 2] }), imageTopic(), { ...textExam(), exam: { ...textExam().exam, exam: { ...textExam().exam.exam, status: 'draft' } } }] });
   await backend.rows("update public.courses set status = 'active' where code like 'toan-%'");
   for (const course of ['toan-de-thi-2026', 'toan-theo-chuyen-de-2026']) await backend.grant(STUDENT, course);
   server = createDevServer(undefined, BACKEND);
@@ -151,7 +151,7 @@ test('quản trị dán bảng đáp án; bài đang chờ được chấm, kế
 
 test('duyệt đáp án đề xuất: chưa duyệt thì không dùng để chấm', async () => {
   const { page, close } = await open('/admin/de-thi.html?mon=toan#duyet-dap-an', { userId: ADMIN });
-  await page.getByText('24 đáp án đề xuất, chưa được giáo viên kiểm tra').waitFor();
+  await page.getByText('30 đáp án đề xuất, chưa được giáo viên kiểm tra').waitFor();
   await page.locator('.result-part', { hasText: 'Đề giả GIAT-02' }).getByRole('button', { name: 'Xác nhận đáp án này' }).first().click();
   await page.getByText('Câu 1: đã lưu đáp án.').waitFor();
   assert.deepEqual(await backend.rows("select question_id from private.thpt_answers where review_status = 'ok' and question_id like 'GIAT-02%'"), [{ question_id: 'GIAT-02-Q01' }]);
@@ -201,4 +201,45 @@ test('ảnh lỗi: có nút tải lại; học sinh không có quyền không th
   await stranger.page.getByRole('link', { name: 'Nhập mã kích hoạt' }).waitFor();
   assert.equal(await stranger.page.locator('.row').count(), 0);
   await stranger.close();
+});
+
+test('câu dạng chữ: công thức, bảng, hình riêng đúng chỗ; không tải ảnh cả câu; lời giải vẽ được LaTeX', async () => {
+  for (const viewport of [PHONE, { width: 768, height: 1024 }, { width: 1280, height: 860 }]) {
+    const { page, network, close } = await open('/de-thi.html?mon=toan', { viewport });
+    await backend.rows("update private.thpt_exams set status = 'published' where id = 'GIAT-03'");
+    await page.reload();
+    await begin(page, 'GIAT-03');
+    await page.locator('.math-text .katex').first().waitFor();
+    assert.equal(await page.locator('.cut').count(), 0);
+    assert.equal(await page.locator('.math-text .table td').count(), 2);
+    assert.match(await page.locator('.math-text').first().innerText(), /<2/);
+    await fits(page, 'câu có bảng');
+    await goTo(page, 3);
+    await page.locator('.math-figure img').first().waitFor();
+    await page.getByRole('button', { name: 'Phóng to hình trong đề' }).first().click();
+    await page.getByRole('dialog', { name: 'Phóng to ảnh' }).getByRole('button', { name: 'Đóng' }).click();
+    await goTo(page, 4);
+    await page.locator('.truth-row .math-figure img').waitFor();
+    await fits(page, 'ý có hình');
+    assert.ok(network.seen.length > 0);
+    page.on('dialog', (dialog) => dialog.accept());
+    await hand(page);
+    await fits(page, 'kết quả');
+    await close();
+  }
+  await backend.rows("update private.thpt_exams set status = 'archived' where id = 'GIAT-03'");
+  const list = await open('/admin/de-thi.html?mon=toan', { userId: ADMIN, viewport: PHONE });
+  await list.page.getByText('Đang ẩn (1)').click();
+  await list.page.locator('.row', { hasText: 'GIAT-03' }).waitFor();
+  await fits(list.page, 'danh sách đang ẩn');
+  await list.close();
+  await backend.rows("update private.thpt_exams set status = 'draft' where id = 'GIAT-03'");
+  const { page, close } = await open('/admin/de-thi.html?de=GIAT-03', { userId: ADMIN });
+  await page.locator('.math-text .katex').first().waitFor();
+  assert.match(await page.locator('#GIAT-03-Q01').innerText(), /x<2/);
+  await page.locator('#GIAT-03-Q01').getByText('Phân tích thêm').click();
+  await page.getByText('Kiến thức: Phân số.').first().waitFor();
+  await page.locator('#GIAT-03-Q01').getByText('Ảnh gốc để đối chiếu').click();
+  await page.locator('#GIAT-03-Q01 .crop img').waitFor();
+  await close();
 });

@@ -1,7 +1,8 @@
 /** Quản trị bộ câu hỏi thpt_*: admin/de-thi.html?mon=<mã môn> (danh sách, duyệt đáp án) và ?de=<mã> (toàn bộ nội dung, sửa đáp án). */
 import { el, siteUrl } from '../components/dom.js';
-import { questionBody, signImages } from '../components/image-question.js';
-import { optionReview, paragraphs, passageBody, questionStem } from '../components/reading-view.js';
+import { sourceImage } from '../components/content-view.js';
+import { isText, questionBody, signImages } from '../components/image-question.js';
+import { optionReview, paragraphs, passageBody, questionStem, solution } from '../components/reading-view.js';
 import { forbiddenTags, richText } from '../components/rich-text.js';
 import { actionButton, alertBox, badge, breadcrumb, emptyState, field, hashTabs, linkButton, selectBox } from '../components/ui.js';
 import * as reading from '../repositories/reading-repository.js';
@@ -46,7 +47,7 @@ function answerForm(question, links, done) {
   };
   return el('div', { class: 'form form--wide answer-form' },
     links.length > 0 ? el('p', { class: 'alert alert--warning' }, 'Câu này cũng có ở đề khác, sửa ở đây thì cần sửa cả ', links.flatMap((id, index) => [index > 0 ? ', ' : '', linkTo(id)]), '.') : null,
-    field('Đáp án đúng', correct, KEY_HINTS[question.type]), field('Lời giải, mỗi dòng một đoạn', explanation, 'Dùng được thẻ b, i, u, sup, br.'),
+    field('Đáp án đúng', correct, KEY_HINTS[question.type]), field('Lời giải, mỗi dòng một đoạn', explanation, question.content ? 'Công thức viết giữa hai dấu $, ví dụ $x^2$. Dấu nhỏ hơn viết \\lt, lớn hơn viết \\gt.' : 'Dùng được thẻ b, i, u, sup, br.'),
     actionButton('Lưu', save, { variant: 'button--small', confirm: { title: `Lưu đáp án câu ${question.number}?`, body: question.content ? 'Bài đang chờ đáp án câu này sẽ được chấm ngay. Câu đã chấm rồi thì giữ nguyên điểm.' : 'Bài đã nộp và đang làm giữ nguyên điểm. Lượt làm mới dùng đáp án mới.' } }));
 }
 
@@ -58,8 +59,9 @@ function questionCard(question, links, done) {
     question.review_note ? alertBox(question.review_note) : null,
     question.content && question.correct && question.review_status === 'can_duyet' ? alertBox('Đáp án đề xuất, chưa được giáo viên kiểm tra.') : null,
     ...questionBody(question, questionStem(question), optionReview(question, { type: question.type, choice: null })),
+    isText(question) ? el('details', { ontoggle: (event) => { if (event.target.open && event.target.children.length === 1) event.target.append(sourceImage(question)); } }, el('summary', {}, 'Ảnh gốc để đối chiếu')) : null,
     question.stem_vi ? el('details', {}, el('summary', {}, 'Dịch câu hỏi'), paragraphs([question.stem_vi])) : null,
-    question.explanation.length > 0 ? el('details', { open: Boolean(question.content) }, el('summary', {}, 'Lời giải'), paragraphs(question.explanation)) : null,
+    question.explanation.length > 0 ? el('details', { open: Boolean(question.content) }, el('summary', {}, 'Lời giải'), solution(question)) : null,
     question.correct && question.review_status === 'can_duyet' ? actionButton('Xác nhận đáp án này', async () => { await reading.setReadingAnswer(question.id, question.correct); done(); }, { variant: 'button--small' }) : null,
     el('button', { type: 'button', class: 'button button--small button--plain', onclick: () => editor.replaceChildren(...(editor.firstChild ? [] : [answerForm(question, links, done)])) }, question.correct ? 'Sửa đáp án' : 'Nhập đáp án'), editor);
 }
@@ -73,11 +75,13 @@ async function examView(id) {
   const subject = await getSubjectByBank(exam.subject);
   const hasImages = exam.questions.some((question) => question.content);
   if (hasImages) await signImages(exam.questions);
+  const waiting = hasImages ? exam.questions.filter((question) => question.correct && question.review_status === 'can_duyet').length : 0;
   const passages = new Map(exam.passages.map((passage) => [passage.id, passage]));
   const reload = (question) => () => { location.replace(siteUrl(adminReadingPath(id, question))); location.reload(); };
   if (location.hash) requestAnimationFrame(() => document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView({ block: 'start' }));
   return [el('div', { class: 'result-reading' }, section(breadcrumb([['Quản trị', 'admin/'], ['Đề và đáp án', adminBankPath(subject.code)], [exam.title]]),
-    el('div', { class: 'page-head' }, el('h1', {}, exam.title), el('div', { class: 'page-head__actions' }, hasImages ? linkButton(adminKeysPath(id), 'Nhập nhanh đáp án', 'button--small') : null, statusBadge(exam.status), statusButtons(exam, reload()))),
+    el('div', { class: 'page-head' }, el('h1', {}, exam.title), el('div', { class: 'page-head__actions' }, hasImages ? linkButton(adminKeysPath(id), 'Nhập nhanh đáp án', 'button--small') : null, waiting === 0 ? null : actionButton(`Duyệt cả ${waiting} đáp án`, async () => { await reading.approveExamKeys(id); reload()(); },
+        { variant: 'button--small', confirm: { title: `Duyệt ${waiting} đáp án?`, body: 'Chỉ bấm khi thầy cô đã xem hết các câu. Bài đang chờ sẽ được chấm ngay.' } }), statusBadge(exam.status), statusButtons(exam, reload()))),
     el('p', { class: 'hint' }, `${exam.id}, phiên bản ${exam.version}, ${exam.duration_minutes ? `${exam.duration_minutes} phút` : 'chuyên đề'}. Nguồn: ${exam.source_files.join('; ')}`),
     ...(exam.sections ?? []).map((part) => {
       const questions = exam.questions.filter((question) => question.section_id === part.id).map((question) => ({ ...question, type: part.type }));
@@ -98,8 +102,10 @@ const keySummary = (exam) => (exam.question_count === 0 ? 'chỉ có lý thuyế
   : [`có ${exam.co_dap_an}/${exam.question_count} đáp án`, exam.cho_duyet > 0 ? `${exam.cho_duyet} chờ duyệt` : null, exam.bai_dang_cho > 0 ? `${exam.bai_dang_cho} bài đang chờ điểm` : null].filter(Boolean).join(', '));
 
 async function examsTab(redraw, subject) {
-  const exams = ((await reading.getKeyProgress(subject.examBank)) ?? []).filter((exam) => exam.status !== 'archived');
-  if (exams.length === 0) return emptyState('Chưa có đề nào', 'Nhập gói đề bằng công cụ dòng lệnh.');
+  const all = (await reading.getKeyProgress(subject.examBank)) ?? [];
+  const exams = all.filter((exam) => exam.status !== 'archived');
+  const hidden = all.filter((exam) => exam.status === 'archived');
+  if (all.length === 0) return emptyState('Chưa có đề nào', 'Nhập gói đề bằng công cụ dòng lệnh.');
   // Đề có học sinh đang chờ điểm lên đầu.
   const rows = (list) => el('ul', { class: 'row-list' }, list.toSorted((a, b) => b.bai_dang_cho - a.bai_dang_cho).map((exam) => el('li', { class: 'row' },
     el('div', { class: 'row__body' }, el('h3', { class: 'row__title' }, el('a', { href: siteUrl(adminReadingPath(exam.id)) }, exam.title)), el('p', {}, `${exam.id}, ${exam.question_count} câu, ${keySummary(exam)}`)),
@@ -108,7 +114,8 @@ async function examsTab(redraw, subject) {
   const topics = exams.filter((exam) => exam.kind === 'topic');
   return [total('thieu') + total('cho_duyet') === 0 ? null : el('p', { class: 'lead' }, `Đã có ${formatNumber(total('co_dap_an'))} đáp án dùng để chấm, ${formatNumber(total('cho_duyet'))} đáp án chờ duyệt, còn thiếu ${formatNumber(total('thieu'))}.`),
     topics.length > 0 ? el('section', { class: 'exam-group' }, el('div', { class: 'page-head' }, el('h2', {}, `Chuyên đề (${topics.length})`), linkButton(topicListPath(subject.code), 'Làm thử chuyên đề', 'button--small button--plain')), rows(topics)) : null,
-    el('section', { class: 'exam-group' }, el('h2', {}, `Đề thi (${exams.length - topics.length})`), rows(exams.filter((exam) => exam.kind === 'exam')))].filter(Boolean);
+    el('section', { class: 'exam-group' }, el('h2', {}, `Đề thi (${exams.length - topics.length})`), rows(exams.filter((exam) => exam.kind === 'exam'))),
+    hidden.length > 0 ? el('details', { class: 'exam-group' }, el('summary', {}, `Đang ẩn (${hidden.length})`), el('p', { class: 'hint' }, 'Học sinh không thấy các đề này. Nội dung và bài làm cũ vẫn còn.'), rows(hidden)) : null].filter(Boolean);
 }
 
 /** Duyệt đáp án đề xuất của câu dạng ảnh, gom theo đề. */
@@ -126,7 +133,16 @@ async function proposalsView(list, redraw) {
       })))))];
 }
 
+const REVIEW_BY_EXAM = 200; // nhiều hơn mức này thì duyệt theo từng đề, không tải mọi câu vào một trang
+
 async function reviewTab(redraw, subject) {
+  const waiting = ((await reading.getKeyProgress(subject.examBank)) ?? []).filter((exam) => exam.status !== 'archived' && exam.cho_duyet > 0);
+  const total = waiting.reduce((sum, exam) => sum + exam.cho_duyet, 0);
+  if (total > REVIEW_BY_EXAM) {
+    return [alertBox(`${formatNumber(total)} đáp án đề xuất, chưa được giáo viên kiểm tra. Mở từng đề để xem và duyệt. Đáp án chỉ dùng để chấm sau khi thầy cô duyệt.`),
+      el('ul', { class: 'row-list' }, waiting.map((exam) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, el('h3', { class: 'row__title' }, exam.title), el('p', {}, `${exam.id}, ${exam.cho_duyet} đáp án chờ duyệt`)),
+        linkButton(adminReadingPath(exam.id), 'Xem và duyệt', 'button--small'))))];
+  }
   const list = (await reading.getAnswersToReview()).filter((item) => item.subject === subject.examBank);
   if (list.length === 0) return emptyState('Không có câu nào chờ duyệt', 'Câu nhập về với trạng thái cần duyệt sẽ hiện ở đây.');
   if (list[0].content) return proposalsView(list, redraw);

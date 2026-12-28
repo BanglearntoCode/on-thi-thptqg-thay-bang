@@ -121,6 +121,41 @@ function contentBlocks(blocks, media) {
   });
 }
 
+// Câu hỏi dạng chữ của bộ thpt_*: chữ, công thức LaTeX, bảng; hình là ảnh cắt riêng đặt đúng vị trí trong đề. -----
+
+const EXAM_BUCKET = 'thpt-media';
+const SHOWN = 0.5; // ảnh cắt có độ phân giải gấp đôi cỡ hiện, để nét trên màn hình điện thoại
+
+/** Đường dẫn mọi hình riêng của một câu, kể cả hình trong phương án. */
+export const figurePaths = ({ content, options }) => [...content.blocks, ...options.flatMap((option) => option.content)].filter((block) => block.kind === 'media').map((block) => block.path);
+
+/** Dấu câu ngay sau công thức đi cùng công thức, để không rớt một mình xuống dòng dưới. */
+const glue = (text) => text.replace(/\$([^$\n]+)\$([.,;:?])(?=\s|$)/g, '$$$1\\text{$2}$$');
+
+export function questionBlocks(blocks) {
+  return el('div', { class: 'math-text' }, blocks.flatMap((block) => {
+    if (block.kind !== 'media') return contentBlocks([block.kind === 'text' ? { ...block, text: glue(block.text) } : block], {});
+    const image = { ...block, bucket: EXAM_BUCKET };
+    return el('figure', { class: 'math-figure' }, mediaFigure({ ...image, width: Math.round(block.width * SHOWN), height: Math.round(block.height * SHOWN) }),
+      el('button', { type: 'button', class: 'link-button', 'aria-label': 'Phóng to hình trong đề', onclick: () => openZoom([image]) }, icon('zoom', 'icon icon--small'), 'Phóng to'));
+  }));
+}
+
+/** Ảnh gốc của cả câu, chỉ để quản trị đối chiếu. */
+export const sourceImage = ({ content }) => mediaFigure({ path: content.img, bucket: EXAM_BUCKET, width: Math.round(content.w * 1.4), height: Math.round(content.h * 1.4), alt: 'Ảnh gốc của câu trong tài liệu' });
+
+const ENTITIES = { '&lt;': '<', '&gt;': '>', '&amp;': '&' };
+const MORE = /^(Vì sao|Kiến thức:|Lỗi hay gặp:|Kiểm tra lại:)/;
+
+/** Lời giải Toán: mỗi phần tử một đoạn, công thức giữa hai dấu $. Phần mở rộng thu gọn để học sinh đọc lời giải chính trước. */
+export function solutionView(list) {
+  const lines = list.map((line) => line.replace(/&(?:lt|gt|amp);/g, (entity) => ENTITIES[entity]));
+  const draw = (items) => items.map((line) => el('p', {}, richText(glue(line))));
+  const more = lines.filter((line) => MORE.test(line));
+  return el('div', { class: 'math-text' }, draw(lines.filter((line) => !MORE.test(line))),
+    more.length > 0 ? el('details', { class: 'math-more' }, el('summary', {}, 'Phân tích thêm'), draw(more)) : null);
+}
+
 /** Tải trước ảnh của câu sắp mở. */
 export async function preloadMedia(question) {
   const paths = Object.values(question?.media ?? {}).map((item) => item.path);
