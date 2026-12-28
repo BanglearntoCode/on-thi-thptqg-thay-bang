@@ -75,7 +75,20 @@ npm run import:math -- --restore-set <tệp trạng thái> --apply              
 
 Chạy thử trên database tạm có cùng mã câu, số thứ tự và phần với Supabase thật: thêm 0, đổi 1.643, giữ nguyên 0, tạm ẩn 82 đề và chuyên đề, 45 câu của chuyên đề 07, xóa 0. Chạy lại không đổi gì; hoàn tác đưa trạng thái và vị trí câu về như cũ. `--restore-set` không trả lại nội dung cũ của 1.643 câu: lấy từ schema `backup_20261228_toan`, ảnh cũ lấy từ `toan-anh.zip`.
 
-Ghi lên Supabase thật: **chưa làm, chờ thầy đồng ý**.
+Đã ghi lên `xjiaogrnzhjfssmfkdhj` ngày 28/12/2026. Chạy lại ra 0 câu đổi, 0 đề ẩn thêm, 0 ảnh cần tải.
+
+| Mục | Trước | Sau |
+|---|---:|---:|
+| Tổng câu Toán | 3.914 | 3.914 |
+| Đề đang dùng | 124 đề, 2.728 câu | 49 đề, 1.078 câu |
+| Chuyên đề đang dùng | 13 chuyên đề, 1.186 câu, 41 bài lý thuyết | 6 chuyên đề, 565 câu, 16 bài lý thuyết |
+| Đang ẩn | 0 | 75 đề, 7 chuyên đề và `TOAN-CD07-AN`, 2.271 câu |
+| Câu dạng chữ | 0 | 1.643 |
+| Đáp án chờ duyệt của phần đang dùng | 124 | 1.643, đều có lời giải |
+| Câu có `copied_from` của phần đang dùng | 0 | 134 |
+| Ảnh trong `thpt-media/toan/` | 3.992 | 4.289 |
+
+So với bản sao lưu: không mất mã câu nào; câu và đáp án Tiếng Anh, nội dung và đáp án phần Toán đang ẩn, bài làm, khóa học không đổi. Máy nhập không có khóa secret nên đi qua Edge Function tạm `nhap-toan` dùng mã một lần, đã đóng, xóa được trên trang Supabase. Tệp trạng thái để hoàn tác nằm ngoài Git, trong thư mục tệp của dự án: `toan-2026/hoan-tac/`.
 
 ### Mở lại phần đang ẩn
 

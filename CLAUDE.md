@@ -87,4 +87,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Toán (124 đề, 13 chuyên đề) và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42); hai khóa Toán cũ ở ngân hàng chung được lưu trữ, không xóa. Phần lớn câu Toán chưa có đáp án. Vật lý dùng ngân hàng chung: 25 đề đã chuẩn hóa (01 đến 26, không có đề 15) ở dạng nháp, chờ thầy duyệt; đề 27 đến 57 đã cất (`docs/CONTENT_NORMALIZATION_CHECKPOINT.md`). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Toán và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42). Toán đang dùng 49 đề MH và 6 chuyên đề dạng chữ, 1.643 đáp án chờ thầy duyệt; phần còn lại tạm ẩn, không xóa (Q59 đến Q61). Hai khóa Toán cũ ở ngân hàng chung được lưu trữ. Vật lý dùng ngân hàng chung: 25 đề đã chuẩn hóa (01 đến 26, không có đề 15) ở dạng nháp, chờ thầy duyệt; đề 27 đến 57 đã cất (`docs/CONTENT_NORMALIZATION_CHECKPOINT.md`). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
