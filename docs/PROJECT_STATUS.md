@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật: 28/12/2026. **Website đã lên mạng, đăng nhập Google và trang quản trị dùng được; bộ Toán dạng chữ (49 đề, 6 chuyên đề) đã nằm trong database thật, chờ thầy duyệt đáp án và mở khóa. Khóa 45 đề Tiếng Anh thầy đã mở, chưa cấp quyền cho học sinh nào.**
+Cập nhật: 28/12/2026. **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
 
 ## Đang làm
 
@@ -11,11 +11,11 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 - Database, quyền, bộ chấm, lưu trữ ảnh riêng tư. Kết quả kiểm thử ở [TEST_REPORT_MATH.md](TEST_REPORT_MATH.md).
 - Trang khóa học, chuyên đề, lý thuyết, làm bài, kết quả, góc học tập, quản trị, giáo viên.
 - Luyện đề Toán và Tiếng Anh dùng chung: danh sách, phòng thi, kết quả, luyện tập, câu sai, quản trị. Toán có thêm trang chuyên đề và trang nhập, duyệt đáp án. Lỗi dữ liệu cần thầy xem ở [loi-du-lieu.md](loi-du-lieu.md).
-- Vật lý chuẩn hóa: 25 đề (01 đến 26, không có đề 15), 700 câu đã nằm trên Supabase thật ở dạng nháp, học sinh chưa làm được. Đề 27 đến 57 đã cất. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
-- Toán dạng chữ và công thức (49 đề, 6 chuyên đề, 1.643 câu có đáp án đề xuất và lời giải): đã nằm trên Supabase thật, chờ thầy duyệt đáp án. 75 đề TT, 7 chuyên đề và 45 câu của chuyên đề 07 đang tạm ẩn. Xem [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
-- Chuyên đề Toán 07 đến 13: đã nhập lên Supabase thật ngày 28/12/2026. Đủ 13 chuyên đề, 1.216 câu dạng chữ, chờ duyệt ([upgrade/01-STATUS.md](upgrade/01-STATUS.md)).
-- Vật lý theo chuyên đề: 42 bài lý thuyết, 51 câu soạn thêm, 4 bài kiểm tra đã nhập lên Supabase thật ngày 28/12/2026 ở dạng nháp ([upgrade/02-STATUS.md](upgrade/02-STATUS.md)).
-- Thay câu lỗi: 51 câu Vật lý và 8 câu Toán đã có câu thay, diễn tập xong, **chưa ghi lên Supabase thật** ([upgrade/03-STATUS.md](upgrade/03-STATUS.md)).
+- Vật lý chuẩn hóa: 25 đề (01 đến 26, không có đề 15), 700 vị trí câu, đã mở ngày 28/12/2026. Đề 27 đến 57 đã cất. Kết quả ở [PHYSICS_NORMALIZATION_REPORT.md](PHYSICS_NORMALIZATION_REPORT.md), việc còn lại ở [CONTENT_NORMALIZATION_CHECKPOINT.md](CONTENT_NORMALIZATION_CHECKPOINT.md).
+- Toán dạng chữ và công thức (49 đề, 6 chuyên đề, 1.643 câu có đáp án đề xuất và lời giải): đã nằm trên Supabase thật, đã mở ngày 28/12/2026. 75 đề TT đang tạm ẩn. Xem [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
+- Chuyên đề Toán 07 đến 13: đã nhập lên Supabase thật ngày 28/12/2026. Đủ 13 chuyên đề, 1.216 câu dạng chữ; đã mở 12 chuyên đề, chuyên đề 05 còn nháp vì chưa có câu hỏi ([upgrade/01-STATUS.md](upgrade/01-STATUS.md)).
+- Vật lý theo chuyên đề: 42 bài lý thuyết, 51 câu soạn thêm, 4 bài kiểm tra đã mở ngày 28/12/2026 ([upgrade/02-STATUS.md](upgrade/02-STATUS.md)).
+- Thay câu lỗi: 51 câu Vật lý và 8 câu Toán đã thay trên Supabase thật ([upgrade/03-STATUS.md](upgrade/03-STATUS.md)).
 - Quản lý học liệu, 15 lượt, lộ trình mở khóa: đã chạy trên hệ thống thật ([upgrade/04-STATUS.md](upgrade/04-STATUS.md)).
 - Giao diện học sinh (hai lối vào mỗi môn, trạng thái quyền rõ ràng, số lượt còn lại): xong, migration `20261228170000` đã áp dụng lên Supabase thật ([upgrade/05-STATUS.md](upgrade/05-STATUS.md)).
 - Công cụ nhập gói học liệu. Số liệu ở [MATH_2026_IMPORT.md](MATH_2026_IMPORT.md).
@@ -26,8 +26,9 @@ Gói nâng cấp 12 prompt, làm lần lượt. Tiến độ ở [upgrade/INDEX.
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
 | Migration, danh mục môn | `20261228120000_thpt_import_snapshot`, `20261228130000_physics_topics`, `20261228140000` đến `160000` áp dụng ngày 28/12/2026, nội dung hàm khớp mã băm với kho mã; danh sách trên Supabase ghi mốc giờ lúc áp dụng (`20261228104948` cho tệp đầu) thay vì mốc trong tên tệp. `20261228140000_exam_readiness` trở đi chưa áp dụng. `20261228030000_content_releases` và `20261228100000_thpt_replace_set` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu, hai migration Vật lý `20261227090000`, `20261227090100` và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
+| Mới nhất | `20261228170000`, `20261228180000`, `20261228190000_owner_batches` đã áp dụng ngày 28/12/2026 |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
-| Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (13 chuyên đề, 47 bài lý thuyết, 1.216 câu đang dùng, 7 chuyên đề là bản nháp); 1.650 câu đề TT tạm ẩn. Hai khóa đang mở, chưa cấp quyền cho ai. Ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
+| Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (13 chuyên đề, 47 bài lý thuyết, 1.216 câu đang dùng, 12 chuyên đề đã mở, chuyên đề 05 là bản nháp); 1.650 câu đề TT tạm ẩn. Hai khóa đang mở, chưa cấp quyền cho ai. Ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026`: đọc lại ngày 28/12/2026 thấy đang mở, mọi đề bên trong là nháp. Chờ thầy quyết định có cất lại không |
 | Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
 | Website | Đã gắn project này trong `runtime.js` và CSP |

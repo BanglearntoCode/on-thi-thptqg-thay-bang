@@ -59,7 +59,7 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 
 ## Quy tắc học liệu
 
-- Đáp án do AI giải chỉ là bản nháp (`answer_proposals`), không tự duyệt. Riêng Toán và Vật lý: thầy ủy quyền ngày 28/12/2026 cho Claude duyệt câu đã giải độc lập và khớp, có lưu bằng chứng, ghi rõ là kiểm duyệt tự động (Q79).
+- Đáp án do AI giải chỉ là bản nháp (`answer_proposals`), không tự duyệt. Riêng Toán và Vật lý: thầy ủy quyền ngày 28/12/2026 cho Claude duyệt câu đã giải độc lập và khớp, có lưu bằng chứng, ghi rõ là kiểm duyệt tự động (Q79). Hai đợt mở đề ngày 28/12/2026 duyệt cả loạt theo lệnh thầy, chưa giải lại từng câu (Q80).
 - Không bịa đáp án: nguồn không có thì ghi `missing`. Không tự sửa kiến thức chuyên môn: nghi sai thì đánh dấu `needs_review`.
 - Mỗi câu phải có tài liệu nguồn và số trang.
 - Không đổi mã môn, mã câu sau khi đã import.
@@ -88,4 +88,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Toán và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42). Toán đang dùng 49 đề MH và 6 chuyên đề dạng chữ, 1.643 đáp án chờ thầy duyệt; phần còn lại tạm ẩn, không xóa (Q59 đến Q61). Hai khóa Toán cũ ở ngân hàng chung được lưu trữ. Vật lý dùng ngân hàng chung: 25 đề đã chuẩn hóa (01 đến 26, không có đề 15) ở dạng nháp, chờ thầy duyệt; đề 27 đến 57 đã cất (`docs/CONTENT_NORMALIZATION_CHECKPOINT.md`). Chi tiết ở `docs/PROJECT_STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Toán và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42). Vật lý dùng ngân hàng chung. Từ ngày 28/12/2026 đã mở: Toán 49 đề MH và 12 chuyên đề (chuyên đề 05 chưa có câu hỏi nên còn nháp), Vật lý 25 đề (01 đến 26, không có đề 15), 1 đề tự tạo, 4 bài kiểm tra, 42 bài lý thuyết. Đáp án được duyệt theo đợt (Q80), hoàn tác bằng `private.undo_batch`. 75 đề TT Toán và đề Vật lý 27 đến 57 vẫn cất. Hai khóa Toán cũ dạng ảnh không có đáp án, để nháp. Chi tiết ở `docs/PROJECT_STATUS.md` và `docs/upgrade/12-STATUS.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
