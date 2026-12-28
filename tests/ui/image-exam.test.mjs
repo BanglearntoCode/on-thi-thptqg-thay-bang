@@ -111,9 +111,9 @@ test('điện thoại: ba dạng trả lời, phím chữ không nhầm sang câ
   assert.equal(await page.getByLabel('Trả lời câu 5').inputValue(), '-4,41');
   assert.equal(await page.getByLabel('Trả lời câu 6').inputValue(), '12');
   assert.doesNotMatch(network.seen.map(({ body }) => body).join(), /"correct"|is_correct|explanation/, 'đáp án tới trình duyệt trước khi nộp');
-  assert.equal(network.signed, 2, 'mỗi lần mở phòng thi chỉ xin đường dẫn ảnh một lần');
   assert.match(await hand(page), /Còn 2 câu chưa làm xong: 2, 3/);
   await page.getByText('Còn 6 câu chờ thầy nhập đáp án').waitFor();
+  assert.equal(network.signed, 1, 'tải lại phòng thi và mở kết quả vẫn dùng đường dẫn ảnh đã xin, để trình duyệt khỏi tải ảnh lần nữa');
   assert.equal(await page.locator('.score').count(), 0, 'chưa có đáp án thì không được hiện điểm');
   await fits(page, 'kết quả');
   await close();

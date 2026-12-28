@@ -10,6 +10,7 @@
 | `import-math.mjs` | `npm run import:math` | Nhập gói đề Toán và ảnh, mặc định chạy thử. Gói chứa đáp án, không commit |
 | `import-physics.mjs` | `npm run import:physics` | Nhập gói Vật lý kèm ảnh đối chiếu, mặc định chạy thử |
 | `configure.mjs` | `npm run configure` | Ghi địa chỉ Supabase vào `runtime.js` và CSP |
+| `backup.mjs`, `restore.mjs` | `npm run backup`, `npm run restore` | Sao lưu có mã hóa ra thư mục ngoài, khôi phục vào project trống, mặc định chạy thử |
 | `site-config.mjs` | | Phần dùng chung của hai lệnh `dev` và `configure` |
 
 Công cụ nào ghi lên Supabase phải mặc định là dry-run.

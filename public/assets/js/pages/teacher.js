@@ -1,34 +1,142 @@
-/** Kết quả theo lớp, dành cho giáo viên được phân công. */
+/** Kết quả lớp và giao bài, dành cho giáo viên được phân công. teacher/index.html?lop=<id>&mon=<mã>#bao-cao */
 import { el, siteUrl } from '../components/dom.js';
-import { alertBox, badge, emptyState } from '../components/ui.js';
-import { getClassReport, listTeacherClasses } from '../repositories/learning-repository.js';
-import { formatDateTime, formatScore } from '../services/format.js';
-import { resultPath } from '../services/navigation.js';
-import { params, runPage, section, setTitle } from './shell.js';
+import { statsView } from '../components/study-stats.js';
+import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, hashTabs, selectBox } from '../components/ui.js';
+import { getClassBoard, getClassStats, getTaskChoices, getTaskReadiness, listClassTasks, listTeacherClasses, saveTask, setTaskStatus } from '../repositories/learning-repository.js';
+import { blockedText, cellStatus, countStates, fromVietnamTime, LATE_RULES, taskStatus, toCsv, toVietnamInput } from '../services/class-service.js';
+import { formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
+import { readingResultPath, resultPath } from '../services/navigation.js';
+import { attemptCounts, averageText, dayRange } from '../services/stats-service.js';
+import { getVisibleSubjects } from '../services/subject-service.js';
+import { params, runPage, section, setQuery, setTitle } from './shell.js';
 
-const studentPanel = (student) => el('details', { class: 'student' },
-  el('summary', {}, el('b', {}, student.name || 'Chưa đặt tên'), ` ${student.attempts.filter((item) => item.status !== 'in_progress').length} lượt đã nộp`),
-  student.attempts.length === 0 ? el('p', {}, 'Chưa có lượt làm.') : el('ul', { class: 'row-list' }, student.attempts.map((item) => el('li', { class: 'row' },
-    el('div', { class: 'row__body' }, item.status === 'in_progress' ? item.title : el('a', { href: siteUrl(resultPath(item.id)) }, item.title), el('p', {}, formatDateTime(item.submitted_at))),
-    item.status === 'in_progress' ? badge('Đang làm', 'doing') : badge(formatScore(item.score, item.max_score), 'active')))));
+const resultLink = ({ engine, attempt_id: id }, text) => (id ? el('a', { href: siteUrl(engine === 'reading' ? readingResultPath(id) : resultPath(id)) }, text) : text);
+/** Mọi bài đã nộp của một mục, để xem được cả các lần trước. Chỉ một bài thì tên mục đã là liên kết. */
+const attemptLinks = (cell) => (cell.submitted.length < 2 ? null : el('p', {}, cell.submitted.flatMap((item, index) => [index > 0 ? ', ' : '', resultLink({ engine: cell.engine, attempt_id: item.id }, `lần ${index + 1}: ${item.score === null ? 'chờ điểm' : `${formatNumber(item.score)}/10`}`)])));
+const nameOf = (student) => student.name || 'Chưa đặt tên';
 
-await runPage(async () => {
-  setTitle('Kết quả lớp');
-  const classes = await listTeacherClasses();
-  const report = el('div', {});
-  const open = async (id) => {
-    history.replaceState(null, '', `?lop=${id}`);
-    report.replaceChildren(el('p', { class: 'loading' }, 'Đang tải…'));
+/** Báo cáo: theo học sinh, hoặc theo từng chuyên đề, đề. Mọi số từ class_board và class_stats, cùng định nghĩa với trang học sinh. */
+async function reportTab({ klass, subject }) {
+  const period = selectBox({}, [['', 'Mọi lúc'], ['7', '7 ngày qua'], ['30', '30 ngày qua']]);
+  const kind = selectBox({}, [['student', 'Theo học sinh'], ['topic', 'Theo chuyên đề'], ['exam', 'Theo đề luyện']]);
+  const body = el('div', { 'aria-live': 'polite' });
+  let board; let stats;
+  const cellsOf = (key, value) => board.cells.filter((cell) => cell[key] === value);
+
+  const byStudent = () => el('div', { class: 'students' }, stats.map((student) => {
+    const mine = cellsOf('student', student.id);
+    const titles = new Map(board.resources.map((item) => [item.resource_id, item.title]));
+    const total = mine.reduce((sum, cell) => sum + cell.attempts, 0);
+    const detail = el('div', {});
+    return el('details', { class: 'student', ontoggle: (event) => { if (event.target.open && detail.children.length === 0) detail.append(...(total === 0 ? [el('p', {}, 'Chưa có lượt làm trong khoảng này.')] : [
+      el('ul', { class: 'row-list' }, mine.map((cell) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, resultLink(cell, tidyTitle(titles.get(cell.resource))), el('p', {}, `${cell.attempts} lượt${cell.last_at ? `, nộp gần nhất ${formatDateTime(cell.last_at)}` : ''}`), attemptLinks(cell)), badge(cellStatus(cell).text, cellStatus(cell).kind)))), statsView(student.stats, subject)])); } },
+    el('summary', {}, el('b', {}, nameOf(student)), ` ${total} lượt. Đề luyện: ${averageText(student.stats.attempts.exam)}`), detail);
+  }));
+  const byResource = (type) => {
+    const list = board.resources.filter((item) => item.resource_id.split(':')[1] === type);
+    return list.length === 0 ? emptyState('Chưa có mục nào được mở') : el('div', { class: 'students' }, list.map((item) => {
+      const cells = new Map(cellsOf('resource', item.resource_id).map((cell) => [cell.student, cell]));
+      const states = board.students.map((student) => ({ student, cell: cells.get(student.id), ...cellStatus(cells.get(student.id)) }));
+      return el('details', { class: 'student' }, el('summary', {}, el('b', {}, tidyTitle(item.title)), ` ${countStates(states)}`),
+        el('ul', { class: 'row-list' }, states.map(({ student, cell, text, kind: color }) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, cell ? resultLink(cell, nameOf(student)) : nameOf(student), cell ? el('p', {}, `${cell.attempts} lượt`) : null, cell ? attemptLinks(cell) : null), badge(text, color)))));
+    }));
+  };
+  const draw = () => {
+    if (board.students.length === 0) { body.replaceChildren(emptyState('Lớp chưa có học sinh')); return; }
+    const attempts = board.cells.reduce((sum, cell) => sum + cell.attempts, 0);
+    const worked = new Set(board.cells.map((cell) => cell.student)).size;
+    body.replaceChildren(el('p', {}, `Sĩ số ${board.students.length}, ${worked} học sinh đã làm bài, tổng ${attempts} lượt.`), kind.value === 'student' ? byStudent() : byResource(kind.value));
+  };
+  const load = async () => {
+    body.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tải…'));
     try {
-      const { name, students } = await getClassReport(id);
-      report.replaceChildren(el('h2', {}, `Lớp ${name}`), students.length === 0 ? emptyState('Lớp chưa có học sinh') : el('div', { class: 'students' }, students.map(studentPanel)));
+      const range = dayRange(period.value);
+      const [first, second] = await Promise.all([getClassBoard(klass.id, subject, range), getClassStats(klass.id, subject, range)]);
+      board = first; stats = second.students;
+      draw();
     } catch (error) {
-      report.replaceChildren(alertBox(error.message, 'error'));
+      body.replaceChildren(alertBox(error.message, 'error'), el('button', { type: 'button', class: 'button', onclick: load }, 'Thử lại'));
     }
   };
-  const selected = classes.find((item) => item.id === params.get('lop')) ?? classes[0];
-  if (selected) open(selected.id);
-  return [section(el('h1', {}, 'Kết quả lớp'), classes.length === 0 ? emptyState('Bạn chưa được phân công lớp nào', 'Quản trị phân công giáo viên ở trang Quản trị.')
-    : el('label', { class: 'field field--inline' }, el('span', {}, 'Lớp'), el('select', { onchange: (event) => open(event.target.value) },
-      classes.map((item) => el('option', { value: item.id, selected: item === selected }, `${item.name} (${item.year}), ${item.students} học sinh`)))), report)];
+  period.addEventListener('change', load);
+  kind.addEventListener('change', draw);
+  await load();
+  const save = () => download(`ket-qua-${klass.name}-${subject}.csv`, toCsv([['ten', 'muc', 'trang_thai', 'so_luot', 'diem_cao_nhat', 'nop_gan_nhat'],
+    ...board.students.flatMap((student) => board.resources.map((item) => { const cell = board.cells.find((entry) => entry.student === student.id && entry.resource === item.resource_id);
+      return [nameOf(student), item.title, { todo: 'Chưa làm', in_progress: 'Đang làm', pending: 'Chờ điểm', graded: 'Đã nộp' }[cellStatus(cell).state], cell?.attempts ?? 0, cell?.best ?? '', formatDateTime(cell?.last_at)]; }))]));
+  return [el('div', { class: 'filters' }, field('Xem', kind), field('Thời gian', period), el('button', { type: 'button', class: 'button button--plain', onclick: () => board && save() }, 'Tải bảng CSV')), body];
+}
+
+/** Đổi lịch của bài đã giao, hoặc giao bài mới. Xem trước học sinh chưa làm được rồi mới giao. */
+function taskForm({ klass, choices = [], task, done }) {
+  const id = task?.id ?? crypto.randomUUID(); // bấm giao hai lần vẫn là một bài giao
+  const now = Date.now();
+  const groups = [['Chuyên đề', 'topic'], ['Đề luyện', 'exam']].map(([label, type]) => [label, choices.filter((item) => item.resource_id.split(':')[1] === type)]).filter(([, items]) => items.length > 0);
+  const resource = task ? null : el('select', {}, groups.map(([label, items]) => el('optgroup', { label }, items.map((item) => el('option', { value: item.resource_id }, tidyTitle(item.title))))));
+  const opens = el('input', { type: 'datetime-local', required: true, value: toVietnamInput(task?.opens_at ?? now) });
+  const due = el('input', { type: 'datetime-local', required: true, value: toVietnamInput(task?.due_at ?? now + 7 * 86_400_000) });
+  const late = selectBox({}, [['block', 'Không nhận lượt mới sau hạn'], ['allow', 'Vẫn nhận, ghi là nộp muộn']], task?.late ?? 'block');
+  const rule = el('small', {}, LATE_RULES[late.value]);
+  late.addEventListener('change', () => { rule.textContent = LATE_RULES[late.value]; });
+  const note = el('textarea', { rows: 2, maxlength: 1000 }, task?.note ?? '');
+  const submit = async () => {
+    const target = task?.resource_id ?? resource.value;
+    if (!opens.value || !due.value) throw new Error('Chọn giờ mở và hạn nộp');
+    if (due.value <= opens.value) throw new Error('Hạn nộp phải sau giờ mở');
+    const { students, blocked } = await getTaskReadiness(klass.id, target);
+    const lines = blockedText(blocked);
+    const yes = await askConfirm({ title: task ? 'Đổi lịch bài giao?' : `Giao bài cho ${students} học sinh lớp ${klass.name}?`, accept: task ? 'Đổi lịch' : 'Giao bài', body: el('div', { class: 'stack' },
+      el('p', {}, `${task?.title ?? resource.selectedOptions[0].textContent}. Hạn nộp ${formatDateTime(fromVietnamTime(due.value))}, giờ Việt Nam.`), el('p', {}, LATE_RULES[late.value]),
+      el('p', {}, 'Mỗi lượt làm vẫn tính vào 15 lượt của bài. Chỉ lượt bắt đầu sau giờ mở mới tính cho bài giao.'),
+      lines.length > 0 ? el('div', { class: 'alert alert--warning' }, el('p', {}, `${blocked.length}/${students} học sinh hiện chưa làm được bài này. Giao bài không tự cấp quyền.`), el('ul', {}, lines.map((line) => el('li', {}, line)))) : el('p', {}, 'Mọi học sinh trong lớp đều làm được bài này.')) });
+    if (!yes) return;
+    await saveTask({ id, classId: klass.id, resource: target, opensAt: fromVietnamTime(opens.value), dueAt: fromVietnamTime(due.value), late: late.value, note: note.value });
+    done();
+  };
+  return el('div', { class: 'form form--wide' }, resource ? field('Bài', resource) : null, field('Giờ mở', opens, 'Giờ Việt Nam'), field('Hạn nộp', due, 'Giờ Việt Nam'), el('label', { class: 'field' }, el('span', {}, 'Nộp muộn'), late, rule), field('Lời dặn', note), actionButton(task ? 'Lưu lịch mới' : 'Xem trước và giao', submit));
+}
+
+async function tasksTab({ klass, subject, canAssign }, reload) {
+  const [tasks, choices] = await Promise.all([listClassTasks(klass.id, subject), canAssign ? getTaskChoices(klass.id, subject) : []]);
+  return [canAssign ? el('details', { class: 'panel fold-box' }, el('summary', {}, 'Giao bài mới'), choices.length === 0 ? el('p', {}, 'Môn này chưa có bài nào được phát hành.') : taskForm({ klass, choices, done: reload }))
+    : el('p', { class: 'hint' }, 'Bạn xem được bài đã giao. Muốn giao bài, nhờ quản trị bật quyền giao bài cho bạn ở lớp này.'),
+  tasks.length === 0 ? emptyState('Chưa giao bài nào') : el('div', { class: 'students' }, tasks.map((task) => el('details', { class: 'student' },
+    el('summary', {}, el('b', {}, tidyTitle(task.title)), task.status === 'archived' ? ' (đã ngừng giao)' : '', ` Hạn ${formatDateTime(task.due_at)}. ${countStates(task.students)}`),
+    el('p', {}, `Mở lúc ${formatDateTime(task.opens_at)}${task.by ? `, giao bởi ${task.by}` : ''}. ${LATE_RULES[task.late]}`), task.note ? el('p', {}, `Lời dặn: ${task.note}`) : null,
+    el('ul', { class: 'row-list' }, task.students.map((student) => { const status = taskStatus(student); return el('li', { class: 'row' }, el('div', { class: 'row__body' }, student.submitted_at ? resultLink(student, nameOf(student)) : nameOf(student), student.submitted_at ? el('p', {}, `Nộp ${formatDateTime(student.submitted_at)}, ${student.attempts} lượt`) : null), badge(status.text, status.kind)); })),
+    canAssign ? el('div', { class: 'task-tools' }, task.status === 'archived' ? actionButton('Giao lại', async () => { await setTaskStatus(task.id, 'published'); reload(); }, { variant: 'button--small button--plain' })
+      : [el('details', {}, el('summary', {}, 'Đổi lịch'), taskForm({ klass, task, done: reload })), actionButton('Ngừng giao', async () => { await setTaskStatus(task.id, 'archived'); reload(); }, { variant: 'button--small button--plain', confirm: { title: 'Ngừng giao bài này?', body: 'Học sinh không còn thấy bài trong mục được giao. Bài đã làm vẫn giữ, bạn giao lại được.' } })]) : null)))];
+}
+
+await runPage(async () => {
+  setTitle('Lớp của tôi');
+  const [classes, subjects] = await Promise.all([listTeacherClasses(), getVisibleSubjects()]);
+  const open = classes.filter((item) => item.subjects.length > 0);
+  if (open.length === 0) return [section(el('h1', {}, 'Lớp của tôi'), emptyState('Bạn chưa được phân công lớp nào', 'Quản trị phân công giáo viên ở trang Quản trị.'))];
+  const names = new Map(subjects.map((item) => [item.code, item.name]));
+  const klassBox = selectBox({}, open.map((item) => [item.id, `${item.name} (${item.year}), ${item.students} học sinh`]), params.get('lop') ?? '');
+  const subjectBox = el('select', {});
+  const body = el('div', {});
+  const draw = () => {
+    const klass = open.find((item) => item.id === klassBox.value);
+    const wanted = subjectBox.value || params.get('mon');
+    const chosen = klass.subjects.find((item) => item.code === wanted) ?? klass.subjects[0];
+    subjectBox.replaceChildren(...klass.subjects.map((item) => el('option', { value: item.code, selected: item === chosen }, names.get(item.code) ?? item.code)));
+    setQuery({ lop: klass.id, mon: chosen.code });
+    const view = { klass, subject: chosen.code, canAssign: chosen.can_assign };
+    const render = async (key, panel) => {
+      panel.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tải…'));
+      try {
+        panel.replaceChildren(...await (key === 'giao-bai' ? tasksTab : reportTab)(view, () => render(key, panel)));
+      } catch (error) {
+        if (error.status === undefined) console.error(error);
+        panel.replaceChildren(alertBox(error.message, 'error'));
+      }
+    };
+    body.replaceChildren(...hashTabs([['bao-cao', 'Báo cáo'], ['giao-bai', 'Giao bài']], render));
+  };
+  klassBox.addEventListener('change', draw);
+  subjectBox.addEventListener('change', draw);
+  draw();
+  return [section(el('h1', {}, 'Lớp của tôi'), el('div', { class: 'filters' }, field('Lớp', klassBox), field('Môn', subjectBox)), body)];
 });

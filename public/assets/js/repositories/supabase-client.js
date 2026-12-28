@@ -18,7 +18,7 @@ let client;
 export function getClient() {
   client ??= new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = new URL('../../vendor/supabase.js', import.meta.url).href;
+    script.src = new URL('../../vendor/supabase-2.121.0.js', import.meta.url).href;
     script.onload = () => resolve(globalThis.supabase.createClient(SUPABASE.url, SUPABASE.publishableKey, {
       auth: { flowType: 'pkce', storageKey: SESSION_KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
     }));

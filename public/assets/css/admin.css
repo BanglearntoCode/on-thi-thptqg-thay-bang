@@ -58,13 +58,6 @@
   padding-block: 0.25rem;
 }
 
-.class-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(460px, 100%), 1fr));
-  align-items: start;
-  gap: 1rem;
-}
-
 .admin-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
@@ -402,4 +395,30 @@ a.state-label {
 
 .stack > * + * {
   margin-top: 1rem;
+}
+
+/* Lớp học */
+
+.fold-box {
+  margin-block: 1rem;
+}
+
+.fold-box > summary,
+.class-history > summary,
+.task-tools summary {
+  min-height: 44px;
+  padding-block: 0.625rem;
+  color: var(--blue-dark);
+  cursor: pointer;
+}
+
+.task-tools {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+
+.filters > .button {
+  align-self: end;
 }

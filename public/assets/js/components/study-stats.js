@@ -41,7 +41,7 @@ const adviceBlock = ({ advice, skills }, subject) => block('Nên ôn thêm', nul
 const rateText = (item) => (isEnough(item.answered) ? `${percent(item.points, item.max_points)} điểm, đúng ${item.correct}/${item.answered}` : `Chưa đủ dữ liệu (${item.answered} lần)`);
 
 export function statsView(stats, subject) {
-  return el('div', { class: 'study-stats' }, statTiles(stats), adviceBlock(stats, subject), topicBlock(stats),
+  return el('div', { class: 'study-stats' }, statTiles(stats), stats.advice ? adviceBlock(stats, subject) : null, topicBlock(stats),
     stats.formats.length > 0 ? block('Theo hình thức câu hỏi', null, el('ul', { class: 'stat-bars' }, stats.formats.map((item) => bar(QUESTION_TYPE_LABELS[item.format], item.points, isEnough(item.answered) ? item.max_points : 0, rateText(item))))) : null,
     stats.skills.length > 0 ? block('Theo dạng bài', 'Dạng đạt ít điểm nhất ở trên cùng.', el('ul', { class: 'stat-bars' }, stats.skills.map((item) => bar(tidyTitle(item.title), item.points, isEnough(item.answered) ? item.max_points : 0, rateText(item))))) : null,
     stats.trend.length > 0 ? block('Theo thời gian', 'Điểm trung bình mỗi ngày, quy về thang 10. Tối đa 20 mục gần nhất.', el('ul', { class: 'stat-bars' }, stats.trend.map((item) =>

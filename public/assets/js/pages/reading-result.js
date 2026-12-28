@@ -4,16 +4,18 @@ import { questionBody, signImages, sizeControl } from '../components/image-quest
 import { optionReview, paragraphs, passageBody, questionStem, solution } from '../components/reading-view.js';
 import { richText } from '../components/rich-text.js';
 import { alertBox, breadcrumb, linkButton } from '../components/ui.js';
+import { getPinnedPositions } from '../repositories/learning-repository.js';
 import { getReadingAttempt, listSkills } from '../repositories/reading-repository.js';
 import { formatClock, formatDateTime, formatNumber } from '../services/format.js';
 import { readingAttemptPath, readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
 import { listQuestions, PART_NAMES, partScores, resultOf, summarizeSkills, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
+import { pinButton } from './notebook-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const STATES = { right: { label: 'Đúng', icon: 'check' }, wrong: { label: 'Sai', icon: 'cross' }, blank: { label: 'Bỏ trống', icon: 'dash' }, part: { label: 'Đúng một phần', icon: 'dash' }, wait: { label: 'Chờ đáp án', icon: 'clock' } };
 
-function questionReview(item, skillNames) {
+function questionReview(item, skillNames, pins) {
   const { question, section: { type } } = item;
   const state = resultOf(question);
   return el('article', { class: 'question-card', id: item.id, 'data-state': state },
@@ -23,10 +25,11 @@ function questionReview(item, skillNames) {
     ...questionBody(question, questionStem(question), optionReview(question, { type })),
     question.pending ? el('p', { class: 'hint' }, 'Câu này chưa có đáp án. Thầy nhập xong thì bài được chấm lại.') : question.under_review ? alertBox('Câu này đang được giáo viên kiểm tra lại đáp án') : [
       question.stem_vi ? el('details', {}, el('summary', {}, 'Dịch câu hỏi'), paragraphs([question.stem_vi])) : null,
-      question.explanation?.length > 0 ? el('div', { class: 'solution' }, el('h4', {}, 'Lời giải'), solution(question)) : el('p', { class: 'hint' }, 'Câu này chưa có lời giải.')]);
+      question.explanation?.length > 0 ? el('div', { class: 'solution' }, el('h4', {}, 'Lời giải'), solution(question)) : el('p', { class: 'hint' }, 'Câu này chưa có lời giải.')],
+    question.pending || pins.off ? null : pinButton({ attempt: pins.attempt, position: question.position, pinned: pins.positions.has(question.position), onChange: (on) => (on ? pins.positions.add(question.position) : pins.positions.delete(question.position)) }));
 }
 
-function partReview(part, items, skillNames, go) {
+function partReview(part, items, skillNames, pins, go) {
   const byNumber = new Map(items.map((item) => [item.question.number, item]));
   const filled = (number) => {
     const item = byNumber.get(number);
@@ -38,7 +41,7 @@ function partReview(part, items, skillNames, go) {
   return el('div', { class: `exam-room ${part.passage ? '' : 'exam-room--single'}`.trim() },
     part.passage ? el('section', { class: 'exam-room__passage', 'aria-label': 'Bài đọc', tabindex: '0' }, passageBody(part.passage, filled),
       part.passage.translation?.length > 0 ? el('details', { class: 'translation' }, el('summary', {}, 'Bản dịch bài đọc'), paragraphs(part.passage.translation)) : null) : null,
-    el('section', { class: 'exam-room__questions', 'aria-label': 'Câu hỏi và lời giải' }, items.map((item) => questionReview(item, skillNames))));
+    el('section', { class: 'exam-room__questions', 'aria-label': 'Câu hỏi và lời giải' }, items.map((item) => questionReview(item, skillNames, pins))));
 }
 
 await runPage(async () => {
@@ -57,6 +60,7 @@ await runPage(async () => {
     return [section(el('h1', {}, 'Bài chưa nộp'), alertBox('Bài này vẫn đang mở nên chưa có kết quả.'), linkButton(readingAttemptPath(id), 'Làm tiếp'))];
   }
 
+  const pins = { attempt: id, positions: new Set(attempt.student ? [] : await getPinnedPositions(id)), off: Boolean(attempt.student) };
   const view = el('div', { class: 'result-part' });
   const buttons = items.map((item) => {
     const state = resultOf(item.question);
@@ -68,7 +72,7 @@ await runPage(async () => {
       shown = item.section;
       const at = attempt.sections.indexOf(shown);
       const step = (offset, label) => el('button', { type: 'button', class: 'button button--plain', disabled: !attempt.sections[at + offset], onclick: () => go(items.find((entry) => entry.section === attempt.sections[at + offset])) }, label);
-      view.replaceChildren(el('h2', {}, `Phần ${at + 1} trong ${attempt.sections.length}`), partReview(shown, items.filter((entry) => entry.section === shown), skillNames, go), el('div', { class: 'player__nav' }, step(-1, 'Phần trước'), step(1, 'Phần tiếp')));
+      view.replaceChildren(el('h2', {}, `Phần ${at + 1} trong ${attempt.sections.length}`), partReview(shown, items.filter((entry) => entry.section === shown), skillNames, pins, go), el('div', { class: 'player__nav' }, step(-1, 'Phần trước'), step(1, 'Phần tiếp')));
     }
     buttons.forEach((button, index) => (items[index] === item ? button.setAttribute('aria-current', 'true') : button.removeAttribute('aria-current')));
   };
@@ -95,10 +99,10 @@ await runPage(async () => {
       pending > 0 ? null : el('div', { class: 'score' }, el('b', {}, formatNumber(attempt.score)), el('span', {}, 'trên 10 điểm')),
       el('div', {}, el('h1', { class: 'page-title' }, title),
         pending > 0 ? alertBox(`Bài đã nộp. Còn ${pending} câu chờ thầy nhập đáp án, điểm sẽ có sau.`) : null,
-        el('p', {}, `${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, bạn đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
+        el('p', {}, `${attempt.student ? `${attempt.student}. ` : ''}${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, bạn đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
         attempt.credit ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${attempt.credit}`) : null,
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
-        el('div', { class: 'intro__actions' }, linkButton(back, topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác'), linkButton(readingPracticePath(subject.code, 'cau-sai'), 'Sổ tay câu sai', 'button--plain'), hasImages ? sizeControl() : null))),
+        attempt.student ? null : el('div', { class: 'intro__actions' }, linkButton(back, topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác'), linkButton(readingPracticePath(subject.code, 'cau-sai'), 'Sổ câu sai', 'button--plain'), hasImages ? sizeControl() : null))),
     bars.length === 0 ? '' : el('details', { class: 'panel skill-summary', open: true }, el('summary', {}, hasImages ? 'Kết quả theo chuyên đề' : 'Kết quả theo dạng'),
       hasImages && isExam ? el('p', { class: 'hint' }, 'Chuyên đề của từng câu được phân loại tự động nên có thể lệch.') : null, el('ul', { class: 'skill-bars' }, bars.map((skill) => el('li', {},
       el('span', {}, skill.name), el('span', { class: 'skill-bars__bar', 'aria-hidden': 'true', vars: { '--done': `${(skill.correct / skill.total) * 100}%` } }), el('b', {}, `${skill.correct}/${skill.total}`))))),

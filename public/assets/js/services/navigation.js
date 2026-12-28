@@ -9,7 +9,8 @@ export const modulePath = (code, tab) => link('chuyen-de.html', { ma: code }) + 
 export const lessonPath = (code) => link('ly-thuyet.html', { ma: code });
 export const examPath = (code) => link('lam-bai.html', { de: code });
 export const attemptPath = (id) => link('lam-bai.html', { luot: id });
-export const resultPath = (id) => link('ket-qua.html', { luot: id });
+/** position: mở sẵn câu ở vị trí đó. */
+export const resultPath = (id, position) => link('ket-qua.html', { luot: id }) + (position ? `#cau-${position}` : '');
 export const loginPath = (returnTo) => link('dang-nhap.html', { ve: returnTo });
 export const reviewPath = (code) => link('admin/cau-hoi.html', { ma: code });
 export const adminExamPath = (code) => link('admin/bai.html', { ma: code });
@@ -26,6 +27,7 @@ export const adminKeysPath = (id) => link('admin/dap-an.html', { de: id });
 export const courseHomePath = (course, subject) => (course.engine !== 'reading' ? coursePath(course.code) : course.kind === 'topic' ? topicListPath(subject) : readingListPath(subject));
 export const topicPracticePath = (course, topic) => link('luyen-chuyen-de.html', { khoa: course, chuyen_de: topic });
 export const learningPath = 'hoc-tap.html';
+export const notebookPath = (subject) => link('so-cau-sai.html', { mon: subject });
 
 /** Địa chỉ quay lại sau đăng nhập. Chỉ nhận trang trong website này, để không bị dẫn sang trang lạ. */
 export function safeReturnPath(value, root) {

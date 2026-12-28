@@ -355,6 +355,35 @@ describe('làm bài', () => {
     assert.equal((await call(ONE, 'my_learning')).mistakes[0].remaining, before.remaining - 1);
   });
 
+  test('sổ chung: tạo bộ luyện của ngân hàng chung, đúng lại thì đã khắc phục; chưa được xem đáp án thì không vào sổ', async () => {
+    const book = (args = {}) => call(ONE, 'notebook', { p_subject: 'toan', ...args });
+    const { topics, items } = await book();
+    const topic = topics.find((item) => item.ready > 0);
+    assert.ok(items.every((item) => ['wrong', 'partial', 'blank'].includes(item.state) && item.encounters.length > 0 && item.stem.length > 0));
+    const args = { p_subject: 'toan', p_topic: topic.resource_id, p_count: 2, p_client_id: randomUUID() };
+    const made = await call(ONE, 'start_notebook_practice', args);
+    assert.deepEqual(await call(ONE, 'start_notebook_practice', { ...args, p_client_id: randomUUID() }), made);
+    assert.equal(made.engine, 'standard');
+    const keys = new Map((await rows('select id, answer_key from private.attempt_items where attempt_id = $1', [made.id])).map((item) => [item.id, item.answer_key]));
+    const list = await answerAll(ONE, made.id, (item) => (item.type === 'single_choice' ? { option: keys.get(item.id).option } : rightAnswer[item.type]));
+    assert.equal(list.length, Math.min(2, topic.ready));
+    await call(ONE, 'submit_attempt', { p_attempt: made.id });
+    const after_ = await book({ p_state: 'fixed' });
+    assert.equal(after_.items.filter((item) => item.attempt_id === made.id).length, list.length);
+    assert.equal(after_.topics.find((item) => item.resource_id === topic.resource_id).ready, topic.ready - list.length);
+    await call(ONE, 'pin_question', { p_attempt: made.id, p_position: 1, p_on: true });
+    assert.deepEqual(await call(ONE, 'pinned_positions', { p_attempt: made.id }), [1]);
+    await denied(call(TWO, 'pin_question', { p_attempt: made.id, p_position: 1, p_on: true }), 404);
+
+    await call(ADMIN, 'admin_update_exam', { p_exam: 'GIA-DE01', p_duration_seconds: 5400, p_max_attempts: null, p_answer_policy: 'manual' });
+    const before_ = (await book({ p_state: 'all' })).items.flatMap((item) => item.encounters.map((entry) => entry.attempt_id));
+    const hidden = await start(ONE);
+    await answerAll(ONE, hidden, (item) => (item.type === 'single_choice' ? { option: 'A' } : null));
+    await call(ONE, 'submit_attempt', { p_attempt: hidden });
+    assert.ok(!(await book({ p_state: 'all' })).items.some((item) => item.encounters.some((entry) => entry.attempt_id === hidden)) && before_.length > 0);
+    await call(ADMIN, 'admin_update_exam', { p_exam: 'GIA-DE01', p_duration_seconds: 5400, p_max_attempts: null, p_answer_policy: 'after_submit' });
+  });
+
   test('chính sách "giáo viên mở" chỉ cho xem tổng điểm', async () => {
     await call(ADMIN, 'admin_update_exam', { p_exam: 'GIA-DE01', p_duration_seconds: 5400, p_max_attempts: null, p_answer_policy: 'manual' });
     const attempt = await start(ONE);

@@ -1,4 +1,5 @@
 import { ApiError, getClient, isConfigured, SESSION_KEY } from './supabase-client.js';
+import { forgetMedia } from './media-repository.js';
 
 const unwrap = ({ data, error }) => {
   if (error) throw new ApiError(error.message, error.status ?? 0);
@@ -13,6 +14,7 @@ export async function getSession() {
 }
 
 export async function signInWithGoogle(redirectTo) {
+  forgetMedia();
   unwrap(await (await getClient()).auth.signInWithOAuth({ provider: 'google', options: { redirectTo } }));
 }
 
@@ -22,6 +24,7 @@ export async function signInWithPassword(email, password) {
 }
 
 export async function signOut() {
+  forgetMedia();
   await (await getClient()).auth.signOut({ scope: 'local' });
   localStorage.removeItem(SESSION_KEY);
 }

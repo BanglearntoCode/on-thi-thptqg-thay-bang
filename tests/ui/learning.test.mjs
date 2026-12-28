@@ -105,6 +105,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await page.getByLabel('Mã 6 số').fill(totp(secret));
     await page.getByRole('button', { name: 'Xác nhận' }).click();
     await page.getByRole('tab', { name: 'Tổng quan' }).click();
+    await page.getByRole('heading', { name: 'Dung lượng hệ thống' }).waitFor();
     await heading(page, `Khóa thử ${fixture.run}`);
   });
 
@@ -231,7 +232,9 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
   test('câu sai vào sổ tay và luyện lại được', async () => {
     const page = people.student;
     await go(page, '/hoc-tap.html');
-    await page.getByRole('button', { name: 'Luyện lại câu sai' }).click();
+    await page.getByRole('link', { name: 'Mở sổ câu sai' }).click();
+    await page.getByRole('button', { name: 'Luyện lại' }).first().click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu' }).click();
     await heading(page, 'Câu 1');
     await page.getByRole('radio', { name: 'B', exact: true }).check();
     await page.locator('.player__save', { hasText: 'Đã lưu' }).waitFor();
@@ -284,9 +287,13 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
   test('giáo viên xem được kết quả lớp mình', async () => {
     const page = people.teacher;
     await go(page, '/teacher/');
-    await heading(page, `Lớp ${fixture.run}`);
-    await page.getByText('Học sinh thử').click();
-    await page.getByRole('link', { name: 'Bài luyện thử' }).first().click();
+    const option = page.locator('option', { hasText: fixture.run });
+    await option.waitFor({ state: 'attached' });
+    await page.getByLabel('Lớp').selectOption(await option.getAttribute('value'));
+    await page.locator('.student summary', { hasText: 'Học sinh thử' }).click();
+    await page.getByRole('link', { name: 'lần 4' }).waitFor();
+    assert.equal(await page.getByRole('link', { name: /^lần \d+:/ }).count(), 4, 'xem được cả các lần trước');
+    await page.getByRole('link', { name: 'lần 1' }).click();
     await page.getByText('Học sinh thử.').waitFor();
   });
 

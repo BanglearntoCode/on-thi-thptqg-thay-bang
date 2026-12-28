@@ -217,7 +217,8 @@ describe('thay bộ đề', () => {
   });
   test('hình riêng xem được theo quyền của câu; ảnh đổi dung lượng thì tải lại', async () => {
     assert.equal(await seesImage(STUDENT, 'toan/GIAT-01/GIAT-01-Q03.h1.webp'), true);
-    assert.equal(await seesImage(OUTSIDER, 'toan/GIAT-01/GIAT-01-Q03.h1.webp'), false);
+    // c1 dạy Toán, c2 dạy Vật lý lớp của học sinh này: chỉ giáo viên đúng môn xem được hình trong bài đã nộp.
+    for (const [who, seen] of [[ENGLISH_ONLY, false], [OUTSIDER, true], [user('c2'), false]]) assert.equal(await seesImage(who, 'toan/GIAT-01/GIAT-01-Q03.h1.webp'), seen);
     const folder = mkdtempSync(path.join(tmpdir(), 'anh-'));
     mkdirSync(path.join(folder, 'toan/GIAT-01'), { recursive: true });
     const item = textExam('GIAT-01');

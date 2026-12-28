@@ -11,7 +11,11 @@
 - Giao diện học sinh: trang chủ hiện ngay các môn với hai lối vào, trạng thái kèm việc cần làm, số lượt còn lại trên 15, danh sách chuyên đề còn thiếu, bài dở, bộ lọc giữ trên địa chỉ, hết phiên không mất bài. Migration `20261228170000_student_home.sql`.
 - Thống kê học tập một cách tính cho mọi môn: tổng quan, lần đầu và lần gần nhất, tiến độ chuyên đề, gợi ý ôn, lịch sử có bộ lọc (`docs/STATISTICS.md`). Migration `20261228180000_study_stats.sql`.
 - Nghiệm thu lần A: bảng 36 ca có bằng chứng (`node tools/acceptance.mjs --run A`), quét quyền mọi hàm công khai, đối chiếu điểm với cách tính độc lập, chạy được kiểm thử trên Supabase Local.
+- Mở Toán (49 đề, 12 chuyên đề, 2.294 câu) và Vật lý (25 đề, 1 đề tự tạo, 4 bài kiểm tra, 42 bài lý thuyết) trên hệ thống thật ngày 28/12/2026. Duyệt theo đợt có lưu lý do và hoàn tác được. Thay 51 câu Vật lý lỗi, 9 câu Toán trùng. Migration `20261228190000_owner_batches.sql`.
+- Sổ câu sai chung cho mọi môn: chưa khắc phục, đã khắc phục, ghim, lọc, mọi lần gặp câu, tạo bộ luyện theo chuyên đề. Migration `20261228200000_notebook.sql`.
+- Lớp học: nhập danh sách CSV có xem trước, danh sách chờ, chuyển lớp, cấp cả môn, tách quyền riêng và quyền qua lớp, lịch sử. Giao bài có hạn nộp. Báo cáo lớp cho cả ba môn. Migration `20261228210000_classes.sql`.
 - Bản đồ hệ thống, quy tắc dùng chung và chỉ mục tiến độ trong `docs/upgrade/`. Sửa ba chỗ tài liệu lệch với mã.
+- Vận hành: sổ câu sai, thống kê và kho học liệu nhanh hơn (số đo ở `docs/upgrade/10-STATUS.md`), mục dung lượng hệ thống, giữ tệp tĩnh theo phiên bản, công cụ sao lưu và khôi phục có mã hóa (`docs/BACKUP.md`), đo tải trên máy (`npm run load`). Migration `20261228220000_performance.sql`.
 
 ## Chưa phát hành: Toán dạng chữ và công thức
 

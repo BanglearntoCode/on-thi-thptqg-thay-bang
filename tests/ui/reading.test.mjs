@@ -152,7 +152,8 @@ test('sổ câu sai: bấm vào mở đúng câu; luyện đúng lại thì câu
   await page.getByRole('link', { name: 'Câu 7, Đề giả GIA26-01' }).click();
   await page.waitForURL(/ket-qua-de.*GIA26-01-Q07/);
   await page.goBack();
-  await page.locator('.practice-group', { hasText: 'Từ quy chiếu' }).getByRole('button', { name: 'Luyện dạng này' }).click();
+  await page.locator('.row', { hasText: 'Từ quy chiếu' }).getByRole('button', { name: 'Luyện lại' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu' }).click();
   await page.waitForURL(/lam-de/);
   assert.equal(await page.locator('.player__clock').count(), 0, 'luyện tập không có đồng hồ');
   await page.locator('.exam-room').waitFor();
@@ -163,7 +164,8 @@ test('sổ câu sai: bấm vào mở đúng câu; luyện đúng lại thì câu
   await hand(page);
   await page.waitForURL(/ket-qua-de/);
   await page.goto(`${origin}/luyen-tap.html?mon=tieng-anh#cau-sai`);
-  await page.getByText('Không có câu sai nào').waitFor();
+  await page.locator('.row', { hasText: 'Từ quy chiếu' }).getByText(/^0 câu cần luyện/).waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Câu 7, Đề giả GIA26-01' }).count(), 0);
   await page.getByRole('tab', { name: 'Điểm mạnh, điểm yếu' }).click();
   await page.getByText('Chưa đủ dữ liệu').first().waitFor();
   await close();
