@@ -1,5 +1,6 @@
 import { el, siteUrl } from '../components/dom.js';
-import { actionButton, alertBox, badge, emptyState, field, hashTabs, selectBox } from '../components/ui.js';
+import { actionButton, alertBox, badge, emptyState, field, hashPages, selectBox } from '../components/ui.js';
+import { AREAS } from '../config/areas.js';
 import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
 import { getPracticeOptions } from '../repositories/learning-repository.js';
@@ -178,9 +179,19 @@ const peopleTab = async () => {
   return [el('input', { class: 'search', type: 'search', placeholder: 'Tìm theo tên hoặc email', 'aria-label': 'Tìm tài khoản', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => { search = event.target.value; offset = 0; load(); }, 300); } }), list];
 };
 
-const TABS = [['quan-ly', 'Quản lý học liệu', libraryTab], ['tong-quan', 'Tổng quan', overviewTab], ['hoc-lieu', 'Bài và lý thuyết', contentTab], ['cau-hoi', 'Duyệt câu hỏi', questionsTab], ['dap-an', 'Nhập đáp án', answersTab], ['lop', 'Lớp và quyền học', classesTab(usedCourses)], ['bao-loi', 'Báo lỗi', reportsTab], ['luot', 'Lượt làm', attemptsTab], ['lo-trinh', 'Lộ trình', learningPathTab], ['tai-khoan', 'Tài khoản', peopleTab]];
+const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab };
+const LABELS = new Map(AREAS.admin.groups.flatMap(([, items]) => items.map((item) => [item.key, item.label])));
 
 await runAdminPage(async () => {
-  setTitle('Quản trị');
-  return [section(el('h1', {}, 'Quản trị'), ...hashTabs(TABS, (key, panel) => fill(panel, TABS.find(([tab]) => tab === key)[2])))];
+  const title = el('h1', {});
+  const body = el('div', {});
+  hashPages(Object.keys(PAGES), (key) => {
+    setTitle(`${LABELS.get(key)}, Quản trị`);
+    title.textContent = LABELS.get(key);
+    // Mỗi mục một khung riêng: mục cũ tải xong muộn không ghi đè lên mục đang xem.
+    const panel = el('div', { class: 'tab-panel' });
+    body.replaceChildren(panel);
+    fill(panel, PAGES[key]);
+  });
+  return [section(title, body)];
 });

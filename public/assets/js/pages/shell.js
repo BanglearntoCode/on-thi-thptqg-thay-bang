@@ -1,10 +1,12 @@
 /** Khung chung của các trang cần dữ liệu từ máy chủ: đăng nhập, đang tải, lỗi. */
 import { SITE } from '../config/site.js';
 import { el, siteUrl } from '../components/dom.js';
+import { mountAppShell } from '../components/app-shell.js';
 import { alertBox, emptyState, linkButton } from '../components/ui.js';
-import { getSession } from '../repositories/auth-repository.js';
+import { getSession, signOut } from '../repositories/auth-repository.js';
 import { isConfigured } from '../repositories/supabase-client.js';
 import { codePath } from '../services/access-service.js';
+import { clearDrafts } from '../services/attempt-session.js';
 import { loginPath } from '../services/navigation.js';
 import { mountLayout } from './layout.js';
 
@@ -49,9 +51,15 @@ export function showError(error) {
         : status === 403 ? el('div', { class: 'empty__actions' }, linkButton(codePath, 'Nhập mã học'), linkButton('index.html', 'Về trang chủ', 'button--plain')) : linkButton('index.html', 'Về trang chủ'))));
 }
 
-/** render trả về danh sách phần tử của trang. */
-export async function runPage(render, { needsLogin = true } = {}) {
-  mountLayout();
+let appShell = null;
+/** Hiện menu của khu khi đã biết vai trò. Trang không dùng khung ba khu thì không có tác dụng. */
+export const openArea = (roles, options) => appShell?.open(roles ?? [], options);
+const leave = async () => { clearDrafts(); await signOut(); location.replace(siteUrl('index.html')); };
+
+/** render trả về danh sách phần tử của trang. area: { area, current, isHome } khi trang thuộc khu Quản trị, Giáo viên hoặc Góc học tập. */
+export async function runPage(render, { needsLogin = true, area = null } = {}) {
+  if (area) appShell = mountAppShell({ ...area, onSignOut: leave });
+  else mountLayout();
   main.replaceChildren(section(el('p', { class: 'loading', role: 'status' }, 'Đang tải…')));
   try {
     if (!isConfigured) {
@@ -65,6 +73,8 @@ export async function runPage(render, { needsLogin = true } = {}) {
     }
     main.replaceChildren(...(await render()));
     restoreScroll();
+    // Nội dung tải sau nên trình duyệt chưa cuộn tới mục trên địa chỉ được.
+    if (area && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (error) {
     showError(error);
   }

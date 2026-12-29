@@ -44,7 +44,7 @@ after(async () => {
 });
 
 test('bốn trạng thái có số đếm; bấm nhãn tới đúng câu; phát hành có xem trước và lý do bỏ qua', async () => {
-  const { page, close } = await open('/admin/');
+  const { page, close } = await open('/admin/#quan-ly');
   await showExams(page);
   await page.getByRole('button', { name: 'Cần xử lý (1)' }).waitFor();
   const row = page.locator('.unit', { hasText: 'GIAT-03' });
@@ -71,7 +71,7 @@ test('bốn trạng thái có số đếm; bấm nhãn tới đúng câu; phát 
   await page.getByLabel('Tìm').fill('không có');
   await page.getByText('Không có mục nào khớp').waitFor();
   await close();
-  const phone = await open('/admin/', { viewport: { width: 360, height: 700 } });
+  const phone = await open('/admin/#quan-ly', { viewport: { width: 360, height: 700 } });
   await showExams(phone.page);
   await phone.page.locator('.unit', { hasText: 'GIAT-03' }).waitFor();
   await fits(phone.page, 'quản lý học liệu trên điện thoại');
@@ -94,7 +94,7 @@ test('sửa câu cạnh ảnh gốc, xem trước, đề đang mở hiện cản
   await card.getByRole('button', { name: 'Lưu nội dung' }).click();
   await accept(page, 'Đồng ý');
   await page.locator('#GIAT-04-Q03').getByText('Cần duyệt').waitFor();
-  await page.goto(`${origin}/admin/`);
+  await page.goto(`${origin}/admin/#quan-ly`);
   await showExams(page);
   await page.getByRole('button', { name: 'Đã phát hành (1)' }).click();
   await page.getByText('Đang mở cho học sinh khi chưa duyệt xong').waitFor();
@@ -150,7 +150,7 @@ test('lập lộ trình, bật, đếm lượt và cấp quyền theo chuyên đ
 
 test('tổng quan học liệu: mở khung mới tải, ghi rõ duyệt cả loạt, đổi môn thì đếm lại', async () => {
   for (const viewport of [{ width: 1280, height: 860 }, { width: 375, height: 800 }]) {
-    const { page, close } = await open('/admin/index.html', { viewport });
+    const { page, close } = await open('/admin/index.html#quan-ly', { viewport });
     await page.getByLabel('Môn').selectOption('toan');
     await page.getByText('Tổng quan và lịch sử học liệu của môn').click();
     await page.getByRole('rowheader', { name: 'Duyệt cả loạt theo quyền chủ dự án giao' }).waitFor();
