@@ -28,6 +28,6 @@ Nguồn duy nhất: hàm `private.study_stats` (migration `20261228180000`). Tra
 
 **Lọc chuyên đề:** lượt tính theo chuyên đề của bài; câu trả lời tính theo chuyên đề của câu, kể cả khi câu nằm trong đề luyện.
 
-**Gợi ý ôn:** dạng có từ 10 lần trả lời và đạt dưới 70% số điểm, tối đa ba dạng, thấp nhất trước, rồi tới dạng sai nhiều trong 10 lần gần nhất. Dưới 10 lần thì ghi "Chưa đủ dữ liệu". Không dự đoán điểm thi, không xếp hạng, không kết luận học lực.
+**Gợi ý ôn:** dạng có từ 10 lần trả lời và đạt dưới 70% số điểm, tối đa ba dạng, thấp nhất trước, rồi tới dạng sai nhiều trong 10 lần gần nhất. Dưới 10 lần thì ghi "Chưa đủ dữ liệu". Trang giáo viên dùng cùng ngưỡng này cho lý do "Dạng yếu" ở mục Cần quan tâm, tỉ lệ làm tròn xuống. Không dự đoán điểm thi, không xếp hạng, không kết luận học lực.
 
 **Thứ tự ưu tiên phiên bản.** Điểm và đúng sai lấy theo phiên bản câu, đáp án, thang điểm đã lưu trong lượt làm. Sửa câu hay đáp án sau đó không đổi thống kê cũ. Câu bị thay trong đề được tính là câu khác. Chuyên đề và dạng của câu lấy theo cách xếp hiện tại.

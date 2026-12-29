@@ -27,7 +27,7 @@ Nguyên tắc:
 
 ```
 pages/         ghép trang, xử lý sự kiện
-  components/  vẽ DOM, không tự lấy dữ liệu (trừ header, footer)
+  components/  vẽ DOM, không tự lấy dữ liệu (trừ header, footer). app-shell.js là khung của Quản trị, Giáo viên, Góc học tập
   services/    quy tắc: môn nào hiện, nhãn trạng thái, đường dẫn
     repositories/  nơi duy nhất lấy dữ liệu và gọi Supabase
       config/      cấu hình tĩnh

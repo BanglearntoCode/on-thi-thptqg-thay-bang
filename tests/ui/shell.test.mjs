@@ -167,3 +167,23 @@ test('góc học tập: chưa có mã thì ô nhập mã và đề miễn phí n
   assert.equal(await page.getByText('Chưa có lượt làm').count(), 1);
   assert.deepEqual(await touch(page), { small: [], overflow: false });
 });
+
+test('giáo viên: số đầu trang, học sinh cần quan tâm có lý do, bảng điểm giữ cột tên khi cuộn', async () => {
+  const page = await open('/teacher/', TEACHER, PHONE);
+  await page.locator('.tile').first().waitFor();
+  assert.deepEqual(await page.locator('.tile dt').allTextContents(), ['Sĩ số', 'Đã làm bài', 'Bài sắp hết hạn', 'Chưa làm bài']);
+  assert.deepEqual(await page.locator('.tile__value').allTextContents(), ['10', '8/10', '2', '2']);
+  await page.locator('.attention').getByText('Chưa có lượt làm nào').first().waitFor();
+  await page.locator('.attention').getByText('Đề Toán giả số 3').first().waitFor();
+  const region = page.getByRole('region', { name: /Bảng điểm/ });
+  const name = region.locator('tbody th').first();
+  const before = (await name.boundingBox()).x;
+  await region.focus();
+  await region.evaluate((node) => { node.scrollLeft = 200; });
+  assert.ok(await region.evaluate((node) => node.scrollLeft) > 50);
+  assert.ok(Math.abs((await name.boundingBox()).x - before) < 2, 'cột tên đứng yên');
+  assert.ok(await region.locator('[data-band=low]').count() > 0);
+  assert.deepEqual(await touch(page), { small: [], overflow: false });
+  await page.getByRole('button', { name: /^Xem bài làm của/ }).first().click();
+  assert.equal(await page.locator('.student[open]').count(), 1);
+});

@@ -1,10 +1,11 @@
 /** Kết quả lớp và giao bài, dành cho giáo viên được phân công. teacher/index.html?lop=<id>&mon=<mã>#bao-cao */
-import { el, siteUrl } from '../components/dom.js';
+import { el, icon, siteUrl } from '../components/dom.js';
 import { statsView } from '../components/study-stats.js';
 import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, hashPages, selectBox } from '../components/ui.js';
 import { getClassBoard, getClassStats, getMyLearning, getTaskChoices, getTaskReadiness, listClassTasks, listTeacherClasses, saveTask, setTaskStatus } from '../repositories/learning-repository.js';
 import { ApiError } from '../repositories/supabase-client.js';
 import { blockedText, cellStatus, countStates, fromVietnamTime, LATE_RULES, taskStatus, toCsv, toVietnamInput } from '../services/class-service.js';
+import { classNumbers, needAttention, scoreTable, soonText } from '../services/class-overview.js';
 import { formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { readingResultPath, resultPath } from '../services/navigation.js';
 import { attemptCounts, averageText, dayRange } from '../services/stats-service.js';
@@ -16,12 +17,50 @@ const resultLink = ({ engine, attempt_id: id }, text) => (id ? el('a', { href: s
 const attemptLinks = (cell) => (cell.submitted.length < 2 ? null : el('p', {}, cell.submitted.flatMap((item, index) => [index > 0 ? ', ' : '', resultLink({ engine: cell.engine, attempt_id: item.id }, `lần ${index + 1}: ${item.score === null ? 'chờ điểm' : `${formatNumber(item.score)}/10`}`)])));
 const nameOf = (student) => student.name || 'Chưa đặt tên';
 
+const tile = (name, label, value, note, warn = false) => el('div', { class: `tile ${warn ? 'tile--warn' : ''}`.trim() }, icon(name), el('dt', {}, label), el('dd', { class: 'tile__value' }, value), note ? el('dd', { class: 'tile__note' }, note) : null);
+const tiles = (board, tasks) => {
+  const { students, worked, idle, soon } = classNumbers(board, tasks);
+  return el('dl', { class: 'tiles' }, tile('people', 'Sĩ số', students), tile('task-done', 'Đã làm bài', `${worked}/${students}`), tile('deadline', 'Bài sắp hết hạn', soon === null ? '?' : soon.length, soonText(soon), soon?.length > 0), tile('warning', 'Chưa làm bài', idle, null, idle > 0));
+};
+
+const SHOWN = 6;
+/** Mỗi em một dòng kèm lý do. Bấm Xem bài làm thì mở đúng em đó ở phần dưới. */
+function attentionBox(data, openStudent) {
+  const { students, noData, enough } = needAttention(data);
+  const row = ({ student, reasons }) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, el('b', {}, nameOf(student)), el('ul', { class: 'reasons' }, reasons.map((reason) => el('li', {}, badge(reason.label, { late: 'danger', idle: 'doing' }[reason.kind]), ` ${reason.text}`)))),
+    el('button', { type: 'button', class: 'button button--small button--plain', 'aria-label': `Xem bài làm của ${nameOf(student)}`, onclick: () => openStudent(student.id) }, 'Xem bài làm'));
+  const more = students.slice(SHOWN);
+  return el('section', { class: 'panel attention' }, el('h2', {}, `Cần quan tâm (${students.length})`),
+    students.length === 0 ? el('p', {}, 'Chưa thấy em nào chưa làm bài, quá hạn hay yếu dạng nào.') : el('ul', { class: 'row-list' }, students.slice(0, SHOWN).map(row)),
+    more.length > 0 ? el('details', {}, el('summary', {}, `Xem thêm ${more.length} em`), el('ul', { class: 'row-list' }, more.map(row))) : null,
+    data.tasks === null ? el('p', { class: 'hint' }, 'Chưa tải được bài giao nên chưa xét quá hạn.') : null,
+    noData > 0 ? el('p', { class: 'hint' }, `${noData} em chưa đủ dữ liệu để xét dạng yếu, cần ít nhất ${enough} lần trả lời ở một dạng.`) : null);
+}
+
+/** Bảng học sinh x bài. Cột tên đứng yên khi cuộn ngang. */
+function scoreGrid(board, tasks) {
+  const host = el('div', {});
+  const draw = (showAll) => {
+    const { resources, rows, hidden } = scoreTable(board, tasks, showAll);
+    host.replaceChildren(...[resources.length === 0 ? emptyState('Chưa có bài nào được làm hoặc được giao') : [
+      el('ul', { class: 'legend', 'aria-label': 'Chú thích màu' }, [['high', 'Từ 8 điểm'], ['middle', 'Từ 5 đến dưới 8'], ['low', 'Dưới 5'], ['pending', 'Chờ điểm, đang làm'], ['todo', 'Chưa làm']].map(([band, text]) => el('li', {}, el('span', { class: 'score-cell', 'data-band': band }, { high: '8+', middle: '5+', low: '<5', pending: '…', todo: '–' }[band]), text))),
+      el('div', { class: 'score-scroll', tabindex: '0', role: 'region', 'aria-label': 'Bảng điểm học sinh theo bài, cuộn ngang để xem thêm' }, el('table', { class: 'score-table' }, el('caption', { class: 'visually-hidden' }, 'Điểm cao nhất của từng học sinh ở từng bài'),
+        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, 'Học sinh'), resources.map((item) => el('th', { scope: 'col' }, tidyTitle(item.title))))),
+        el('tbody', {}, rows.map(({ student, cells }) => el('tr', {}, el('th', { scope: 'row' }, nameOf(student)), cells.map(({ cell, state, band }) => el('td', {}, el('span', { class: 'score-cell', 'data-band': band },
+          state === 'todo' ? [el('span', { 'aria-hidden': 'true' }, '–'), el('span', { class: 'visually-hidden' }, 'Chưa làm')] : state === 'graded' ? resultLink(cell, formatNumber(cell.best)) : state === 'pending' ? resultLink(cell, 'Chờ điểm') : 'Đang làm'))))))))].flat(),
+    hidden > 0 ? el('label', { class: 'check' }, el('input', { type: 'checkbox', checked: showAll, onchange: (event) => { draw(event.target.checked); host.querySelector('input').focus(); } }), el('span', {}, `Hiện cả ${hidden} mục chưa ai làm và chưa giao`)) : null].flat().filter(Boolean));
+  };
+  draw(false);
+  return host;
+}
+
 /** Báo cáo: theo học sinh, hoặc theo từng chuyên đề, đề. Mọi số từ class_board và class_stats, cùng định nghĩa với trang học sinh. */
 async function reportTab({ klass, subject }) {
   const period = selectBox({}, [['', 'Mọi lúc'], ['7', '7 ngày qua'], ['30', '30 ngày qua']]);
-  const kind = selectBox({}, [['student', 'Theo học sinh'], ['topic', 'Theo chuyên đề'], ['exam', 'Theo đề luyện']]);
+  const kind = selectBox({}, [['table', 'Bảng điểm'], ['student', 'Theo học sinh'], ['topic', 'Theo chuyên đề'], ['exam', 'Theo đề luyện']]);
   const body = el('div', { 'aria-live': 'polite' });
-  let board; let stats;
+  const top = el('div', { class: 'stack', 'aria-live': 'polite' });
+  let board; let stats; let tasks;
   const cellsOf = (key, value) => board.cells.filter((cell) => cell[key] === value);
 
   const byStudent = () => el('div', { class: 'students' }, stats.map((student) => {
@@ -29,7 +68,7 @@ async function reportTab({ klass, subject }) {
     const titles = new Map(board.resources.map((item) => [item.resource_id, item.title]));
     const total = mine.reduce((sum, cell) => sum + cell.attempts, 0);
     const detail = el('div', {});
-    return el('details', { class: 'student', ontoggle: (event) => { if (event.target.open && detail.children.length === 0) detail.append(...(total === 0 ? [el('p', {}, 'Chưa có lượt làm trong khoảng này.')] : [
+    return el('details', { class: 'student', 'data-student': student.id, ontoggle: (event) => { if (event.target.open && detail.children.length === 0) detail.append(...(total === 0 ? [el('p', {}, 'Chưa có lượt làm trong khoảng này.')] : [
       el('ul', { class: 'row-list' }, mine.map((cell) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, resultLink(cell, tidyTitle(titles.get(cell.resource))), el('p', {}, `${cell.attempts} lượt${cell.last_at ? `, nộp gần nhất ${formatDateTime(cell.last_at)}` : ''}`), attemptLinks(cell)), badge(cellStatus(cell).text, cellStatus(cell).kind)))), statsView(student.stats, subject)])); } },
     el('summary', {}, el('b', {}, nameOf(student)), ` ${total} lượt. Đề luyện: ${averageText(student.stats.attempts.exam)}`), detail);
   }));
@@ -43,19 +82,29 @@ async function reportTab({ klass, subject }) {
     }));
   };
   const draw = () => {
-    if (board.students.length === 0) { body.replaceChildren(emptyState('Lớp chưa có học sinh')); return; }
+    if (board.students.length === 0) { top.replaceChildren(); body.replaceChildren(emptyState('Lớp chưa có học sinh')); return; }
     const attempts = board.cells.reduce((sum, cell) => sum + cell.attempts, 0);
     const worked = new Set(board.cells.map((cell) => cell.student)).size;
-    body.replaceChildren(el('p', {}, `Sĩ số ${board.students.length}, ${worked} học sinh đã làm bài, tổng ${attempts} lượt.`), kind.value === 'student' ? byStudent() : byResource(kind.value));
+    body.replaceChildren(el('p', {}, `Sĩ số ${board.students.length}, ${worked} học sinh đã làm bài, tổng ${attempts} lượt.`), kind.value === 'table' ? scoreGrid(board, tasks) : kind.value === 'student' ? byStudent() : byResource(kind.value));
+  };
+  const openStudent = (id) => {
+    kind.value = 'student';
+    draw();
+    const box = body.querySelector(`[data-student='${id}']`);
+    box.open = true;
+    box.scrollIntoView({ block: 'start' });
+    box.querySelector('summary').focus({ preventScroll: true });
   };
   const load = async () => {
     body.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tải…'));
     try {
       const range = dayRange(period.value);
-      const [first, second] = await Promise.all([getClassBoard(klass.id, subject, range), getClassStats(klass.id, subject, range)]);
-      board = first; stats = second.students;
+      const [first, second, third] = await Promise.all([getClassBoard(klass.id, subject, range), getClassStats(klass.id, subject, range), listClassTasks(klass.id, subject).catch(() => null)]);
+      board = first; stats = second.students; tasks = third;
+      top.replaceChildren(...(board.students.length > 0 ? [tiles(board, tasks), attentionBox({ board, stats, tasks }, openStudent)] : []));
       draw();
     } catch (error) {
+      top.replaceChildren();
       body.replaceChildren(alertBox(error.message, 'error'), el('button', { type: 'button', class: 'button', onclick: load }, 'Thử lại'));
     }
   };
@@ -65,7 +114,7 @@ async function reportTab({ klass, subject }) {
   const save = () => download(`ket-qua-${klass.name}-${subject}.csv`, toCsv([['ten', 'muc', 'trang_thai', 'so_luot', 'diem_cao_nhat', 'nop_gan_nhat'],
     ...board.students.flatMap((student) => board.resources.map((item) => { const cell = board.cells.find((entry) => entry.student === student.id && entry.resource === item.resource_id);
       return [nameOf(student), item.title, { todo: 'Chưa làm', in_progress: 'Đang làm', pending: 'Chờ điểm', graded: 'Đã nộp' }[cellStatus(cell).state], cell?.attempts ?? 0, cell?.best ?? '', formatDateTime(cell?.last_at)]; }))]));
-  return [el('div', { class: 'filters' }, field('Xem', kind), field('Thời gian', period), el('button', { type: 'button', class: 'button button--plain', onclick: () => board && save() }, 'Tải bảng CSV')), body];
+  return [top, el('div', { class: 'filters' }, field('Xem', kind), field('Thời gian', period), el('button', { type: 'button', class: 'button button--plain', onclick: () => board && save() }, 'Tải bảng CSV')), body];
 }
 
 /** Đổi lịch của bài đã giao, hoặc giao bài mới. Xem trước học sinh chưa làm được rồi mới giao. */

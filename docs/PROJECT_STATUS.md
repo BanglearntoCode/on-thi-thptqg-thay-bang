@@ -4,7 +4,7 @@ Cập nhật: 29/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, C�
 
 ## Đang làm
 
-Bài thử, đề miễn phí và làm lại khung Quản trị, Giáo viên, Góc học tập: 5 phần, tiến độ ở [upgrade/13-STATUS.md](upgrade/13-STATUS.md).
+Bài thử, đề miễn phí và làm lại khung Quản trị, Giáo viên, Góc học tập: đã xong 5 phần, chi tiết ở [upgrade/13-STATUS.md](upgrade/13-STATUS.md).
 
 Gói nâng cấp 12 prompt đã làm hết, nghiệm thu lần B đạt 59/59 ca ([upgrade/06-STATUS-B.md](upgrade/06-STATUS-B.md)). Tiến độ ở [upgrade/INDEX.md](upgrade/INDEX.md), quy tắc chung ở [upgrade/RULES.md](upgrade/RULES.md).
 
