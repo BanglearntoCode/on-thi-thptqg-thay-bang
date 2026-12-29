@@ -5,7 +5,7 @@ import { el, siteUrl } from './dom.js';
 
 export const plansLink = () => el('p', {}, el('a', { href: siteUrl(plansPath) }, 'Xem gói học'));
 
-export function contactBox(lead = 'Hỏi thầy Bằng để nhận mã học') {
+export function contactBox(lead = `Hỏi ${SITE.teacher} để nhận mã học`) {
   const contacts = SITE.contacts.filter((item) => item.href);
   return el('div', { class: 'contact' }, el('p', {}, contacts.length > 0 ? `${lead}:` : `${lead}.`),
     contacts.length === 0 ? null : el('ul', { class: 'contact__links' }, contacts.map(({ label, detail, href }) =>

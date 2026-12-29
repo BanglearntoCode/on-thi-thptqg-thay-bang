@@ -95,7 +95,7 @@ const questionsTab = async () => {
 
 const answersTab = async () => {
   const text = el('textarea', { rows: 10, placeholder: 'Dán ba cột từ Excel: mã câu, đáp án, lời giải\nNK26-TT02-001\tB\tVì ...\nNK26-TT02-013\tĐSSĐ\nNK26-TT02-018\t4,41' });
-  const provenance = el('input', { type: 'text', maxlength: 500, placeholder: 'Ví dụ: Thầy Bằng giải, 27/12/2026' });
+  const provenance = el('input', { type: 'text', maxlength: 500, placeholder: `Ví dụ: ${SITE.shortName} giải, 27/12/2026` });
   const report = el('div', {});
   const run = async (apply) => {
     let rows;

@@ -9,6 +9,7 @@ import { getStudyHome, getVisibleSubjects, isReady } from '../services/subject-s
 import { getOffers } from '../services/trial-service.js';
 import { embeddedBrowser } from '../services/browser.js';
 import { EXAM_RULES } from '../config/exam-rules.js';
+import { SITE } from '../config/site.js';
 import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '../services/entry-service.js';
 import { entryPath, learningPath, loginPath, trialPath } from '../services/navigation.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
@@ -34,7 +35,7 @@ async function renderEntry() {
   const offers = await offersLoaded;
   const embedded = looksSignedIn() ? null : embeddedBrowser();
   if (!offers.get(EXAM_RULES.first)?.trial) {
-    document.getElementById('entry-title').textContent = 'Luyện thi tốt nghiệp THPT cùng thầy Bằng';
+    document.getElementById('entry-title').textContent = `Luyện thi tốt nghiệp THPT cùng ${SITE.teacher}`;
     document.getElementById('entry-text').textContent = 'Học theo chuyên đề, luyện đề có giờ và xem lại câu sai.';
   } else {
     // Không đọc được lựa chọn thì vẫn có nút vào bài, không tự mở hộp.

@@ -29,7 +29,7 @@ function answerForm(question) {
   let current = latest && question.type !== 'short_answer' ? { option: latest.option, statements: latest.statements } : {};
   const text = el('textarea', { rows: 2, placeholder: '4,41' }, latest?.accepted?.join('\n') ?? '');
   const explanation = el('textarea', { rows: 5 }, question.proposals[0]?.explanation ?? '');
-  const provenance = el('input', { type: 'text', maxlength: 500, placeholder: 'Ví dụ: Thầy Bằng giải' });
+  const provenance = el('input', { type: 'text', maxlength: 500, placeholder: `Ví dụ: ${SITE.shortName} giải` });
   const preview = el('div', { class: 'preview' });
   explanation.addEventListener('input', () => preview.replaceChildren(explanation.value ? contentView(textToBlocks(explanation.value), question.media) : ''));
   const parts = question.parts.map(({ kind, key }) => ({ kind, key, content: null }));

@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { staleBrandFiles } from './brand.mjs';
 import { checkQr } from './build-qr.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -137,6 +138,16 @@ export function checkFrontend(root, files) {
   return errors;
 }
 
+/** Tên website chỉ khai báo ở config/site.js; phần trong HTML do npm run brand ghi. */
+export function checkBrand(root, files, site) {
+  const source = 'public/assets/js/config/site.js';
+  const typed = files.filter((file) => /^public\/(?!assets\/vendor\/).*\.(js|css)$/.test(file) && file !== source && (read(root, file).includes(site.name) || read(root, file).includes(site.teacher)));
+  return [
+    ...typed.map((file) => `${file}: viết cứng tên website hoặc tên thầy, hãy dùng SITE trong ${source}`),
+    ...staleBrandFiles(path.join(root, 'public'), site).map(([file]) => `public/${file}: tên, biểu tượng hoặc thẻ xem trước link lệch cấu hình, chạy npm run brand`),
+  ];
+}
+
 /** Mọi icon trong cấu hình phải có trong sprite. */
 export function checkIcons(root, names) {
   const sprite = read(root, 'public/assets/img/icons.svg');
@@ -168,6 +179,7 @@ export async function runChecks(root = ROOT) {
     ['Secret', checkSecrets(root, files)],
     ['Môn học không viết cứng', checkSubjectHardcoding(root, files, SUBJECTS)],
     ['Giao diện và liên kết', checkFrontend(root, files)],
+    ['Tên và logo website', existsSync(path.join(root, 'public/assets/js/config/site.js')) ? checkBrand(root, files, (await config('site.js')).SITE) : []],
     ['Icon', checkIcons(root, [...SUBJECTS.map((item) => item.icon), ...areas.flatMap((area) => [area.icon, ...area.groups.flatMap(([, items]) => items.map((item) => item.icon))])])],
     ['Cú pháp', checkSyntax(root, files)],
     ['Mã QR nhóm Zalo', existsSync(path.join(root, 'public/assets/js/config/site.js')) ? await checkQr(pathToFileURL(root.endsWith(path.sep) ? root : root + path.sep), (await config('site.js')).SITE.group?.href) : []],

@@ -1,4 +1,5 @@
 /** Danh sách đề của một môn: de-thi.html?mon=<mã môn> */
+import { SITE } from '../config/site.js';
 import { el, siteUrl } from '../components/dom.js';
 import { contactBox } from '../components/contact.js';
 import { alertBox, breadcrumb, linkButton } from '../components/ui.js';
@@ -12,7 +13,7 @@ import { params, runPage, section, setTitle } from './shell.js';
 /** Chỉ hiện đề miễn phí, cho người mới đăng nhập chưa có mã học. */
 function freeOnly(exam, subject, hasMore) {
   return [alertBox('Đề này miễn phí. Bạn chỉ cần đăng nhập, không cần mã học.', 'success'), el('ul', { class: 'row-list' }, readingExamRow(exam, 'h2', subject.code)),
-    hasMore ? el('p', {}, el('a', { href: siteUrl(readingListPath(subject.code)) }, 'Xem tất cả đề bạn được làm')) : contactBox('Muốn làm các đề khác, bạn hỏi thầy Bằng để nhận mã học')];
+    hasMore ? el('p', {}, el('a', { href: siteUrl(readingListPath(subject.code)) }, 'Xem tất cả đề bạn được làm')) : contactBox(`Muốn làm các đề khác, bạn hỏi ${SITE.teacher} để nhận mã học`)];
 }
 
 await runPage(async () => {
