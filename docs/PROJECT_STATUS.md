@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật: 28/12/2026. **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
+Cập nhật: 29/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ đã nhập (238 đề, 6.222 câu), tất cả còn là bản nháp ([SEVEN_SUBJECTS_2026_IMPORT.md](SEVEN_SUBJECTS_2026_IMPORT.md)).** **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
 
 ## Đang làm
 
@@ -30,7 +30,7 @@ Gói nâng cấp 12 prompt đã làm hết, nghiệm thu lần B đạt 59/59 ca
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
 | Migration, danh mục môn | `20261228120000_thpt_import_snapshot`, `20261228130000_physics_topics`, `20261228140000` đến `160000` áp dụng ngày 28/12/2026, nội dung hàm khớp mã băm với kho mã; danh sách trên Supabase ghi mốc giờ lúc áp dụng (`20261228104948` cho tệp đầu) thay vì mốc trong tên tệp. `20261228030000_content_releases` và `20261228100000_thpt_replace_set` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu, hai migration Vật lý `20261227090000`, `20261227090100` và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
-| Mới nhất | Mọi migration tới `20261228250000_library_report` đã áp dụng, cấu trúc khớp bản cài mới, ngày 28/12/2026 |
+| Mới nhất | Mọi migration tới `20261229110000_question_notes_filter` đã áp dụng ngày 29/12/2026 (trên Supabase ghi mốc giờ lúc áp dụng) |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
 | Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (13 chuyên đề đã mở, 49 bài lý thuyết dạng chữ, 1.242 câu đang dùng); 1.650 câu đề TT tạm ẩn. Hai khóa đang mở, chưa cấp quyền cho ai. Ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026`: đọc lại ngày 28/12/2026 thấy đang mở, mọi đề bên trong là nháp. Chờ thầy quyết định có cất lại không |
@@ -39,7 +39,7 @@ Gói nâng cấp 12 prompt đã làm hết, nghiệm thu lần B đạt 59/59 ca
 | Hosting | Cloudflare Pages, https://on-thi-thptqg-thay-bang.pages.dev, tự cập nhật từ `main`, chỉ xuất bản thư mục `public`, không có lệnh build |
 | Đăng nhập | Chỉ dùng Google (OAuth ở chế độ In production). Đăng ký bằng email và mật khẩu đã tắt |
 | Quản trị | Đã cấp cho một tài khoản, đã bật xác thực hai lớp |
-| Edge Function `nhap-lieu`, `nhap-toan` | Cổng nhập tạm, đã khóa. Xóa được trên trang Supabase |
+| Edge Function `nhap-lieu`, `nhap-toan`, `nhap-vat-ly` | Cổng nhập tạm, đã khóa. Xóa được trên trang Supabase |
 
 Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng project sau một thời gian không ai dùng và không có sao lưu tự động: cần giữ gói học liệu gốc, và cân nhắc gói trả phí trước khi có học sinh thật.
 
@@ -53,7 +53,7 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
 | Mở đề Vật lý | Xác nhận quyền dùng nguồn và hằng số từng đề; duyệt 625 câu bằng nút duyệt cả đề, 75 câu có cờ duyệt từng câu |
 | Giao bài cho lớp | Chưa làm |
-| Các môn chưa có học liệu | Gói học liệu theo [CONTENT_FORMAT.md](CONTENT_FORMAT.md) |
+| Mở đề bảy môn mới | Thầy xác nhận quyền dùng tài liệu, xem câu cần soát, rồi duyệt và mở theo đợt |
 
 ## Điểm cần lưu ý
 

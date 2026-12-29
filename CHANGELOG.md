@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Bảy môn mới
+
+- Nhập Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ lên Supabase thật ngày 29/12/2026: 238 đề, 6.222 câu, đều là bản nháp. Công cụ `npm run import:canonical`.
+- Thêm ba môn GDKTPL, Tin học, Công nghệ. Đề Tin học hai định hướng tách thành hai đề.
+- Khối mã nguồn trong câu hỏi, giữ thụt đầu dòng. Migration `20261229100000_code_blocks.sql`.
+- Quản trị lọc được câu AI soạn thay, câu đã biên tập, câu có đáp án khác hoặc thiếu ở nguồn. Migration `20261229110000_question_notes_filter.sql`.
+
 ## Chưa phát hành: Gói nâng cấp 12 prompt
 
 - Toán: công cụ dựng gói từ tệp lời giải (`tools/build-math-package.mjs`), cắt hình (`tools/crop_figures.py`), bảng độ phủ và sổ đối chiếu nội dung (`tools/check-coverage.mjs`). Bài lý thuyết có thể là chữ.
