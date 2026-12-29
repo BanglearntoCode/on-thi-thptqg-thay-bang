@@ -13,8 +13,8 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 06 | `giai-doan/06-goi-hoc-va-cong-dong.md` | 03 | xong | PR 46 |
 | 07 | `giai-doan/07-phan-loai-chuyen-de.md` | 00 | xong | PR 47 |
 | 08 | `giai-doan/08-trang-chu-tin-tuc.md` | 03, 04 | xong | PR 49 |
-| 09 | `giai-doan/09-nhiem-vu-va-cau-sai.md` | 02, 06, 07 | chờ cập nhật | PR 51 |
-| 10 | `giai-doan/10-cham-hoc-va-streak.md` | 09 | chưa làm | |
+| 09 | `giai-doan/09-nhiem-vu-va-cau-sai.md` | 02, 06, 07 | xong | PR 51 |
+| 10 | `giai-doan/10-cham-hoc-va-streak.md` | 09 | xong | PR 52 |
 | 11 | `giai-doan/11-thach-dau.md` | 06 | chưa làm | |
 | 12 | `giai-doan/12-quan-tri-giao-vien-so-lieu.md` | 08, 10, 11 | chưa làm | |
 
@@ -26,7 +26,7 @@ Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn 
 
 | Thứ tự | Giai đoạn | Migration, dữ liệu | PR | Cách hoàn tác |
 |---|---|---|---|---|
-| 1 | 09 | `20261229220000_missions.sql` | 51 | `docs/upgrade/hoan-tac/20261229220000_missions.sql` |
+| | | Không có việc đang chờ | | |
 
 ## Việc chờ thầy
 

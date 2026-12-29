@@ -109,4 +109,4 @@ await runPage(async () => {
     if (error.status !== 409) throw error;
     return summary(entry, plan); // bộ câu đã đổi: vẫn còn điểm và nhận xét ở trang tổng kết
   }
-}, { needsLogin: false });
+}, { needsLogin: false, isStudy: true });

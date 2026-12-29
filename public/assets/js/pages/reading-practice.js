@@ -79,4 +79,4 @@ await runPage(async () => {
         if (mine === request) panel.replaceChildren(alertBox(error.message, 'error'), el('button', { type: 'button', class: 'button', onclick: () => location.reload() }, 'Thử lại'));
       }
     }))];
-});
+}, { isStudy: true });

@@ -106,4 +106,4 @@ await runPage(async () => {
     el('div', { class: 'practice' },
       canStart && !options.open_attempt ? el('section', { class: 'panel' }, el('h2', {}, 'Chọn bộ câu'), practiceForm(options)) : null,
       el('section', { class: 'panel' }, el('h2', {}, 'Tỉ lệ đúng theo dạng bài'), skillReport(options.code, skills))))];
-});
+}, { isStudy: true });

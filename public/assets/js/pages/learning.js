@@ -21,6 +21,7 @@ import { loadReports } from './report-panel.js';
 import { countTasks, openArea, runPage, section, setTitle } from './shell.js';
 import { studentExams } from './student-exams.js';
 import { codePanel, studentProfile } from './student-profile.js';
+import { studyHabit } from './study-habit.js';
 import { taskPanel } from './task-panel.js';
 
 const freePanel = (subjects, offers) => {
@@ -77,11 +78,11 @@ function subjectsView({ mine, others, home, offers, entry, data, changeChoice })
         waiting.length > 0 ? el('ul', { class: 'subject-links' }, waiting.map(subjectLink)) : null) : null].filter(Boolean))];
 }
 
-function studyView({ data, subjects, home }) {
+function studyView({ data, subjects, home, names }) {
   // Môn đang mở, cộng môn đã có bài làm: học liệu cất đi thì lịch sử vẫn xem được.
   const active = new Set([...home.filter((entry) => entry.state !== 'preparing').map((entry) => entry.subject), ...data.attempts.map((attempt) => attempt.subject)]);
-  return [el('h1', {}, 'Chăm học'), data.attempts.length > 0 ? el('section', { class: 'panel progress-panel', id: 'tien-do' }, el('h2', {}, 'Tiến độ học tập'), progressPanel(subjects.filter((subject) => active.has(subject.code))))
-    : el('section', { id: 'tien-do' }, el('h2', {}, 'Tiến độ học tập'), emptyState('Chưa có lượt làm', 'Làm bài đầu tiên thì tiến độ sẽ hiện ở đây.'))];
+  return [el('h1', {}, 'Chăm học'), studyHabit(names), el('section', { class: 'panel progress-panel', id: 'tien-do' }, el('h2', {}, 'Tiến độ học tập'), data.attempts.length > 0 ? progressPanel(subjects.filter((subject) => active.has(subject.code)))
+    : emptyState('Chưa có lượt làm', 'Làm bài đầu tiên thì tiến độ sẽ hiện ở đây.'))];
 }
 
 const VIEWS = { 'hom-nay': ['Trang chủ', homeView], 'mon-dang-hoc': ['Môn học', subjectsView], 'luyen-de': ['Luyện đề', studentExams], 'cham-hoc': ['Chăm học', studyView], 'ca-nhan': ['Trang cá nhân', studentProfile] };

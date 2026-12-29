@@ -16,4 +16,4 @@ await runPage(async () => {
   return [section(el('h1', {}, 'Sổ câu sai'),
     el('p', {}, 'Câu sai quay lại đúng ngày để bạn nhớ lâu. Làm đúng thì giãn ngày, sai lại thì ôn từ đầu.'),
     studied.length > 0 ? notebookPanel(studied) : emptyState('Chưa có môn nào để xem', 'Bạn chọn một môn và làm bài trước.', linkButton('index.html#mon-hoc', 'Chọn môn học')))];
-}, { area: { area: 'student', current: 'cau-sai' } });
+}, { area: { area: 'student', current: 'cau-sai' }, isStudy: true });

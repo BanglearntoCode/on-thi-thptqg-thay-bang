@@ -124,4 +124,4 @@ await runPage(async () => {
   go(Math.min(Math.max(Number(location.hash.slice(1)) - 1 || 0, 0), items.length - 1), { focus: false });
   // go() chạy trước khi trang được gắn vào tài liệu, nên cuộn lại tới câu đang mở khi phòng thi hiện ra.
   return frame.mount(() => { if (index > 0) current.cards.get(items[index]).node.scrollIntoView({ block: 'start', behavior: 'instant' }); });
-});
+}, { isStudy: true });

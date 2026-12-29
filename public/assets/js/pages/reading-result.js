@@ -115,4 +115,4 @@ await runPage(async () => {
         hasImages ? el('div', { class: 'intro__actions' }, sizeControl()) : null)),
     review ?? '',
     palette, view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id), attempt.student ? '' : communityBox() ?? ''))];
-});
+}, { isStudy: true });

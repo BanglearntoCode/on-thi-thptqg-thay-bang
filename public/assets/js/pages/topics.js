@@ -79,4 +79,4 @@ async function topicView(id) {
       el('ul', { class: 'row-list' }, topic.sets.map((set, index) => setRow(set, index + 1, topic.access)))))];
 }
 
-await runPage(() => (params.get('ma') ? topicView(params.get('ma')) : listView()));
+await runPage(() => (params.get('ma') ? topicView(params.get('ma')) : listView()), { isStudy: params.has('ma') });

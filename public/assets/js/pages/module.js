@@ -38,4 +38,4 @@ await runPage(async () => {
     module.course.is_open ? practiceBox(module) : alertBox('Khóa học đang được chuẩn bị.'),
     ...(tabs.length === 0 ? [emptyState('Chuyên đề chưa có nội dung')] : hashTabs(tabs, (tab, panel) => panel.replaceChildren(
       tab === 'ly-thuyet' ? el('ol', { class: 'row-list' }, module.lesson_list.map(lessonRow)) : el('ul', { class: 'row-list' }, module.exam_list.map(examRow))))))];
-});
+}, { isStudy: true });

@@ -154,6 +154,16 @@
   font-weight: 600;
 }
 
+.player__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #9a3412;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
 .player__clock {
   display: flex;
   flex: none;

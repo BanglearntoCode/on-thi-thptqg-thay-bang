@@ -8,8 +8,10 @@ import { isConfigured } from '../repositories/supabase-client.js';
 import { codePath } from '../services/access-service.js';
 import { clearDrafts } from '../services/attempt-session.js';
 import { loginPath } from '../services/navigation.js';
+import { startStudyClock } from '../services/study-clock.js';
 import { waitingTasks } from '../services/next-step.js';
 import { mountLayout } from './layout.js';
+import { showStreakNews } from './streak-news.js';
 
 export const params = new URLSearchParams(location.search);
 export const main = document.getElementById('main');
@@ -59,8 +61,8 @@ export const openArea = (roles, options) => appShell?.open(roles ?? [], options)
 export const countTasks = (tasks) => appShell?.setCount('hom-nay', waitingTasks(tasks).length, 'bài được giao chưa làm');
 export const leave = async () => { clearDrafts(); await signOut(); location.replace(siteUrl('index.html')); };
 
-/** render trả về danh sách phần tử của trang. area: { area, current, isHome } khi trang thuộc khu Quản trị, Giáo viên hoặc Góc học tập. */
-export async function runPage(render, { needsLogin = true, area = null } = {}) {
+/** render trả về danh sách phần tử của trang. area: { area, current, isHome } khi trang thuộc khu Quản trị, Giáo viên hoặc Góc học tập. isStudy: trang học thật, có tính thời gian học. */
+export async function runPage(render, { needsLogin = true, area = null, isStudy = false } = {}) {
   if (area) appShell = mountAppShell({ ...area, onSignOut: leave });
   else mountLayout();
   main.replaceChildren(section(el('p', { class: 'loading', role: 'status' }, 'Đang tải…')));
@@ -76,6 +78,7 @@ export async function runPage(render, { needsLogin = true, area = null } = {}) {
     }
     main.replaceChildren(...(await render()));
     restoreScroll();
+    if (isStudy && (needsLogin || await getSession())) startStudyClock({ onNews: showStreakNews });
     // Nội dung tải sau nên trình duyệt chưa cuộn tới mục trên địa chỉ được.
     if (area && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   } catch (error) {

@@ -59,6 +59,13 @@ export const getMyLearning = () => rpc('my_learning');
 const statFilters = ({ subject = null, from = null, to = null, topic = null }) => ({ p_subject: subject, p_from: from, p_to: to, p_topic: topic });
 export const getStudyStats = (filters) => rpc('study_stats', statFilters(filters));
 export const getStudyHistory = (filters, offset = 0) => rpc('study_history', { ...statFilters(filters), p_offset: offset });
+/** Nhịp học, mỗi phút một lần khi đang học. Máy chủ tự tính thời gian. */
+export const sendStudyBeat = () => rpc('study_beat');
+/** Lời chúc mừng streak, null khi không có hoặc máy khác đã nhận. */
+export const claimStreak = () => rpc('claim_streak');
+export const getStudyCalendar = () => rpc('study_calendar');
+export const getStudyDay = (day) => rpc('study_day', { p_day: day });
+export const getStudyWeeks = () => rpc('study_weeks');
 export const redeemCode = (code) => rpc('redeem_code', { p_code: code });
 
 export const listTeacherClasses = () => rpc('teacher_classes');
