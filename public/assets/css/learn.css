@@ -1236,6 +1236,42 @@ input:disabled {
   gap: 0 1rem;
 }
 
+.next-up__all summary {
+  min-height: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+
+.remark {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.remark .remark__label {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.remark dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+}
+
+.remark dl > div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0 0.75rem;
+}
+
+.remark dt {
+  color: var(--muted);
+}
+
+.remark dd {
+  margin: 0;
+}
+
 /* Góc học tập */
 
 .study-stack {

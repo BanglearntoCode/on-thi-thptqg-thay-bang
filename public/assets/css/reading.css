@@ -358,34 +358,6 @@
   color: #991b1b;
 }
 
-.skill-summary {
-  margin-top: 1.5rem;
-}
-
-.skill-bars {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
-.skill-bars li {
-  display: grid;
-  grid-template-columns: minmax(0, 18rem) minmax(0, 1fr) 9rem;
-  align-items: center;
-  gap: 1rem;
-}
-
-.skill-bars b {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.skill-bars__bar {
-  height: 10px;
-  border-radius: 5px;
-  background: linear-gradient(to right, var(--blue) var(--done), #dbe3ee var(--done));
-}
-
 .suggestion {
   display: flex;
   flex-wrap: wrap;
@@ -518,16 +490,6 @@
 
   .options--2 {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .skill-bars li {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.375rem 1rem;
-  }
-
-  .skill-bars__bar {
-    grid-row: 2;
-    grid-column: 1 / -1;
   }
 
   .keyboard-hint {
