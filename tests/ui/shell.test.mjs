@@ -114,3 +114,33 @@ test('trang làm bài không có khung', async () => {
   assert.equal(await page.locator('.app-side').count(), 0);
   assert.ok(await page.locator('.site-footer').isVisible());
 });
+
+test('tổng quan: thẻ việc cần làm dẫn đúng nơi, môn học mở mới thấy số liệu, tài khoản quản lý trong khung chi tiết', async () => {
+  const page = await open('/admin/', ADMIN, PHONE);
+  await page.locator('.todo', { hasText: 'Lớp chưa có quyền học' }).click();
+  await page.getByRole('heading', { level: 2, name: /12A2/ }).waitFor();
+  assert.equal(await page.getByRole('tab', { selected: true }).textContent(), 'Quyền học (0)');
+  await page.goBack();
+  await page.locator('.todo', { hasText: 'Đề, bài chưa mở' }).click();
+  assert.equal(await page.getByLabel('Môn').inputValue(), 'vat-ly');
+  await page.goBack();
+  const subject = page.locator('.subject-row', { hasText: 'Vật lý' });
+  assert.equal(await subject.getByText('Sẵn sàng dùng').count(), 0);
+  await subject.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await subject.getByText('Sẵn sàng dùng').waitFor();
+  assert.deepEqual(await touch(page), { small: [], overflow: false });
+
+  await page.goto(`${origin}/admin/#tai-khoan`);
+  assert.equal(await page.getByRole('button', { name: 'Khóa tài khoản' }).count(), 0, 'thao tác chỉ có trong khung chi tiết');
+  await page.getByRole('button', { name: 'Quản lý Bùi Quang Nam' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Quản lý Bùi Quang Nam' });
+  await sheet.getByRole('button', { name: 'Khóa tài khoản' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý' }).click();
+  await sheet.getByText('Đang khóa').waitFor();
+  assert.deepEqual(await touch(page), { small: [], overflow: false });
+  await sheet.getByRole('button', { name: 'Mở lại' }).click();
+  await sheet.getByText('Hoạt động').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('tr', { hasText: 'Bùi Quang Nam' }).getByText('Hoạt động').waitFor();
+});

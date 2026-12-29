@@ -5,8 +5,8 @@ Khi thầy nhắn "làm tiếp": đọc tệp này, làm phần đầu tiên ch�
 | Phần | Nhánh | Trạng thái |
 |---|---|---|
 | 1. Bài thử và đề miễn phí | `claude/project-thread-rb4or0` | Đã gộp, PR 33 |
-| 2. Khung chung | `claude/project-thread-rb4or0-2` | Xong mã và kiểm thử |
-| 3. Quản trị | `claude/project-thread-rb4or0-3` | Chưa làm |
+| 2. Khung chung | `claude/project-thread-rb4or0-2` | Đã gộp, PR 34 |
+| 3. Quản trị | `claude/project-thread-rb4or0-3` | Xong mã và kiểm thử |
 | 4. Góc học tập | `claude/project-thread-rb4or0-4` | Chưa làm |
 | 5. Giáo viên | `claude/project-thread-rb4or0-5` | Chưa làm |
 

@@ -137,11 +137,12 @@ test('lập lộ trình, bật, đếm lượt và cấp quyền theo chuyên đ
   await page.getByText('đã dùng 1/15 lượt, còn 14').waitFor();
 
   await page.goto(`${origin}/admin/#tai-khoan`);
-  const student = page.locator('tbody tr', { hasText: 'Học sinh', hasNotText: 'Quản trị' });
+  await page.locator('tbody tr', { hasText: 'Học sinh', hasNotText: 'Quản trị' }).getByRole('button', { name: 'Quản lý' }).click();
+  const student = page.locator('.side-sheet');
   await student.getByLabel(/^Quyền cho/).selectOption({ label: 'Chuyên đề: Chuyên đề giả' });
   await student.getByRole('button', { name: 'Cấp quyền' }).click();
   await accept(page, 'Đồng ý');
-  await student.getByText('Quyền cấp riêng (3)').click();
+  await student.getByText('Quyền cấp riêng (3)').waitFor();
   await student.locator('.row', { hasText: 'Chuyên đề giả' }).getByRole('button', { name: 'Thu hồi' }).click();
   await accept(page, 'Đồng ý');
   await student.getByText('Quyền cấp riêng (2)').waitFor();

@@ -66,6 +66,19 @@ export function hashTabs(tabs, render) {
   return [nav, panel];
 }
 
+/** Tab nhỏ bên trong một mục, không ghi lên địa chỉ. tabs: [[mã, tên, hàm trả về nội dung]]. */
+export function innerTabs(tabs, start, onChange) {
+  const nav = el('div', { class: 'tabs', role: 'tablist' });
+  const panel = el('div', { class: 'tab-panel', role: 'tabpanel', id: 'inner-panel' });
+  const draw = (key) => {
+    const current = tabs.find(([code]) => code === key) ?? tabs[0];
+    nav.replaceChildren(...tabs.map(([code, label]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(code === current[0]), 'aria-controls': 'inner-panel', onclick: () => { onChange?.(code); draw(code); nav.querySelector('[aria-selected=true]').focus(); } }, label)));
+    panel.replaceChildren(...[current[2]()].flat().filter(Boolean));
+  };
+  draw(start);
+  return [nav, panel];
+}
+
 /** Trang chính của một khu: mục đang mở lấy từ #hash, menu nằm ở khung nên ở đây chỉ vẽ nội dung. Trả về hàm vẽ lại. */
 export function hashPages(keys, render) {
   const draw = (event) => {
