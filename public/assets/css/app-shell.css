@@ -52,6 +52,10 @@
   min-height: 48px;
 }
 
+.app-bar .brand__text {
+  white-space: nowrap;
+}
+
 .app-bar__role {
   margin-left: auto;
 }
@@ -256,9 +260,13 @@
 }
 
 @media (max-width: 420px) {
-  .app-bar .brand__small,
-  .app--admin .app-bar .brand__text {
-    font-size: 0.8125rem;
+  .app-bar .brand {
+    gap: 0.5rem;
+    font-size: 1rem;
+  }
+
+  .app-bar .brand__small {
+    font-size: 0.75rem;
   }
 }
 
