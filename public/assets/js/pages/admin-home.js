@@ -69,7 +69,7 @@ const contentTab = async () => {
       el('td', {}, actionButton(lesson.status === 'published' ? 'Đóng' : 'Mở', async () => { await admin.setLessonStatus(lesson.code, lesson.status === 'published' ? 'draft' : 'published'); reload(); },
         { variant: 'button--small button--plain', confirm: lesson.status === 'published' ? undefined : { title: 'Mở bài lý thuyết?', body: 'Bạn đã xem và đồng ý với nội dung bài này. Học sinh có quyền sẽ đọc được ngay khi khóa học mở.' } })))))) : null,
     module.exams.length > 0 ? el('section', {}, el('h2', {}, 'Bài luyện và đề'), table(['Bài', 'Câu sẵn sàng', 'Trạng thái'], module.exams.map((exam) => el('tr', {},
-      el('td', {}, el('a', { href: siteUrl(adminExamPath(exam.code)) }, exam.title)), el('td', {}, exam.is_generated ? 'Tự tạo' : `${exam.ready}/${exam.questions}`), el('td', {}, badge(exam.status === 'published' ? 'Đang mở' : 'Chưa mở', exam.status === 'published' ? 'active' : '')))))) : null].filter(Boolean);
+      el('td', {}, el('a', { href: siteUrl(adminExamPath(exam.code)) }, exam.title)), el('td', {}, exam.is_generated ? 'Tự tạo' : `${exam.ready}/${exam.questions}`), el('td', {}, badge({ published: 'Đang mở', admin_only: 'Chỉ quản trị viên' }[exam.status] ?? 'Chưa mở', exam.status === 'published' ? 'active' : '')))))) : null].filter(Boolean);
   });
   const saved = sessionStorage.getItem('on-thi-hoc-phan');
   const modules = courses.flatMap((course) => course.modules.map((module) => [module.code, `${course.title}: ${tidyTitle(module.title)}`]));

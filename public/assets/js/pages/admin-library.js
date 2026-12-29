@@ -9,6 +9,7 @@ import { adminExamPath, adminReadingPath, reviewPath } from '../services/navigat
 import { getVisibleSubjects } from '../services/subject-service.js';
 
 const PAGE = 20;
+const CHUNK = 10;
 const FILTER_KEY = 'on-thi-loc-hoc-lieu';
 const ICONS = { ok: 'check', none: 'dash', unknown: 'question', wait: 'clock', bad: 'cross' };
 const MEANING = { ok: 'đạt', none: 'không áp dụng', unknown: 'chưa kiểm tra', wait: 'chờ duyệt', bad: 'có lỗi' };
@@ -30,7 +31,7 @@ function unitRow(item, box) {
       el('p', { class: 'hint' }, `${item.code}, ${item.course}, ${formatNumber(item.questions)} câu, phiên bản ${item.version}`),
       el('ul', { class: 'state-labels' }, libraryLabels(item).map((label) => labelChip(item, label)),
         el('li', {}, el('span', { class: 'state-label', 'data-state': item.state === 'released' ? 'ok' : 'none' }, icon(item.state === 'released' ? 'check' : 'dash', 'icon icon--tiny'),
-          `Phát hành: ${{ todo: 'chưa', ready: 'chưa', released: 'đang mở', archived: 'đã lưu trữ' }[item.state]}`))),
+          `Phát hành: ${{ todo: 'chưa', ready: 'chưa', released: 'đang mở', admin_only: 'chỉ quản trị viên', archived: 'đã lưu trữ' }[item.state]}`))),
       warning ? el('p', { class: `alert alert--${warning.isBroken ? 'error' : 'warning'}` }, warning.text, ' ', el('a', { href: siteUrl(unitPath(item, warning.first)) }, 'Xem xét')) : null,
       item.state === 'released' && !item.course_open ? el('p', { class: 'hint' }, 'Khóa học đang đóng nên học sinh chưa thấy.') : null));
 }
@@ -40,7 +41,13 @@ async function runRelease(action, chosen) {
   const { label } = RELEASE_ACTIONS[action];
   const titles = new Map(chosen.map((item) => [item.id, item.title]));
   const picks = chosen.map(({ id, mark }) => ({ id, mark }));
-  const preview = await admin.releaseUnits(picks, action, false);
+  // Máy chủ kiểm tra từng câu của từng đề, nên gửi từng nhóm nhỏ.
+  const send = async (rows, apply) => {
+    const done = [];
+    for (let from = 0; from < rows.length; from += CHUNK) done.push(...await admin.releaseUnits(rows.slice(from, from + CHUNK), action, apply));
+    return done;
+  };
+  const preview = await send(picks, false);
   const fine = preview.filter((row) => row.ok);
   const skipped = preview.filter((row) => !row.ok);
   const skippedList = (list) => (list.length === 0 ? null : [el('p', {}, `Bỏ qua ${list.length}:`), el('ul', { class: 'dialog__list' }, list.map((row) => el('li', {}, el('b', {}, titles.get(row.id) ?? row.id), `: ${row.reason}`)))]);
@@ -48,7 +55,7 @@ async function runRelease(action, chosen) {
     action === 'publish' && fine.length > 0 ? el('p', {}, 'Học sinh có quyền học sẽ làm được ngay khi khóa học đang mở.') : null, skippedList(skipped));
   const accepted = await askConfirm({ title: `${label} ${chosen.length} mục đã chọn?`, body, accept: fine.length === 0 ? 'Đã hiểu' : `${label} ${fine.length} mục` });
   if (!accepted || fine.length === 0) return null;
-  const result = await admin.releaseUnits(picks.filter(({ id }) => fine.some((row) => row.id === id)), action, true);
+  const result = await send(picks.filter(({ id }) => fine.some((row) => row.id === id)), true);
   const failed = result.filter((row) => !row.ok);
   return el('div', { class: `alert alert--${failed.length > 0 ? 'warning' : 'success'}`, role: 'status' }, el('p', {}, `${result.length - failed.length} mục ${RELEASE_ACTIONS[action].done}.`), skippedList(failed));
 }
@@ -74,6 +81,14 @@ export async function libraryTab() {
   };
   const set = (changes) => { Object.assign(filter, { offset: 0 }, changes); load(); };
 
+  /** Mở cả môn: gom đủ các trang của đúng môn và loại đang chọn, không theo ô tìm kiếm. */
+  const openWholeSubject = async () => {
+    const items = [];
+    for (let page; !page || items.length < page.total && page.items.length > 0;) items.push(...(page = await admin.listLibrary({ ...filter, search: '', offset: items.length })).items);
+    const report = await runRelease('publish', items);
+    if (report) await load(report);
+  };
+
   const draw = (page, message) => {
     tabs.replaceChildren(...LIBRARY_STATES.map(([state, label]) => el('button', { type: 'button', 'aria-pressed': String(state === filter.state), onclick: () => set({ state }) }, `${label} (${page.counts[state]})`)));
     const boxes = page.items.map((item) => [item, el('input', { type: 'checkbox' })]);
@@ -86,6 +101,7 @@ export async function libraryTab() {
       const report = await runRelease(key, chosen());
       if (report) await load(report);
     }, { variant: `button--small${key === 'publish' ? '' : ' button--plain'}` }));
+    if (filter.state === 'admin_only') actions.push(actionButton(`Mở cả môn (${page.counts.admin_only} mục)`, openWholeSubject, { variant: 'button--small button--plain' }));
     list.replaceChildren(...[message, page.total === 0 ? emptyState(filter.search ? 'Không có mục nào khớp' : 'Không có mục nào ở trạng thái này') : [
       el('div', { class: 'bulk' }, el('label', { class: 'check' }, all, el('span', {}, 'Chọn cả trang')), status, actions),
       el('ul', { class: 'units', onchange: count }, boxes.map(([item, box]) => unitRow(item, box))),
@@ -98,7 +114,7 @@ export async function libraryTab() {
   let timer;
   load();
   report.show(filter.subject);
-  return [el('p', { class: 'hint' }, 'Duyệt và phát hành là hai bước riêng: duyệt trong từng câu, phát hành ở đây. Máy chủ kiểm tra lại mọi điều kiện trước khi mở.'),
+  return [el('p', { class: 'hint' }, 'Duyệt và phát hành là hai bước riêng: duyệt trong từng câu, phát hành ở đây. Mục "Chỉ quản trị viên" không hiện với học sinh, kể cả khi có đường dẫn. Máy chủ kiểm tra lại mọi điều kiện trước khi mở.'),
     el('div', { class: 'filters filters--grid' }, field('Môn', selectBox({ onchange: (event) => { report.show(event.target.value); set({ subject: event.target.value }); } }, subjects.map((subject) => [subject.code, subject.name]), filter.subject)),
       field('Loại', selectBox({ onchange: (event) => set({ kind: event.target.value }) }, [['topic', 'Chuyên đề'], ['exam', 'Đề luyện']], filter.kind)),
       field('Tìm', el('input', { type: 'search', value: filter.search, placeholder: 'Mã hoặc tên', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => set({ search: event.target.value }), 400); } }))), report.node, tabs, list];

@@ -23,7 +23,7 @@ function settingsForm(exam) {
   return el('section', { class: 'panel' }, el('h2', {}, 'Cài đặt'), el('div', { class: 'form' },
     field('Thời gian (phút)', minutes, 'Để trống là không giới hạn giờ.'), field('Số lượt làm tối đa', attempts, 'Để trống là 15 lượt, mức cao nhất cho mỗi học sinh.'), field('Mở đáp án', policy),
     scores.map(({ part, inputs }) => el('fieldset', { class: 'scores' }, el('legend', {}, `${part.title} (${part.questions} câu)`), el('span', {}, part.type === 'true_false_group' ? 'Điểm khi đúng 1, 2, 3, 4 ý' : 'Điểm mỗi câu đúng'), el('div', { class: 'scores__inputs' }, inputs))),
-    isDraft ? null : el('p', { class: 'hint' }, 'Bài đang mở nên không đổi được thời gian và thang điểm.'),
+    isDraft ? null : el('p', { class: 'hint' }, exam.status === 'admin_only' ? 'Muốn đổi thời gian và thang điểm, đóng đề về bản nháp ở Quản lý học liệu trước.' : 'Bài đang mở nên không đổi được thời gian và thang điểm.'),
     actionButton('Lưu cài đặt', async () => {
       const scoring = isDraft ? Object.fromEntries(scores.map(({ part, inputs }) => {
         const values = inputs.map((input) => Number(input.value));
@@ -85,13 +85,15 @@ await runAdminPage(async () => {
   const undoable = exam.status === 'draft' && !exam.is_generated ? await admin.undoReplacements(exam.code, false).catch(() => []) : [];
   const summary = `${exam.sections.reduce((sum, part) => sum + part.questions, 0)} câu, ${exam.duration_seconds ? `${exam.duration_seconds / 60} phút` : 'không giới hạn giờ'}, thang điểm ${formatNumber(total)}`;
   return [section(adminHead(exam.title, linkButton(examPath(exam.code), 'Xem như học sinh', 'button--plain')),
-    el('p', {}, badge({ published: 'Đang mở', draft: 'Chưa mở', archived: 'Đã cất' }[exam.status], exam.status === 'published' ? 'active' : ''), ` ${summary}. Phiên bản ${exam.version}.`),
+    el('p', {}, badge({ published: 'Đang mở', admin_only: 'Chỉ quản trị viên', draft: 'Chưa mở', archived: 'Đã cất' }[exam.status], exam.status === 'published' ? 'active' : ''), ` ${summary}. Phiên bản ${exam.version}.`),
+    exam.approval_note ? el('p', { class: 'hint' }, exam.approval_note) : null,
     el('div', { class: 'admin-grid' },
-      el('section', { class: 'panel' }, el('h2', {}, ready ? 'Đủ điều kiện mở' : exam.is_generated ? 'Chưa mở được' : `${questions.size} câu chưa sẵn sàng`),
+      el('section', { class: 'panel' }, el('h2', {}, ready ? (exam.status === 'admin_only' ? 'Chỉ quản trị viên thấy đề này' : 'Đủ điều kiện mở') : exam.is_generated ? 'Chưa mở được' : `${questions.size} câu chưa sẵn sàng`),
         exam.problems.filter((item) => !item.question).map((item) => alertBox(item.problem)),
         el('div', { class: 'intro__actions' },
           exam.status === 'published' ? actionButton('Đóng bài', async () => { await admin.setExamStatus(exam.code, 'archived'); reload(); }, { variant: 'button--plain', confirm: { title: 'Đóng bài này?', body: 'Bài sẽ biến khỏi danh sách của học sinh. Kết quả đã làm vẫn xem được, và bạn mở lại được.' } })
             : ready ? actionButton('Mở cho học sinh', async () => { await admin.setExamStatus(exam.code, 'published', true); reload(); }, { confirm: { title: 'Mở bài cho học sinh?', accept: 'Xác nhận và mở', body: `Bạn xác nhận cài đặt này: ${summary}. Học sinh có quyền sẽ làm được khi khóa học đang mở.` } }) : null,
+          exam.status === 'draft' && ready ? actionButton('Chỉ quản trị viên', async () => { await admin.setExamStatus(exam.code, 'admin_only'); reload(); }, { variant: 'button--plain' }) : null,
           exam.kind === 'practice' && !ready ? actionButton('Tạo bộ nhỏ từ các câu đã sẵn sàng', async () => location.assign(siteUrl(adminExamPath(await admin.createSubset(exam.code)))), { variant: 'button--plain' }) : null,
           exam.status === 'published' && exam.answer_policy !== 'after_submit' && !exam.answers_released_at ? actionButton('Mở đáp án ngay', async () => { await admin.releaseAnswers(exam.code); reload(); }, { variant: 'button--plain', confirm: { title: 'Mở đáp án cho mọi học sinh đã nộp?', body: 'Bước này không thu lại được.' } }) : null),
         exam.items.length > 0 ? linkButton(reviewPath(questions.keys().next().value ?? exam.items[0]), questions.size > 0 ? 'Bắt đầu duyệt từ câu đầu tiên' : 'Xem lại từng câu', 'button--plain button--small') : null,

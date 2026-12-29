@@ -58,14 +58,14 @@ test('bốn trạng thái có số đếm; bấm nhãn tới đúng câu; phát 
   await page.getByText('Đang chọn 1').waitFor();
   // Nội dung đổi sau khi xem: máy chủ bắt xem lại.
   await backend.rows("update private.thpt_exams set version = version + 1 where id = 'GIAT-04'");
-  await page.getByRole('button', { name: 'Phát hành', exact: true }).click();
+  await page.getByRole('button', { name: 'Mở cho học sinh', exact: true }).click();
   await page.getByRole('dialog').getByText(/đã đổi sau khi bạn xem/).waitFor();
   await accept(page, 'Đã hiểu');
   await page.reload();
   await page.getByLabel('Chọn cả trang').check();
-  await page.getByRole('button', { name: 'Phát hành', exact: true }).click();
-  await accept(page, 'Phát hành 1 mục');
-  await page.getByText('1 mục đã phát hành.').waitFor();
+  await page.getByRole('button', { name: 'Mở cho học sinh', exact: true }).click();
+  await accept(page, 'Mở cho học sinh 1 mục');
+  await page.getByText('1 mục đã mở cho học sinh.').waitFor();
   await page.getByRole('button', { name: 'Đã phát hành (1)' }).click();
   await page.locator('.unit', { hasText: 'GIAT-04' }).getByText('Phát hành: đang mở').waitFor();
   await page.getByLabel('Tìm').fill('không có');

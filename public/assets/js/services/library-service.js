@@ -1,10 +1,11 @@
 /** Đổi kết quả kiểm tra của máy chủ thành nhãn trên trang Quản lý học liệu. */
 
-export const LIBRARY_STATES = [['todo', 'Cần xử lý'], ['ready', 'Đủ điều kiện'], ['released', 'Đã phát hành'], ['archived', 'Lưu trữ']];
+export const LIBRARY_STATES = [['todo', 'Cần xử lý'], ['ready', 'Đủ điều kiện'], ['admin_only', 'Chỉ quản trị viên'], ['released', 'Đã phát hành'], ['archived', 'Lưu trữ']];
 export const RELEASE_ACTIONS = {
-  publish: { label: 'Phát hành', states: ['ready'], done: 'đã phát hành' },
-  close: { label: 'Đóng lại', states: ['released'], done: 'đã đóng' },
-  archive: { label: 'Lưu trữ', states: ['todo', 'ready', 'released'], done: 'đã lưu trữ' },
+  publish: { label: 'Mở cho học sinh', states: ['ready', 'admin_only'], done: 'đã mở cho học sinh' },
+  restrict: { label: 'Chỉ quản trị viên', states: ['ready', 'released'], done: 'chỉ còn quản trị viên thấy' },
+  close: { label: 'Đóng lại', states: ['released', 'admin_only'], done: 'đã đóng' },
+  archive: { label: 'Lưu trữ', states: ['todo', 'ready', 'admin_only', 'released'], done: 'đã lưu trữ' },
   restore: { label: 'Đưa về bản nháp', states: ['archived'], done: 'đã đưa về bản nháp' },
 };
 
