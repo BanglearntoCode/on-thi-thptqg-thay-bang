@@ -325,16 +325,6 @@
   padding-inline: 0.5rem;
 }
 
-.palette__group + .palette__group {
-  margin-top: 0.75rem;
-}
-
-.palette__group h3 {
-  margin-top: 0.75rem;
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-
 .verdict--part {
   color: #92400e;
 }

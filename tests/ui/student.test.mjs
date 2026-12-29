@@ -11,6 +11,7 @@ import { id, KEYS, writePhysicsPackage } from '../fixtures/physics-package.mjs';
 import { readingExam } from '../fixtures/reading-exam.mjs';
 import { createBankBackend } from './bank-backend.mjs';
 import { ADMIN, BACKEND, createReadingBackend } from './reading-backend.mjs';
+import { pressSubmit } from './exam-gate.mjs';
 
 const PHONE = { width: 360, height: 740 };
 const PC = { width: 1440, height: 900 };
@@ -40,8 +41,7 @@ const entry = (page, subject, label) => page.locator(`.subject-card[data-subject
 const loaded = (page) => page.locator('.subject-card .subject-entry small', { hasText: /./ }).first().waitFor();
 const saved = (page) => page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
 const hand = async (page) => {
-  if (await page.locator('.player__toggle').isVisible()) await page.locator('.player__toggle').click();
-  await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
+  await pressSubmit(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
   await page.waitForURL(/ket-qua/);
   await page.locator('main h1').first().waitFor();

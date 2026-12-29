@@ -8,6 +8,7 @@ import { createDevServer } from '../../tools/dev-server.mjs';
 import { KEYS } from '../fixtures/physics-package.mjs';
 import { ADMIN, createDemo, NEWCOMER, STUDENT } from './demo-data.mjs';
 import { BACKEND } from './reading-backend.mjs';
+import { pressSubmit } from './exam-gate.mjs';
 
 const PHONE = { width: 360, height: 740 };
 const SHOTS = process.env.ANH;
@@ -123,7 +124,7 @@ test('tài khoản mới chưa có mã: làm được đề miễn phí, thấy 
   await page.locator('.choice').first().click();
   await page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
   await page.locator('.player__toggle').click();
-  await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
+  await pressSubmit(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
   await page.waitForURL(/ket-qua-de/);
   await page.getByRole('heading', { name: 'Học tiếp môn này' }).waitFor();

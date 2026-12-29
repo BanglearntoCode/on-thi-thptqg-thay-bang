@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import { createDevServer } from '../../tools/dev-server.mjs';
 import { imageExam, imageTopic, textExam } from '../fixtures/image-exam.mjs';
 import { ADMIN, BACKEND, createReadingBackend, STUDENT } from './reading-backend.mjs';
+import { pressSubmit } from './exam-gate.mjs';
 
 /** Chuyên đề giả có thêm một bài lý thuyết dạng chữ. */
 const topicWithText = () => {
@@ -40,11 +41,10 @@ const begin = async (page, exam) => {
 const saved = (page) => page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
 const goTo = async (page, number) => {
   if (await page.locator('.player__toggle').isVisible()) await page.locator('.player__toggle').click();
-  await page.getByRole('button', { name: new RegExp(`^Câu ${number}, (chưa|đã) làm|^Câu ${number}, làm dở`) }).click();
+  await page.getByRole('button', { name: new RegExp(`^Câu ${number}, (chưa xem|chưa làm|còn ý trống|đã làm)`) }).click();
 };
 const hand = async (page) => {
-  if (await page.locator('.player__toggle').isVisible()) await page.locator('.player__toggle').click();
-  await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
+  await pressSubmit(page);
   const text = await page.getByRole('dialog').innerText();
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
   await page.waitForURL(/ket-qua-de/);
@@ -86,7 +86,9 @@ test('điện thoại: ba dạng trả lời, phím chữ không nhầm sang câ
   assert.ok(await page.locator('.cut').first().evaluate((node) => /^url\("https:/.test(getComputedStyle(node).backgroundImage)), 'chữ trong đề không có ảnh nền');
   await fits(page, 'trắc nghiệm');
   await page.getByRole('radio').nth(0).check();
-  await page.locator('.cut-figure').click();
+  const figure = await page.locator('.question-card').evaluateAll((cards) => cards.findIndex((card) => card.querySelector('.cut-figure')));
+  await goTo(page, figure + 1);
+  await page.locator('[data-active] .cut-figure').click();
   await page.getByRole('dialog', { name: 'Phóng to hình' }).getByRole('button', { name: 'Đóng' }).click();
 
   await goTo(page, 4);
@@ -110,8 +112,9 @@ test('điện thoại: ba dạng trả lời, phím chữ không nhầm sang câ
   assert.equal(await box.inputValue(), '-4,41');
   await saved(page);
   network.offline = true;
+  await goTo(page, 6);
   await page.getByLabel('Trả lời câu 6').fill('12');
-  await page.getByText('Chưa lưu', { exact: false }).first().waitFor();
+  await page.getByText('Mất mạng, sẽ tự gửi lại').waitFor();
   page.on('dialog', (dialog) => dialog.accept());
   network.offline = false;
   await page.reload();
@@ -120,7 +123,7 @@ test('điện thoại: ba dạng trả lời, phím chữ không nhầm sang câ
   assert.equal(await page.getByLabel('Trả lời câu 5').inputValue(), '-4,41');
   assert.equal(await page.getByLabel('Trả lời câu 6').inputValue(), '12');
   assert.doesNotMatch(network.seen.map(({ body }) => body).join(), /"correct"|is_correct|explanation/, 'đáp án tới trình duyệt trước khi nộp');
-  assert.match(await hand(page), /Còn 2 câu chưa làm xong: 2, 3/);
+  assert.match(await hand(page), /Còn 2 câu chưa làm:\s*2\s*3/);
   await page.getByText('Còn 6 câu chờ thầy nhập đáp án').waitFor();
   assert.equal(network.signed, 1, 'tải lại phòng thi và mở kết quả vẫn dùng đường dẫn ảnh đã xin, để trình duyệt khỏi tải ảnh lần nữa');
   assert.equal(await page.locator('.score').count(), 0, 'chưa có đáp án thì không được hiện điểm');

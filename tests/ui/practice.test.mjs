@@ -7,6 +7,7 @@ import { createDevServer } from '../../tools/dev-server.mjs';
 import { readPhysicsPackage } from '../../tools/import-physics.mjs';
 import { id, KEYS, writePhysicsPackage } from '../fixtures/physics-package.mjs';
 import { ADMIN, BACKEND, createBankBackend, STUDENT } from './bank-backend.mjs';
+import { pressSubmit } from './exam-gate.mjs';
 
 const COURSE = 'vat-ly-2026';
 const PHONE = { width: 360, height: 740 };
@@ -31,7 +32,7 @@ describe('luyện chuyên đề và duyệt câu', () => {
   const fits = async (page, name) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} tràn ngang`);
   const heading = (page, name) => page.getByRole('heading', { name, exact: true }).waitFor();
   const submit = async (page) => {
-    await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
+    await pressSubmit(page);
     await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
     await page.waitForURL(/ket-qua/);
     await page.locator('.score b').waitFor();

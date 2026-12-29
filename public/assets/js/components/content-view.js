@@ -77,7 +77,7 @@ function mediaFigure(media) {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     observer.disconnect();
     load(false);
-  }, { rootMargin: '400px' });
+  }, { rootMargin: '400px', scrollMargin: '400px' });
   observer.observe(host);
   return media.caption ? el('figure', { class: 'captioned' }, host, el('figcaption', {}, richText(media.caption))) : host;
 }
