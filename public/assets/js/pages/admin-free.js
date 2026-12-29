@@ -31,13 +31,13 @@ function trialSetPanel(subject, item) {
       body.replaceChildren(alertBox(error.message, 'error'));
     }
   };
-  return el('details', { ontoggle: (event) => { if (event.target.open && body.children.length === 0) load(); } }, el('summary', {}, `Bài kiểm tra đầu vào: ${item.trial.questions.length} câu, ${item.trial.problems.length === 0 ? 'đang mở' : 'đang tạm đóng'}`), body);
+  return el('details', { class: 'panel fold-box', ontoggle: (event) => { if (event.target.open && body.children.length === 0) load(); } }, el('summary', {}, `Bài kiểm tra đầu vào: ${item.trial.questions.length} câu, ${item.trial.problems.length === 0 ? 'đang mở' : 'đang tạm đóng'}`), body);
 }
 
 const SOURCES = { entry: 'Bài đầu vào', free: 'Đề miễn phí', added: 'Thêm tay' };
 
-/** Kho câu công khai của một môn. Mở ra mới tải. */
-function publicPoolPanel(subject) {
+/** Kho câu công khai của một môn, nằm ở mục Kho công khai. Mở ra mới tải. */
+export function publicPoolPanel(subject) {
   const body = el('div', {});
   const change = (code, isPublic) => async () => { await setPublicQuestion(subject.code, code, isPublic); await load(); };
   const load = async () => {
@@ -55,7 +55,7 @@ function publicPoolPanel(subject) {
       body.replaceChildren(alertBox(error.message, 'error'));
     }
   };
-  return el('details', { ontoggle: (event) => { if (event.target.open && body.children.length === 0) load(); } }, el('summary', {}, 'Kho câu công khai'), body);
+  return el('details', { ontoggle: (event) => { if (event.target.open && body.children.length === 0) load(); } }, el('summary', {}, subject.name), body);
 }
 
 /** Số lượt bắt đầu và nộp bài đầu vào trong 30 ngày, cộng theo môn. */
@@ -67,7 +67,7 @@ function countsPanel(counts, subjects) {
       el('tbody', {}, rows.flatMap(({ subject, list }) => list.map((item) => el('tr', {}, el('td', {}, subject.name), el('td', {}, item.day.split('-').reverse().join('/')), el('td', {}, String(item.start)), el('td', {}, String(item.submit)))))))));
 }
 
-function subjectRow(subject, item, reload, isFirst) {
+function subjectRow(subject, item, reload) {
   const options = item.options ?? [];
   const current = options.find((option) => option.id === item.current);
   const choice = selectBox({}, [['', 'Chọn một đề đang mở'], ...options.map((option) => [option.id, `${option.title} (${option.code})`])], item.current ?? '');
@@ -83,7 +83,7 @@ function subjectRow(subject, item, reload, isFirst) {
     options.length === 0 ? el('p', { class: 'hint' }, 'Môn này chưa có đề nào đang mở.') : el('div', { class: 'inline-form' }, field('Đổi sang đề', choice), actionButton('Lưu', save, { variant: 'button--small',
       confirm: { title: `Đổi đề miễn phí môn ${subject.name}?`, body: 'Ai đăng nhập cũng làm được đề này, không cần mã học. Đề miễn phí cũ trở lại cần mã.' } }),
     item.current ? actionButton('Tắt đề miễn phí', async () => { await setFreeExam(subject.code, null, item.track); await reload(); }, { variant: 'button--small button--plain', confirm: { title: `Tắt đề miễn phí môn ${subject.name}?`, body: 'Người không có mã sẽ không bắt đầu lượt mới được. Bài đang làm vẫn nộp được.' } }) : null),
-    item.trial ? trialSetPanel(subject, item) : el('p', { class: 'hint' }, 'Môn này chưa có bài thử cho khách.'), isFirst ? publicPoolPanel(subject) : null);
+    item.trial ? trialSetPanel(subject, item) : el('p', { class: 'hint' }, 'Môn này chưa có bài thử cho khách.'));
 }
 
 export function freeExamsPanel() {
@@ -93,7 +93,7 @@ export function freeExamsPanel() {
       const [items, subjects, counts] = await Promise.all([getFreeExams(), getVisibleSubjects(), getEntryCounts()]);
       list.replaceChildren(el('p', { class: 'hint' }, 'Đề miễn phí: ai đăng nhập Google cũng làm được, tối đa 15 lượt, chỉ đúng đề đó. Bài thử: khách làm không cần đăng nhập.'),
         countsPanel(counts, subjects),
-        el('ul', { class: 'free-rows' }, items.map((item) => [subjects.find((subject) => subject.code === item.subject), item]).filter(([subject]) => subject).map(([subject, item]) => subjectRow(subject, item, load, items.find((other) => other.subject === item.subject) === item))));
+        el('ul', { class: 'free-rows' }, items.map((item) => [subjects.find((subject) => subject.code === item.subject), item]).filter(([subject]) => subject).map(([subject, item]) => subjectRow(subject, item, load))));
     } catch (error) {
       list.replaceChildren(alertBox(error.message, 'error'));
     }

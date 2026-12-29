@@ -1,6 +1,6 @@
 /** Tổng hợp cho trang giáo viên từ class_board, class_stats, class_tasks. Chỉ gộp số máy chủ trả về, không vẽ DOM. */
 import { cellStatus } from './class-service.js';
-import { formatDateTime, tidyTitle } from './format.js';
+import { formatDateTime, formatNumber, tidyTitle } from './format.js';
 import { ENOUGH_ANSWERS, isEnough } from './stats-service.js';
 
 export const SOON_DAYS = 3;
@@ -22,15 +22,18 @@ export function classNumbers(board, tasks, now = new Date()) {
 
 const list = (titles) => (titles.length > 2 ? `${titles.slice(0, 2).join(', ')} và ${titles.length - 2} bài khác` : titles.join(', '));
 /** Học sinh cần quan tâm, mỗi em kèm lý do. Tỉ lệ làm tròn xuống, để 69,6% không hiện thành 70% rồi vẫn bị coi là yếu. noData: số em chưa có dạng nào đủ số lần trả lời để xét. */
-export function needAttention({ board, stats, tasks }, now = new Date()) {
+export function needAttention({ board, stats, tasks, focus = null }, now = new Date()) {
+  const idleOf = new Map((focus?.idle ?? []).map((item) => [item.student, item.days]));
+  const fallingOf = new Map((focus?.falling ?? []).map((item) => [item.student, item.scores]));
   const worked = new Set(board.cells.map((cell) => cell.student));
   const byId = new Map(stats.map((student) => [student.id, student.stats]));
   const students = board.students.map((student) => {
     const late = (tasks ?? []).filter((task) => isOpenTask(task, now) && task.students.some((entry) => entry.id === student.id && entry.state === 'overdue')).map((task) => tidyTitle(task.title));
     const weak = weakSkills(byId.get(student.id)?.skills ?? []);
     const reasons = [
-      worked.has(student.id) ? null : { kind: 'idle', label: 'Chưa làm bài', text: 'Chưa có lượt làm nào trong khoảng thời gian đang xem.' },
+      idleOf.has(student.id) ? { kind: 'idle', label: 'Lâu chưa học', text: idleOf.get(student.id) === null ? 'Chưa làm bài nào của môn này.' : `Đã ${idleOf.get(student.id)} ngày chưa làm bài của môn này.` } : worked.has(student.id) ? null : { kind: 'idle', label: 'Chưa làm bài', text: 'Chưa có lượt làm nào trong khoảng thời gian đang xem.' },
       late.length > 0 ? { kind: 'late', label: 'Quá hạn', text: `${list(late)}.` } : null,
+      fallingOf.has(student.id) ? { kind: 'falling', label: 'Điểm giảm', text: `Ba đề gần nhất: ${fallingOf.get(student.id).map(formatNumber).join(', ')} điểm.` } : null,
       weak.length > 0 ? { kind: 'weak', label: 'Dạng yếu', text: `${weak.map((skill) => `${tidyTitle(skill.title)} (${Math.floor(share(skill) * 100)}% điểm, ${skill.answered} lần trả lời)`).join('; ')}.` } : null,
     ].filter(Boolean);
     return { student, reasons, late: late.length };

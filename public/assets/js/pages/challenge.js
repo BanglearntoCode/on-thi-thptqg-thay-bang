@@ -8,6 +8,7 @@ import { freeView } from '../services/access-service.js';
 import { CHALLENGE_STATES, ChallengeDraft, compare, inviteText, randomNickname } from '../services/challenge-service.js';
 import { formatClock, formatDateTime } from '../services/format.js';
 import { challengePath, trialPath } from '../services/navigation.js';
+import { rememberChallenge } from '../services/signup-source.js';
 import { getSubject, getVisibleSubjects } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
 import { main, params, runPage, section, setTitle } from './shell.js';
@@ -158,6 +159,7 @@ async function challengePage(code) {
   }
   const view = await viewChallenge(code);
   if (view.is_mine) return ownPage(code, view);
+  if (!looksSignedIn()) rememberChallenge();
   return view.state === 'open' ? invitePage(code, view) : closedPage(view);
 }
 

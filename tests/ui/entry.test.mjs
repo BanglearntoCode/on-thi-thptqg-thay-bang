@@ -122,6 +122,8 @@ test('khách trên điện thoại: chọn A00, làm Toán, Lý, Hóa, đóng gi
   await again.getByRole('link', { name: 'Đăng nhập để lưu kết quả' }).waitFor();
   assert.equal((await demo.rows('select count(*)::int as n from private.entry_results'))[0].n, 0, 'chưa đăng nhập thì máy chủ không lưu gì');
 
+  assert.deepEqual(await demo.rows("select step, event, sum(hits)::integer as hits from private.entry_steps group by 1, 2 order by 1, 2"),
+    [1, 2, 3].flatMap((step) => ['start', 'submit'].map((event) => ({ step, event, hits: 1 }))), 'đếm bước không kèm người làm');
   const signed = await open('/dau-vao.html', NEWCOMER, { context });
   await signed.page.getByRole('link', { name: /Làm đề miễn phí môn|Vào góc học tập/ }).waitFor();
   assert.deepEqual(await signed.page.locator('.entry-card__head b').allTextContents(), scores);

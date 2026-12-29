@@ -100,6 +100,10 @@ export const getReportImpact = (id) => rpc('admin_report_impact', { p_id: id });
 export const updateReportCase = (id, mark, changes, note) => rpc('admin_update_report_case', { p_id: id, p_mark: mark, p_changes: changes, p_note: note });
 export const getReportStats = () => rpc('admin_report_stats');
 
+/** Số liệu quyết định; quyền sắp hết hạn và câu công khai bị thu hồi; câu nên soát trước. */
+export const getMetrics = () => rpc('admin_metrics');
+export const getAttention = () => rpc('admin_attention');
+export const getSuspects = () => rpc('admin_suspects');
 /** Link thách đấu của học sinh. Mở khóa thì số lần báo xấu về 0. */
 export const getChallenges = () => rpc('admin_challenges');
 export const lockChallenge = (code, isLocked) => rpc('admin_lock_challenge', { p_code: code, p_locked: isLocked });

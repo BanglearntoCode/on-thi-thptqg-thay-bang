@@ -2,7 +2,7 @@
 import { el, icon, siteUrl } from '../components/dom.js';
 import { statsView } from '../components/study-stats.js';
 import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, hashPages, selectBox } from '../components/ui.js';
-import { getClassBoard, getClassStats, getMyLearning, getTaskChoices, getTaskReadiness, listClassTasks, listTeacherClasses, saveTask, setTaskStatus } from '../repositories/learning-repository.js';
+import { getClassBoard, getClassFocus, getClassStats, getMyLearning, getTaskChoices, getTaskReadiness, listClassTasks, listTeacherClasses, saveTask, setTaskStatus } from '../repositories/learning-repository.js';
 import { ApiError } from '../repositories/supabase-client.js';
 import { blockedText, cellStatus, countStates, fromVietnamTime, LATE_RULES, taskStatus, toCsv, toVietnamInput } from '../services/class-service.js';
 import { classNumbers, needAttention, scoreTable, soonText } from '../services/class-overview.js';
@@ -23,18 +23,28 @@ const tiles = (board, tasks) => {
   return el('dl', { class: 'tiles' }, tile('people', 'Sĩ số', students), tile('task-done', 'Đã làm bài', `${worked}/${students}`), tile('deadline', 'Bài sắp hết hạn', soon === null ? '?' : soon.length, soonText(soon), soon?.length > 0), tile('warning', 'Chưa làm bài', idle, null, idle > 0));
 };
 
-const SHOWN = 6;
+/** Chuyên đề chọn sẵn khi bấm Giao bài ở phần Cả lớp hay sai. */
+let wantedResource = null;
+const SHOWN = 5;
 /** Mỗi em một dòng kèm lý do. Bấm Xem bài làm thì mở đúng em đó ở phần dưới. */
 function attentionBox(data, openStudent) {
   const { students, noData, enough } = needAttention(data);
   const row = ({ student, reasons }) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, el('b', {}, nameOf(student)), el('ul', { class: 'reasons' }, reasons.map((reason) => el('li', {}, badge(reason.label, { late: 'danger', idle: 'doing' }[reason.kind]), ` ${reason.text}`)))),
     el('button', { type: 'button', class: 'button button--small button--plain', 'aria-label': `Xem bài làm của ${nameOf(student)}`, onclick: () => openStudent(student.id) }, 'Xem bài làm'));
-  const more = students.slice(SHOWN);
   return el('section', { class: 'panel attention' }, el('h2', {}, `Cần quan tâm (${students.length})`),
-    students.length === 0 ? el('p', {}, 'Chưa thấy em nào chưa làm bài, quá hạn hay yếu dạng nào.') : el('ul', { class: 'row-list' }, students.slice(0, SHOWN).map(row)),
-    more.length > 0 ? el('details', {}, el('summary', {}, `Xem thêm ${more.length} em`), el('ul', { class: 'row-list' }, more.map(row))) : null,
+    students.length === 0 ? el('p', {}, 'Không có em nào nghỉ học lâu, quá hạn, giảm điểm hay yếu dạng nào.') : el('ul', { class: 'row-list' }, students.slice(0, SHOWN).map(row)),
+    students.length > SHOWN ? el('p', { class: 'hint' }, `Đang hiện ${SHOWN} em cần xem trước. Các em khác xem ở phần Theo học sinh.`) : null,
     data.tasks === null ? el('p', { class: 'hint' }, 'Chưa tải được bài giao nên chưa xét quá hạn.') : null,
     noData > 0 ? el('p', { class: 'hint' }, `${noData} em chưa đủ dữ liệu để xét dạng yếu, cần ít nhất ${enough} lần trả lời ở một dạng.`) : null);
+}
+
+/** Dạng cả lớp đạt điểm thấp nhất trong 30 ngày. Nút giao bài chỉ có khi giáo viên được giao và dạng đó có chuyên đề đang mở. */
+function mistakesBox({ mistakes }, choices) {
+  if (mistakes.length === 0) return null;
+  const open = new Set(choices.map((item) => item.resource_id));
+  return el('section', { class: 'panel' }, el('h2', {}, 'Cả lớp hay sai'), el('ul', { class: 'row-list' }, mistakes.map((item) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, el('b', {}, tidyTitle(item.title)),
+    el('p', {}, `Đạt ${Math.floor(item.share * 100)}% số điểm trong ${item.answered} lần trả lời, ${item.wrong_students}/${item.students} em có câu sai.`)),
+  open.has(item.resource_id) ? el('button', { type: 'button', class: 'button button--small button--plain', 'aria-label': `Giao bài ${tidyTitle(item.title)}`, onclick: () => { wantedResource = item.resource_id; location.hash = 'giao-bai'; } }, 'Giao bài') : null))), el('p', { class: 'hint' }, 'Tính trong 30 ngày qua.'));
 }
 
 /** Bảng học sinh x bài. Cột tên đứng yên khi cuộn ngang. */
@@ -55,12 +65,12 @@ function scoreGrid(board, tasks) {
 }
 
 /** Báo cáo: theo học sinh, hoặc theo từng chuyên đề, đề. Mọi số từ class_board và class_stats, cùng định nghĩa với trang học sinh. */
-async function reportTab({ klass, subject }) {
+async function reportTab({ klass, subject, canAssign }) {
   const period = selectBox({}, [['', 'Mọi lúc'], ['7', '7 ngày qua'], ['30', '30 ngày qua']]);
   const kind = selectBox({}, [['table', 'Bảng điểm'], ['student', 'Theo học sinh'], ['topic', 'Theo chuyên đề'], ['exam', 'Theo đề luyện']]);
   const body = el('div', { 'aria-live': 'polite' });
   const top = el('div', { class: 'stack', 'aria-live': 'polite' });
-  let board; let stats; let tasks;
+  let board; let stats; let tasks; let focus; let choices = [];
   const cellsOf = (key, value) => board.cells.filter((cell) => cell[key] === value);
 
   const byStudent = () => el('div', { class: 'students' }, stats.map((student) => {
@@ -99,9 +109,10 @@ async function reportTab({ klass, subject }) {
     body.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tải…'));
     try {
       const range = dayRange(period.value);
-      const [first, second, third] = await Promise.all([getClassBoard(klass.id, subject, range), getClassStats(klass.id, subject, range), listClassTasks(klass.id, subject).catch(() => null)]);
-      board = first; stats = second.students; tasks = third;
-      top.replaceChildren(...(board.students.length > 0 ? [tiles(board, tasks), attentionBox({ board, stats, tasks }, openStudent)] : []));
+      const [first, second, third, fourth] = await Promise.all([getClassBoard(klass.id, subject, range), getClassStats(klass.id, subject, range), listClassTasks(klass.id, subject).catch(() => null), getClassFocus(klass.id, subject).catch(() => null)]);
+      board = first; stats = second.students; tasks = third; focus = fourth;
+      if (canAssign && focus?.mistakes.length > 0) choices = await getTaskChoices(klass.id, subject).catch(() => []);
+      top.replaceChildren(...(board.students.length > 0 ? [tiles(board, tasks), attentionBox({ board, stats, tasks, focus }, openStudent), focus ? mistakesBox(focus, choices) : null].filter(Boolean) : []));
       draw();
     } catch (error) {
       top.replaceChildren();
@@ -118,11 +129,11 @@ async function reportTab({ klass, subject }) {
 }
 
 /** Đổi lịch của bài đã giao, hoặc giao bài mới. Xem trước học sinh chưa làm được rồi mới giao. */
-function taskForm({ klass, choices = [], task, done }) {
+function taskForm({ klass, choices = [], wanted = null, task, done }) {
   const id = task?.id ?? crypto.randomUUID(); // bấm giao hai lần vẫn là một bài giao
   const now = Date.now();
   const groups = [['Chuyên đề', 'topic'], ['Đề luyện', 'exam']].map(([label, type]) => [label, choices.filter((item) => item.resource_id.split(':')[1] === type)]).filter(([, items]) => items.length > 0);
-  const resource = task ? null : el('select', {}, groups.map(([label, items]) => el('optgroup', { label }, items.map((item) => el('option', { value: item.resource_id }, tidyTitle(item.title))))));
+  const resource = task ? null : el('select', {}, groups.map(([label, items]) => el('optgroup', { label }, items.map((item) => el('option', { value: item.resource_id, selected: item.resource_id === wanted }, tidyTitle(item.title))))));
   const opens = el('input', { type: 'datetime-local', required: true, value: toVietnamInput(task?.opens_at ?? now) });
   const due = el('input', { type: 'datetime-local', required: true, value: toVietnamInput(task?.due_at ?? now + 7 * 86_400_000) });
   const late = selectBox({}, [['block', 'Không nhận lượt mới sau hạn'], ['allow', 'Vẫn nhận, ghi là nộp muộn']], task?.late ?? 'block');
@@ -147,8 +158,10 @@ function taskForm({ klass, choices = [], task, done }) {
 }
 
 async function tasksTab({ klass, subject, canAssign }, reload) {
+  const wanted = wantedResource;
+  wantedResource = null;
   const [tasks, choices] = await Promise.all([listClassTasks(klass.id, subject), canAssign ? getTaskChoices(klass.id, subject) : []]);
-  return [canAssign ? el('details', { class: 'panel fold-box' }, el('summary', {}, 'Giao bài mới'), choices.length === 0 ? el('p', {}, 'Môn này chưa có bài nào được phát hành.') : taskForm({ klass, choices, done: reload }))
+  return [canAssign ? el('details', { class: 'panel fold-box', open: Boolean(wanted) }, el('summary', {}, 'Giao bài mới'), choices.length === 0 ? el('p', {}, 'Môn này chưa có bài nào được phát hành.') : taskForm({ klass, choices, wanted, done: reload }))
     : el('p', { class: 'hint' }, 'Bạn xem được bài đã giao. Muốn giao bài, nhờ quản trị bật quyền giao bài cho bạn ở lớp này.'),
   tasks.length === 0 ? emptyState('Chưa giao bài nào') : el('div', { class: 'students' }, tasks.map((task) => el('details', { class: 'student' },
     el('summary', {}, el('b', {}, tidyTitle(task.title)), task.status === 'archived' ? ' (đã ngừng giao)' : '', ` Hạn ${formatDateTime(task.due_at)}. ${countStates(task.students)}`),

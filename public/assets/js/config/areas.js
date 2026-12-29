@@ -4,9 +4,9 @@ export const AREAS = Object.freeze({
     ['', [{ key: 'tong-quan', label: 'Tổng quan', icon: 'dashboard' }]],
     ['Học liệu', [
       { key: 'quan-ly', label: 'Quản lý học liệu', icon: 'library' }, { key: 'hoc-lieu', label: 'Bài và lý thuyết', icon: 'lesson' },
-      { key: 'cau-hoi', label: 'Duyệt câu hỏi', icon: 'review' }, { key: 'dap-an', label: 'Nhập đáp án', icon: 'answer-key' }, { key: 'lo-trinh', label: 'Lộ trình', icon: 'path' }]],
+      { key: 'cau-hoi', label: 'Duyệt câu hỏi', icon: 'review' }, { key: 'dap-an', label: 'Nhập đáp án', icon: 'answer-key' }, { key: 'lo-trinh', label: 'Lộ trình', icon: 'path' }, { key: 'kho-cong-khai', label: 'Kho công khai', icon: 'grid' }]],
     ['Lớp học', [{ key: 'lop', label: 'Lớp và quyền học', icon: 'class' }, { key: 'tai-khoan', label: 'Tài khoản', icon: 'account' }, { key: 'luot', label: 'Lượt làm', icon: 'history' }]],
-    ['Vận hành', [{ key: 'bao-loi', label: 'Báo lỗi', icon: 'report' }, { key: 'tin', label: 'Tin tuyển sinh', icon: 'news' }, { key: 'thach-dau', label: 'Thách đấu', icon: 'people' }]],
+    ['Vận hành', [{ key: 'bao-loi', label: 'Báo lỗi', icon: 'report' }, { key: 'tin', label: 'Tin tuyển sinh', icon: 'news' }, { key: 'thach-dau', label: 'Thách đấu', icon: 'people' }, { key: 'so-lieu', label: 'Số liệu', icon: 'chart' }]],
   ] },
   teacher: { label: 'Giáo viên', icon: 'teacher', home: 'teacher/', start: 'bao-cao', groups: [
     ['', [{ key: 'bao-cao', label: 'Báo cáo lớp', icon: 'chart' }, { key: 'giao-bai', label: 'Giao bài', icon: 'task' }]],

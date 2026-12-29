@@ -11,6 +11,7 @@
 
 ## Chưa phát hành: Kế hoạch 2027
 
+- Quản trị: thêm mục Kho công khai và Số liệu; việc cần xử lý có thêm báo lỗi quá 48 giờ, quyền sắp hết hạn, câu công khai bị thu hồi, tin cần xem lại, dung lượng sắp đầy; danh sách câu cần soát trước. Giáo viên: thêm lý do lâu chưa học, điểm giảm và phần Cả lớp hay sai có nút giao bài. Migration `20261230000000_owner_metrics.sql`.
 - Link thách đấu 5 câu (`thach-dau.html`): học sinh làm trước rồi gửi link, bạn bè làm ngay không cần đăng nhập, so điểm và vào bảng bằng biệt danh. Link mở 7 ngày, tối đa 50 người, tự xóa sau 30 ngày. Quản trị xem và khóa link ở mục Thách đấu. Lọc kho câu công khai nhanh hơn khoảng 8 lần. Migration `20261229240000_challenges.sql`.
 - Mục Chăm học: lịch ngày học, streak buổi tối, huy hiệu, so sánh bốn tuần, chúc mừng một lần khi đạt. Máy chủ tự đo thời gian học. Trang Quyền riêng tư ghi rõ việc này. Migration `20261229230000_study_time.sql`.
 - Nhiệm vụ mỗi ngày một môn (10 câu khi có mã học, 5 câu khi học miễn phí), lịch ôn câu sai sau 1, 3, 7, 14 ngày, ghi lý do sai, bản đồ chuyên đề ở trang môn học. Không trừ lượt. Migration `20261229220000_missions.sql`.

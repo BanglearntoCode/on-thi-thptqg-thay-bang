@@ -10,6 +10,7 @@ import { adminBankPath, adminExamPath, lessonPath, reviewPath } from '../service
 import { classesTab } from './admin-classes.js';
 import { libraryTab } from './admin-library.js';
 import { challengesTab } from './admin-challenges.js';
+import { metricsTab, publicPoolTab, suspectsPanel } from './admin-metrics.js';
 import { newsTab } from './admin-news.js';
 import { overviewTab } from './admin-overview.js';
 import { peopleTab } from './admin-people.js';
@@ -85,7 +86,7 @@ const questionsTab = async () => {
   const choose = (key, label, options) => field(label, selectBox({ onchange: (event) => { filter[key] = event.target.value; filter.offset = 0; load(); } }, [['', 'Tất cả'], ...options], filter[key]));
   let timer;
   load();
-  return [el('div', { class: 'filters filters--grid' },
+  return [suspectsPanel(), el('div', { class: 'filters filters--grid' },
     field('Tìm', el('input', { type: 'search', value: filter.search ?? '', placeholder: 'Mã câu, mã đề hoặc chữ trong đề', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => { filter.search = event.target.value; filter.offset = 0; load(); }, 400); } })),
     choose('module', 'Học phần', courses.flatMap((course) => course.modules.map((module) => [module.code, `${course.title}: ${tidyTitle(module.title)}`]))),
     choose('type', 'Dạng câu', ['single_choice', 'true_false_group', 'short_answer'].map((type) => [type, QUESTION_TYPE_LABELS[type]])),
@@ -119,7 +120,7 @@ const answersTab = async () => {
       field('Nguồn đáp án', provenance, 'Ai giải hoặc lấy từ tài liệu nào.'), actionButton('Xem trước', () => run(false))), report];
 };
 
-const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, tin: newsTab, 'thach-dau': challengesTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab(usedCourses) };
+const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, tin: newsTab, 'thach-dau': challengesTab, 'kho-cong-khai': publicPoolTab, 'so-lieu': metricsTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab(usedCourses) };
 const LABELS = new Map(AREAS.admin.groups.flatMap(([, items]) => items.map((item) => [item.key, item.label])));
 
 await runAdminPage(async () => {

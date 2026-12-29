@@ -46,7 +46,7 @@ test('quản trị trên máy tính: mặc định Tổng quan, mọi #hash cũ 
   assert.equal(await page.locator('h1').textContent(), 'Tổng quan');
   assert.match(await page.locator('.role-tag:visible').textContent(), /Quản trị/);
   assert.equal(await page.locator('.site-footer').count(), 0, 'không còn chân trang lớn');
-  for (const [key, label] of [['quan-ly', 'Quản lý học liệu'], ['hoc-lieu', 'Bài và lý thuyết'], ['cau-hoi', 'Duyệt câu hỏi'], ['dap-an', 'Nhập đáp án'], ['lo-trinh', 'Lộ trình'], ['lop', 'Lớp và quyền học'], ['tai-khoan', 'Tài khoản'], ['luot', 'Lượt làm'], ['bao-loi', 'Báo lỗi']]) {
+  for (const [key, label] of [['quan-ly', 'Quản lý học liệu'], ['hoc-lieu', 'Bài và lý thuyết'], ['cau-hoi', 'Duyệt câu hỏi'], ['dap-an', 'Nhập đáp án'], ['lo-trinh', 'Lộ trình'], ['lop', 'Lớp và quyền học'], ['tai-khoan', 'Tài khoản'], ['luot', 'Lượt làm'], ['kho-cong-khai', 'Kho công khai'], ['so-lieu', 'Số liệu'], ['bao-loi', 'Báo lỗi']]) {
     await page.goto(`${origin}/admin/#${key}`);
     await page.getByRole('heading', { level: 1, name: label }).waitFor();
     assert.equal(await menu(page, 'Quản trị').locator('[aria-current=page]').textContent(), label);
@@ -181,7 +181,7 @@ test('giáo viên: số đầu trang, học sinh cần quan tâm có lý do, b�
   await page.locator('.tile').first().waitFor();
   assert.deepEqual(await page.locator('.tile dt').allTextContents(), ['Sĩ số', 'Đã làm bài', 'Bài sắp hết hạn', 'Chưa làm bài']);
   assert.deepEqual(await page.locator('.tile__value').allTextContents(), ['10', '8/10', '2', '2']);
-  await page.locator('.attention').getByText('Chưa có lượt làm nào').first().waitFor();
+  await page.locator('.attention').getByText('Chưa làm bài').first().waitFor();
   await page.locator('.attention').getByText('Đề Toán giả số 3').first().waitFor();
   const region = page.getByRole('region', { name: /Bảng điểm/ });
   const name = region.locator('tbody th').first();

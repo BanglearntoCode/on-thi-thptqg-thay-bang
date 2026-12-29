@@ -139,7 +139,7 @@ function classCard(item, { classes, access, teachers, subjects, reload }) {
 
 /** usedCourses: hàm lấy các khóa chưa lưu trữ, dùng chung với các tab khác. */
 export const classesTab = (usedCourses) => async (reload) => {
-  const [classes, courses, subjects, teachers] = await Promise.all([admin.listClasses(), usedCourses(), getVisibleSubjects(), admin.listTeachers()]);
+  const [classes, courses, subjects, teachers, attention] = await Promise.all([admin.listClasses(), usedCourses(), getVisibleSubjects(), admin.listTeachers(), admin.getAttention().catch(() => null)]);
   const access = await grantChoices(courses);
   const name = el('input', { type: 'text', placeholder: '12A1' });
   const now = new Date();
@@ -149,7 +149,9 @@ export const classesTab = (usedCourses) => async (reload) => {
   const open = (id) => { sessionStorage.setItem(OPEN_KEY, id); body.replaceChildren(classCard(classes.find((item) => item.id === id), { classes, access, teachers, subjects, reload })); };
   const first = classes.find((item) => item.id === sessionStorage.getItem(OPEN_KEY)) ?? classes[0];
   if (first) open(first.id);
+  const expiring = attention?.expiring ?? [];
   return [classes.length === 0 ? emptyState('Chưa có lớp nào', 'Tạo lớp đầu tiên ở bên dưới.') : null,
+    expiring.length > 0 ? el('details', { class: 'panel fold-box expiring', open: true }, el('summary', {}, `Quyền hết hạn trong 7 ngày (${expiring.length})`), el('ul', { class: 'row-list' }, expiring.map((rule) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, el('b', {}, rule.class ? `Lớp ${rule.class}` : rule.student || 'Chưa đặt tên'), el('p', {}, `${rule.title}, hết hạn ${formatDateTime(rule.expires_at)}`)))))) : null,
     el('details', { class: 'panel fold-box', open: classes.length === 0 }, el('summary', {}, 'Tạo lớp mới'), el('div', { class: 'inline-form' }, field('Tên lớp', name), field('Năm học', year), actionButton('Tạo lớp', async () => { openClass(await admin.createClass(name.value, year.value), 'quyen'); reload(); }))),
     classes.length === 0 ? null : field('Đang xem lớp', selectBox({ onchange: (event) => open(event.target.value) }, classes.map((item) => [item.id, `${item.name} (${item.year}), ${item.students.length} học sinh${item.waiting > 0 ? `, ${item.waiting} đang chờ` : ''}`]), first.id)), body].filter(Boolean);
 };

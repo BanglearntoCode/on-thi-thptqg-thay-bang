@@ -29,6 +29,13 @@ test('cần quan tâm: ghi đủ lý do, quá hạn đứng trước, em không 
   assert.deepEqual([classNumbers(board, tasks, now).students, classNumbers(board, tasks, now).worked, classNumbers(board, tasks, now).idle], [3, 2, 1]);
 });
 
+test('cần quan tâm: lâu chưa học thay cho chưa làm bài, thêm điểm giảm', () => {
+  const focus = { idle: [{ student: '2', days: 12 }, { student: '3', days: null }], falling: [{ student: '1', scores: [8, 7.25, 6] }], mistakes: [] };
+  const { students } = needAttention({ board, stats: [], tasks: [], focus }, now);
+  assert.deepEqual(Object.fromEntries(students.map(({ student, reasons }) => [student.name, reasons.map((reason) => reason.text)])),
+    { An: ['Ba đề gần nhất: 8, 7,25, 6 điểm.'], Bình: ['Đã 12 ngày chưa làm bài của môn này.'], Chi: ['Chưa làm bài nào của môn này.'] });
+});
+
 test('bảng điểm: chỉ mục đã làm hoặc đã giao, bật hiện hết thì đủ mục', () => {
   const tasks = [{ status: 'published', resource_id: 'y' }];
   const table = scoreTable(board, tasks);

@@ -12,6 +12,9 @@ export const getTrial = (subject, track = null) => rpc('trial_content', { p_subj
 export const submitTrial = (subject, answers, track = null) => rpc('trial_submit', { p_subject: subject, p_answers: answers, p_track: track });
 /** Đếm một lượt bắt đầu hoặc nộp, không gắn với ai. Lỗi thì bỏ qua. */
 export const countTrial = (subject, event) => rpc('trial_count', { p_subject: subject, p_event: event }).catch(() => {});
+/** Đếm lượt bài đầu vào theo môn thứ mấy, không gắn với ai. */
+export const countEntryStep = (step, event) => rpc('entry_step', { p_step: step, p_event: event }).catch(() => {});
+export const saveSignupSource = (source) => rpc('save_signup_source', { p_source: source });
 export const getEntryState = () => rpc('entry_state');
 export const saveEntryResults = (results) => rpc('entry_save', { p_results: results });
 export const saveStudyChoice = ({ subjects, block = null, tracks = {} }, keep = false) => rpc('save_study_choice', { p_subjects: subjects, p_block: block, p_tracks: tracks, p_keep: keep });
@@ -74,6 +77,8 @@ export const getClassStats = (id, subject, { from = null, to = null } = {}) => r
 
 /** Bài giao. Máy chủ quyết định còn nhận lượt mới hay không; bài giao không cấp quyền và không thêm lượt. */
 export const listClassTasks = (id, subject) => rpc('class_tasks', { p_class: id, p_subject: subject });
+/** Em lâu chưa làm bài, em có điểm giảm qua ba đề, dạng cả lớp hay sai. */
+export const getClassFocus = (id, subject) => rpc('class_focus', { p_class: id, p_subject: subject });
 export const getTaskChoices = (id, subject) => rpc('task_choices', { p_class: id, p_subject: subject });
 export const getTaskReadiness = (id, resource) => rpc('task_readiness', { p_class: id, p_resource: resource });
 export const saveTask = ({ id, classId, resource, opensAt, dueAt, late, note }) =>
