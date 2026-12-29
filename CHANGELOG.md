@@ -6,6 +6,7 @@
 - Khung chung cho Quản trị, Giáo viên, Góc học tập: nhãn vai trò kèm icon, menu bên, menu trượt và thanh dưới trên điện thoại, chuyển khu tại chỗ, bỏ chân trang lớn. Địa chỉ `#hash` cũ giữ nguyên, trang quản trị mở vào Tổng quan. Icon thêm từ Tabler Icons 3.63.0 (`docs/THIRD_PARTY.md`).
 - Quản trị: Tổng quan mở đầu bằng việc cần xử lý, mỗi môn một dòng; Tài khoản gọn mỗi người một dòng, thao tác trong khung chi tiết, thẻ trên điện thoại; Lớp chia năm phần Học sinh, Quyền học, Giáo viên, Mã học, Lịch sử lớp.
 - Góc học tập: đầu trang là một việc nên làm tiếp, rồi bài được giao, môn đang học, tiến độ, sổ câu sai. Chưa vào lớp thì ô nhập mã và đề miễn phí nằm trên cùng.
+- Giáo viên: đầu trang có sĩ số, số em đã làm, bài sắp hết hạn, số em chưa làm; danh sách cần quan tâm ghi rõ lý do; bảng điểm học sinh x bài có màu, cột tên đứng yên. Giữ cách xem cũ và tải CSV.
 
 ## Chưa phát hành: Bảy môn mới
 
