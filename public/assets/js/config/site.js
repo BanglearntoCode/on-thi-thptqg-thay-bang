@@ -23,7 +23,7 @@ export const SITE = Object.freeze({
 /** Menu chính. href tính từ thư mục gốc của website. */
 export const NAVIGATION = Object.freeze([
   { label: 'Môn học', href: 'index.html#mon-hoc' },
-  { label: 'Cấu trúc đề thi', href: 'index.html#thi-thu' },
+  { label: 'Cấu trúc đề thi', href: 'cau-truc-de.html' },
   { label: 'Gói học', href: 'goi-hoc.html' },
 ]);
 

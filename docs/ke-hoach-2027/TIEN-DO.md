@@ -11,8 +11,8 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 04 | `giai-doan/04-menu-hoc-sinh.md` | 03 | xong | PR 44 |
 | 05 | `giai-doan/05-phong-luyen-de.md` | 04 | xong | PR 45 |
 | 06 | `giai-doan/06-goi-hoc-va-cong-dong.md` | 03 | xong | PR 46 |
-| 07 | `giai-doan/07-phan-loai-chuyen-de.md` | 00 | chờ cập nhật | PR 47 |
-| 08 | `giai-doan/08-trang-chu-tin-tuc.md` | 03, 04 | chưa làm | |
+| 07 | `giai-doan/07-phan-loai-chuyen-de.md` | 00 | xong | PR 47 |
+| 08 | `giai-doan/08-trang-chu-tin-tuc.md` | 03, 04 | xong | PR 49 |
 | 09 | `giai-doan/09-nhiem-vu-va-cau-sai.md` | 02, 06, 07 | chưa làm | |
 | 10 | `giai-doan/10-cham-hoc-va-streak.md` | 09 | chưa làm | |
 | 11 | `giai-doan/11-thach-dau.md` | 06 | chưa làm | |
@@ -26,12 +26,15 @@ Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn 
 
 | Thứ tự | Giai đoạn | Migration, dữ liệu | PR | Cách hoàn tác |
 |---|---|---|---|---|
-| 1 | 07 | `20261229200000_topic_batches.sql`, rồi 7 tệp nhãn (Lịch sử, Địa lý, Tin học, Hóa học, Công nghệ, Sinh học, GDKTPL) | 47 | `private.undo_batch('chuyen-de-2027-<mã môn>')`, rồi tệp cùng tên trong `docs/upgrade/hoan-tac` |
+| | | Không có việc đang chờ | | |
 
 ## Việc chờ thầy
 
 | Giai đoạn | Cần thầy làm gì | Phần nào đang ẩn hoặc chưa mở |
 |---|---|---|
+| 06 | Gửi link nhóm Zalo, giá và thời hạn các gói, 2 đến 3 câu giới thiệu | Khối nhóm Zalo, bảng giá, lời giới thiệu |
+| 07 | Đọc 20 câu mẫu mỗi môn (`chuyen-de-2027/cau-mau.md` trong thư mục dự án), báo mã câu xếp sai | Không có |
+| 08 | Duyệt 8 tin nháp ở Quản trị, mục Tin tuyển sinh, bấm Đăng tin với tin đồng ý | Dòng tin ở trang chủ |
 
 ## Chỗ mã khác với kế hoạch
 

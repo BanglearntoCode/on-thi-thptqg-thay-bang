@@ -2,6 +2,7 @@
 import { viewOf } from '../config/areas.js';
 import { el, siteUrl } from '../components/dom.js';
 import { askEntryChoice } from '../components/entry-dialog.js';
+import { subjectRail } from '../components/subject-rail.js';
 import { subjectEntries, subjectIcon, subjectLink, subjectOffers } from '../components/subject-card.js';
 import { actionButton, emptyState, linkButton, progress } from '../components/ui.js';
 import { getMyLearning, getMyTasks, getStudyStats } from '../repositories/learning-repository.js';
@@ -9,34 +10,18 @@ import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '..
 import { formatNumber } from '../services/format.js';
 import { needsEntry, splitSubjects, suggestChoice } from '../services/my-subjects.js';
 import { entryPath, readingPracticePath } from '../services/navigation.js';
-import { adviceStep, newStep, urgentStep, waitingTasks } from '../services/next-step.js';
+import { waitingTasks } from '../services/next-step.js';
 import { averageText } from '../services/stats-service.js';
 import { getStudyHome, getSubjectPath, getVisibleSubjects, isReady } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
+import { countdownLine, nextStep } from './next-step-strip.js';
+import { newsFeed } from './news-feed.js';
 import { progressPanel } from './progress-panel.js';
 import { loadReports } from './report-panel.js';
 import { countTasks, openArea, runPage, section, setTitle } from './shell.js';
 import { studentExams } from './student-exams.js';
 import { codePanel, studentProfile } from './student-profile.js';
 import { taskPanel } from './task-panel.js';
-
-const stepCard = (step) => [el('div', { class: 'next-step__body' }, el('p', { class: 'next-step__label' }, step.label), el('h3', {}, step.title), el('p', {}, step.reason)), linkButton(step.path, step.action)];
-
-/** Bài dở và bài được giao hiện ngay. Gợi ý ôn phải hỏi thống kê từng môn, nên chỉ tải khi không có hai việc trên và không giữ cả trang chờ. */
-function nextStep({ data, tasks, home, offers, names }) {
-  const urgent = urgentStep({ attempts: data.attempts, tasks });
-  // Bài được giao, kể cả bài đang làm dở, đã nằm ngay trên.
-  if (urgent?.task || (urgent && waitingTasks(tasks).some((task) => [task.mine.attempt_id, task.access.resume_attempt_id].includes(urgent.id)))) return null;
-  const host = el('section', { class: 'panel next-step', 'aria-label': 'Nên làm tiếp', 'aria-live': 'polite' });
-  const show = (step) => host.replaceChildren(el('h2', {}, 'Nên làm tiếp'), el('div', { class: 'next-step__row' }, step ? stepCard(step)
-    : el('p', {}, 'Bạn chưa có bài nào để làm tiếp. Nhập mã học để mở thêm bài.')));
-  if (urgent) { show(urgent); return host; }
-  host.replaceChildren(el('h2', {}, 'Nên làm tiếp'), el('p', { class: 'loading', role: 'status' }, 'Đang tìm bài phù hợp…'));
-  const studied = [...new Set(data.attempts.map((attempt) => attempt.subject).filter(Boolean))];
-  Promise.all(studied.map((subject) => getStudyStats({ subject }).then((stats) => [subject, stats], () => [subject, {}])))
-    .then((stats) => show(adviceStep(stats, names) ?? newStep({ attempts: data.attempts, home, offers, names })));
-  return host;
-}
 
 const freePanel = (subjects, offers) => {
   const list = subjects.filter((subject) => offers.get(subject.code)?.free);
@@ -52,16 +37,17 @@ function choiceStrip(entry, changeChoice) {
   return strip;
 }
 
-function homeView({ data, tasks, home, offers, names, entry, changeChoice, mine, hasJoined }) {
+function homeView({ data, tasks, home, offers, names, entry, changeChoice, mine, hasJoined, feed }) {
   const waiting = waitingTasks(tasks);
   const assigned = taskPanel(tasks, names);
   const next = nextStep({ data, tasks, home, offers, names });
   const free = freePanel(mine, offers);
-  return [el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, data.name ? `Chào ${data.name}` : 'Trang chủ'),
-    el('p', { class: 'lead' }, data.classes.length > 0 ? `Lớp: ${data.classes.join(', ')}` : 'Bạn chưa vào lớp nào.'))),
+  const ready = mine.filter((subject) => isReady(home.filter((item) => item.subject === subject.code)));
+  return [el('div', { class: 'home' }, subjectRail(ready, { studied: new Set(data.attempts.map((attempt) => attempt.subject)) }), el('div', { class: 'home__main' }, el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, data.name ? `Chào ${data.name}` : 'Trang chủ'),
+    el('p', { class: 'lead' }, data.classes.length > 0 ? `Lớp: ${data.classes.join(', ')}` : 'Bạn chưa vào lớp nào.'), countdownLine())),
   el('div', { class: 'study-stack' }, ...[choiceStrip(entry, changeChoice), waiting.length > 0 ? assigned : null,
     ...(hasJoined ? [next] : [el('div', { class: 'dashboard' }, codePanel('nhap-ma'), free), data.attempts.length > 0 ? next : null]),
-    waiting.length > 0 ? null : assigned, hasJoined ? free : null].filter(Boolean))];
+    waiting.length > 0 ? null : assigned, feed, hasJoined ? free : null].filter(Boolean))))];
 }
 
 /** Điểm thật cạnh điểm mục tiêu, và số chuyên đề đã xong. Tải sau, để thẻ môn hiện ngay. */
@@ -108,6 +94,7 @@ await runPage(async () => {
   const base = { data, tasks, home, subjects, reports, offers, entry, bySubject, names: new Map(subjects.map((subject) => [subject.code, subject.name])),
     // Có lớp, hoặc được cấp quyền riêng, là đã học được.
     hasJoined: data.classes.length > 0 || home.some((item) => item.granted > 0) };
+  base.feed = newsFeed();
   const host = section();
   const place = host.firstElementChild;
   let notice = null;

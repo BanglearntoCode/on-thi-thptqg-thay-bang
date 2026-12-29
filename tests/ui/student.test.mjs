@@ -144,9 +144,9 @@ test('Toán, có quyền một phần: từ trang chủ tới kết quả, bài 
   await page.goBack();
   await page.getByText('Bạn còn 14/15 lượt cho chuyên đề này').waitFor();
   await go('/');
-  await page.getByRole('link', { name: 'Tiếp tục bài' }).first().waitFor();
+  await page.locator('.next-step').getByRole('link', { name: 'Làm tiếp' }).waitFor();
   await shot(page, 'toan-2-bai-do');
-  await page.locator('.resume-list a').click();
+  await page.locator('.next-step a').click();
   await page.locator('.exam-room').waitFor();
   await hand(page);
   await fits(page, 'kết quả');
