@@ -66,7 +66,7 @@ test('quản trị: thấy nhãn, làm thử được, xem ghi chú duyệt cả
 
   const { page, close } = await open(ADMIN, '/admin/bai.html?ma=VL26-01');
   await page.getByText(NOTE).waitFor();
-  await page.goto(`${origin}/admin/`);
+  await page.goto(`${origin}/admin/#quan-ly`);
   await page.getByLabel('Môn').selectOption('vat-ly');
   await page.getByLabel('Loại').selectOption('exam');
   await page.getByRole('button', { name: 'Chỉ quản trị viên (2)' }).click();

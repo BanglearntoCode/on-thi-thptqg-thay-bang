@@ -135,7 +135,7 @@ test('giáo viên giao bài có xem trước; học sinh thấy, làm từ mục
   await student.page.getByRole('link', { name: 'Xem kết quả' }).first().waitFor();
 
   const { page } = teacher;
-  await page.getByRole('tab', { name: 'Báo cáo' }).click();
+  await page.getByRole('link', { name: 'Báo cáo lớp' }).click();
   await page.getByText('Sĩ số 1, 1 học sinh đã làm bài, tổng 1 lượt.').waitFor();
   await page.locator('.student summary', { hasText: 'An' }).click();
   await page.getByText('Điểm trung bình đề luyện').waitFor();

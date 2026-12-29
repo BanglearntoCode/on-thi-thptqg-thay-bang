@@ -1,0 +1,22 @@
+/** Ba khu làm việc và menu của từng khu. key là phần #hash của mục trên trang chính của khu, không đổi vì đã có người lưu địa chỉ. */
+export const AREAS = Object.freeze({
+  admin: { label: 'Quản trị', icon: 'admin', home: 'admin/', start: 'tong-quan', groups: [
+    ['', [{ key: 'tong-quan', label: 'Tổng quan', icon: 'dashboard' }]],
+    ['Học liệu', [
+      { key: 'quan-ly', label: 'Quản lý học liệu', icon: 'library' }, { key: 'hoc-lieu', label: 'Bài và lý thuyết', icon: 'lesson' },
+      { key: 'cau-hoi', label: 'Duyệt câu hỏi', icon: 'review' }, { key: 'dap-an', label: 'Nhập đáp án', icon: 'answer-key' }, { key: 'lo-trinh', label: 'Lộ trình', icon: 'path' }]],
+    ['Lớp học', [{ key: 'lop', label: 'Lớp và quyền học', icon: 'class' }, { key: 'tai-khoan', label: 'Tài khoản', icon: 'account' }, { key: 'luot', label: 'Lượt làm', icon: 'history' }]],
+    ['Vận hành', [{ key: 'bao-loi', label: 'Báo lỗi', icon: 'report' }]],
+  ] },
+  teacher: { label: 'Giáo viên', icon: 'teacher', home: 'teacher/', start: 'bao-cao', groups: [
+    ['', [{ key: 'bao-cao', label: 'Báo cáo lớp', icon: 'chart' }, { key: 'giao-bai', label: 'Giao bài', icon: 'task' }]],
+  ] },
+  /** Trên điện thoại là thanh dưới, tối đa 5 mục, nhãn ngắn. */
+  student: { label: 'Học sinh', icon: 'student', home: 'hoc-tap.html', start: 'hom-nay', bottomBar: true, groups: [
+    ['', [{ key: 'hom-nay', label: 'Hôm nay', icon: 'today' }, { key: 'bai-duoc-giao', label: 'Bài giao', icon: 'task' }, { key: 'mon-dang-hoc', label: 'Môn học', icon: 'lesson' },
+      { key: 'tien-do', label: 'Tiến độ', icon: 'chart' }, { key: 'cau-sai', label: 'Câu sai', icon: 'notebook', path: 'so-cau-sai.html' }]],
+  ] },
+});
+
+/** Khu mà tài khoản vào được. Góc học tập dành cho mọi người đã đăng nhập; quản trị xem được trang giáo viên. Chỉ để hiện menu, quyền thật do máy chủ kiểm tra. */
+export const areasOf = (roles) => ['admin', 'teacher', 'student'].filter((code) => code === 'student' || roles.includes(code) || (code === 'teacher' && roles.includes('admin')));

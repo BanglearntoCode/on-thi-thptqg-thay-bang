@@ -66,6 +66,18 @@ export function hashTabs(tabs, render) {
   return [nav, panel];
 }
 
+/** Trang chính của một khu: mục đang mở lấy từ #hash, menu nằm ở khung nên ở đây chỉ vẽ nội dung. Trả về hàm vẽ lại. */
+export function hashPages(keys, render) {
+  const draw = (event) => {
+    const key = location.hash.slice(1);
+    render(keys.includes(key) ? key : keys[0]);
+    if (event) scrollTo({ top: 0, behavior: 'instant' });
+  };
+  addEventListener('hashchange', draw);
+  draw();
+  return draw;
+}
+
 /** Lưu một đoạn chữ thành tệp trên máy người dùng. */
 export function download(name, text) {
   const address = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
