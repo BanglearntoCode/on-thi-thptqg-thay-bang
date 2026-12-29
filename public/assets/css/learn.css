@@ -1220,3 +1220,111 @@ input:disabled {
   padding-left: 1.25rem;
   list-style: disc;
 }
+
+/* Góc học tập */
+
+.study-stack {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.study-stack > * {
+  margin: 0;
+}
+
+.study-stack section > h2 {
+  font-size: 1.25rem;
+}
+
+.study-stack [id] {
+  scroll-margin-top: 84px;
+}
+
+.next-step {
+  border: 2px solid var(--blue);
+  background: #f3f7ff;
+}
+
+.next-step__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.next-step__body {
+  display: grid;
+  flex: 1 1 280px;
+  gap: 0.25rem;
+}
+
+.next-step__label {
+  color: var(--blue-dark);
+  font-weight: 600;
+}
+
+.next-step h3 {
+  font-size: 1.25rem;
+}
+
+.free-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.free-list__item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.free-list .subject-offers {
+  grid-column: 1 / -1;
+}
+
+.free-list .subject-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.free-list .subject-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.fold-code[open] > summary {
+  margin-bottom: 0.5rem;
+}
+
+.fold-code .contact,
+#ma-hoc .contact {
+  margin-top: 1rem;
+}
+
+.more-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 900px) {
+  .study-stack [id] {
+    scroll-margin-top: 16px;
+  }
+
+  .free-list {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+}
+
+.study-stack :is(.next-step, .free-list) h3 {
+  margin: 0;
+}
+
+#ma-hoc .inline-form > input {
+  flex-basis: 210px;
+}
