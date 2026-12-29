@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, afterEach, before, test } from 'node:test';
 import { chromium } from 'playwright';
 import { createDevServer } from '../../tools/dev-server.mjs';
-import { ADMIN, createDemo, STUDENT, TEACHER } from './demo-data.mjs';
+import { ADMIN, createDemo, NEWCOMER, STUDENT, TEACHER } from './demo-data.mjs';
 import { BACKEND } from './reading-backend.mjs';
 
 const PHONE = { width: 360, height: 740 };
@@ -143,4 +143,27 @@ test('tổng quan: thẻ việc cần làm dẫn đúng nơi, môn học mở m�
   await sheet.getByText('Hoạt động').waitFor();
   await page.keyboard.press('Escape');
   await page.locator('tr', { hasText: 'Bùi Quang Nam' }).getByText('Hoạt động').waitFor();
+});
+
+test('góc học tập: đã vào lớp thì việc nên làm đứng đầu, ô nhập mã gập ở cuối và tự mở khi được dẫn tới', async () => {
+  const page = await open('/hoc-tap.html', STUDENT, PHONE);
+  const next = page.locator('.next-step');
+  await next.getByText('Bài đang làm dở').waitFor();
+  assert.match(await next.getByRole('link', { name: 'Làm tiếp' }).getAttribute('href'), /lam-de\.html\?luot=/);
+  const order = await page.locator('.study-stack > *').evaluateAll((nodes) => nodes.map((node) => node.id).filter(Boolean));
+  assert.deepEqual(order.filter((id) => ['hom-nay', 'bai-duoc-giao', 'mon-dang-hoc', 'tien-do', 'so-cau-sai', 'ma-hoc'].includes(id)), ['hom-nay', 'bai-duoc-giao', 'mon-dang-hoc', 'tien-do', 'so-cau-sai', 'ma-hoc']);
+  assert.equal(await page.getByLabel('Mã học').isVisible(), false);
+  await page.goto(`${origin}/hoc-tap.html#ma-hoc`);
+  await page.getByLabel('Mã học').waitFor();
+  assert.deepEqual(await touch(page), { small: [], overflow: false });
+});
+
+test('góc học tập: chưa có mã thì ô nhập mã và đề miễn phí nằm trên cùng', async () => {
+  const page = await open('/hoc-tap.html', NEWCOMER, PHONE);
+  const order = await page.locator('.study-stack .panel').evaluateAll((nodes) => nodes.map((node) => node.id));
+  assert.deepEqual(order.slice(0, 2), ['ma-hoc', 'de-mien-phi']);
+  assert.ok(await page.getByLabel('Mã học').isVisible());
+  assert.equal(await page.locator('#de-mien-phi .subject-offer').count(), 3);
+  assert.equal(await page.getByText('Chưa có lượt làm').count(), 1);
+  assert.deepEqual(await touch(page), { small: [], overflow: false });
 });
