@@ -1,6 +1,6 @@
 # Trạng thái dự án
 
-Cập nhật: 29/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ đã nhập (238 đề, 6.222 câu); 61 đề mở cho học sinh, 175 đề chỉ quản trị viên, 2 đề đã bỏ ([SEVEN_SUBJECTS_2026_IMPORT.md](SEVEN_SUBJECTS_2026_IMPORT.md)).** **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
+Cập nhật: 29/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ đã nhập (238 đề, 6.222 câu); 61 đề mở cho học sinh, 173 đề chỉ quản trị viên, 4 đề đã bỏ hoặc cất ([SEVEN_SUBJECTS_2026_IMPORT.md](SEVEN_SUBJECTS_2026_IMPORT.md)).** **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
 
 ## Đang làm
 
@@ -55,7 +55,8 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
 | Mở đề Vật lý | Xác nhận quyền dùng nguồn và hằng số từng đề; duyệt 625 câu bằng nút duyệt cả đề, 75 câu có cờ duyệt từng câu |
 | Giao bài cho lớp | Chưa làm |
-| Mở cho học sinh 175 đề chỉ quản trị viên của bảy môn mới | Thầy chọn đề, mở ở Quản lý học liệu |
+| Mở cho học sinh 173 đề chỉ quản trị viên của bảy môn mới | Thầy chọn đề, mở ở Quản lý học liệu |
+| 19 câu chưa chắc hoặc hỏng ở 15 đề đã giải lại | Thầy chọn đáp án hoặc cho thay câu, danh sách ở SEVEN_SUBJECTS_2026_IMPORT.md |
 
 ## Điểm cần lưu ý
 
