@@ -34,7 +34,6 @@ Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn 
 |---|---|---|
 | 06 | Gửi link nhóm Zalo, giá và thời hạn các gói, 2 đến 3 câu giới thiệu | Khối nhóm Zalo, bảng giá, lời giới thiệu |
 | 07 | Đọc 20 câu mẫu mỗi môn (`chuyen-de-2027/cau-mau.md` trong thư mục dự án), báo mã câu xếp sai | Không có |
-| 08 | Duyệt 8 tin nháp ở Quản trị, mục Tin tuyển sinh, bấm Đăng tin với tin đồng ý | Dòng tin ở trang chủ |
 | 11 | Thêm ít nhất 1 câu Toán vào kho công khai (Quản trị, mục Kho công khai, Toán) | Toán chưa có trong mục Thách bạn bè vì mới có 29/30 câu công khai |
 
 ## Chỗ mã khác với kế hoạch
