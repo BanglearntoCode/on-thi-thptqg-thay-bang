@@ -63,6 +63,10 @@ export const undoReplacements = (exam, apply) => rpc('admin_undo_replacements', 
 /** Đề miễn phí của từng môn. resource null: tắt. */
 export const getFreeExams = () => rpc('admin_free_exams');
 export const setFreeExam = (subject, resource, track = '') => rpc('admin_set_free_exam', { p_subject: subject, p_resource: resource, p_track: track });
+/** Kho câu công khai của một môn và số lượt làm bài đầu vào theo ngày. */
+export const getPublicPool = (subject) => rpc('admin_public_pool', { p_subject: subject });
+export const setPublicQuestion = (subject, question, isPublic) => rpc('admin_set_public', { p_subject: subject, p_question: question, p_public: isPublic });
+export const getEntryCounts = (days = 30) => rpc('admin_entry_counts', { p_days: days });
 export const getTrialSet = (subject, track = '') => rpc('admin_trial_set', { p_subject: subject, p_track: track });
 export const setTrialSet = (subject, questions, track = '') => rpc('admin_set_trial', { p_subject: subject, p_questions: questions, p_track: track });
 

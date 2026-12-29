@@ -27,12 +27,15 @@
     "backup": "node --env-file-if-exists=.env tools/backup.mjs",
     "restore": "node --env-file-if-exists=.env.khoi-phuc tools/restore.mjs",
     "load": "node tests/load/run.mjs",
+    "qr": "node tools/build-qr.mjs",
     "configure": "node --env-file-if-exists=.env tools/configure.mjs",
     "test:ui:install": "playwright install chromium"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.3.16",
     "ajv": "8.21.0",
-    "playwright": "1.63.0"
+    "jsqr": "1.4.0",
+    "playwright": "1.63.0",
+    "qrcode": "1.5.4"
   }
 }

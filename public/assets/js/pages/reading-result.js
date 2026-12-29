@@ -1,4 +1,5 @@
 /** Kết quả của bộ câu hỏi thpt_*: ket-qua-de.html?luot=<id>#<mã câu>. */
+import { communityBox } from '../components/community.js';
 import { el, icon, siteUrl } from '../components/dom.js';
 import { questionBody, signImages } from '../components/image-question.js';
 import { optionReview, paragraphs, passageBody, questionStem, solution } from '../components/reading-view.js';
@@ -113,5 +114,5 @@ await runPage(async () => {
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
         hasImages ? el('div', { class: 'intro__actions' }, sizeControl()) : null)),
     review ?? '',
-    palette, view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id)))];
+    palette, view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id), attempt.student ? '' : communityBox() ?? ''))];
 });

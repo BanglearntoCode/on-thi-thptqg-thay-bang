@@ -158,4 +158,25 @@ test('học sinh có mã không thấy khung gợi ý; quản trị đổi và t
   await row.getByRole('button', { name: 'Tắt đề miễn phí' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Đồng ý' }).click();
   await row.getByText('Môn này chưa có đề miễn phí').waitFor();
+
+  await page.getByText(/Lượt làm bài đầu vào 30 ngày qua: [1-9]\d* lượt bắt đầu, [1-9]\d* lượt nộp/).click();
+  await row.getByText('Kho câu công khai').click();
+  await row.getByText('Câu công khai có thể bị sao chép ra ngoài').waitFor();
+  await row.getByLabel('Mã câu thêm vào kho công khai').fill('GIAT-05-Q02');
+  await row.getByRole('button', { name: 'Thêm câu' }).click();
+  const added = row.locator('li', { hasText: 'GIAT-05-Q02' }).last();
+  await added.getByText('Thêm tay').waitFor();
+  await added.getByRole('button', { name: 'Gỡ khỏi kho' }).click();
+  await added.getByRole('button', { name: 'Đưa lại vào kho' }).waitFor();
+  await fits(page, 'quan-tri-kho-cong-khai-1366');
+});
+
+test('trang gói học: khách xem được, chỉ hiện gói đủ thông tin, liên hệ mở đúng Zalo và Facebook', async () => {
+  const { page } = await open('/goi-hoc.html', { viewport: { width: 360, height: 780 } });
+  await page.getByRole('heading', { name: 'Miễn phí', exact: true }).waitFor();
+  assert.equal(await page.getByText('Thi thử có thầy chữa').count(), 0, 'gói thiếu giá không hiện');
+  assert.match(await page.getByRole('link', { name: /^Zalo/ }).getAttribute('href'), /^https:\/\/zalo\.me\/\d+$/);
+  assert.match(await page.getByRole('link', { name: 'Facebook' }).getAttribute('href'), /^https:\/\/www\.facebook\.com\//);
+  assert.equal(await page.locator('.community').count(), 0, 'chưa có liên kết nhóm thì ẩn');
+  await fits(page, 'goi-hoc-360');
 });

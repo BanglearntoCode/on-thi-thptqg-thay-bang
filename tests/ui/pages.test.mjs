@@ -11,7 +11,7 @@ const VIEWPORTS = [
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'PC', width: 1440, height: 900 },
 ];
-const PAGES = ['/', ...SUBJECTS.map(({ code }) => `/mon-hoc.html?mon=${code}`), '/mon-hoc.html?mon=khong-co', '/quyen-rieng-tu.html', '/admin/', '/teacher/'];
+const PAGES = ['/', ...SUBJECTS.map(({ code }) => `/mon-hoc.html?mon=${code}`), '/mon-hoc.html?mon=khong-co', '/quyen-rieng-tu.html', '/goi-hoc.html', '/admin/', '/teacher/'];
 
 let server;
 let browser;

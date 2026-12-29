@@ -6,7 +6,7 @@ import { optionInputs, optionReview, paragraphs, passageBody, questionStem, solu
 import { allParts, remarkBlock } from '../components/remark.js';
 import { richText } from '../components/rich-text.js';
 import { actionButton, askConfirm, breadcrumb, progress } from '../components/ui.js';
-import { submitTrial } from '../repositories/learning-repository.js';
+import { countTrial, submitTrial } from '../repositories/learning-repository.js';
 import { formatClock } from '../services/format.js';
 import { isDone, listTrialQuestions, trialState } from '../services/trial-service.js';
 import { section } from './shell.js';
@@ -65,6 +65,7 @@ export function trialResult({ result, remark, title, crumbs, next, others = [], 
 /** trial: nội dung từ trial_content. onDone(result, { answers, seconds, limit, id }) chạy khi máy chủ đã chấm. step: chữ "Môn 1/3" ở thanh trên. */
 export function trialRoom({ subject, track, trial, draft, title, crumbs, step = null, onDone }) {
   const { answers, startedAt } = draft.open(trial.version);
+  if (draft.isNew) countTrial(subject.code, 'start');
   const questions = listTrialQuestions(trial);
 
   const blanks = new Map();
@@ -115,6 +116,7 @@ export function trialRoom({ subject, track, trial, draft, title, crumbs, step = 
     if (missing > 0 && !(await askConfirm({ title: `Còn ${missing} câu chưa làm xong`, body: 'Nộp rồi thì đáp án và lời giải của cả bài sẽ hiện ra.', accept: 'Nộp bài', cancel: 'Làm tiếp' }))) return;
     const result = await submitTrial(subject.code, answers, track);
     clearInterval(timer);
+    countTrial(subject.code, 'submit');
     await onDone(result, { answers: { ...answers }, seconds: Math.round((Date.now() - startedAt) / 1000), limit: trial.minutes * 60, id: `${trial.version}-${startedAt}` });
   };
   const content = layout(trial, card, blank);

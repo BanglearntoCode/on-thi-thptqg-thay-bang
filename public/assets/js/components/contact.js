@@ -1,6 +1,9 @@
 /** Cách hỏi mã học. Liên kết lấy từ config/site.js; chưa điền thì chỉ có lời nhắn, không tự tạo liên kết. */
 import { SITE } from '../config/site.js';
-import { el } from './dom.js';
+import { plansPath } from '../services/navigation.js';
+import { el, siteUrl } from './dom.js';
+
+export const plansLink = () => el('p', {}, el('a', { href: siteUrl(plansPath) }, 'Xem gói học'));
 
 export function contactBox(lead = 'Hỏi thầy Bằng để nhận mã học') {
   const contacts = SITE.contacts.filter((item) => item.href);

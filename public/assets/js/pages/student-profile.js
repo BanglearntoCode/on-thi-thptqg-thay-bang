@@ -1,4 +1,5 @@
 /** Trang cá nhân: mã học, khối và môn thi, mục tiêu, kết quả đầu vào, báo lỗi đã gửi, đăng xuất. */
+import { communityBox } from '../components/community.js';
 import { contactBox } from '../components/contact.js';
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, field, linkButton } from '../components/ui.js';
@@ -65,6 +66,6 @@ export function studentProfile({ data, entry, reports, bySubject, changeChoice, 
   const choice = entry?.choice ?? null;
   return [el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, 'Trang cá nhân'), el('p', { class: 'lead' }, [data.name, data.classes.length > 0 ? `Lớp: ${data.classes.join(', ')}` : 'Bạn chưa vào lớp nào'].filter(Boolean).join('. ')))),
     el('div', { class: 'study-stack' }, ...[
-      choicePanel({ choice, bySubject, changeChoice, notice }), goalPanel({ choice, bySubject, onGoals }), codePanel('ma-hoc'), entryPanel(entry, bySubject), reportsPanel(reports),
+      choicePanel({ choice, bySubject, changeChoice, notice }), goalPanel({ choice, bySubject, onGoals }), codePanel('ma-hoc'), entryPanel(entry, bySubject), reportsPanel(reports), communityBox(),
       el('section', { class: 'panel account-panel', id: 'tai-khoan' }, el('h2', {}, 'Tài khoản'), el('a', { class: 'more-link', href: siteUrl('quyen-rieng-tu.html') }, 'Quyền riêng tư'), actionButton('Đăng xuất', leave, { variant: 'button--plain' }))].filter(Boolean))];
 }
