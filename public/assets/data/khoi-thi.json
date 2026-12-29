@@ -1,0 +1,83 @@
+[
+{"nhom": "Phổ biến", "khoi": [
+{"ma": "A00", "mon": ["toan", "vat-ly", "hoa-hoc"], "tu_chon": ["vat-ly", "hoa-hoc"]},
+{"ma": "A01", "mon": ["toan", "vat-ly", "tieng-anh"], "tu_chon": ["vat-ly", "tieng-anh"]},
+{"ma": "B00", "mon": ["toan", "hoa-hoc", "sinh-hoc"], "tu_chon": ["hoa-hoc", "sinh-hoc"]},
+{"ma": "C00", "mon": ["ngu-van", "lich-su", "dia-ly"], "tu_chon": ["lich-su", "dia-ly"]},
+{"ma": "D01", "mon": ["ngu-van", "toan", "tieng-anh"], "tu_chon": ["tieng-anh"]},
+{"ma": "D07", "mon": ["toan", "hoa-hoc", "tieng-anh"], "tu_chon": ["hoa-hoc", "tieng-anh"]}
+]},
+{"nhom": "Khối A", "khoi": [
+{"ma": "A02", "mon": ["toan", "vat-ly", "sinh-hoc"], "tu_chon": ["vat-ly", "sinh-hoc"]},
+{"ma": "A03", "mon": ["toan", "vat-ly", "lich-su"], "tu_chon": ["vat-ly", "lich-su"]},
+{"ma": "A04", "mon": ["toan", "vat-ly", "dia-ly"], "tu_chon": ["vat-ly", "dia-ly"]},
+{"ma": "A05", "mon": ["toan", "hoa-hoc", "lich-su"], "tu_chon": ["hoa-hoc", "lich-su"]},
+{"ma": "A06", "mon": ["toan", "hoa-hoc", "dia-ly"], "tu_chon": ["hoa-hoc", "dia-ly"]},
+{"ma": "A07", "mon": ["toan", "lich-su", "dia-ly"], "tu_chon": ["lich-su", "dia-ly"]}
+]},
+{"nhom": "Khối B", "khoi": [
+{"ma": "B01", "mon": ["toan", "sinh-hoc", "lich-su"], "tu_chon": ["sinh-hoc", "lich-su"]},
+{"ma": "B02", "mon": ["toan", "sinh-hoc", "dia-ly"], "tu_chon": ["sinh-hoc", "dia-ly"]},
+{"ma": "B03", "mon": ["toan", "sinh-hoc", "ngu-van"], "tu_chon": ["sinh-hoc"]},
+{"ma": "B08", "mon": ["toan", "sinh-hoc", "tieng-anh"], "tu_chon": ["sinh-hoc", "tieng-anh"]}
+]},
+{"nhom": "Khối C", "khoi": [
+{"ma": "C01", "mon": ["ngu-van", "toan", "vat-ly"], "tu_chon": ["vat-ly"]},
+{"ma": "C02", "mon": ["ngu-van", "toan", "hoa-hoc"], "tu_chon": ["hoa-hoc"]},
+{"ma": "C03", "mon": ["ngu-van", "toan", "lich-su"], "tu_chon": ["lich-su"]},
+{"ma": "C04", "mon": ["ngu-van", "toan", "dia-ly"], "tu_chon": ["dia-ly"]},
+{"ma": "C05", "mon": ["ngu-van", "vat-ly", "hoa-hoc"], "tu_chon": ["vat-ly", "hoa-hoc"]},
+{"ma": "C06", "mon": ["ngu-van", "vat-ly", "sinh-hoc"], "tu_chon": ["vat-ly", "sinh-hoc"]},
+{"ma": "C07", "mon": ["ngu-van", "vat-ly", "lich-su"], "tu_chon": ["vat-ly", "lich-su"]},
+{"ma": "C08", "mon": ["ngu-van", "hoa-hoc", "sinh-hoc"], "tu_chon": ["hoa-hoc", "sinh-hoc"]},
+{"ma": "C09", "mon": ["ngu-van", "vat-ly", "dia-ly"], "tu_chon": ["vat-ly", "dia-ly"]},
+{"ma": "C10", "mon": ["ngu-van", "hoa-hoc", "lich-su"], "tu_chon": ["hoa-hoc", "lich-su"]},
+{"ma": "C11", "mon": ["ngu-van", "hoa-hoc", "dia-ly"], "tu_chon": ["hoa-hoc", "dia-ly"]},
+{"ma": "C12", "mon": ["ngu-van", "sinh-hoc", "lich-su"], "tu_chon": ["sinh-hoc", "lich-su"]},
+{"ma": "C13", "mon": ["ngu-van", "sinh-hoc", "dia-ly"], "tu_chon": ["sinh-hoc", "dia-ly"]}
+]},
+{"nhom": "Khối D", "khoi": [
+{"ma": "D09", "mon": ["toan", "lich-su", "tieng-anh"], "tu_chon": ["lich-su", "tieng-anh"]},
+{"ma": "D10", "mon": ["toan", "dia-ly", "tieng-anh"], "tu_chon": ["dia-ly", "tieng-anh"]},
+{"ma": "D11", "mon": ["ngu-van", "vat-ly", "tieng-anh"], "tu_chon": ["vat-ly", "tieng-anh"]},
+{"ma": "D12", "mon": ["ngu-van", "hoa-hoc", "tieng-anh"], "tu_chon": ["hoa-hoc", "tieng-anh"]},
+{"ma": "D13", "mon": ["ngu-van", "sinh-hoc", "tieng-anh"], "tu_chon": ["sinh-hoc", "tieng-anh"]},
+{"ma": "D14", "mon": ["ngu-van", "lich-su", "tieng-anh"], "tu_chon": ["lich-su", "tieng-anh"]},
+{"ma": "D15", "mon": ["ngu-van", "dia-ly", "tieng-anh"], "tu_chon": ["dia-ly", "tieng-anh"]}
+]},
+{"nhom": "Khối X (có GDKTPL, Tin học, Công nghệ)", "khoi": [
+{"ma": "X01", "mon": ["toan", "ngu-van", "gdktpl"], "tu_chon": ["gdktpl"]},
+{"ma": "X02", "mon": ["toan", "ngu-van", "tin-hoc"], "tu_chon": ["tin-hoc"]},
+{"ma": "X03", "mon": ["toan", "ngu-van", "cong-nghe:cong-nghiep"], "tu_chon": ["cong-nghe:cong-nghiep"]},
+{"ma": "X04", "mon": ["toan", "ngu-van", "cong-nghe:nong-nghiep"], "tu_chon": ["cong-nghe:nong-nghiep"]},
+{"ma": "X05", "mon": ["toan", "vat-ly", "gdktpl"], "tu_chon": ["vat-ly", "gdktpl"]},
+{"ma": "X06", "mon": ["toan", "vat-ly", "tin-hoc"], "tu_chon": ["vat-ly", "tin-hoc"]},
+{"ma": "X07", "mon": ["toan", "vat-ly", "cong-nghe:cong-nghiep"], "tu_chon": ["vat-ly", "cong-nghe:cong-nghiep"]},
+{"ma": "X08", "mon": ["toan", "vat-ly", "cong-nghe:nong-nghiep"], "tu_chon": ["vat-ly", "cong-nghe:nong-nghiep"]},
+{"ma": "X09", "mon": ["toan", "hoa-hoc", "gdktpl"], "tu_chon": ["hoa-hoc", "gdktpl"]},
+{"ma": "X10", "mon": ["toan", "hoa-hoc", "tin-hoc"], "tu_chon": ["hoa-hoc", "tin-hoc"]},
+{"ma": "X11", "mon": ["toan", "hoa-hoc", "cong-nghe:cong-nghiep"], "tu_chon": ["hoa-hoc", "cong-nghe:cong-nghiep"]},
+{"ma": "X12", "mon": ["toan", "hoa-hoc", "cong-nghe:nong-nghiep"], "tu_chon": ["hoa-hoc", "cong-nghe:nong-nghiep"]},
+{"ma": "X13", "mon": ["toan", "sinh-hoc", "gdktpl"], "tu_chon": ["sinh-hoc", "gdktpl"]},
+{"ma": "X14", "mon": ["toan", "sinh-hoc", "tin-hoc"], "tu_chon": ["sinh-hoc", "tin-hoc"]},
+{"ma": "X15", "mon": ["toan", "sinh-hoc", "cong-nghe:cong-nghiep"], "tu_chon": ["sinh-hoc", "cong-nghe:cong-nghiep"]},
+{"ma": "X16", "mon": ["toan", "sinh-hoc", "cong-nghe:nong-nghiep"], "tu_chon": ["sinh-hoc", "cong-nghe:nong-nghiep"]},
+{"ma": "X17", "mon": ["toan", "lich-su", "gdktpl"], "tu_chon": ["lich-su", "gdktpl"]},
+{"ma": "X21", "mon": ["toan", "dia-ly", "gdktpl"], "tu_chon": ["dia-ly", "gdktpl"]},
+{"ma": "X22", "mon": ["toan", "dia-ly", "tin-hoc"], "tu_chon": ["dia-ly", "tin-hoc"]},
+{"ma": "X23", "mon": ["toan", "dia-ly", "cong-nghe:cong-nghiep"], "tu_chon": ["dia-ly", "cong-nghe:cong-nghiep"]},
+{"ma": "X24", "mon": ["toan", "dia-ly", "cong-nghe:nong-nghiep"], "tu_chon": ["dia-ly", "cong-nghe:nong-nghiep"]},
+{"ma": "X25", "mon": ["toan", "gdktpl", "tieng-anh"], "tu_chon": ["gdktpl", "tieng-anh"]},
+{"ma": "X26", "mon": ["toan", "tieng-anh", "tin-hoc"], "tu_chon": ["tieng-anh", "tin-hoc"]},
+{"ma": "X27", "mon": ["toan", "tieng-anh", "cong-nghe:cong-nghiep"], "tu_chon": ["tieng-anh", "cong-nghe:cong-nghiep"]},
+{"ma": "X53", "mon": ["toan", "gdktpl", "tin-hoc"], "tu_chon": ["gdktpl", "tin-hoc"]},
+{"ma": "X58", "mon": ["ngu-van", "vat-ly", "gdktpl"], "tu_chon": ["vat-ly", "gdktpl"]},
+{"ma": "X62", "mon": ["ngu-van", "hoa-hoc", "gdktpl"], "tu_chon": ["hoa-hoc", "gdktpl"]},
+{"ma": "X70", "mon": ["ngu-van", "lich-su", "gdktpl"], "tu_chon": ["lich-su", "gdktpl"]},
+{"ma": "X71", "mon": ["ngu-van", "lich-su", "tin-hoc"], "tu_chon": ["lich-su", "tin-hoc"]},
+{"ma": "X74", "mon": ["ngu-van", "dia-ly", "gdktpl"], "tu_chon": ["dia-ly", "gdktpl"]},
+{"ma": "X75", "mon": ["ngu-van", "dia-ly", "tin-hoc"], "tu_chon": ["dia-ly", "tin-hoc"]},
+{"ma": "X78", "mon": ["ngu-van", "gdktpl", "tieng-anh"], "tu_chon": ["gdktpl", "tieng-anh"]},
+{"ma": "X79", "mon": ["ngu-van", "tieng-anh", "tin-hoc"], "tu_chon": ["tieng-anh", "tin-hoc"]}
+]}
+]

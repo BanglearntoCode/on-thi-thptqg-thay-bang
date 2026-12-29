@@ -62,7 +62,9 @@ export const undoReplacements = (exam, apply) => rpc('admin_undo_replacements', 
 
 /** Đề miễn phí của từng môn. resource null: tắt. */
 export const getFreeExams = () => rpc('admin_free_exams');
-export const setFreeExam = (subject, resource) => rpc('admin_set_free_exam', { p_subject: subject, p_resource: resource });
+export const setFreeExam = (subject, resource, track = '') => rpc('admin_set_free_exam', { p_subject: subject, p_resource: resource, p_track: track });
+export const getTrialSet = (subject, track = '') => rpc('admin_trial_set', { p_subject: subject, p_track: track });
+export const setTrialSet = (subject, questions, track = '') => rpc('admin_set_trial', { p_subject: subject, p_questions: questions, p_track: track });
 
 /** Lượt làm, lộ trình và quyền theo từng chuyên đề hoặc đề. */
 export const listAttemptCounts = ({ search, only, offset }) => rpc('admin_attempts', { p_search: search, p_only: only, p_offset: offset });

@@ -25,6 +25,10 @@ export function fromTrial({ id, subjectName, result, questions, seconds, limit }
     cau: questions.map((item) => question(item, result.engine === 'reading' ? FORMATS[item.type] ?? 'single_choice' : item.type, item.topic, trialState(result.engine, item) === 'blank')) };
 }
 
+/** result: kết quả đầu vào, cùng khuôn cho khách và tài khoản. */
+export const fromEntry = (result, subjectName) => ({ ma: result.id, mon: subjectName, giay: result.seconds, giay_toi_da: result.seconds_limit, tu_nop: false, lich_su: [], da_gap: [],
+  cau: result.items.map((item) => question(item, item.format, item.topic, item.blank)) });
+
 /** Các mã kịch bản em vừa gặp ở môn này, để không lặp cách viết. Xem lại bài cũ thì ra đúng nhận xét cũ. */
 export function seenBefore(subject, attempt, storage = localStorage) {
   let list = [];
