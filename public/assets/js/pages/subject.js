@@ -1,6 +1,7 @@
 /** Template dùng chung cho mọi môn: mon-hoc.html?mon=<mã môn>. */
 import { SITE } from '../config/site.js';
 import { el, siteUrl } from '../components/dom.js';
+import { challengeLink } from '../components/challenge-link.js';
 import { examFormat } from '../components/exam-format.js';
 import { resumeLinks, subjectEntries, subjectIcon, subjectOffers, subjectLink } from '../components/subject-card.js';
 import { catalogError } from '../components/ui.js';
@@ -16,7 +17,7 @@ function renderSubject(subject) {
   const load = async () => {
     try {
       const [entries, offers] = await Promise.all([getStudyHome(subject.code), getOffers()]);
-      host.replaceChildren(...(isReady(entries) ? [resumeLinks(entries), subjectOffers(subject, offers.get(subject.code)), subjectEntries(subject, entries)].filter(Boolean)
+      host.replaceChildren(...(isReady(entries) ? [resumeLinks(entries), subjectOffers(subject, offers.get(subject.code)), subjectEntries(subject, entries), looksSignedIn() ? el('div', { class: 'intro__actions' }, challengeLink(subject.code)) : null].filter(Boolean)
         : [el('p', {}, 'Học liệu môn này đang được chuẩn bị. Bạn xem trước cấu trúc đề thi bên dưới, hoặc chọn môn khác.')]));
     } catch {
       host.replaceChildren(catalogError(load));

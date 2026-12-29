@@ -9,7 +9,7 @@ import { getMyLearning, getMyTasks, getStudyStats } from '../repositories/learni
 import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '../services/entry-service.js';
 import { formatNumber } from '../services/format.js';
 import { needsEntry, splitSubjects, suggestChoice } from '../services/my-subjects.js';
-import { entryPath, readingPracticePath } from '../services/navigation.js';
+import { challengePath, entryPath, readingPracticePath } from '../services/navigation.js';
 import { waitingTasks } from '../services/next-step.js';
 import { averageText } from '../services/stats-service.js';
 import { getStudyHome, getSubjectPath, getVisibleSubjects, isReady } from '../services/subject-service.js';
@@ -72,7 +72,7 @@ function subjectsView({ mine, others, home, offers, entry, data, changeChoice })
     subject.examBank && isReady(of(subject)) ? linkButton(readingPracticePath(subject.code), 'Luyện tập và tiến bộ', 'button--small button--plain') : null);
   const ready = others.filter((subject) => isReady(of(subject)));
   const waiting = others.filter((subject) => !ready.includes(subject));
-  return [el('div', { class: 'page-head' }, el('h1', {}, 'Môn học'), entry?.choice ? el('a', { class: 'more-link', href: '#ca-nhan' }, 'Đổi môn thi') : null),
+  return [el('div', { class: 'page-head' }, el('h1', {}, 'Môn học'), el('div', { class: 'intro__actions' }, linkButton(challengePath(), 'Thách bạn bè', 'button--small button--plain'), entry?.choice ? el('a', { class: 'more-link', href: '#ca-nhan' }, 'Đổi môn thi') : null)),
     el('div', { class: 'study-stack' }, ...[choiceStrip(entry, changeChoice), el('ul', { class: 'subject-grid' }, mine.map(card)),
       others.length > 0 ? el('details', { class: 'all-subjects' }, el('summary', {}, 'Xem tất cả môn'), ready.length > 0 ? el('ul', { class: 'subject-grid' }, ready.map((subject) => el('li', { class: 'subject-card', 'data-subject': subject.code, vars: { '--subject': subject.color } }, el('div', { class: 'subject-card__head' }, subjectIcon(subject), el('h2', {}, el('a', { href: siteUrl(getSubjectPath(subject.code)) }, subject.name))), subjectOffers(subject, offers.get(subject.code)), subjectEntries(subject, of(subject))))) : null,
         waiting.length > 0 ? el('ul', { class: 'subject-links' }, waiting.map(subjectLink)) : null) : null].filter(Boolean))];

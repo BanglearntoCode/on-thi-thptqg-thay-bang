@@ -139,3 +139,8 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q131 | Nghỉ từ 90 giây tới 5 phút thì phiên vẫn liền nhưng chỉ cộng 90 giây, nên cần học bù phần đã nghỉ mới đủ 60 phút | Đúng hai quy tắc "tối đa 90 giây" và "nghỉ tới 5 phút" cùng lúc | Kế hoạch 2027 |
 | Q132 | Mất chuỗi thì chuỗi mới bắt đầu với đủ số ngày được lỡ của tuần | Bắt đầu lại không bị phạt tiếp | Kế hoạch 2027 |
 | Q133 | Đổi quy tắc streak bằng cách thêm dòng vào `private.streak_rules` với ngày bắt đầu sau hôm nay | Ngày đã qua giữ quy tắc cũ | Kế hoạch 2027 |
+| Q134 | Lượt làm thách đấu dùng "vé" có chữ ký của máy chủ (giờ bắt đầu và số ngẫu nhiên). Gửi lại cùng vé thì nhận đúng kết quả cũ | Giờ do máy chủ tính mà không phải lưu người chỉ mở xem; mất mạng lúc nộp không mất bài | Kỹ thuật |
+| Q135 | Giới hạn 50 người tính khi nộp. Người đang làm dở lúc link đủ người vẫn được chấm và xem lời giải, chỉ không vào bảng | Không làm mất công của người đã làm | Kế hoạch 2027 |
+| Q136 | Link và toàn bộ bảng điểm xóa sau 30 ngày kể từ lúc tạo link. Việc dọn chạy khi có người mở link, vào trang Thách đấu hoặc quản trị mở mục Thách đấu | Không cần dịch vụ hẹn giờ; website không ai dùng thì dữ liệu chờ tới lần mở sau | Kế hoạch 2027 |
+| Q137 | Câu thách đấu ưu tiên trắc nghiệm, rải chuyên đề, tối đa một bài đọc. Chuyên đề chỉ chọn riêng được khi có đủ 5 câu công khai | Làm xong trong khoảng 5 phút | Kỹ thuật |
+| Q138 | Điểm của bảng tính theo các câu còn dùng được, nên câu bị thu hồi rơi khỏi điểm của mọi người cùng lúc | So sánh vẫn công bằng | Kế hoạch 2027 |

@@ -50,13 +50,13 @@ describe('cấu trúc an toàn', () => {
     assert.deepEqual(schemas, { student: false, guest: false, guest_app: false });
   });
 
-  test('hàm security definer đặt search_path rỗng; khách chỉ chạy được hàm xem danh mục khóa và bài thử', async () => {
+  test('hàm security definer đặt search_path rỗng; khách chỉ chạy được hàm xem danh mục khóa, bài thử và link thách đấu', async () => {
     const functions = await rows(`select p.oid::regprocedure::text as name, p.prosecdef as definer, p.prokind as kind, p.proconfig as config,
         has_function_privilege('anon', p.oid, 'EXECUTE') as guest
       from pg_proc p where pronamespace in ('public'::regnamespace, 'private'::regnamespace, 'app'::regnamespace)`);
     assert.ok(functions.length > 20);
     for (const fn of functions) {
-      assert.equal(fn.guest, ['course_catalog(text)', 'news_list(text,boolean,integer)', 'study_home(text)', 'trial_home()', 'trial_content(text,text)', 'trial_count(text,text)', 'trial_submit(text,jsonb,text)'].includes(fn.name), fn.name);
+      assert.equal(fn.guest, ['challenge_name(text,text,text)', 'challenge_report(text)', 'challenge_start(text)', 'challenge_submit(text,text,jsonb)', 'challenge_view(text)', 'course_catalog(text)', 'news_list(text,boolean,integer)', 'study_home(text)', 'trial_home()', 'trial_content(text,text)', 'trial_count(text,text)', 'trial_submit(text,jsonb,text)'].includes(fn.name), fn.name);
       // Hàm gộp không đặt được search_path; hàm bước của nó thì có.
       if (fn.kind !== 'a') assert.ok(fn.config?.includes('search_path=""'), fn.name);
     }
