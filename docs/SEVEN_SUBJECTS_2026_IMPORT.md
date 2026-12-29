@@ -117,11 +117,55 @@ Chỉ xét 249 câu có cờ, lệch nguồn hoặc lỗi hình. Claude giải l
 | SH26-39 | 13 | 1 | 0 | 27 |
 | **Tổng** | **230** | **11** | **8** | |
 
-- Câu thay đề xuất, chưa thay: GK26-24-07 bằng GK26-13-06; GK26-24-28 bằng GK26-11-27; GK26-18-20 bằng GK26-04-18; SH26-28-22 bằng SH26-09-22; SH26-27-21 bằng SH26-34-21; SH26-29-04 bằng SH26-21-04; SH26-49-18 bằng SH26-35-18. Các câu GK26-24-24, GK26-18-26, SH26-50-19, SH26-50-23, SH26-47-25, SH26-30-21, SH26-39-27 và các câu Hóa, Địa, Công nghệ chưa có câu thay; ba môn sau chờ phân loại chuyên đề.
-- Câu chưa chắc và câu hỏng để cờ mở, nên đề chưa mở được cho học sinh tới khi quản trị bỏ cờ hoặc thay câu.
+- 19 câu chưa chắc hoặc hỏng đã được thay ngày 29/12/2026, xem mục "Thay 19 câu nghi sai". Bảng trên là số liệu trước khi thay.
 - Bảng đáp án nguồn TH26-19-CS phần đúng sai: hàng 25 ứng với câu 26, hàng 28 ứng với câu 25, hai hàng còn lại không khớp câu nào.
 - Mười một đề ở Mức 2 được gắn ghi chú "Chưa có nguồn đối chiếu", chưa giải lại.
 - Hoàn tác: `select private.undo_batch('<mã đợt>')`, mã đợt là `gdktpl-giai-lai-2026-12-29` (gồm cả việc cất GK26-25, GK26-26), `tin-hoc-...`, `cong-nghe-...`, `hoa-hoc-...`, `dia-ly-...`, `sinh-hoc-giai-lai-2026-12-29` và `chua-co-nguon-2026-12-29`. Đã thử hoàn tác trên database thật trước khi ghi. Migration `20261229150000_answer_check_batches.sql`.
+
+## Thay 19 câu nghi sai
+
+Theo quyết định của thầy ngày 29/12/2026, 19 vị trí ở 15 đề đã có câu mới. Các đề vẫn chỉ quản trị viên thấy. Mã đợt `thay-19-cau-2026-12-29`.
+
+| Câu cũ | Câu mới | Đổi chuyên đề |
+|---|---|---|
+| GK26-24-07 | GK26-13-06 | không |
+| GK26-24-24 | GK26-24-24R1 | Thuế sang quyền và nghĩa vụ kinh doanh |
+| GK26-24-28 | GK26-11-27 | không |
+| GK26-18-20 | GK26-04-18 | không |
+| GK26-18-26 | GK26-18-26R1 | Sở hữu sang trách nhiệm xã hội |
+| SH26-28-22 | SH26-09-22 | không |
+| SH26-27-21 | SH26-34-21 | không |
+| SH26-29-04 | SH26-21-04 | không |
+| SH26-49-18 | SH26-35-18 | không |
+| SH26-50-19 | SH26-50-19R1 | Chuyển hóa năng lượng sang sinh thái học |
+| SH26-50-23 | SH26-50-23R1 | Công nghệ di truyền sang di truyền quần thể |
+| SH26-47-25 | SH26-47-25R1 | Di truyền quần thể sang sinh thái học |
+| SH26-30-21 | SH26-30-21R1 | Di truyền nhiễm sắc thể sang quy luật di truyền |
+| SH26-39-27 | SH26-39-27R1 | Sinh thái học sang quy luật di truyền |
+| HH26-10-19, HH26-04-22, DL26-25-02, CN26-27-27, CN26-24-14 | cùng mã thêm `R1` | môn chưa phân loại |
+
+- Mười hai câu `R1` do AI soạn: nguồn "Câu AI soạn để thay câu lỗi" (tài liệu `<môn>26-SRC-THAY19`), `is_vetted = false`, ghi chú "Duyệt theo quyết định của thầy ngày 29/12/2026, chưa có người đọc lại". Hai câu Công nghệ dùng bản định hướng Công nghiệp.
+- Giải lại 19 câu ra cùng đáp án. Người giải lại là AI đã đọc tệp có đáp án, nên đây không phải lần giải che đáp án và không thay cho giáo viên soát.
+- Câu cũ còn trong ngân hàng với cờ đã đóng, ghi rõ câu thay. Cờ khác, đáp án cũ và bài đã nộp không đổi.
+- `import_replace_items` chặn câu khác chuyên đề, nên đợt này ghi thẳng vào `private.exam_item_replacements` sau khi kiểm tra mọi điều kiện còn lại của `private.replacement_problem`.
+- Còn lưu ý: hai cụm dữ kiện GK26-24 câu 23, 24 và GK26-18 câu 18 đến 21 vẫn in số câu cũ trong lời dẫn, dù câu 24 và câu 20 giờ đứng độc lập. Ở CN26-24, câu 14 mới gợi ý một phần cho câu 18.
+- Không nhập lại gói của năm môn này khi đợt thay còn hiệu lực, trừ khi hoàn tác trước.
+
+Hoàn tác, chạy cả khối trong SQL Editor. Thứ tự này bắt buộc: đề phải về "chỉ quản trị viên" trước khi cờ được mở lại. Đã thử trên database kiểm thử và trên database thật trước khi ghi.
+
+```sql
+do $$
+declare e record;
+begin
+  for e in select distinct x.id, x.code from public.exams x join private.exam_item_replacements r on r.exam_id = x.id
+      where r.reverted_at is null and r.reason like '%thay-19-cau-2026-12-29' loop
+    update public.exams set status = 'draft' where id = e.id;
+    perform public.import_undo_replacements(e.code, true);
+    update public.exams set status = 'admin_only' where id = e.id;
+  end loop;
+  perform private.undo_batch('thay-19-cau-2026-12-29');
+end $$;
+```
 
 ## Đề có nguy cơ sai đáp án cao nhất
 
