@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Bài thử, đề miễn phí và khung ba khu
+
+- Khách làm thử 12 câu Toán, Vật lý, Tiếng Anh không cần đăng nhập; mỗi môn một đề miễn phí cho người đã đăng nhập; quản trị đổi hoặc tắt đề miễn phí. Trang chủ ghi rõ Làm thử, Miễn phí, Cần mã học. Hướng dẫn mở bằng Chrome hoặc Safari khi vào từ Zalo, Facebook, Messenger. Trang Quyền riêng tư viết lại theo cách hoạt động mới. Migration `20261229140000_free_trial.sql`, `20261229140100_free_trial_picks.sql`.
+
 ## Chưa phát hành: Bảy môn mới
 
 - Nhập Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ lên Supabase thật ngày 29/12/2026: 238 đề, 6.222 câu, đều là bản nháp. Công cụ `npm run import:canonical`.

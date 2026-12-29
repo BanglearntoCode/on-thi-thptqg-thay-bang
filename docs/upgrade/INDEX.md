@@ -18,6 +18,7 @@ Phiên mới đọc: tệp này, [RULES.md](RULES.md), [BASELINE.md](BASELINE.md
 | 11 | [10 Vận hành, sao lưu](10-STATUS.md) | 04 đến 09 | Xong 28/12/2026; chưa có bản sao lưu thật, chờ thầy chọn nơi lưu |
 | 12 | [11 Báo lỗi câu hỏi](11-STATUS.md) | 03, 04 | Xong 28/12/2026, migration đã áp dụng thật |
 | 13 | [06 Nghiệm thu lần B](06-STATUS-B.md) | 11 | Xong 28/12/2026, 59/59 ca đạt |
+| 14 | [13 Bài thử, đề miễn phí, khung ba khu](13-STATUS.md) | 12 | Đang làm, 5 phần, xem tệp trạng thái |
 
 Thầy Bằng yêu cầu làm lần lượt cả gói và báo cáo sau mỗi prompt, nên làm tiếp prompt sau không cần chờ. Mọi nhiệm vụ dùng nhánh `claude/project-thread-bwjow3`.
 
