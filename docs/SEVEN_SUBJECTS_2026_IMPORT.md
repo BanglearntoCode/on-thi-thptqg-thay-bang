@@ -4,7 +4,7 @@ Nguồn: `THAY_BANG_GOI_TRIEN_KHAI_WEBSITE.zip`, mỗi môn một gói định d
 
 ## Trạng thái
 
-Đã nhập vào Supabase thật `xjiaogrnzhjfssmfkdhj` ngày 29/12/2026. **61 đề mở cho học sinh, 175 đề chỉ quản trị viên, 2 đề đã bỏ. Số liệu dưới đây là lúc vừa nhập, khi mọi đề còn là nháp.**
+Đã nhập vào Supabase thật `xjiaogrnzhjfssmfkdhj` ngày 29/12/2026. **61 đề mở cho học sinh, 173 đề chỉ quản trị viên, 4 đề đã bỏ hoặc cất. Số liệu dưới đây là lúc vừa nhập, khi mọi đề còn là nháp.**
 
 | Môn | Khóa | Bản phát hành | Đề | Câu | Câu phải duyệt từng câu |
 |---|---|---|---:|---:|---:|
@@ -68,6 +68,8 @@ Thầy xác nhận được phép dùng tài liệu 7 môn và chọn mở trư�
 
 ## 175 đề chỉ quản trị viên, từ ngày 29/12/2026
 
+Cùng ngày, GK26-25 và GK26-26 được cất vào lưu trữ, còn 173 đề. Bảng dưới là lúc chuyển.
+
 Thầy quyết định không soát từng đề, duyệt cả loạt và chỉ cho quản trị viên xem, làm (Q91). Ghi chú lưu trong hệ thống: "Duyệt cả loạt theo quyết định của thầy, chưa có người soát từng câu". Mọi cờ và ghi chú của câu giữ nguyên.
 
 | Môn | Mở cho học sinh | Chỉ quản trị viên | Còn nháp | Đã bỏ | Câu duyệt đợt này |
@@ -89,7 +91,41 @@ Thầy quyết định không soát từng đề, duyệt cả loạt và chỉ 
 
 **Hoàn tác:** mỗi môn một đợt, `select private.undo_batch('<mã môn>-kin-2026-12-29')`. Đề và câu của đợt trở về nháp, 61 đề đã mở không đổi. Trạng thái trước khi chạy nằm ở schema `backup_20261229_chi_quan_tri`.
 
+## Kết quả giải lại 18 đề có nguy cơ, ngày 29/12/2026
+
+Chỉ xét 249 câu có cờ, lệch nguồn hoặc lỗi hình. Claude giải lại rồi mới so với đáp án đang lưu; khoảng 20 câu người giải đã từng thấy đáp án, ghi rõ ở từng câu. Đây là kiểm tra tự động, **chưa có người soát**. Đáp án, nội dung câu, cờ cũ và điểm không đổi. Căn cứ và hai đáp án tranh chấp xem ở Quản trị, tab Câu hỏi, ô "Cờ và ghi chú", ba mục "Giải lại".
+
+| Đề | Đã rõ | Chưa chắc | Hỏng | Câu chưa rõ |
+|---|---|---|---|---|
+| GK26-24 | 9 | 3 | 0 | 07, 24, 28 |
+| GK26-18 | 4 | 2 | 0 | 20, 26 |
+| TH26-19-CS | 9 | 0 | 0 | |
+| TH26-06-CS | 17 | 0 | 0 | |
+| CN26-27 | 23 | 1 | 0 | 27 |
+| CN26-24 | 17 | 0 | 1 | 14 |
+| HH26-10 | 25 | 1 | 0 | 19 |
+| HH26-04 | 20 | 1 | 0 | 22 |
+| DL26-25 | 6 | 1 | 0 | 02 |
+| SH26-28 | 6 | 0 | 1 | 22 |
+| SH26-50 | 14 | 0 | 2 | 19, 23 |
+| SH26-47 | 14 | 0 | 1 | 25 |
+| SH26-27 | 9 | 0 | 1 | 21 |
+| SH26-51 | 16 | 0 | 0 | |
+| SH26-49 | 12 | 1 | 0 | 18 |
+| SH26-29 | 9 | 0 | 1 | 04 |
+| SH26-30 | 7 | 0 | 1 | 21 |
+| SH26-39 | 13 | 1 | 0 | 27 |
+| **Tổng** | **230** | **11** | **8** | |
+
+- Câu thay đề xuất, chưa thay: GK26-24-07 bằng GK26-13-06; GK26-24-28 bằng GK26-11-27; GK26-18-20 bằng GK26-04-18; SH26-28-22 bằng SH26-09-22; SH26-27-21 bằng SH26-34-21; SH26-29-04 bằng SH26-21-04; SH26-49-18 bằng SH26-35-18. Các câu GK26-24-24, GK26-18-26, SH26-50-19, SH26-50-23, SH26-47-25, SH26-30-21, SH26-39-27 và các câu Hóa, Địa, Công nghệ chưa có câu thay; ba môn sau chờ phân loại chuyên đề.
+- Câu chưa chắc và câu hỏng để cờ mở, nên đề chưa mở được cho học sinh tới khi quản trị bỏ cờ hoặc thay câu.
+- Bảng đáp án nguồn TH26-19-CS phần đúng sai: hàng 25 ứng với câu 26, hàng 28 ứng với câu 25, hai hàng còn lại không khớp câu nào.
+- Mười một đề ở Mức 2 được gắn ghi chú "Chưa có nguồn đối chiếu", chưa giải lại.
+- Hoàn tác: `select private.undo_batch('<mã đợt>')`, mã đợt là `gdktpl-giai-lai-2026-12-29` (gồm cả việc cất GK26-25, GK26-26), `tin-hoc-...`, `cong-nghe-...`, `hoa-hoc-...`, `dia-ly-...`, `sinh-hoc-giai-lai-2026-12-29` và `chua-co-nguon-2026-12-29`. Đã thử hoàn tác trên database thật trước khi ghi. Migration `20261229150000_answer_check_batches.sql`.
+
 ## Đề có nguy cơ sai đáp án cao nhất
+
+Danh sách lúc lập, trước khi giải lại. Kết quả ở mục trên.
 
 Đáp án do AI giải. Xem các đề này trước khi mở cho học sinh, theo thứ tự. Nội dung từng câu xem ở Quản trị, tab Câu hỏi, ô "Cờ và ghi chú".
 

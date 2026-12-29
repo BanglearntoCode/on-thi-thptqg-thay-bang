@@ -18,7 +18,8 @@ import { section, setTitle } from './shell.js';
 export const REVIEW_LABELS = { extracted: 'Chờ duyệt', normalized: 'Chờ duyệt', needs_review: 'Bị chặn', approved: 'Đã duyệt', rejected: 'Loại' };
 const KEY_LABELS = { approved: 'Đáp án đã duyệt', verified: 'Đáp án đã kiểm tra', draft: 'Đáp án nháp', missing: 'Chưa có đáp án' };
 const ISSUE_LABELS = { package_note: 'Ghi chú của gói', formula_check: 'Kiểm tra công thức', figure_check: 'Kiểm tra hình', figure_missing: 'Thiếu hình', answer_unverified: 'Đáp án chưa đối chiếu', solution_unsplit: 'Lời giải chưa tách chữ', shared_context: 'Dữ kiện dùng chung', page_break: 'Câu qua trang', section_boundary_trimmed: 'Cắt ở ranh giới phần', heading_conflict: 'Lệch tiêu đề phần', number_reset: 'Số câu nhảy', duplicate_pair: 'Trùng câu', invalid_condition: 'Đề có lỗi', option_marker_missing: 'Thiếu ký hiệu phương án', manual_block: 'Chặn bằng tay',
-  answer_differs: 'Đáp án khác hoặc thiếu ở nguồn', generated_replacement: 'Câu AI soạn thay', editor_note: 'Đã biên tập so với nguồn', answer_format: 'Có đơn vị hoặc cách làm tròn' };
+  answer_differs: 'Đáp án khác hoặc thiếu ở nguồn', generated_replacement: 'Câu AI soạn thay', editor_note: 'Đã biên tập so với nguồn', answer_format: 'Có đơn vị hoặc cách làm tròn',
+  answer_clear: 'Giải lại: đã rõ', answer_unsure: 'Giải lại: chưa chắc', question_broken: 'Giải lại: hỏng' };
 
 const table = (head, rows) => el('div', { class: 'table-scroll' }, el('table', { class: 'table' }, el('thead', {}, el('tr', {}, head.map((label) => el('th', { scope: 'col' }, label)))), el('tbody', {}, rows)));
 

@@ -103,6 +103,31 @@ describe('đề chỉ quản trị viên', () => {
     assert.equal(report.questions.admin_only.total, 28);
   });
 
+  test('kết quả giải lại: thêm cờ mới, giữ cờ cũ và đáp án; câu chưa chắc chặn mở đề; hoàn tác chỉ bỏ phần đã thêm', async () => {
+    const [first, second] = (await rpc(ADMIN, 'admin_exam', { p_exam: HIDDEN })).items;
+    const dump = () => rows(`select (select jsonb_agg(to_jsonb(r) order by r.id) from private.review_issues r where r.code not like 'answer\\_clear' and r.code <> 'answer_unsure') as issues,
+      (select jsonb_agg(to_jsonb(k) order by k.question_version_id) from private.answer_keys k) as keys, (select jsonb_agg(to_jsonb(e) order by e.code) from public.exams e) as exams`);
+    const check = (results, archive = [], mark = []) => rows('select private.batch_answer_check($1, $2, $3, $4, $5) as v', ['soat', 'Giải lại tự động', JSON.stringify(results), archive, mark]);
+    const old = await dump();
+    await denied(check([{ question: first, code: 'answer_clear', detail: ' ' }]), 400);
+    await denied(check([{ question: 'KHONG-CO', code: 'answer_clear', detail: 'x' }]), 400);
+    await denied(check([], ['KHONG-CO']), 404);
+    const results = [{ question: first, code: 'answer_clear', detail: 'Căn cứ' }, { question: second, code: 'answer_unsure', detail: 'Hai đáp án' }];
+    assert.deepEqual((await check(results, [], [HIDDEN]))[0].v, { added: 2, archived: [], marked: 1 });
+    assert.deepEqual((await check(results, [], [HIDDEN]))[0].v, { added: 0, archived: [], marked: 0 }, 'chạy lại không thêm lần nữa');
+    assert.deepEqual(await dump(), old, 'cờ cũ, đáp án, đề không đổi');
+    for (const issue of ['answer_clear', 'answer_unsure']) assert.equal((await rpc(ADMIN, 'admin_questions', { p_issue: issue })).total, 1, issue);
+    assert.equal((await rpc(ADMIN, 'admin_exam', { p_exam: HIDDEN })).approval_note, 'Giải lại tự động');
+    assert.notEqual((await release('publish')).ok, true, 'câu chưa chắc chặn mở đề');
+    await rows("select private.undo_batch('soat')");
+    assert.deepEqual(await dump(), old);
+    assert.equal((await rows("select count(*)::int as n from private.review_issues where external_id like 'soat:%'"))[0].n, 0);
+    await rows("select private.batch_answer_check('cat', 'Cất', '[]', $1)", [[HIDDEN]]);
+    assert.equal((await status(HIDDEN)).status, 'archived');
+    await rows("select private.undo_batch('cat')");
+    assert.deepEqual(await status(HIDDEN), { status: 'admin_only', hidden: true });
+  });
+
   test('đóng về nháp thì đề và câu vẫn ẩn; mở cho học sinh thì làm được; thu lại thì lại ẩn', async () => {
     assert.equal((await release('close')).ok, true);
     assert.deepEqual(await status(HIDDEN), { status: 'draft', hidden: true });
