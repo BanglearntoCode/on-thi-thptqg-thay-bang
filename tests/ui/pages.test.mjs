@@ -11,7 +11,7 @@ const VIEWPORTS = [
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'PC', width: 1440, height: 900 },
 ];
-const PAGES = ['/', ...SUBJECTS.map(({ code }) => `/mon-hoc.html?mon=${code}`), '/mon-hoc.html?mon=khong-co', '/quyen-rieng-tu.html', '/goi-hoc.html', '/admin/', '/teacher/'];
+const PAGES = ['/', '/cau-truc-de.html', ...SUBJECTS.map(({ code }) => `/mon-hoc.html?mon=${code}`), '/mon-hoc.html?mon=khong-co', '/quyen-rieng-tu.html', '/goi-hoc.html', '/admin/', '/teacher/'];
 
 let server;
 let browser;
@@ -84,8 +84,10 @@ test('mã môn lạ báo không tìm thấy, và không chèn được HTML', as
   await page.close();
 });
 
-test('chọn môn thì cấu trúc đề đổi theo', async () => {
-  const { page } = await open('/');
+test('liên kết cũ #thi-thu tới trang cấu trúc đề, chọn môn thì cấu trúc đổi theo', async () => {
+  const { page } = await open('/#thi-thu');
+  await page.waitForURL(/cau-truc-de/);
+  await page.locator('#exam-panel strong').waitFor();
   assert.match(await page.locator('#exam-panel').textContent(), /90 phút/);
   await page.locator('#exam-picker button', { hasText: 'Tiếng Anh' }).click();
   assert.match(await page.locator('#exam-panel').textContent(), /50 phút cho 40 câu/);

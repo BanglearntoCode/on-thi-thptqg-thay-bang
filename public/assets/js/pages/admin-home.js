@@ -9,6 +9,7 @@ import { parseAnswerRows } from '../services/answer-import.js';
 import { adminBankPath, adminExamPath, lessonPath, reviewPath } from '../services/navigation.js';
 import { classesTab } from './admin-classes.js';
 import { libraryTab } from './admin-library.js';
+import { newsTab } from './admin-news.js';
 import { overviewTab } from './admin-overview.js';
 import { peopleTab } from './admin-people.js';
 import { reportsTab } from './admin-reports.js';
@@ -117,7 +118,7 @@ const answersTab = async () => {
       field('Nguồn đáp án', provenance, 'Ai giải hoặc lấy từ tài liệu nào.'), actionButton('Xem trước', () => run(false))), report];
 };
 
-const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab(usedCourses) };
+const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, tin: newsTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab(usedCourses) };
 const LABELS = new Map(AREAS.admin.groups.flatMap(([, items]) => items.map((item) => [item.key, item.label])));
 
 await runAdminPage(async () => {

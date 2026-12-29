@@ -23,7 +23,7 @@ function renderSubject(subject) {
   load();
   return [
     el('section', { class: 'subject-hero', vars: { '--subject': subject.color } }, el('div', { class: 'wrap subject-hero__inner' }, subjectIcon(subject), el('h1', {}, subject.name))),
-    el('section', { class: 'band band--compact' }, el('div', { class: 'wrap' }, host, el('div', { class: 'panel' }, el('h2', {}, 'Cấu trúc đề thi'), examFormat(subject)))),
+    el('section', { class: 'band band--compact' }, el('div', { class: 'wrap' }, host, el('div', { class: 'panel' }, el('h2', {}, 'Cấu trúc đề thi'), examFormat(subject), el('a', { class: 'more-link', href: siteUrl('cau-truc-de.html') }, 'Cấu trúc đề các môn khác')))),
   ];
 }
 

@@ -11,6 +11,7 @@
 
 ## Chưa phát hành: Kế hoạch 2027
 
+- Trang chủ mới: môn học luôn trong tầm mắt (cột trái hoặc hàng ngang dính), dải "Học tiếp", số ngày tới kỳ thi, tin thi và tuyển sinh có lọc, tin cũ. Quản trị có mục Tin tuyển sinh. Cấu trúc đề thi có trang riêng `cau-truc-de.html`. Migration `20261229210000_news.sql`.
 - Cây chuyên đề và dạng bài cho Hóa, Sử, Địa, Tin, Công nghệ; công cụ `npm run import:topics` nhập theo đợt từng môn, hoàn tác được. Chuyên đề dưới 10 câu đã mở hiện "đang bổ sung". Migration `20261229200000_topic_batches.sql`.
 - Trang gói học, kho câu công khai trong trang quản trị, đếm lượt bài đầu vào theo ngày và môn, khối nhóm Zalo (ẩn tới khi có liên kết). Migration `20261229190000_public_pool.sql`.
 - Phòng thi mới cho mọi môn: vào toàn màn hình, đồng hồ ẩn được và tự hiện lại khi còn 5 phút, bảng câu phân biệt chưa xem, chưa làm, còn ý trống, đã làm, cần xem lại, ba cỡ chữ, phím tắt, hộp nộp bài bấm số câu để quay lại câu trống.
