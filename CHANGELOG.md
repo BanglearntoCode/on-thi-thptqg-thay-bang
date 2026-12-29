@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## Học liệu 29/12/2026: mở bảy môn
+
+- Mở thêm 159 đề của Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ cho học sinh có quyền; giữ 14 đề cho thi thử chung. Thay 3 câu và sửa 2 lời dẫn trước khi mở. Chỉ đổi dữ liệu.
+
 ## Chưa phát hành: Kế hoạch 2027
 
 - Menu học sinh 5 mục: Trang chủ, Môn học, Luyện đề, Câu sai, Chăm học. Trang cá nhân mở từ ảnh đại diện: khối và môn thi, mục tiêu, mã học, báo lỗi, đăng xuất. Môn học và Luyện đề hiện theo môn đã chọn, bài được giao đứng đầu Trang chủ và có số đếm trên menu.

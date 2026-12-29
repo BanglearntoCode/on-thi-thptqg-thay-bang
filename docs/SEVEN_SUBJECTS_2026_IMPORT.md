@@ -4,7 +4,7 @@ Nguồn: `THAY_BANG_GOI_TRIEN_KHAI_WEBSITE.zip`, mỗi môn một gói định d
 
 ## Trạng thái
 
-Đã nhập vào Supabase thật `xjiaogrnzhjfssmfkdhj` ngày 29/12/2026. **61 đề mở cho học sinh, 173 đề chỉ quản trị viên, 4 đề đã bỏ hoặc cất. Số liệu dưới đây là lúc vừa nhập, khi mọi đề còn là nháp.**
+Đã nhập vào Supabase thật `xjiaogrnzhjfssmfkdhj` ngày 29/12/2026. **220 đề mở cho học sinh có quyền, 14 đề chỉ quản trị viên, 4 đề đã cất ([chi tiết](#mở-159-đề-từ-ngày-29122026)). Số liệu dưới đây là lúc vừa nhập, khi mọi đề còn là nháp.**
 
 | Môn | Khóa | Bản phát hành | Đề | Câu | Câu phải duyệt từng câu |
 |---|---|---|---:|---:|---:|
@@ -119,12 +119,12 @@ Chỉ xét 249 câu có cờ, lệch nguồn hoặc lỗi hình. Claude giải l
 
 - 19 câu chưa chắc hoặc hỏng đã được thay ngày 29/12/2026, xem mục "Thay 19 câu nghi sai". Bảng trên là số liệu trước khi thay.
 - Bảng đáp án nguồn TH26-19-CS phần đúng sai: hàng 25 ứng với câu 26, hàng 28 ứng với câu 25, hai hàng còn lại không khớp câu nào.
-- Mười một đề ở Mức 2 được gắn ghi chú "Chưa có nguồn đối chiếu", chưa giải lại.
+- Mười một đề ở Mức 2 được gắn ghi chú "Chưa có nguồn đối chiếu"; đã giải lại trước khi mở, xem mục "Mở 159 đề".
 - Hoàn tác: `select private.undo_batch('<mã đợt>')`, mã đợt là `gdktpl-giai-lai-2026-12-29` (gồm cả việc cất GK26-25, GK26-26), `tin-hoc-...`, `cong-nghe-...`, `hoa-hoc-...`, `dia-ly-...`, `sinh-hoc-giai-lai-2026-12-29` và `chua-co-nguon-2026-12-29`. Đã thử hoàn tác trên database thật trước khi ghi. Migration `20261229150000_answer_check_batches.sql`.
 
 ## Thay 19 câu nghi sai
 
-Theo quyết định của thầy ngày 29/12/2026, 19 vị trí ở 15 đề đã có câu mới. Các đề vẫn chỉ quản trị viên thấy. Mã đợt `thay-19-cau-2026-12-29`.
+Theo quyết định của thầy ngày 29/12/2026, 19 vị trí ở 15 đề đã có câu mới. Lúc thay, các đề còn chỉ quản trị viên thấy. Mã đợt `thay-19-cau-2026-12-29`.
 
 | Câu cũ | Câu mới | Đổi chuyên đề |
 |---|---|---|
@@ -148,7 +148,7 @@ Theo quyết định của thầy ngày 29/12/2026, 19 vị trí ở 15 đề đ
 - Giải lại 19 câu ra cùng đáp án. Người giải lại là AI đã đọc tệp có đáp án, nên đây không phải lần giải che đáp án và không thay cho giáo viên soát.
 - Câu cũ còn trong ngân hàng với cờ đã đóng, ghi rõ câu thay. Cờ khác, đáp án cũ và bài đã nộp không đổi.
 - `import_replace_items` chặn câu khác chuyên đề, nên đợt này ghi thẳng vào `private.exam_item_replacements` sau khi kiểm tra mọi điều kiện còn lại của `private.replacement_problem`.
-- Còn lưu ý: hai cụm dữ kiện GK26-24 câu 23, 24 và GK26-18 câu 18 đến 21 vẫn in số câu cũ trong lời dẫn, dù câu 24 và câu 20 giờ đứng độc lập. Ở CN26-24, câu 14 mới gợi ý một phần cho câu 18.
+- Đã sửa trước khi mở, xem mục "Mở 159 đề": hai cụm dữ kiện GK26-24 câu 23, 24 và GK26-18 câu 18 đến 21 vẫn in số câu cũ trong lời dẫn, dù câu 24 và câu 20 giờ đứng độc lập. Ở CN26-24, câu 14 mới gợi ý một phần cho câu 18.
 - Không nhập lại gói của năm môn này khi đợt thay còn hiệu lực, trừ khi hoàn tác trước.
 
 Hoàn tác, chạy cả khối trong SQL Editor. Thứ tự này bắt buộc: đề phải về "chỉ quản trị viên" trước khi cờ được mở lại. Đã thử trên database kiểm thử và trên database thật trước khi ghi.
@@ -164,6 +164,55 @@ begin
     update public.exams set status = 'admin_only' where id = e.id;
   end loop;
   perform private.undo_batch('thay-19-cau-2026-12-29');
+end $$;
+```
+
+## Mở 159 đề, từ ngày 29/12/2026
+
+Theo quyết định của thầy ngày 29/12/2026 (Q108). Bảy môn có **220 đề mở cho học sinh có quyền vào môn, 14 đề chỉ quản trị viên, 4 đề đã cất** (GK26-25, GK26-26, TH26-20-CS, TH26-20-ICT). Đề miễn phí không đổi. Duyệt cả loạt, chưa có người soát từng câu.
+
+| Môn | Mở thêm | Tổng đã mở | Giữ cho thi thử chung | Mã đợt |
+|---|---:|---:|---|---|
+| Sinh học | 47 | 49 | SH26-31, SH26-43 | `mo-sinh-hoc-2026-12-29` |
+| GDKTPL | 19 | 21 | GK26-10, GK26-21 | `mo-gdktpl-2026-12-29` |
+| Hóa học | 11 | 18 | HH26-05, HH26-18 | `mo-hoa-hoc-2026-12-29` |
+| Lịch sử | 11 | 28 | LS26-18, LS26-20 | `mo-lich-su-2026-12-29` |
+| Địa lý | 14 | 28 | DL26-09, DL26-19 | `mo-dia-ly-2026-12-29` |
+| Công nghệ | 31 | 43 | CN26-37 (Công nghiệp), CN26-13 (Nông nghiệp) | `mo-cong-nghe-2026-12-29` |
+| Tin học | 26 | 33 | TH26-07-CS, TH26-07-ICT | `mo-tin-hoc-2026-12-29` |
+
+14 đề giữ lại được chọn vì ít câu khác nguồn, không có câu AI soạn và ít trùng câu với đề khác. Hai đề Tin học cùng số vì chung phần lớn câu: mở một đề là lộ đề kia. Không dùng câu của các đề này cho bài làm thử hay đề khác.
+
+Sửa trước khi mở, mã đợt `sua-truoc-khi-mo-2026-12-29`:
+
+- Thay ba câu: CN26-24 câu 14 bằng CN26-30-15 (câu cũ gợi ý câu 18), GK26-05-28 bằng GK26-08-28 (giải lại khác đáp án đang lưu ở ý b), CN26-20-03 bằng CN26-44-02 (ảnh phương án làm lộ đáp án).
+- Sửa số câu trong lời dẫn chung của GK26-24 và GK26-18.
+
+Mười một đề Mức 2 đã được giải lại khi chưa xem đáp án: 281 trong 282 câu trùng đáp án đang lưu, câu lệch là GK26-05-28. Ghi chú ở 280 câu, đợt `giai-lai-11-de-2026-12-29`. Đây là kiểm tra tự động, chưa có người soát.
+
+**Hoàn tác** một môn: `select private.undo_batch('<mã đợt>')`, đề trở về "Chỉ quản trị viên"; đề đã có học sinh làm thì chuyển vào lưu trữ. Muốn hoàn tác phần sửa thì hoàn tác đợt mở của Công nghệ và GDKTPL trước, chạy khối dưới, rồi mới tới đợt thay 19 câu. Đã thử trên database kiểm thử, khi chưa có học sinh làm bài.
+
+```sql
+do $$
+declare r record; b uuid := (select id from private.approval_batches where code = 'sua-truoc-khi-mo-2026-12-29' and undone_at is null);
+begin
+  if b is null then raise exception 'Không có đợt này hoặc đã hoàn tác'; end if;
+  update public.exams set status = 'draft' where code in ('CN26-24', 'CN26-20', 'GK26-05', 'GK26-24', 'GK26-18');
+  for r in select * from private.exam_item_replacements where reverted_at is null and reason like '%sua-truoc-khi-mo-2026-12-29' loop
+    update private.exam_items set question_id = r.old_question_id, question_version_id = r.old_version_id where id = r.exam_item_id;
+    update private.exam_item_replacements set reverted_at = now() where id = r.id;
+  end loop;
+  -- Câu 14 đề CN26-24 trở lại đợt thay 19 câu.
+  update private.exam_item_replacements x set reverted_at = null from private.exam_items i, private.questions q
+    where i.id = x.exam_item_id and q.id = x.new_question_id and q.external_id = 'CN26-24-14R1' and i.question_id = q.id;
+  for r in select q.id, (i.before ->> 'version_id')::uuid as version_id from private.approval_batch_items i join private.questions q on q.external_id = i.target where i.batch_id = b and i.before ? 'version_id' loop
+    update private.questions set review_status = 'normalized' where id = r.id;
+    update private.questions set current_version_id = r.version_id where id = r.id;
+    update private.questions set review_status = 'approved' where id = r.id;
+    update private.exam_items set question_version_id = r.version_id where question_id = r.id;
+  end loop;
+  update private.approval_batches set undone_at = now() where id = b;
+  update public.exams set status = 'admin_only' where code in ('CN26-24', 'CN26-20', 'GK26-05', 'GK26-24', 'GK26-18');
 end $$;
 ```
 
