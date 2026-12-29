@@ -86,6 +86,7 @@ npm run check:solutions -- --package <goi-toan> --file <tệp>  # kiểm tra l�
 npm run backup -- --dir <thư mục>  # sao lưu database và ảnh, mặc định chạy thử, xem docs/BACKUP.md
 npm run restore -- --dir <thư mục>  # khôi phục vào project trống, đọc .env.khoi-phuc, mặc định chạy thử
 npm run load      # đo tải, chỉ trên Supabase Local
+npm run qr        # tạo lại mã QR nhóm Zalo sau khi đổi liên kết trong config/site.js
 npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
 ```

@@ -8,6 +8,8 @@ export const getStudyHome = (subject) => rpc('study_home', { p_subject: subject 
 export const getTrialHome = () => rpc('trial_home');
 export const getTrial = (subject, track = null) => rpc('trial_content', { p_subject: subject, p_track: track });
 export const submitTrial = (subject, answers, track = null) => rpc('trial_submit', { p_subject: subject, p_answers: answers, p_track: track });
+/** Đếm một lượt bắt đầu hoặc nộp, không gắn với ai. Lỗi thì bỏ qua. */
+export const countTrial = (subject, event) => rpc('trial_count', { p_subject: subject, p_event: event }).catch(() => {});
 export const getEntryState = () => rpc('entry_state');
 export const saveEntryResults = (results) => rpc('entry_save', { p_results: results });
 export const saveStudyChoice = ({ subjects, block = null, tracks = {} }, keep = false) => rpc('save_study_choice', { p_subjects: subjects, p_block: block, p_tracks: tracks, p_keep: keep });

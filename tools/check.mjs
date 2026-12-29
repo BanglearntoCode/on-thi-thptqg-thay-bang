@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { checkQr } from './build-qr.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -169,6 +170,7 @@ export async function runChecks(root = ROOT) {
     ['Giao diện và liên kết', checkFrontend(root, files)],
     ['Icon', checkIcons(root, [...SUBJECTS.map((item) => item.icon), ...areas.flatMap((area) => [area.icon, ...area.groups.flatMap(([, items]) => items.map((item) => item.icon))])])],
     ['Cú pháp', checkSyntax(root, files)],
+    ['Mã QR nhóm Zalo', existsSync(path.join(root, 'public/assets/js/config/site.js')) ? await checkQr(pathToFileURL(root.endsWith(path.sep) ? root : root + path.sep), (await config('site.js')).SITE.group?.href) : []],
   ];
 }
 

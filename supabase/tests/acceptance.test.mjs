@@ -73,7 +73,7 @@ describe('ma trận quyền', () => {
   const STAFF = '^(admin_|thpt_admin_|release_report|restore_release)';
 
   test('khách chỉ gọi được danh mục khóa, trang chủ và bài thử', async () => {
-    assert.deepEqual((await reachable(null, '.')).open, ['course_catalog', 'study_home', 'trial_content', 'trial_home', 'trial_submit']);
+    assert.deepEqual((await reachable(null, '.')).open, ['course_catalog', 'study_home', 'trial_content', 'trial_count', 'trial_home', 'trial_submit']);
   });
   test('học sinh, giáo viên và quản trị chưa xác thực hai lớp không gọi được hàm quản trị nào', async () => {
     for (const who of [ONE, TEACHER]) assert.deepEqual((await reachable(who, STAFF)).open, []);

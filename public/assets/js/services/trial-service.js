@@ -31,7 +31,8 @@ export class TrialDraft {
   open(version, now = Date.now()) {
     let saved = null;
     try { saved = JSON.parse(this.storage.getItem(this.key)); } catch { /* bản nháp hỏng: làm lại từ đầu */ }
-    this.data = saved?.version === version && saved.answers && typeof saved.answers === 'object' ? saved : { version, startedAt: now, answers: {} };
+    this.isNew = !(saved?.version === version && saved.answers && typeof saved.answers === 'object');
+    this.data = this.isNew ? { version, startedAt: now, answers: {} } : saved;
     this.save();
     return this.data;
   }

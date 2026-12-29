@@ -6,6 +6,7 @@
 
 ## Chưa phát hành: Kế hoạch 2027
 
+- Trang gói học, kho câu công khai trong trang quản trị, đếm lượt bài đầu vào theo ngày và môn, khối nhóm Zalo (ẩn tới khi có liên kết). Migration `20261229190000_public_pool.sql`.
 - Phòng thi mới cho mọi môn: vào toàn màn hình, đồng hồ ẩn được và tự hiện lại khi còn 5 phút, bảng câu phân biệt chưa xem, chưa làm, còn ý trống, đã làm, cần xem lại, ba cỡ chữ, phím tắt, hộp nộp bài bấm số câu để quay lại câu trống.
 - Menu học sinh 5 mục: Trang chủ, Môn học, Luyện đề, Câu sai, Chăm học. Trang cá nhân mở từ ảnh đại diện: khối và môn thi, mục tiêu, mã học, báo lỗi, đăng xuất. Môn học và Luyện đề hiện theo môn đã chọn, bài được giao đứng đầu Trang chủ và có số đếm trên menu.
 - Kiểm tra đầu vào (`dau-vao.html`): chọn khối trong 69 khối, làm Toán và hai môn đã chọn, tổng kết môn nên bắt đầu, đăng nhập thì kết quả vào tài khoản. Bài 12 câu cho đủ mười môn, quản trị xem và đổi từng câu. Công cụ `npm run import:entry`. Migration `20261229180000_entry_test.sql`, `20261229180100_entry_free_picks.sql`.

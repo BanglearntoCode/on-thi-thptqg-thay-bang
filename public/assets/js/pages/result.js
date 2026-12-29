@@ -1,4 +1,5 @@
 /** Kết quả một lượt làm: ket-qua.html?luot=<id>. Học sinh xem bài của mình, giáo viên xem bài của lớp. */
+import { communityBox } from '../components/community.js';
 import { el, icon, siteUrl } from '../components/dom.js';
 import { questionReview, RESULT_LABELS, resultState } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
@@ -75,5 +76,5 @@ await runPage(async () => {
         result.student || !result.practice_course && !result.is_preview ? null : el('div', { class: 'intro__actions' }, result.is_preview ? redo : null,
           result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview })))), { variant: 'button--plain' }) : null))),
     review, open ? sectionTable(result) : null,
-    detail, result.student ? null : freeNext(result.subject, result.exam_code))];
+    detail, result.student ? null : freeNext(result.subject, result.exam_code), result.student || result.is_preview ? null : communityBox())];
 });
