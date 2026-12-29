@@ -4,7 +4,7 @@ Nguồn: `THAY_BANG_GOI_TRIEN_KHAI_WEBSITE.zip`, mỗi môn một gói định d
 
 ## Trạng thái
 
-Đã nhập vào Supabase thật `xjiaogrnzhjfssmfkdhj` ngày 29/12/2026. **Hoàn thành một phần: 61 đề đã mở, 177 đề còn nháp chờ soát. Số liệu dưới đây là lúc vừa nhập, khi mọi đề còn là nháp.**
+Đã nhập vào Supabase thật `xjiaogrnzhjfssmfkdhj` ngày 29/12/2026. **61 đề mở cho học sinh, 175 đề chỉ quản trị viên, 2 đề đã bỏ. Số liệu dưới đây là lúc vừa nhập, khi mọi đề còn là nháp.**
 
 | Môn | Khóa | Bản phát hành | Đề | Câu | Câu phải duyệt từng câu |
 |---|---|---|---:|---:|---:|
@@ -50,7 +50,7 @@ Schema `backup_20261229_bay_mon`: 82 bảng `public` và `private`, 99.737 dòng
 
 Thầy xác nhận được phép dùng tài liệu 7 môn và chọn mở trước 61 đề không có câu cần soát (Q90). Đáp án AI giải trùng đáp án nguồn; **duyệt cả loạt, chưa có người đọc lại từng câu**.
 
-| Môn | Đề đã mở | Còn nháp |
+| Môn | Đề đã mở | Còn nháp lúc đó |
 |---|---|---|
 | Hóa học | HH26: 02, 07, 08, 13, 15, 17, 20 | 13 |
 | Sinh học | SH26: 19, 36 | 49 |
@@ -66,8 +66,50 @@ Thầy xác nhận được phép dùng tài liệu 7 môn và chọn mở trư�
 - Diễn tập trên database thử với gói thật: học sinh có quyền làm cả 61 đề, chấm đúng, đề đang làm không có đáp án. Trên website thật mới kiểm tra được phần chưa đăng nhập.
 - Chuyên đề tạm "Chưa phân chuyên đề" được ẩn khỏi mục luyện, thống kê, lộ trình và sổ câu sai của học sinh. Câu của nó nằm ở mục "Câu chưa xếp chuyên đề". Migration `20261229120000_unsorted_topic.sql`.
 
-## Trước khi mở 177 đề còn lại
+## 175 đề chỉ quản trị viên, từ ngày 29/12/2026
 
-1. Xem các câu trong danh sách cần soát và câu AI soạn thay: Quản trị, tab Câu hỏi, ô "Cờ và ghi chú".
-2. Duyệt và mở theo đợt với mã đợt mới. `batch_approve_standard` duyệt cả câu lệch nguồn, nên chỉ đưa vào đợt những đề không có các câu đó, hoặc đã xem xong.
-3. Đề Tin học 20 có cả 24 câu trắc nghiệm đáp án A, mà website chưa có chức năng trộn phương án. Giữ nháp cho tới khi xử lý.
+Thầy quyết định không soát từng đề, duyệt cả loạt và chỉ cho quản trị viên xem, làm (Q91). Ghi chú lưu trong hệ thống: "Duyệt cả loạt theo quyết định của thầy, chưa có người soát từng câu". Mọi cờ và ghi chú của câu giữ nguyên.
+
+| Môn | Mở cho học sinh | Chỉ quản trị viên | Còn nháp | Đã bỏ | Câu duyệt đợt này |
+|---|---|---|---|---|---|
+| Lịch sử | 17 | 13 | 0 | 0 | 364 |
+| Địa lý | 14 | 16 | 0 | 0 | 448 |
+| Công nghệ | 12 | 33 | 0 | 0 | 924 |
+| Hóa học | 7 | 13 | 0 | 0 | 364 |
+| Tin học | 7 | 28 | 0 | 2 | 420 |
+| Sinh học | 2 | 49 | 0 | 0 | 1.372 |
+| GDKTPL | 2 | 23 | 0 | 0 | 644 |
+| **Tổng** | **61** | **175** | **0** | **2** | **4.536** |
+
+- Đã bỏ: `TH26-20-CS`, `TH26-20-ICT`. Chỉ cất vào lưu trữ, dữ liệu còn nguyên.
+- Chặn ở database: người không phải quản trị nhận "không tìm thấy" ở mọi hàm và không đọc được dòng nào trong bảng, kể cả khi có quyền vào khóa hoặc có link. Câu chỉ thuộc các đề này không vào mục luyện ngẫu nhiên. Migration `20261229130000_admin_only_exams.sql`.
+- Kiểm tra trên bản thử: quản trị viên làm đúng hết và được 10 điểm ở cả 175 đề. Trên database thật, trong giao dịch đã hoàn tác: một tài khoản không phải quản trị được cấp quyền cả 7 khóa thấy đúng 61 đề, mở được cả 61, bị chặn cả 354 lần mở trực tiếp 177 đề còn lại; quản trị bắt đầu được cả 175 đề.
+
+**Mở cho học sinh:** Quản trị, Quản lý học liệu, chọn môn, ngăn "Chỉ quản trị viên". Chọn đề rồi bấm "Mở cho học sinh", hoặc bấm "Mở cả môn". Nút "Đóng lại" đưa đề về nháp, nút "Chỉ quản trị viên" ẩn đề khỏi học sinh.
+
+**Hoàn tác:** mỗi môn một đợt, `select private.undo_batch('<mã môn>-kin-2026-12-29')`. Đề và câu của đợt trở về nháp, 61 đề đã mở không đổi. Trạng thái trước khi chạy nằm ở schema `backup_20261229_chi_quan_tri`.
+
+## Đề có nguy cơ sai đáp án cao nhất
+
+Đáp án do AI giải. Xem các đề này trước khi mở cho học sinh, theo thứ tự. Nội dung từng câu xem ở Quản trị, tab Câu hỏi, ô "Cờ và ghi chú".
+
+**Mức 1, nhiều câu lệch nguồn hoặc thiếu dữ kiện, thiếu hình**
+
+| Đề | Lý do |
+|---|---|
+| GK26-26 | 24/28 câu nguồn mâu thuẫn hoặc khác đáp án AI, 1 câu AI soạn |
+| GK26-25 | 20/28 câu nguồn mâu thuẫn hoặc khác đáp án AI |
+| GK26-24, GK26-18 | 7 và 5 câu khác nguồn |
+| SH26-28 | Câu 22 biểu đồ mất tên loài, nhãn do suy ra; câu 28 thêm điều kiện |
+| SH26-50 | 3 câu khác nguồn, 2 câu AI soạn thay, câu 19 biểu đồ vẽ lại |
+| SH26-47, SH26-27 | Câu 25 (đề 47), câu 21 và 26 (đề 27) phải bổ sung dữ kiện |
+| SH26-51, SH26-49 | Nguồn in lỗi phương án, đổi cách hỏi, câu AI soạn thay |
+| SH26-29, SH26-30, SH26-39 | Mất hình ở câu 04 (đề 29), 21 (đề 30), 04 (đề 39) |
+| TH26-19-CS, TH26-06-CS | Bảng đáp án nguồn đề 19 lệch hàng; đề 06 có 3 câu khác nguồn, 3 câu AI soạn |
+| CN26-27, CN26-24 | 5 và 4 câu khác nguồn |
+| HH26-10, HH26-04 | Câu 15 dựng lại từ hình mờ; câu 17 mất hình |
+| DL26-25 | Biểu đồ nguồn hỏng nên thay câu 10; 2 câu khác nguồn |
+
+**Mức 2, nguồn không có đáp án để đối chiếu cho gần hết đề:** GK26-05, 14, 15; CN26-05, 06, 07, 20, 23, 25; TH26-09-CS, TH26-09-ICT.
+
+**Mức 3, một vài câu còn tranh luận:** LS26-01 câu 5 và LS26-04, 07, 09, 10, 15, 18, 20, 21, 25, 30; DL26-02, 04, 12, 13, 14, 21, 24, 26, 30; GK26-07 câu 08 (nguồn không khớp luật hiện hành); SH26-14, 18, 22, 24, 32, 48; CN26-03, 04, 19, 26, 31, 38, 45, 47, 49; HH26-03; TH26-15, 16-CS.
