@@ -121,7 +121,7 @@ describe('bộ luyện', () => {
     await finish(ONE, made.id, { [q(1)]: 'A', [q(2)]: 'A', [q(3)]: 'B' });
     assert.deepEqual(await Promise.all([1, 2, 3, 4].map(async (n) => (await one(ONE, q(n), { p_topic: TOPIC })).state)), ['fixed', 'fixed', 'wrong', 'wrong']);
     const left = (await book(ONE)).topics.find((item) => item.resource_id === TOPIC);
-    assert.deepEqual([left.ready, left.ready_all, left.access.remaining], [2, 4, 13]);
+    assert.deepEqual([left.ready, left.ready_all, left.access.remaining], [2, 4, 14]);
     await set(ONE, { [q(1)]: 'C' });
     assert.equal((await one(ONE, q(1), { p_topic: TOPIC })).state, 'wrong');
   });
@@ -168,13 +168,13 @@ describe('bộ luyện', () => {
     await denied(book(ONE, { p_state: 'khac' }), 400);
   });
 
-  test('hết lượt thì không tạo bộ mới, sổ vẫn xem được; mất quyền thì bị chặn', async () => {
+  test('hết 15 lượt vẫn luyện từ sổ được; mất quyền thì bị chặn, sổ vẫn xem được', async () => {
     await rows(`insert into private.thpt_attempts (user_id, client_id, mode, question_ids, answer_key, points_per_question, scoring, resource_id, submitted_at, correct_count, score, pending_count, set_key)
       select $1, gen_random_uuid(), 'practice', array['TOAN-CD01-Q001'], '{}', 1, '{}', $2, now(), 0, 0, 0, 'TOAN-CD01-S1#1' from generate_series(1, 15 - private.attempts_used($1, $2))`, [ONE, TOPIC]);
     const count = await attempts();
-    await denied(start(ONE), 409);
-    assert.equal(await attempts(), count);
-    assert.ok((await book(ONE)).total > 0);
+    const made = await start(ONE);
+    await finish(ONE, made.id, {});
+    assert.equal(await attempts(), count + 1);
     await rows('delete from public.access_rules where student_id = $1', [ONE]);
     await denied(start(ONE), 403);
     assert.ok((await book(ONE)).total > 0, 'lịch sử vẫn xem được');

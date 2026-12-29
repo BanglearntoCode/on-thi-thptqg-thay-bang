@@ -12,6 +12,7 @@ import { listQuestions, PART_NAMES, partScores, resultOf, summarizeSkills, topic
 import { getSubjectByBank } from '../services/subject-service.js';
 import { freeNext } from './free-next.js';
 import { pinButton } from './notebook-panel.js';
+import { resultReview } from './result-review.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
@@ -90,13 +91,17 @@ await runPage(async () => {
 
   const target = items.find((item) => item.id === decodeURIComponent(location.hash.slice(1)));
   show(target ?? items[0]);
-  if (target) requestAnimationFrame(() => go(target));
   const bars = summarizeSkills(attempt, skills);
   const blank = items.filter((item) => !item.question.choice).length;
   const pending = attempt.pending_count ?? 0;
   const graded = attempt.question_count - pending;
   const back = topic ?? (isExam ? readingListPath(subject.code) : readingPracticePath(subject.code));
   const seconds = (Date.parse(attempt.submitted_at) - Date.parse(attempt.started_at)) / 1000;
+  const palette = el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons));
+  const list = { text: topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác', path: back };
+  const review = await resultReview({ attempt: id, subject: subject.code, student: Boolean(attempt.student), fallback: list,
+    others: [pending === 0 ? el('button', { type: 'button', class: 'button button--plain', onclick: () => palette.scrollIntoView({ block: 'start' }) }, 'Xem lời giải') : null, linkButton(back, list.text, 'button--plain')] });
+  if (target) requestAnimationFrame(() => go(target));
   return [el('div', { class: 'result-reading' }, section(
     breadcrumb([[topic ? 'Chuyên đề' : isExam ? 'Danh sách đề' : 'Luyện tập', back], ['Kết quả']]),
     el('div', { class: 'result__head' },
@@ -106,9 +111,10 @@ await runPage(async () => {
         el('p', {}, `${attempt.student ? `${attempt.student}. ` : ''}${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, bạn đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
         attempt.credit ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${attempt.credit}`) : null,
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
-        attempt.student ? null : el('div', { class: 'intro__actions' }, linkButton(back, topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác'), linkButton(readingPracticePath(subject.code, 'cau-sai'), 'Sổ câu sai', 'button--plain'), hasImages ? sizeControl() : null))),
-    bars.length === 0 ? '' : el('details', { class: 'panel skill-summary', open: true }, el('summary', {}, hasImages ? 'Kết quả theo chuyên đề' : 'Kết quả theo dạng'),
+        hasImages ? el('div', { class: 'intro__actions' }, sizeControl()) : null)),
+    review ?? '',
+    bars.length === 0 ? '' : el('details', { class: 'panel skill-summary' }, el('summary', {}, hasImages ? 'Kết quả theo chuyên đề' : 'Kết quả theo dạng'),
       hasImages && isExam ? el('p', { class: 'hint' }, 'Chuyên đề của từng câu được phân loại tự động nên có thể lệch.') : null, el('ul', { class: 'skill-bars' }, bars.map((skill) => el('li', {},
       el('span', {}, skill.name), el('span', { class: 'skill-bars__bar', 'aria-hidden': 'true', vars: { '--done': `${(skill.correct / skill.total) * 100}%` } }), el('b', {}, `${skill.correct}/${skill.total}`))))),
-    el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id)))];
+    palette, view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id)))];
 });

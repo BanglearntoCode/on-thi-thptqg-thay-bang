@@ -45,7 +45,7 @@ function entryRow(item) {
     item.encounters.length > 1 ? el('details', {}, el('summary', {}, `Đã gặp ${item.encounters.length} lần`), el('ul', {}, item.encounters.map(encounterLine))) : null);
 }
 
-/** Hộp chọn số câu. Nói rõ số câu thật và lượt sẽ dùng trước khi tạo bài; bấm Quay lại thì không mất gì. */
+/** Hộp chọn số câu. Nói rõ số câu thật trước khi tạo bài; bấm Quay lại thì không mất gì. */
 function practiceDialog(subject, topic) {
   const clientId = crypto.randomUUID(); // bấm lại khi mạng lỗi vẫn là cùng một lượt
   const count = selectBox({}, [['5', '5 câu'], ['10', '10 câu'], ['20', '20 câu'], ['40', '40 câu']], '10');
@@ -62,7 +62,7 @@ function practiceDialog(subject, topic) {
   };
   const dialog = el('dialog', { class: 'dialog', 'aria-label': 'Luyện từ sổ câu sai', onclose: () => dialog.remove() }, el('h2', {}, tidyTitle(topic.title)),
     field('Số câu', count), el('label', { class: 'check' }, fixed, 'Ôn cả câu đã khắc phục'), note,
-    el('p', { class: 'hint' }, `Bộ luyện tính một lượt của chuyên đề này. Bạn còn ${topic.access.remaining}/${topic.access.limit} lượt.`),
+    el('p', { class: 'hint' }, 'Luyện câu sai không trừ lượt.'),
     el('div', { class: 'dialog__actions' }, el('button', { type: 'button', class: 'button button--plain', onclick: () => dialog.close() }, 'Quay lại'), begin));
   count.addEventListener('change', draw);
   fixed.addEventListener('change', draw);
@@ -76,9 +76,9 @@ function topicRow(subject, topic) {
   const engine = topic.resource_id.split(':')[0];
   const status = accessStatus(access);
   const action = access.allowed_actions.includes('resume') ? el('a', { class: 'button button--small', href: siteUrl(attemptUrl({ engine, id: access.resume_attempt_id })) }, 'Tiếp tục bài')
-    : access.access_reason === 'no_attempts_left' ? badge('Hết lượt') : !access.allowed_actions.includes('start') ? badge(status.text, 'locked')
+    : !['ok', 'no_attempts_left'].includes(access.access_reason) ? badge(status.text, 'locked')
       : topic.ready_all === 0 ? badge('Chưa có câu để luyện') : el('button', { type: 'button', class: 'button button--small', onclick: () => practiceDialog(subject, topic) }, 'Luyện lại');
-  return el('li', { class: 'row' }, el('div', { class: 'row__body' }, el('h3', {}, tidyTitle(topic.title)), el('p', {}, `${topic.ready} câu cần luyện, còn ${access.remaining} lượt`)), action);
+  return el('li', { class: 'row' }, el('div', { class: 'row__body' }, el('h3', {}, tidyTitle(topic.title)), el('p', {}, `${topic.ready} câu cần luyện`)), action);
 }
 
 /** subjects: [{ code, name }]. Chỉ có một môn thì không hiện ô chọn môn. */

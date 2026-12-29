@@ -25,6 +25,8 @@ export const getNotebook = ({ subject, topic = null, skill = null, state = 'open
 /** Trả về { engine, id }. */
 export const startNotebookPractice = (subject, topic, count, clientId, withFixed) =>
   rpc('start_notebook_practice', { p_subject: subject, p_topic: topic, p_count: count, p_client_id: clientId, p_fixed: withFixed });
+export const getResultReview = (attempt) => rpc('result_review', { p_attempt: attempt });
+export const startResultPractice = (attempt, clientId) => rpc('start_result_practice', { p_attempt: attempt, p_client_id: clientId });
 export const pinQuestion = (attempt, position, on) => rpc('pin_question', { p_attempt: attempt, p_position: position, p_on: on });
 export const getPinnedPositions = (attempt) => rpc('pinned_positions', { p_attempt: attempt });
 export const getPracticeOptions = (course) => rpc('practice_options', { p_course: course });

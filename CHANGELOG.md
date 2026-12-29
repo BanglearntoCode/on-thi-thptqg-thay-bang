@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## Chưa phát hành: Kế hoạch 2027
+
+- Luyện câu sai không trừ lượt, tối đa 20 bộ mỗi ngày. Trang kết quả của mọi môn có phần "Cần xem lại" và một nút chính: sửa đúng các câu sai của bài, làm bài tiếp theo hoặc nhập mã học. Migration `20261229160000_review_practice.sql`.
+
 ## Chưa phát hành: Bài thử, đề miễn phí và khung ba khu
 
 - Khách làm thử 12 câu Toán, Vật lý, Tiếng Anh không cần đăng nhập; mỗi môn một đề miễn phí cho người đã đăng nhập; quản trị đổi hoặc tắt đề miễn phí. Trang chủ ghi rõ Làm thử, Miễn phí, Cần mã học. Hướng dẫn mở bằng Chrome hoặc Safari khi vào từ Zalo, Facebook, Messenger. Trang Quyền riêng tư viết lại theo cách hoạt động mới. Migration `20261229140000_free_trial.sql`, `20261229140100_free_trial_picks.sql`.

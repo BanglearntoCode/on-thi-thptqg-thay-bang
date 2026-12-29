@@ -6,6 +6,8 @@ Nguồn duy nhất: hàm `private.study_stats` (migration `20261228180000`). Tra
 
 **Bị loại:** lượt quản trị làm thử; lượt quản trị đã loại vì tạo trùng (`attempt_corrections`).
 
+**Không tính vào điểm trung bình và 15 lượt:** bộ sửa câu sai của một bài (`origin = notebook`, mã có `:review:`). Từng câu trong bộ vẫn vào các chỉ số theo câu.
+
 **Ngày:** giờ Việt Nam (Asia/Ho_Chi_Minh). Lượt đã nộp tính theo ngày nộp, lượt chưa nộp theo ngày bắt đầu. Câu trả lời theo ngày nộp bài.
 
 | Chỉ số | Tử số / mẫu số | Loại khỏi mẫu | Ví dụ |

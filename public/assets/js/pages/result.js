@@ -7,6 +7,7 @@ import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../service
 import { attemptPath, coursePath, examPath, learningPath, modulePath, notebookPath, topicPracticePath } from '../services/navigation.js';
 import { freeNext } from './free-next.js';
 import { pinButton } from './notebook-panel.js';
+import { resultReview } from './result-review.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
@@ -55,6 +56,12 @@ await runPage(async () => {
   const wanted = result.items.findIndex((item) => location.hash === `#cau-${item.position}`);
   show(Math.max(wanted, 0), false);
   const taken = (Date.parse(result.submitted_at) - Date.parse(result.started_at)) / 1000;
+  const redo = result.exam_code ? linkButton(examPath(result.exam_code), 'Làm lại bài này', 'button--plain') : null;
+  const list = result.course ? { text: result.course.kind === 'exam' ? 'Về danh sách đề' : 'Về chuyên đề', path: result.course.kind === 'exam' ? coursePath(result.course.code, result.module?.code) : modulePath(result.module.code, 'luyen-tap') }
+    : result.practice_course ? { text: 'Luyện chuyên đề khác', path: topicPracticePath(result.practice_course) } : { text: 'Về sổ câu sai', path: notebookPath(result.subject) };
+  const detail = el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view);
+  const review = result.is_preview ? null : await resultReview({ attempt: result.id, subject: result.subject, student: Boolean(result.student), fallback: !answered && result.exam_code ? { text: 'Làm lại bài này', path: examPath(result.exam_code) } : list,
+    others: [open ? el('button', { type: 'button', class: 'button button--plain', onclick: () => detail.scrollIntoView({ block: 'start' }) }, 'Xem lời giải') : null, linkButton(list.path, list.text, 'button--plain'), redo] });
   return [section(
     breadcrumb([...(result.course ? [[result.course.title, coursePath(result.course.code)], [tidyTitle(result.module.title), result.course.kind === 'exam' ? coursePath(result.course.code, result.module.code) : modulePath(result.module.code, 'luyen-tap')]] : [result.practice_course ? ['Luyện chuyên đề', topicPracticePath(result.practice_course)] : ['Góc học tập', learningPath]]), ['Kết quả']]),
     el('div', { class: 'result__head' },
@@ -64,9 +71,8 @@ await runPage(async () => {
         result.status === 'expired' ? alertBox('Bài được chốt khi hết giờ, tính các câu đã lưu.') : null,
         result.is_preview ? alertBox('Lượt làm thử của quản trị, có thể chấm bằng đáp án nháp. Không tính vào thống kê. Câu chưa có đáp án không tính vào thang điểm.') : null,
         !open ? alertBox(answered ? 'Đáp án và kết quả từng câu sẽ hiện khi thầy mở.' : 'Bài nộp trống nên đáp án không mở.') : null,
-        result.student ? null : el('div', { class: 'intro__actions' }, result.exam_code ? linkButton(examPath(result.exam_code), 'Làm lại bài này') : null,
-          result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview }))))) : null,
-          open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? linkButton(notebookPath(result.subject), 'Sổ câu sai', 'button--plain') : null))),
-    open ? sectionTable(result) : null,
-    el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view), result.student ? null : freeNext(result.subject, result.exam_code))];
+        result.student || !result.practice_course && !result.is_preview ? null : el('div', { class: 'intro__actions' }, result.is_preview ? redo : null,
+          result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview })))), { variant: 'button--plain' }) : null))),
+    review, open ? sectionTable(result) : null,
+    detail, result.student ? null : freeNext(result.subject, result.exam_code))];
 });
