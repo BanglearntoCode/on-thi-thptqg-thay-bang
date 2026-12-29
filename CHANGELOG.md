@@ -5,6 +5,7 @@
 - Khách làm thử 12 câu Toán, Vật lý, Tiếng Anh không cần đăng nhập; mỗi môn một đề miễn phí cho người đã đăng nhập; quản trị đổi hoặc tắt đề miễn phí. Trang chủ ghi rõ Làm thử, Miễn phí, Cần mã học. Hướng dẫn mở bằng Chrome hoặc Safari khi vào từ Zalo, Facebook, Messenger. Trang Quyền riêng tư viết lại theo cách hoạt động mới. Migration `20261229140000_free_trial.sql`, `20261229140100_free_trial_picks.sql`.
 - Khung chung cho Quản trị, Giáo viên, Góc học tập: nhãn vai trò kèm icon, menu bên, menu trượt và thanh dưới trên điện thoại, chuyển khu tại chỗ, bỏ chân trang lớn. Địa chỉ `#hash` cũ giữ nguyên, trang quản trị mở vào Tổng quan. Icon thêm từ Tabler Icons 3.63.0 (`docs/THIRD_PARTY.md`).
 - Quản trị: Tổng quan mở đầu bằng việc cần xử lý, mỗi môn một dòng; Tài khoản gọn mỗi người một dòng, thao tác trong khung chi tiết, thẻ trên điện thoại; Lớp chia năm phần Học sinh, Quyền học, Giáo viên, Mã học, Lịch sử lớp.
+- Góc học tập: đầu trang là một việc nên làm tiếp, rồi bài được giao, môn đang học, tiến độ, sổ câu sai. Chưa vào lớp thì ô nhập mã và đề miễn phí nằm trên cùng.
 
 ## Chưa phát hành: Bảy môn mới
 

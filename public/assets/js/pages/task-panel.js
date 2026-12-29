@@ -13,7 +13,7 @@ const topicPage = (task) => {
   return task.is_skill ? readingPracticePath(task.subject) : topicPath(code);
 };
 
-function taskAction(task) {
+export function taskAction(task) {
   const { mine, access } = task;
   if (mine.state === 'graded' || mine.state === 'pending') return linkButton(mine.engine === 'reading' ? readingResultPath(mine.attempt_id) : resultPath(mine.attempt_id), 'Xem kết quả', 'button--small button--plain');
   const actions = access.allowed_actions;

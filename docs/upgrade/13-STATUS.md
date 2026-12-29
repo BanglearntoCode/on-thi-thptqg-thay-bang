@@ -6,8 +6,8 @@ Khi thầy nhắn "làm tiếp": đọc tệp này, làm phần đầu tiên ch�
 |---|---|---|
 | 1. Bài thử và đề miễn phí | `claude/project-thread-rb4or0` | Đã gộp, PR 33 |
 | 2. Khung chung | `claude/project-thread-rb4or0-2` | Đã gộp, PR 34 |
-| 3. Quản trị | `claude/project-thread-rb4or0-3` | Xong mã và kiểm thử |
-| 4. Góc học tập | `claude/project-thread-rb4or0-4` | Chưa làm |
+| 3. Quản trị | `claude/project-thread-rb4or0-3` | Đã gộp, PR 35 |
+| 4. Góc học tập | `claude/project-thread-rb4or0-4` | Xong mã và kiểm thử |
 | 5. Giáo viên | `claude/project-thread-rb4or0-5` | Chưa làm |
 
 Thầy đã đồng ý ngày 29/12/2026: áp dụng migration lên hệ thống thật rồi báo lại, gộp PR khi kiểm thử đạt. Thứ tự bắt buộc: migration trước, gộp PR sau.
