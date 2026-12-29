@@ -1,7 +1,7 @@
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, badge, emptyState, field, hashPages, selectBox } from '../components/ui.js';
 import { AREAS } from '../config/areas.js';
-import { QUESTION_TYPE_LABELS } from '../config/site.js';
+import { QUESTION_TYPE_LABELS, SITE } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
 import { getPracticeOptions } from '../repositories/learning-repository.js';
 import { DIFFICULTY_LABELS, formatNumber, tidyTitle, topicOptions } from '../services/format.js';

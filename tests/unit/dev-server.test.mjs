@@ -53,7 +53,7 @@ test('không đọc được tệp ngoài public/', async () => {
   for (const url of blocked) {
     const response = await get(url);
     assert.equal(response.status, 404, url);
-    assert.ok(!response.body.includes('on-thi-thptqg-thay-bang') && !response.body.includes('Học liệu theo môn'), url);
+    assert.ok(!response.body.includes('"devDependencies"') && !response.body.includes('Học liệu theo môn'), url);
   }
 });
 

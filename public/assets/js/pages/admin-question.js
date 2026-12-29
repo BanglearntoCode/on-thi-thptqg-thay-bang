@@ -6,7 +6,7 @@ import { contentView } from '../components/content-view.js';
 import { el, siteUrl } from '../components/dom.js';
 import { answerInput, partsList, questionContent } from '../components/question-view.js';
 import { actionButton, alertBox, badge, emptyState, field, linkButton } from '../components/ui.js';
-import { QUESTION_TYPE_LABELS } from '../config/site.js';
+import { QUESTION_TYPE_LABELS, SITE } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
 import { buildAnswer } from '../services/answer-import.js';
 import { describeAnswer, DIFFICULTY_LABELS, formatDateTime } from '../services/format.js';
