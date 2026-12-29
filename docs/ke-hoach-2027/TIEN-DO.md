@@ -53,4 +53,5 @@ Xếp theo ảnh hưởng tới học sinh.
 6. Chưa thử trên website thật bằng tài khoản học sinh thật: nhiệm vụ, streak, thách đấu, giao bài. Mới thử bằng dữ liệu giả.
 7. 14 đề giữ cho thi thử chung chưa có chức năng thi thử chung.
 8. Ngày thi 11/6/2027 là dự kiến, sửa `EXAM_RULES.examDay` khi có lịch chính thức (Q123).
-9. Tính "Câu cần soát trước" chậm dần theo số bài làm, xem lại khi vượt khoảng 500.000 câu trả lời (Q140).
+9. Trong khoảng một đến hai phút sau mỗi lần phát hành, Cloudflare trả lẫn tệp cũ và tệp mới, trang có thể trống tới khi tải lại. Không phát hành trong khung 19:00 đến 21:00. Cách sửa dứt điểm: gắn số phiên bản vào đường dẫn tệp JavaScript.
+10. Tính "Câu cần soát trước" chậm dần theo số bài làm, xem lại khi vượt khoảng 500.000 câu trả lời (Q140).
