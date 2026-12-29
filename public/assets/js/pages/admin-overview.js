@@ -5,19 +5,21 @@ import { actionButton, alertBox, badge, emptyState } from '../components/ui.js';
 import * as admin from '../repositories/admin-repository.js';
 import { buildTodo, coursesBySubject } from '../services/admin-todo.js';
 import { formatNumber } from '../services/format.js';
+import { newsReminders } from '../services/news-service.js';
 import { adminBankPath } from '../services/navigation.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
 import { describeUsage, formatSize } from '../services/usage-service.js';
 import { openClass } from './admin-classes.js';
 import { openLibrary } from './admin-library.js';
+import { openReports } from './admin-reports.js';
 
 const settled = (promise) => promise.catch((error) => { if (error.status === undefined) console.error(error); return null; }); // một phần lỗi thì phần khác vẫn hiện
 
 function todoCard(item) {
-  const text = item.count === null ? 'Chưa tải được, bạn thử lại sau.' : item.count === 0 ? item.none : item.detail;
-  const prepare = () => { if (item.classId) openClass(item.classId, item.part); if (item.subject) openLibrary(item.subject); };
+  const text = item.count === null ? 'Chưa tải được, bạn thử lại sau.' : item.detail;
+  const prepare = () => { if (item.classId) openClass(item.classId, item.part); if (item.subject) openLibrary(item.subject); if (item.reports) openReports(item.reports); };
   return el('li', {}, el('a', { class: `todo ${item.count > 0 ? 'todo--open' : ''}`.trim(), href: siteUrl(`admin/#${item.key}`), onclick: prepare },
-    icon(item.count === 0 ? 'check' : item.icon), el('span', { class: 'todo__body' }, el('span', { class: 'todo__title' }, item.title), el('b', { class: 'todo__count' }, item.count === null ? '?' : formatNumber(item.count)), el('small', {}, text))));
+    icon(item.icon), el('span', { class: 'todo__body' }, el('span', { class: 'todo__title' }, item.title), el('b', { class: 'todo__count' }, item.count === null ? '?' : formatNumber(item.count)), el('small', {}, text))));
 }
 
 function courseDetails(course, reload) {
@@ -57,9 +59,10 @@ function usagePanel(usage) {
 }
 
 export const overviewTab = async (reload) => {
-  const [courses, subjects, usage, reports, classes] = await Promise.all([admin.getOverview(), getVisibleSubjects(), settled(admin.getUsage()), settled(admin.listReports({ state: 'open', search: '', offset: 0 })), settled(admin.listClasses())]);
+  const [courses, subjects, usage, reports, classes, attention, news] = await Promise.all([admin.getOverview(), getVisibleSubjects(), settled(admin.getUsage()), settled(admin.listReports({ state: 'open', search: '', offset: 0 })), settled(admin.listClasses()), settled(admin.getAttention()), settled(admin.getNewsDesk().then(newsReminders))]);
+  const todo = buildTodo({ reports, groups: coursesBySubject(courses, subjects), classes, attention, news, usage: usage && describeUsage(usage) });
   const groups = coursesBySubject(courses, subjects);
-  return [el('section', {}, el('h2', {}, 'Việc cần xử lý'), el('ul', { class: 'todo-list' }, buildTodo({ reports, groups, classes }).map(todoCard))),
+  return [el('section', {}, el('h2', {}, 'Việc cần xử lý'), todo.length === 0 ? el('p', {}, 'Không có việc gấp') : el('ul', { class: 'todo-list' }, todo.map(todoCard))),
     el('section', {}, el('h2', {}, 'Môn học'), groups.length === 0 ? emptyState('Chưa có khóa học', 'Nhập gói học liệu bằng công cụ import để bắt đầu.') : el('div', { class: 'subject-table' }, groups.map((entry) => subjectRow(entry, reload)))),
     usage ? usagePanel(usage) : null].filter(Boolean);
 };

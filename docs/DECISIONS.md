@@ -144,3 +144,8 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q136 | Link và toàn bộ bảng điểm xóa sau 30 ngày kể từ lúc tạo link. Việc dọn chạy khi có người mở link, vào trang Thách đấu hoặc quản trị mở mục Thách đấu | Không cần dịch vụ hẹn giờ; website không ai dùng thì dữ liệu chờ tới lần mở sau | Kế hoạch 2027 |
 | Q137 | Câu thách đấu ưu tiên trắc nghiệm, rải chuyên đề, tối đa một bài đọc. Chuyên đề chỉ chọn riêng được khi có đủ 5 câu công khai | Làm xong trong khoảng 5 phút | Kỹ thuật |
 | Q138 | Điểm của bảng tính theo các câu còn dùng được, nên câu bị thu hồi rơi khỏi điểm của mọi người cùng lúc | So sánh vẫn công bằng | Kế hoạch 2027 |
+| Q139 | Giai đoạn 12 làm trong một PR và một migration thay vì hai PR | Chỉ cần cập nhật database thật một lần | Kỹ thuật |
+| Q140 | "Câu cần soát trước" tính lúc quản trị mở, không lưu sẵn. Đo với 200.000 câu trả lời mất 1,6 giây | Không có việc chạy nền. Xem lại khi vượt khoảng 500.000 câu trả lời | Kỹ thuật |
+| Q141 | Nguồn "từ thách đấu" nhớ trên máy tối đa 7 ngày, gửi một lần khi đăng nhập rồi xóa; máy chủ chỉ nhận với tài khoản tạo trong một ngày qua | Đủ để đếm, không biết ai mời ai | Kế hoạch 2027 |
+| Q142 | "Việc cần xử lý" chỉ hiện việc còn phải làm; phần tải lỗi ghi dấu hỏi chứ không ghi 0. Hết việc thì ghi "Không có việc gấp" | Nhìn là biết phải làm gì | Kế hoạch 2027 |
+| Q143 | Nút giao bài ở "Cả lớp hay sai" chỉ hiện khi giáo viên có quyền giao và chuyên đề của dạng đó đang mở; bấm thì chọn sẵn chuyên đề, giáo viên vẫn tự bấm Giao | Không giao nhầm | Kế hoạch 2027 |

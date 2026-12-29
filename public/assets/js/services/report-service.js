@@ -16,7 +16,7 @@ export const CASE_STATES = {
   fixed: { label: 'Đã sửa', kind: 'active' }, rejected: { label: 'Không xác nhận được', kind: '' }, reopened: { label: 'Mở lại', kind: 'locked' },
 };
 export const SEVERITIES = [['low', 'Nhẹ'], ['normal', 'Vừa'], ['serious', 'Nặng']];
-export const QUEUE_FILTERS = [['open', 'Cần xử lý'], ['closed', 'Đã đóng'], ['received', 'Mới nhận'], ['need_info', 'Chờ học sinh bổ sung'], ['fixed', 'Đã sửa'], ['rejected', 'Không xác nhận được'], ['all', 'Tất cả']];
+export const QUEUE_FILTERS = [['open', 'Cần xử lý'], ['late', 'Quá 48 giờ chưa trả lời'], ['closed', 'Đã đóng'], ['received', 'Mới nhận'], ['need_info', 'Chờ học sinh bổ sung'], ['fixed', 'Đã sửa'], ['rejected', 'Không xác nhận được'], ['all', 'Tất cả']];
 
 /** Trạng thái được chuyển tới. Hồ sơ đã đóng chỉ mở lại được. */
 export const nextStates = (status) => (['fixed', 'rejected'].includes(status) ? ['reopened'] : ['checking', 'need_info', 'fixed', 'rejected'].filter((next) => next !== status));

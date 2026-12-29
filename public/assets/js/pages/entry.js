@@ -3,7 +3,7 @@ import { askEntryChoice } from '../components/entry-dialog.js';
 import { el, siteUrl } from '../components/dom.js';
 import { subjectIcon } from '../components/subject-card.js';
 import { actionButton, field, linkButton, selectBox } from '../components/ui.js';
-import { getTrial, saveStudyGoals, submitTrial } from '../repositories/learning-repository.js';
+import { countEntryStep, countTrial, getTrial, saveStudyGoals, submitTrial } from '../repositories/learning-repository.js';
 import { freeView } from '../services/access-service.js';
 import { canRetry, compactResult, loadBlocks, loadEntry, planOf, saveChoice, saveResult, startWith, weakest } from '../services/entry-service.js';
 import { entryPath, loginPath } from '../services/navigation.js';
@@ -82,7 +82,8 @@ async function room(entry, plan, item) {
   const trial = await getTrial(item.subject, item.track);
   const draft = draftOf(item);
   setTitle(`Kiểm tra đầu vào môn ${subject.name}`);
-  return trialRoom({ subject, track: trial.track, trial, draft, title: `Kiểm tra đầu vào: ${subject.name}`, step: `Môn ${plan.indexOf(item) + 1}/${plan.length}`, crumbs: [...CRUMBS, [subject.name]], onDone: async (graded, work) => {
+  return trialRoom({ subject, track: trial.track, trial, draft, title: `Kiểm tra đầu vào: ${subject.name}`, step: `Môn ${plan.indexOf(item) + 1}/${plan.length}`, crumbs: [...CRUMBS, [subject.name]],
+    onEvent: (event) => { countTrial(subject.code, event); countEntryStep(plan.indexOf(item) + 1, event); }, onDone: async (graded, work) => {
     const result = await saveResult(compactResult({ ...graded, subject: item.subject }, work), entry);
     draft.clear();
     entry.results.set(item.subject, result);

@@ -150,6 +150,7 @@ test('học sinh có mã không thấy khung gợi ý; quản trị đổi và t
   await page.getByText('Đề miễn phí và bài thử').click();
   const row = page.locator('.free-row', { hasText: 'Toán' });
   await row.getByText('GIAT-04').first().waitFor();
+  const pool = page.locator('.fold-box, details', { has: page.locator('summary', { hasText: 'Toán' }) }).first();
   await fits(page, 'quan-tri-de-mien-phi-1366');
   await row.getByLabel('Đổi sang đề').selectOption('reading:exam:GIAT-07');
   await row.getByRole('button', { name: 'Lưu' }).click();
@@ -160,11 +161,12 @@ test('học sinh có mã không thấy khung gợi ý; quản trị đổi và t
   await row.getByText('Môn này chưa có đề miễn phí').waitFor();
 
   await page.getByText(/Lượt làm bài đầu vào 30 ngày qua: [1-9]\d* lượt bắt đầu, [1-9]\d* lượt nộp/).click();
-  await row.getByText('Kho câu công khai').click();
-  await row.getByText('Câu công khai có thể bị sao chép ra ngoài').waitFor();
-  await row.getByLabel('Mã câu thêm vào kho công khai').fill('GIAT-05-Q02');
-  await row.getByRole('button', { name: 'Thêm câu' }).click();
-  const added = row.locator('li', { hasText: 'GIAT-05-Q02' }).last();
+  await page.goto(`${origin}/admin/#kho-cong-khai`);
+  await pool.locator('summary').click();
+  await pool.getByText('Câu công khai có thể bị sao chép ra ngoài').waitFor();
+  await pool.getByLabel('Mã câu thêm vào kho công khai').fill('GIAT-05-Q02');
+  await pool.getByRole('button', { name: 'Thêm câu' }).click();
+  const added = pool.locator('li', { hasText: 'GIAT-05-Q02' }).last();
   await added.getByText('Thêm tay').waitFor();
   await added.getByRole('button', { name: 'Gỡ khỏi kho' }).click();
   await added.getByRole('button', { name: 'Đưa lại vào kho' }).waitFor();

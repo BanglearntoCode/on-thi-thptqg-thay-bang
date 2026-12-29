@@ -16,13 +16,19 @@ test('việc cần xử lý: đếm đúng, dẫn tới đúng môn và lớp; q
   const now = new Date('2026-12-29T00:00:00Z');
   const groups = coursesBySubject([course('a', 'active', 5, 4), course('b', 'active', 9, 2)], SUBJECTS);
   const classes = [klass('12A', [{ expires_at: null }]), klass('12B', [{ expires_at: '2026-12-01T00:00:00Z' }], 2), klass('Cũ', [], 5, 'archived')];
-  const [reports, units, access, waiting] = buildTodo({ reports: { counts: { open: 3 } }, groups, classes }, now);
+  const attention = { expiring: [{ class: '12A', title: 'Môn A' }], withdrawn: [{ code: 'X-Q1' }] };
+  const usage = { rows: [{ isHigh: true }, { isHigh: false }] };
+  const all = buildTodo({ reports: { counts: { open: 3, late: 2 } }, groups, classes, attention, news: ['Tin một', 'Tin hai'], usage }, now);
+  const [late, reports, units, access, waiting, ...rest] = all;
+  assert.deepEqual([late.count, late.key, late.reports], [2, 'bao-loi', 'late'], 'gấp nhất đứng đầu');
+  assert.deepEqual(rest.map((item) => [item.key, item.count]), [['lop', 1], ['kho-cong-khai', 1], ['tin', 2], ['tong-quan', 1]]);
   assert.equal(reports.count, 3);
   assert.deepEqual([units.count, units.subject], [8, 'b']);
   assert.deepEqual([access.count, access.classId, access.part], [1, '12B', 'quyen']);
   assert.deepEqual([waiting.count, waiting.classId, waiting.part], [2, '12B', 'hoc-sinh']);
 });
 
-test('phần chưa tải được ghi null, không ghi 0', () => {
-  assert.deepEqual(buildTodo({ reports: null, groups: null, classes: null }).map((item) => item.count), [null, null, null, null]);
+test('phần chưa tải được ghi null, không ghi 0; việc đã hết thì không hiện', () => {
+  assert.ok(buildTodo({ reports: null, groups: null, classes: null }).every((item) => item.count === null));
+  assert.deepEqual(buildTodo({ reports: { counts: { open: 0, late: 0 } }, groups: [], classes: [], attention: { expiring: [], withdrawn: [] }, news: [], usage: { rows: [] } }), []);
 });

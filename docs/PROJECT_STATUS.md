@@ -4,7 +4,7 @@ Cập nhật: 29/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, C�
 
 ## Đang làm
 
-Kế hoạch 2027 gồm 12 giai đoạn: tiến độ, hàng chờ và việc chờ thầy ở [ke-hoach-2027/TIEN-DO.md](ke-hoach-2027/TIEN-DO.md). Đã lên web thật: lịch học và streak (10), nhiệm vụ hôm nay, lịch ôn câu sai và bản đồ chuyên đề (09), trang chủ mới và tin tuyển sinh, 8 tin nháp chờ thầy duyệt (08), phân loại chuyên đề cho bảy môn, đã nạp nhãn ngày 29/12/2026 (07), menu học sinh 5 mục và trang cá nhân (04), phòng thi dùng chung toàn màn hình (05), gói học và kho câu công khai (06), nhận xét theo quy tắc sau mỗi bài (02), kiểm tra đầu vào cho cả 10 môn với 96 câu soạn riêng, đợt `dau-vao-2026-12-29` (03), menu học sinh 5 mục và trang cá nhân (04).
+Kế hoạch 2027 gồm 12 giai đoạn: tiến độ, hàng chờ và việc chờ thầy ở [ke-hoach-2027/TIEN-DO.md](ke-hoach-2027/TIEN-DO.md). Đã lên web thật: quản trị, giáo viên và số liệu quyết định (12), link thách đấu (11), lịch học và streak (10), nhiệm vụ hôm nay, lịch ôn câu sai và bản đồ chuyên đề (09), trang chủ mới và tin tuyển sinh, 8 tin nháp chờ thầy duyệt (08), phân loại chuyên đề cho bảy môn, đã nạp nhãn ngày 29/12/2026 (07), menu học sinh 5 mục và trang cá nhân (04), phòng thi dùng chung toàn màn hình (05), gói học và kho câu công khai (06), nhận xét theo quy tắc sau mỗi bài (02), kiểm tra đầu vào cho cả 10 môn với 96 câu soạn riêng, đợt `dau-vao-2026-12-29` (03), menu học sinh 5 mục và trang cá nhân (04).
 
 Bài thử, đề miễn phí và làm lại khung Quản trị, Giáo viên, Góc học tập: đã xong 5 phần, chi tiết ở [upgrade/13-STATUS.md](upgrade/13-STATUS.md).
 
@@ -34,7 +34,7 @@ Gói nâng cấp 12 prompt đã làm hết, nghiệm thu lần B đạt 59/59 ca
 |---|---|
 | Project ref | `xjiaogrnzhjfssmfkdhj` (Singapore, gói miễn phí) |
 | Migration, danh mục môn | `20261228120000_thpt_import_snapshot`, `20261228130000_physics_topics`, `20261228140000` đến `160000` áp dụng ngày 28/12/2026, nội dung hàm khớp mã băm với kho mã; danh sách trên Supabase ghi mốc giờ lúc áp dụng (`20261228104948` cho tệp đầu) thay vì mốc trong tên tệp. `20261228030000_content_releases` và `20261228100000_thpt_replace_set` áp dụng ngày 28/12/2026. Trước đó đã áp dụng 13 migration đầu, hai migration Vật lý `20261227090000`, `20261227090100` và hai migration Toán `20261227100000`, `20261227100100` ngày 27/12/2026; mã hàm, bảng, ràng buộc đối chiếu khớp với bản kiểm thử |
-| Mới nhất | Mọi migration tới `20261229140100_free_trial_picks` đã áp dụng ngày 29/12/2026 (trên Supabase ghi mốc giờ lúc áp dụng) |
+| Mới nhất | Mọi migration tới `20261230000000_owner_metrics` đã áp dụng ngày 29/12/2026 (trên Supabase ghi mốc giờ lúc áp dụng) |
 | Đề Tiếng Anh | 45 đề, 1.800 câu, 1.800 đáp án, đối chiếu từng bảng khớp gói. Khóa `anh-luyen-de-2026` thầy đã mở ngày 27/12/2026, chưa cấp quyền cho ai |
 | Toán 2026 | Khóa `toan-de-thi-2026` (49 đề, 1.078 câu đang dùng) và `toan-theo-chuyen-de-2026` (13 chuyên đề đã mở, 49 bài lý thuyết dạng chữ, 1.242 câu đang dùng); 1.650 câu đề TT tạm ẩn. Hai khóa đang mở, chưa cấp quyền cho ai. Ảnh trong kho riêng tư `thpt-media`, tên và dung lượng khớp gói |
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026`: đọc lại ngày 28/12/2026 thấy đang mở, mọi đề bên trong là nháp. Chờ thầy quyết định có cất lại không |

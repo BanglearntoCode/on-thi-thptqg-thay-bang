@@ -105,9 +105,15 @@ const statsView = async () => {
   el('p', {}, blocked.length === 0 ? 'Không có đề nào bị chặn vì báo lỗi.' : `Đang chặn phát hành ${blocked.length} đề: ${blocked.map((unit) => tidyTitle(unit.title)).join(', ')}.`)];
 };
 
+const STATE_KEY = 'on-thi-bao-loi';
+/** Chọn sẵn tình trạng cho lần mở mục Báo lỗi tiếp theo. */
+export const openReports = (state) => sessionStorage.setItem(STATE_KEY, state);
+
 export async function reportsTab() {
   const subjects = await getVisibleSubjects();
-  const filter = { subject: '', state: 'open', kind: '', search: '', offset: 0 };
+  const state = sessionStorage.getItem(STATE_KEY) ?? 'open';
+  sessionStorage.removeItem(STATE_KEY);
+  const filter = { subject: '', state, kind: '', search: '', offset: 0 };
   const list = el('div', {});
   let ticket = 0;
   let onScreen = null;
@@ -132,6 +138,6 @@ export async function reportsTab() {
   load();
   return [el('p', { class: 'hint' }, 'Báo lỗi của học sinh chỉ là thông tin để kiểm tra. Không có đề nào tự đóng, không có đáp án hay điểm nào tự đổi.'),
     lazy('Tổng hợp theo loại lỗi', statsView),
-    el('div', { class: 'filters filters--grid' }, choose('state', 'Tình trạng', QUEUE_FILTERS, 'open'), choose('subject', 'Môn', [['', 'Tất cả'], ...subjects.map(({ code, name }) => [code, name])]), choose('kind', 'Loại lỗi', [['', 'Tất cả'], ...KINDS]),
+    el('div', { class: 'filters filters--grid' }, choose('state', 'Tình trạng', QUEUE_FILTERS, state), choose('subject', 'Môn', [['', 'Tất cả'], ...subjects.map(({ code, name }) => [code, name])]), choose('kind', 'Loại lỗi', [['', 'Tất cả'], ...KINDS]),
       field('Tìm', el('input', { type: 'search', placeholder: 'Mã câu', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => { Object.assign(filter, { search: event.target.value, offset: 0 }); load(); }, 400); } }))), list];
 }

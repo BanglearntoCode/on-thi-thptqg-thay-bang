@@ -8,6 +8,7 @@ import { isConfigured } from '../repositories/supabase-client.js';
 import { codePath } from '../services/access-service.js';
 import { clearDrafts } from '../services/attempt-session.js';
 import { loginPath } from '../services/navigation.js';
+import { sendSignupSource } from '../services/signup-source.js';
 import { startStudyClock } from '../services/study-clock.js';
 import { waitingTasks } from '../services/next-step.js';
 import { mountLayout } from './layout.js';
@@ -78,6 +79,7 @@ export async function runPage(render, { needsLogin = true, area = null, isStudy 
     }
     main.replaceChildren(...(await render()));
     restoreScroll();
+    if (needsLogin) sendSignupSource();
     if (isStudy && (needsLogin || await getSession())) startStudyClock({ onNews: showStreakNews });
     // Nội dung tải sau nên trình duyệt chưa cuộn tới mục trên địa chỉ được.
     if (area && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
