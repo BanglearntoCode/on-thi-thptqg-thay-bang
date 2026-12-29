@@ -2,9 +2,10 @@
 import { SITE } from '../config/site.js';
 import { el, siteUrl } from '../components/dom.js';
 import { examFormat } from '../components/exam-format.js';
-import { resumeLinks, subjectEntries, subjectIcon, subjectLink } from '../components/subject-card.js';
+import { resumeLinks, subjectEntries, subjectIcon, subjectOffers, subjectLink } from '../components/subject-card.js';
 import { catalogError } from '../components/ui.js';
 import { getStudyHome, getSubject, getVisibleSubjects, isReady } from '../services/subject-service.js';
+import { getOffers } from '../services/trial-service.js';
 import { mountLayout } from './layout.js';
 
 function renderSubject(subject) {
@@ -12,8 +13,8 @@ function renderSubject(subject) {
   const host = el('div', { class: 'subject-home' }, subjectEntries(subject, null));
   const load = async () => {
     try {
-      const entries = await getStudyHome(subject.code);
-      host.replaceChildren(...(isReady(entries) ? [resumeLinks(entries), subjectEntries(subject, entries)].filter(Boolean)
+      const [entries, offers] = await Promise.all([getStudyHome(subject.code), getOffers()]);
+      host.replaceChildren(...(isReady(entries) ? [resumeLinks(entries), subjectOffers(subject, offers.get(subject.code)), subjectEntries(subject, entries)].filter(Boolean)
         : [el('p', {}, 'Học liệu môn này đang được chuẩn bị. Bạn xem trước cấu trúc đề thi bên dưới, hoặc chọn môn khác.')]));
     } catch {
       host.replaceChildren(catalogError(load));

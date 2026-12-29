@@ -1,5 +1,5 @@
 /** Lời báo quyền học, dùng chung mọi trang. Mọi con số và lý do lấy từ máy chủ (study_access, study_home); ở đây chỉ chọn chữ và đường dẫn. */
-import { attemptPath, courseHomePath, learningPath, loginPath, modulePath, readingAttemptPath, readingPracticePath, topicPath } from './navigation.js';
+import { attemptPath, courseHomePath, examPath, freeListPath, learningPath, loginPath, modulePath, readingAttemptPath, readingPracticePath, topicPath } from './navigation.js';
 
 export const codePath = `${learningPath}#ma-hoc`;
 export const historyPath = `${learningPath}#bai-da-lam`;
@@ -35,10 +35,18 @@ export function entryView(entry, subject) {
   const home = entry.style === 'skills' ? readingPracticePath(subject) : courseHomePath({ engine: entry.engine, kind: entry.kind, code: entry.course }, subject);
   const some = `${entry.granted}/${entry.units} ${UNITS[entry.kind]}`;
   return {
-    guest: { text: 'Đăng nhập để học', path: loginPath(home) },
-    code: { text: 'Nhập mã học', path: codePath },
+    guest: { text: 'Cần mã học', path: loginPath(home) },
+    code: { text: 'Cần mã học', path: codePath },
     resume: { text: 'Tiếp tục bài', path: home, resume: entry.resume },
     locked: { text: `Còn ${entry.missing} chuyên đề`, path: home },
     open: { text: entry.granted < entry.units ? `Được học ${some}` : entry.style === 'skills' ? 'Luyện theo dạng bài' : `${entry.units} ${UNITS[entry.kind]}`, path: home },
   }[entry.state];
+}
+
+/** Đề miễn phí của môn (phần free trong trial_home): { text, path }. Khách thì đăng nhập xong quay lại đúng đề. */
+export function freeView(free, subject) {
+  const home = free.engine === 'reading' ? freeListPath(subject) : examPath(free.code);
+  if (!free.access) return { text: 'Đăng nhập, không cần mã', path: loginPath(home) };
+  if (free.access.resume_attempt_id) return { text: 'Đang làm dở', path: attemptUrl({ engine: free.engine, id: free.access.resume_attempt_id }) };
+  return { text: `Còn ${free.access.remaining}/${free.access.limit} lượt`, path: home };
 }

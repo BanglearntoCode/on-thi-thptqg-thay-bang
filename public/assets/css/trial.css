@@ -1,0 +1,108 @@
+/* Trang làm thử của khách. Dùng chung lớp của player.css, reading.css và learn.css. */
+
+.trial-bar {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+
+.site-header:has(~ main .trial-bar) {
+  position: static;
+}
+
+.trial-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+}
+
+.trial-bar__count {
+  flex: 1;
+  max-width: 420px;
+}
+
+.trial-bar__clock {
+  color: var(--muted);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.trial-intro {
+  max-width: 70ch;
+  margin-block: 0.5rem 1.25rem;
+  color: var(--muted);
+}
+
+.trial__sections,
+.trial__questions {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.trial__questions,
+.trial__sections > .exam-room__questions {
+  max-width: 860px;
+}
+
+.question-card {
+  scroll-margin-top: 72px;
+}
+
+.trial-submit {
+  margin-top: 1.5rem;
+}
+
+.trial-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-block: 0.5rem 1.25rem;
+}
+
+.trial-result > :last-child {
+  flex: 1 1 260px;
+}
+
+.trial-topics li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 0.625rem;
+}
+
+.trial-topics li + li {
+  border-top: 1px solid var(--line);
+}
+
+.trial-topics b {
+  white-space: nowrap;
+}
+
+.trial-next {
+  margin-top: 1.5rem;
+}
+
+.trial-next .contact {
+  margin-top: 1.25rem;
+}
+
+.palette--result {
+  margin-block: 1.25rem;
+}
+
+@media (min-width: 961px) {
+  .trial__sections .exam-room__passage {
+    position: sticky;
+    top: 72px;
+    max-height: calc(100dvh - 92px);
+    align-self: start;
+    overflow-y: auto;
+  }
+}

@@ -13,6 +13,8 @@
 `npm run check` chỉ nhận ra các mẫu secret phổ biến, không thay cho việc đọc lại `git diff` trước khi commit.
 
 | Học sinh tự nâng quyền, xem đáp án, xem bài người khác | RLS, hàm máy chủ tự kiểm tra quyền, đáp án nằm ở schema `private` | `npm test`, `npm run test:ui` với Supabase trên máy |
+| Khách đọc câu ngoài bài thử, thấy đáp án sớm, gọi dồn dập | Ba hàm `trial_*` chỉ trả đúng bộ câu cố định, đáp án chỉ có trong kết quả sau khi nộp, bài gửi lên tối đa 4.000 byte, đếm theo mạng đã băm | `supabase/tests/free-trial.test.mjs` |
+| Đề miễn phí mở lây sang đề khác | Quyền kiểm tra bằng `private.is_free` theo đúng mã đề, tại máy chủ | `supabase/tests/free-trial.test.mjs` |
 | Công thức trong học liệu chèn mã | KaTeX đặt `trust: false`, giới hạn mở rộng macro | Đọc mã |
 | Gắn nhầm khóa hay nhầm project lên website | `npm run configure` chỉ nhận khóa publishable và project ref khớp địa chỉ | `npm test` |
 

@@ -4,6 +4,10 @@ import { rpc } from './supabase-client.js';
 export const getCatalog = (subject) => rpc('course_catalog', { p_subject: subject });
 /** Trang chủ và trang môn: khách cũng gọi được. */
 export const getStudyHome = (subject) => rpc('study_home', { p_subject: subject });
+/** Bài thử và đề miễn phí của từng môn. Khách gọi được cả ba hàm; đáp án chỉ có trong kết quả sau khi nộp. */
+export const getTrialHome = () => rpc('trial_home');
+export const getTrial = (subject) => rpc('trial_content', { p_subject: subject });
+export const submitTrial = (subject, answers) => rpc('trial_submit', { p_subject: subject, p_answers: answers });
 /** Quyền, số lượt còn lại, bài dở của từng chuyên đề hoặc đề. */
 export const getAccess = (resources) => rpc('study_access', { p_resources: resources });
 export const getCourse = (code) => rpc('course_outline', { p_course: code });

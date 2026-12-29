@@ -1,11 +1,12 @@
 /** Danh sách đề của một môn: de-thi.html?mon=<mã môn> */
 import { accessNote } from '../components/access-note.js';
 import { el, siteUrl } from '../components/dom.js';
-import { askConfirm, badge, breadcrumb, emptyState, linkButton, lockedBadge, selectBox } from '../components/ui.js';
+import { contactBox } from '../components/contact.js';
+import { alertBox, askConfirm, badge, breadcrumb, emptyState, linkButton, lockedBadge, selectBox } from '../components/ui.js';
 import { listReadingExams } from '../repositories/reading-repository.js';
 import { accessStatus, attemptsText } from '../services/access-service.js';
 import { formatNumber } from '../services/format.js';
-import { readingAttemptPath, readingPracticePath } from '../services/navigation.js';
+import { readingAttemptPath, readingListPath, readingPracticePath } from '../services/navigation.js';
 import { startExam } from '../services/reading-service.js';
 import { getCourses, getExamSubject, getSubjectPath } from '../services/subject-service.js';
 import { adminNote, lockedState } from './course-gate.js';
@@ -39,6 +40,7 @@ function examRow(exam, heading) {
   return el('li', { class: 'row' },
     el('div', { class: 'row__body' }, el(heading, { class: 'row__title' }, exam.title),
       el('p', {}, `${exam.province ? `${exam.province}, ` : ''}${exam.question_count} câu, ${exam.duration_minutes} phút${exam.attempts > 0 ? `, đã làm ${exam.attempts} lượt` : ''}`)),
+    exam.is_free ? badge('Miễn phí', 'active') : null,
     exam.status === 'draft' ? badge('Bản nháp') : null,
     exam.pending > 0 ? badge('Bài đã nộp, chờ điểm', 'doing') : !exam.has_full_key ? badge('Chấm sau khi có đáp án') : null,
     exam.best_score !== null ? badge(`Cao nhất ${formatNumber(exam.best_score)}`, 'active') : null,
@@ -47,6 +49,12 @@ function examRow(exam, heading) {
       : exam.access.access_reason === 'no_attempts_left' ? linkButton(history, 'Hết lượt · Xem lại', 'button--small button--plain')
       : !exam.access.allowed_actions.includes('start') && !exam.access.allowed_actions.includes('preview') ? lockedBadge(status.text)
       : el('button', { type: 'button', class: 'button button--small', 'aria-label': `Làm bài ${exam.title}`, onclick: begin }, exam.attempts > 0 ? 'Làm lại' : 'Làm bài'), message);
+}
+
+/** Chỉ hiện đề miễn phí, cho người mới đăng nhập chưa có mã học. */
+function freeOnly(exam, subject, hasMore) {
+  return [alertBox('Đề này miễn phí. Bạn chỉ cần đăng nhập, không cần mã học.', 'success'), el('ul', { class: 'row-list' }, examRow(exam, 'h2')),
+    hasMore ? el('p', {}, el('a', { href: siteUrl(readingListPath(subject.code)) }, 'Xem tất cả đề bạn được làm')) : contactBox('Muốn làm các đề khác, bạn hỏi thầy Bằng để nhận mã học')];
 }
 
 function examList(exams) {
@@ -83,12 +91,13 @@ await runPage(async () => {
   const course = courses.find((item) => item.engine === 'reading' && item.kind === 'exam');
   const title = course?.title ?? 'Luyện đề thi thử';
   setTitle(title);
+  const free = params.get('mien_phi') ? exams.find((exam) => exam.is_free) : null;
   const note = await adminNote(course, subject);
   return [section(
     breadcrumb([['Trang chủ', 'index.html'], [subject.name, getSubjectPath(subject.code)], [title]]),
     el('div', { class: 'page-head' }, el('h1', {}, title), exams.length > 0 ? linkButton(readingPracticePath(subject.code), 'Luyện tập và tiến bộ', 'button--plain') : null),
     note,
-    ...(exams.length > 0 ? examList(exams)
+    ...(free && !note ? freeOnly(free, subject, exams.length > 1) : exams.length > 0 ? examList(exams)
       : note ? []
       : [lockedState(course)]))];
 });
