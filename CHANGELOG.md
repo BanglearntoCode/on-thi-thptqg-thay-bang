@@ -6,6 +6,8 @@
 - Thêm ba môn GDKTPL, Tin học, Công nghệ. Đề Tin học hai định hướng tách thành hai đề.
 - Khối mã nguồn trong câu hỏi, giữ thụt đầu dòng. Migration `20261229100000_code_blocks.sql`.
 - Quản trị lọc được câu AI soạn thay, câu đã biên tập, câu có đáp án khác hoặc thiếu ở nguồn. Migration `20261229110000_question_notes_filter.sql`.
+- Mở 61 đề của bảy môn trên hệ thống thật ngày 29/12/2026, 177 đề còn nháp. Duyệt cả loạt theo quyết định của thầy, hoàn tác được.
+- Học sinh không thấy chuyên đề tạm "Chưa phân chuyên đề". Migration `20261229120000_unsorted_topic.sql`.
 
 ## Chưa phát hành: Gói nâng cấp 12 prompt
 
