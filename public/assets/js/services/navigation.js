@@ -18,6 +18,8 @@ export const readingListPath = (subject) => link('de-thi.html', { mon: subject }
 /** Trang chỉ hiện đề miễn phí của môn. */
 export const freeListPath = (subject) => link('de-thi.html', { mon: subject, mien_phi: 1 });
 export const trialPath = (subject, track) => link('lam-thu.html', { mon: subject, dh: track });
+/** Thách đấu: mở một link theo mã, hoặc trang tạo link với môn chọn sẵn. */
+export const challengePath = ({ code, subject } = {}) => link('thach-dau.html', { ma: code, mon: subject });
 /** Kiểm tra đầu vào: tổng kết, bài của một môn, hoặc lời giải của môn đó. */
 export const entryPath = (subject, isReview) => link('dau-vao.html', { mon: subject, xem: isReview ? 1 : null });
 export const readingAttemptPath = (id) => link('lam-de.html', { luot: id });

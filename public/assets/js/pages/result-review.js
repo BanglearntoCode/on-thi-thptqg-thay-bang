@@ -1,5 +1,6 @@
 /** Khối ngay dưới điểm, dùng chung cho hai trang kết quả: nhận xét và một việc nên làm tiếp. Tải lỗi thì trang kết quả vẫn dùng được. */
 import { el, siteUrl } from '../components/dom.js';
+import { challengeLink } from '../components/challenge-link.js';
 import { allParts, partList, remarkBlock } from '../components/remark.js';
 import { actionButton, linkButton } from '../components/ui.js';
 import { getMission, getResultReview, startResultPractice } from '../repositories/learning-repository.js';
@@ -36,6 +37,6 @@ export async function resultReview({ attempt, subject, fallback, others = [], st
     action.note ? el('p', {}, `${review.mission ? 'Muốn học thêm' : 'Tiếp theo'}: ${action.note}`) : null,
     el('div', { class: 'intro__actions' },
       action.kind === 'fix' ? actionButton(action.text, async () => location.assign(siteUrl(attemptUrl(await startResultPractice(attempt, clientId))))) : linkButton(action.path, action.text),
-      others.filter((node) => node && node.getAttribute('href') !== siteUrl(action.path ?? ''))),
+      [...others, challengeLink(subject.code)].filter((node) => node && node.getAttribute('href') !== siteUrl(action.path ?? ''))),
     action.kind === 'fix' ? el('p', { class: 'hint' }, 'Luyện câu sai không trừ lượt.') : null, parts);
 }

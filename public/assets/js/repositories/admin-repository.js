@@ -100,6 +100,9 @@ export const getReportImpact = (id) => rpc('admin_report_impact', { p_id: id });
 export const updateReportCase = (id, mark, changes, note) => rpc('admin_update_report_case', { p_id: id, p_mark: mark, p_changes: changes, p_note: note });
 export const getReportStats = () => rpc('admin_report_stats');
 
+/** Link thách đấu của học sinh. Mở khóa thì số lần báo xấu về 0. */
+export const getChallenges = () => rpc('admin_challenges');
+export const lockChallenge = (code, isLocked) => rpc('admin_lock_challenge', { p_code: code, p_locked: isLocked });
 /** Tin tuyển sinh. change: { status }, { pinned } hoặc { checked: true }. */
 export const getNewsDesk = () => rpc('admin_news');
 export const saveNews = (id, news) => rpc('admin_save_news', { p_id: id, p_news: news });

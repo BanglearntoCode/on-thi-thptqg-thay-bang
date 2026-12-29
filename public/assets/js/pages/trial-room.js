@@ -1,4 +1,4 @@
-/** Khung làm và xem kết quả của bài 12 câu, dùng chung cho Làm thử và Kiểm tra đầu vào. */
+/** Khung làm và xem kết quả của bài ngắn, dùng chung cho Làm thử, Kiểm tra đầu vào và Thách đấu. */
 import { el, icon } from '../components/dom.js';
 import { sizeControl } from '../components/text-size.js';
 import { answerInput, questionContent, questionReview, RESULT_LABELS } from '../components/question-view.js';
@@ -33,8 +33,8 @@ function layout(trial, drawCard, drawBlank) {
 
 const cardHead = (question, extra = null) => el('div', { class: 'question-card__head' }, el('h2', { tabindex: '-1' }, `Câu ${question.position}`), extra);
 
-/** title, crumbs: đầu trang. next: nút chính. others: nút phụ. tail: phần cuối trang. */
-export function trialResult({ result, remark, title, crumbs, next, others = [], tail = null }) {
+/** title, crumbs: đầu trang. next: nút chính. others: nút phụ. summary: khối thay cho nhận xét. after: khối ngay dưới nút. tail: phần cuối trang. */
+export function trialResult({ result, remark = null, summary = null, title, crumbs, next, others = [], after = null, tail = null }) {
   const questions = listTrialQuestions(result);
   const verdict = (question) => {
     const state = trialState(result.engine, question);
@@ -51,9 +51,10 @@ export function trialResult({ result, remark, title, crumbs, next, others = [], 
       el('div', { class: 'score' }, el('b', {}, `${result.correct}/${result.count}`), el('span', {}, 'câu đúng')),
       el('div', {}, el('h1', { class: 'page-title', tabindex: '-1' }, title),
         el('p', {}, `Bạn trả lời ${result.answered}/${result.count} câu, đúng ${result.correct} câu.`),
-        remark ? null : el('p', {}, result.correct === result.count ? 'Bạn làm đúng cả bài thử.' : 'Lời giải từng câu ở ngay bên dưới.'))),
-    el('section', { class: 'panel next-up' }, remark ? remarkBlock(remark) : null, el('div', { class: 'intro__actions' }, next, el('button', { type: 'button', class: 'button button--plain', onclick: () => goTo(questions.find((question) => !question.is_correct) ?? questions[0]) }, 'Xem lời giải'), others),
+        remark || summary ? null : el('p', {}, result.correct === result.count ? 'Bạn làm đúng cả bài thử.' : 'Lời giải từng câu ở ngay bên dưới.'))),
+    el('section', { class: 'panel next-up' }, remark ? remarkBlock(remark) : summary, el('div', { class: 'intro__actions' }, next, el('button', { type: 'button', class: 'button button--plain', onclick: () => goTo(questions.find((question) => !question.is_correct) ?? questions[0]) }, 'Xem lời giải'), others),
       allParts(result.topics.map((topic) => ({ title: topic.title, note: `đúng ${topic.correct}/${topic.total} câu` })))),
+    after,
     el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, questions.map((question) => {
       const state = trialState(result.engine, question);
       return el('button', { type: 'button', class: 'palette__item', 'data-result': state, 'aria-label': `Câu ${question.position}, ${RESULT_LABELS[state].label}`, onclick: () => goTo(question) }, String(question.position), icon(RESULT_LABELS[state].icon, 'icon icon--tiny'));
@@ -62,10 +63,10 @@ export function trialResult({ result, remark, title, crumbs, next, others = [], 
     tail)];
 }
 
-/** trial: nội dung từ trial_content. onDone(result, { answers, seconds, limit, id }) chạy khi máy chủ đã chấm. step: chữ "Môn 1/3" ở thanh trên. */
-export function trialRoom({ subject, track, trial, draft, title, crumbs, step = null, onDone }) {
+/** trial: nội dung từ trial_content. onDone(result, { answers, seconds, limit, id }) chạy khi máy chủ đã chấm. step: chữ "Môn 1/3" ở thanh trên. submit, onEvent: cách nộp và cách đếm lượt, mặc định là của bài thử. */
+export function trialRoom({ subject, track, trial, draft, title, crumbs, step = null, onDone, submit: send = (answers) => submitTrial(subject.code, answers, track), onEvent = (event) => countTrial(subject.code, event) }) {
   const { answers, startedAt } = draft.open(trial.version);
-  if (draft.isNew) countTrial(subject.code, 'start');
+  if (draft.isNew) onEvent('start');
   const questions = listTrialQuestions(trial);
 
   const blanks = new Map();
@@ -114,9 +115,9 @@ export function trialRoom({ subject, track, trial, draft, title, crumbs, step = 
     const missing = questions.length - doneCount();
     if (Object.keys(answers).length === 0) throw new Error('Bạn trả lời ít nhất một câu rồi hãy nộp nhé');
     if (missing > 0 && !(await askConfirm({ title: `Còn ${missing} câu chưa làm xong`, body: 'Nộp rồi thì đáp án và lời giải của cả bài sẽ hiện ra.', accept: 'Nộp bài', cancel: 'Làm tiếp' }))) return;
-    const result = await submitTrial(subject.code, answers, track);
+    const result = await send(answers);
     clearInterval(timer);
-    countTrial(subject.code, 'submit');
+    onEvent('submit');
     await onDone(result, { answers: { ...answers }, seconds: Math.round((Date.now() - startedAt) / 1000), limit: trial.minutes * 60, id: `${trial.version}-${startedAt}` });
   };
   const content = layout(trial, card, blank);
