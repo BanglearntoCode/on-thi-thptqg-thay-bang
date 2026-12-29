@@ -28,6 +28,8 @@ const fits = async (page, name) => {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} bị tràn ngang`);
   if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }); }
 };
+/** Mở một phần của lớp đang xem. */
+const part = (page, name) => page.locator('.klass').getByRole('tab', { name }).click();
 const accept = (page, name) => page.getByRole('dialog').getByRole('button', { name }).click();
 
 before(async () => {
@@ -56,14 +58,17 @@ after(async () => {
 test('quản trị: tạo lớp, cấp cả môn, nhập danh sách có đủ bốn loại dòng, chuyển lớp, lịch sử', async () => {
   const { page, close } = await open('/admin/#lop');
   for (const name of ['Lớp B', 'Lớp A']) {
+    await page.getByText('Tạo lớp mới').waitFor();
+    if (!(await page.getByLabel('Tên lớp').isVisible())) await page.getByText('Tạo lớp mới').click();
     await page.getByLabel('Tên lớp').fill(name);
-    await page.getByRole('button', { name: 'Tạo lớp' }).click();
+    await page.getByRole('button', { name: 'Tạo lớp', exact: true }).click();
     await page.locator('.klass h2', { hasText: name }).waitFor();
   }
   await page.getByLabel('Khóa học hoặc chuyên đề').selectOption({ label: 'Cả môn: Toán' });
   await page.getByLabel('Hết hạn').fill('2099-06-30');
   await page.getByRole('button', { name: 'Cấp quyền' }).click();
   await page.locator('.klass').getByText(/Đến 23:59/).waitFor();
+  await part(page, 'Học sinh');
   await page.getByText('Nhập danh sách từ Excel').click();
   const [template] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Tải tệp mẫu' }).click()]);
   assert.match(readFileSync(await template.path(), 'utf8'), /^\uFEFFemail,lop,nam_hoc,chuyen_tu/);
@@ -86,14 +91,16 @@ test('quản trị: tạo lớp, cấp cả môn, nhập danh sách có đủ b�
   await page.getByText('Học sinh (1)').waitFor();
   await page.getByLabel('Đang xem lớp').selectOption(await page.getByLabel('Đang xem lớp').locator('option', { hasText: 'Lớp B' }).getAttribute('value'));
   await page.locator('.klass tbody tr', { hasText: 'Bình' }).waitFor();
-  await page.locator('.klass').getByText('Lịch sử thay đổi').click();
+  await part(page, 'Lịch sử');
   await page.getByText('Bình vào lớp Lớp B').waitFor();
   await page.getByLabel('Đang xem lớp').selectOption(await page.getByLabel('Đang xem lớp').locator('option', { hasText: 'Lớp A' }).getAttribute('value'));
-  await page.getByLabel('Giáo viên').selectOption({ label: 'Cô Toán' });
-  await page.getByLabel('Môn', { exact: true }).selectOption('toan');
+  await part(page, 'Giáo viên');
+  await page.getByRole('combobox', { name: 'Giáo viên' }).selectOption({ label: 'Cô Toán' });
+  await page.getByRole('combobox', { name: 'Môn' }).selectOption('toan');
   await page.getByRole('button', { name: 'Phân công' }).click();
   await page.getByRole('button', { name: 'Cho giao bài' }).click();
   await page.getByText('Xem kết quả và giao bài').waitFor();
+  await part(page, 'Quyền học');
   await page.locator('.klass .row', { hasText: 'Cả môn Toán' }).getByRole('button', { name: 'Thu hồi' }).click();
   await page.getByRole('dialog').getByText('1 học sinh đang có quyền này.').waitFor();
   await accept(page, 'Quay lại');
@@ -101,7 +108,9 @@ test('quản trị: tạo lớp, cấp cả môn, nhập danh sách có đủ b�
   await fits(page, 'lop-dien-thoai');
   await page.goto(`${origin}/admin/#tai-khoan`);
   await page.reload();
-  await page.locator('tbody tr', { hasText: 'a1@example.com' }).getByText('Quyền cấp riêng (0)').click();
+  await page.locator('tbody tr', { hasText: 'a1@example.com' }).getByRole('button', { name: 'Quản lý' }).click();
+  await page.getByRole('dialog').getByText('Quyền cấp riêng (0)').waitFor();
+  await fits(page, 'tai-khoan-chi-tiet');
   await page.getByText('Lớp Lớp A, đến').waitFor();
   await close();
 });

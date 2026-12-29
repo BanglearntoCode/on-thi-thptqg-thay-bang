@@ -4,13 +4,13 @@ import { AREAS } from '../config/areas.js';
 import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
 import { getPracticeOptions } from '../repositories/learning-repository.js';
-import { DIFFICULTY_LABELS, formatDateTime, formatNumber, tidyTitle, topicOptions } from '../services/format.js';
-import { fromVietnamTime } from '../services/class-service.js';
-import { describeUsage, formatSize } from '../services/usage-service.js';
+import { DIFFICULTY_LABELS, formatNumber, tidyTitle, topicOptions } from '../services/format.js';
 import { parseAnswerRows } from '../services/answer-import.js';
 import { adminBankPath, adminExamPath, lessonPath, reviewPath } from '../services/navigation.js';
-import { classesTab, grantChoices, historyBox, revokeButton } from './admin-classes.js';
+import { classesTab } from './admin-classes.js';
 import { libraryTab } from './admin-library.js';
+import { overviewTab } from './admin-overview.js';
+import { peopleTab } from './admin-people.js';
 import { reportsTab } from './admin-reports.js';
 import { runAdminPage } from './admin-shell.js';
 import { attemptsTab, learningPathTab } from './admin-study.js';
@@ -36,28 +36,6 @@ async function fill(panel, load) {
 
 /** Khóa đã lưu trữ chỉ hiện ở tab Tổng quan. */
 const usedCourses = async () => (await admin.getOverview()).filter((course) => course.status !== 'archived');
-
-function usagePanel(usage) {
-  const { rows, isHigh } = describeUsage(usage);
-  return el('section', { class: 'panel overview' }, el('div', { class: 'overview__head' }, el('h2', {}, 'Dung lượng hệ thống'), badge(isHigh ? 'Sắp đầy' : 'Còn chỗ', isHigh ? '' : 'active')),
-    rows.map((row) => el('p', {}, `${row.label}: ${formatSize(row.used)} trên ${formatSize(row.limit)} của gói miễn phí (${formatNumber(Math.round(row.share * 100))}%)`)),
-    usage.copy_bytes > 0 ? el('p', {}, `Trong đó ${formatSize(usage.copy_bytes)} là bản chép dữ liệu cũ, có thể dọn khi không cần quay lại nữa.`) : null,
-    el('p', {}, `${formatNumber(usage.attempts)} lượt làm bài, ${formatNumber(usage.attempts_week)} lượt trong 7 ngày qua.`),
-    isHigh ? alertBox('Đã dùng hơn 70% một mức của gói. Nên dọn bản chép cũ hoặc tính việc nâng gói trước khi đầy.', 'error') : null);
-}
-
-const overviewTab = async (reload) => {
-  const [courses, usage] = await Promise.all([admin.getOverview(), admin.getUsage().catch(() => null)]); // thiếu số dung lượng thì vẫn hiện các khóa
-  if (courses.length === 0) return emptyState('Chưa có khóa học', 'Nhập gói học liệu bằng công cụ import để bắt đầu.');
-  return [usage ? usagePanel(usage) : null, ...courses.toSorted((a, b) => (a.status === 'archived') - (b.status === 'archived')).map((course) => el('section', { class: 'panel overview' },
-    el('div', { class: 'overview__head' }, el('h2', {}, course.title), badge({ active: 'Đang mở', archived: 'Đã lưu trữ' }[course.status] ?? 'Chưa mở', course.status === 'active' ? 'active' : ''),
-      course.status === 'active' ? actionButton('Đóng khóa', async () => { await admin.setCourseStatus(course.code, 'draft'); reload(); }, { variant: 'button--plain button--small', confirm: { title: 'Đóng khóa học?', body: 'Học sinh sẽ không bắt đầu được bài mới. Bài đang làm vẫn tiếp tục.' } })
-        : actionButton('Mở khóa', async () => { await admin.setCourseStatus(course.code, 'active'); reload(); }, { variant: 'button--small', confirm: { title: 'Mở khóa học?', body: 'Học sinh đã được cấp quyền sẽ vào được các bài đã phát hành. Bài chưa duyệt vẫn khóa.' } })),
-    course.status === 'archived' ? el('p', {}, 'Khóa đã được thay bằng khóa mới. Học sinh không thấy, dữ liệu vẫn giữ.') : course.engine === 'reading' ? [el('p', {}, `${course.open_exams}/${course.exams} ${course.kind === 'topic' ? 'chuyên đề' : 'đề'} sẵn sàng${course.status === 'active' ? '' : ', học sinh thấy khi khóa mở'}.`), el('a', { class: 'button button--small button--plain', href: siteUrl(adminBankPath(course.subject_code)) }, 'Quản lý đề và đáp án')] : el('dl', { class: 'stats' }, [
-      ['Câu hỏi', course.questions], ['Sẵn sàng dùng', course.ready], ['Nội dung đã duyệt', course.approved], ['Bị chặn', course.blocked], ['Có đáp án duyệt', course.with_key],
-      ['Có đáp án nháp', course.with_draft_key], ['Còn cờ kiểm tra', course.with_issues], ['Thiếu ảnh', course.missing_media], ['Bài đang mở', `${course.open_exams}/${course.exams}`], ['Lý thuyết đang mở', `${course.open_lessons}/${course.lessons}`],
-    ].map(([label, value]) => el('div', {}, el('dt', {}, label), el('dd', {}, typeof value === 'number' ? formatNumber(value) : value))))))].filter(Boolean);
-};
 
 const contentTab = async () => {
   const courses = (await usedCourses()).filter((course) => course.modules.length > 0);
@@ -138,48 +116,7 @@ const answersTab = async () => {
       field('Nguồn đáp án', provenance, 'Ai giải hoặc lấy từ tài liệu nào.'), actionButton('Xem trước', () => run(false))), report];
 };
 
-/** Quyền cấp riêng thu hồi được ở đây; quyền qua lớp chỉ thu hồi được ở lớp. */
-const accessDetails = (person, reload) => {
-  const more = el('div', {});
-  const loadMore = async () => {
-    const { access, classes } = await admin.getPerson(person.user_id);
-    const shared = access.filter((rule) => rule.class);
-    more.replaceChildren(el('h4', {}, 'Quyền qua lớp'), shared.length === 0 ? el('p', {}, 'Không có.') : el('ul', { class: 'row-list' }, shared.map((rule) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, rule.title, el('p', {}, `Lớp ${rule.class}${rule.expires_at ? `, đến ${formatDateTime(rule.expires_at)}` : ''}${rule.active ? '' : ', đã hết hạn'}`))))),
-      el('h4', {}, 'Lớp đã ở'), classes.length === 0 ? el('p', {}, 'Chưa vào lớp nào.') : el('ul', { class: 'row-list' }, classes.map((item) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, item.name, el('p', {}, `Từ ${formatDateTime(item.joined_at)}${item.left_at ? ` đến ${formatDateTime(item.left_at)}` : ''}`))))),
-      historyBox({ userId: person.user_id }));
-  };
-  return el('details', { ontoggle: (event) => { if (event.target.open && more.children.length === 0) loadMore().catch((error) => more.replaceChildren(alertBox(error.message, 'error'))); } }, el('summary', {}, `Quyền cấp riêng (${person.access.length})`),
-    el('ul', { class: 'row-list' }, person.access.map((rule) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, rule.title, rule.expires_at ? el('p', {}, `Đến ${formatDateTime(rule.expires_at)}`) : null), revokeButton(rule, reload)))), more);
-};
-
-const peopleTab = async () => {
-  const list = el('div', {});
-  const courses = await usedCourses();
-  const access = await grantChoices(courses);
-  let search = '';
-  let offset = 0;
-  const load = () => fill(list, async () => {
-    const page = await admin.listPeople(search, offset);
-    return page.total === 0 ? emptyState('Không tìm thấy tài khoản') : [table(['Tên', 'Email', 'Lớp', 'Vai trò', ''], page.items.map((person) => {
-      const isTeacher = person.roles.includes('teacher');
-      const course = selectBox({ 'aria-label': `Quyền cho ${person.full_name}` }, access.options);
-      const until = el('input', { type: 'date', 'aria-label': `Hết hạn của ${person.full_name}` });
-      return el('tr', {}, el('td', {}, person.full_name || 'Chưa đặt tên', person.status === 'suspended' ? badge('Đang khóa', 'danger') : null), el('td', {}, person.email ?? ''), el('td', {}, person.classes.join(', ')),
-        el('td', {}, person.roles.map((role) => ({ student: 'Học sinh', teacher: 'Giáo viên', admin: 'Quản trị' }[role])).join(', ')),
-        el('td', { class: 'table__actions' },
-          actionButton(isTeacher ? 'Bỏ vai trò giáo viên' : 'Đặt làm giáo viên', async () => { await admin.setTeacher(person.user_id, !isTeacher); load(); }, { variant: 'button--small button--plain' }),
-          person.roles.includes('admin') ? null : actionButton(person.status === 'active' ? 'Khóa tài khoản' : 'Mở lại', async () => { await admin.setPersonStatus(person.user_id, person.status === 'active' ? 'suspended' : 'active'); load(); }, { variant: 'button--small button--plain', confirm: person.status === 'active' ? { title: 'Khóa tài khoản?', body: 'Người này sẽ không xem được học liệu cho tới khi bạn mở lại.' } : undefined }),
-          courses.length > 0 ? el('span', { class: 'inline-form' }, course, until, actionButton('Cấp quyền', async () => { await access.grant(course.value, { studentId: person.user_id, expiresAt: fromVietnamTime(until.value) }); load(); }, { variant: 'button--small button--plain', confirm: { title: 'Cấp quyền cho riêng người này?', body: 'Để trống ngày hết hạn thì quyền không có thời hạn.' } })) : null,
-          accessDetails(person, load)));
-    })), el('div', { class: 'pager' }, el('button', { type: 'button', class: 'button button--plain', disabled: offset === 0, onclick: () => { offset -= 25; load(); } }, 'Trang trước'),
-      el('button', { type: 'button', class: 'button button--plain', disabled: offset + 25 >= page.total, onclick: () => { offset += 25; load(); } }, 'Trang sau'))];
-  });
-  let timer;
-  load();
-  return [el('input', { class: 'search', type: 'search', placeholder: 'Tìm theo tên hoặc email', 'aria-label': 'Tìm tài khoản', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => { search = event.target.value; offset = 0; load(); }, 300); } }), list];
-};
-
-const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab };
+const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab(usedCourses) };
 const LABELS = new Map(AREAS.admin.groups.flatMap(([, items]) => items.map((item) => [item.key, item.label])));
 
 await runAdminPage(async () => {

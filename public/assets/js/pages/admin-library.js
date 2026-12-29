@@ -25,6 +25,9 @@ const labelChip = (item, label) => {
     : el('a', { class: 'state-label', 'data-state': label.state, title, href: siteUrl(unitPath(item, label.first)) }, content));
 };
 
+/** Chọn sẵn môn và đề chờ xử lý trước khi mở mục này. */
+export const openLibrary = (subject) => sessionStorage.setItem(FILTER_KEY, JSON.stringify({ subject, kind: 'exam', state: 'todo' }));
+
 function unitRow(item, box) {
   const warning = releasedWarning(item);
   return el('li', { class: 'unit' }, el('label', { class: 'unit__pick' }, box, el('span', { class: 'visually-hidden' }, `Chọn ${item.title}`)),
