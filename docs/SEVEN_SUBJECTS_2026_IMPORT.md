@@ -112,4 +112,6 @@ Thầy quyết định không soát từng đề, duyệt cả loạt và chỉ 
 
 **Mức 2, nguồn không có đáp án để đối chiếu cho gần hết đề:** GK26-05, 14, 15; CN26-05, 06, 07, 20, 23, 25; TH26-09-CS, TH26-09-ICT.
 
-**Mức 3, một vài câu còn tranh luận:** LS26-01 câu 5 và LS26-04, 07, 09, 10, 15, 18, 20, 21, 25, 30; DL26-02, 04, 12, 13, 14, 21, 24, 26, 30; GK26-07 câu 08 (nguồn không khớp luật hiện hành); SH26-14, 18, 22, 24, 32, 48; CN26-03, 04, 19, 26, 31, 38, 45, 47, 49; HH26-03.
+**Mức 3, một vài câu còn tranh luận:** GK26-07 câu 08 (nguồn không khớp luật hiện hành); SH26-14, 18, 22, 24, 32, 48; CN26-03, 04, 19, 26, 31, 38, 45, 47, 49; HH26-03.
+
+**Thầy đã chọn đáp án trong gói ngày 29/12/2026, khác nguồn:** 14 câu Lịch sử (LS26-01, 04, 07, 09, 10, 15, 18, 20, 21, 25, 30), 11 câu Địa lý (DL26-12, 13, 14, 21, 24, 25, 26, 30), Tin học đề 15 câu 26 và đề 16 câu 27. Riêng LS26-01 mang tiêu đề đề thi chính thức 2026: đối chiếu lại câu 5 khi có đáp án của Bộ.
