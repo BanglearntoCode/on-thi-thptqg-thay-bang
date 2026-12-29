@@ -1,7 +1,7 @@
 /** Phần "Cần xem lại" và một việc nên làm tiếp sau khi nộp bài. Số liệu lấy từ result_review, không vẽ DOM ở đây. */
 import { codePath } from './access-service.js';
 import { formatNumber, tidyTitle } from './format.js';
-import { examPath, modulePath, readingListPath, readingPracticePath, topicPath } from './navigation.js';
+import { examPath, modulePath, readingListPath, readingPracticePath, topicPath, topicPracticePath } from './navigation.js';
 import { PART_NAMES } from './reading-service.js';
 
 const lostOf = (list) => list.reduce((sum, item) => sum + Number(item.max_points) - Number(item.points), 0);
@@ -23,7 +23,7 @@ function nextPath(next, subject) {
   const [engine, kind, code] = next.resource_id.split(':');
   if (kind === 'exam') return engine === 'reading' ? readingListPath(subject) : examPath(code);
   if (engine === 'reading') return next.is_skill ? readingPracticePath(subject) : topicPath(code);
-  return next.module ? modulePath(next.module) : null;
+  return next.module ? modulePath(next.module) : next.course ? topicPracticePath(next.course, code) : null;
 }
 
 /** Nút chính duy nhất: sửa câu sai, rồi đề hoặc chuyên đề kế tiếp, rồi nhập mã học, cuối cùng là lối về của trang. */

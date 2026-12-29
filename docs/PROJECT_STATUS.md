@@ -4,7 +4,7 @@ Cập nhật: 29/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, C�
 
 ## Đang làm
 
-Kế hoạch 2027 gồm 12 giai đoạn: tiến độ, hàng chờ và việc chờ thầy ở [ke-hoach-2027/TIEN-DO.md](ke-hoach-2027/TIEN-DO.md). Đã lên web thật: trang chủ mới và tin tuyển sinh, 8 tin nháp chờ thầy duyệt (08), phân loại chuyên đề cho bảy môn, đã nạp nhãn ngày 29/12/2026 (07), menu học sinh 5 mục và trang cá nhân (04), phòng thi dùng chung toàn màn hình (05), gói học và kho câu công khai (06), nhận xét theo quy tắc sau mỗi bài (02), kiểm tra đầu vào cho cả 10 môn với 96 câu soạn riêng, đợt `dau-vao-2026-12-29` (03), menu học sinh 5 mục và trang cá nhân (04).
+Kế hoạch 2027 gồm 12 giai đoạn: tiến độ, hàng chờ và việc chờ thầy ở [ke-hoach-2027/TIEN-DO.md](ke-hoach-2027/TIEN-DO.md). Đã viết và kiểm thử xong, chờ cập nhật database thật: nhiệm vụ hôm nay, lịch ôn câu sai và bản đồ chuyên đề (09, PR 51). Đã lên web thật: trang chủ mới và tin tuyển sinh, 8 tin nháp chờ thầy duyệt (08), phân loại chuyên đề cho bảy môn, đã nạp nhãn ngày 29/12/2026 (07), menu học sinh 5 mục và trang cá nhân (04), phòng thi dùng chung toàn màn hình (05), gói học và kho câu công khai (06), nhận xét theo quy tắc sau mỗi bài (02), kiểm tra đầu vào cho cả 10 môn với 96 câu soạn riêng, đợt `dau-vao-2026-12-29` (03), menu học sinh 5 mục và trang cá nhân (04).
 
 Bài thử, đề miễn phí và làm lại khung Quản trị, Giáo viên, Góc học tập: đã xong 5 phần, chi tiết ở [upgrade/13-STATUS.md](upgrade/13-STATUS.md).
 

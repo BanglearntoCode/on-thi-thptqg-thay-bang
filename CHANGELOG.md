@@ -11,6 +11,7 @@
 
 ## Chưa phát hành: Kế hoạch 2027
 
+- Nhiệm vụ mỗi ngày một môn (10 câu khi có mã học, 5 câu khi học miễn phí), lịch ôn câu sai sau 1, 3, 7, 14 ngày, ghi lý do sai, bản đồ chuyên đề ở trang môn học. Không trừ lượt. Migration `20261229220000_missions.sql`.
 - Trang chủ mới: môn học luôn trong tầm mắt (cột trái hoặc hàng ngang dính), dải "Học tiếp", số ngày tới kỳ thi, tin thi và tuyển sinh có lọc, tin cũ. Quản trị có mục Tin tuyển sinh. Cấu trúc đề thi có trang riêng `cau-truc-de.html`. Migration `20261229210000_news.sql`.
 - Cây chuyên đề và dạng bài cho Hóa, Sử, Địa, Tin, Công nghệ; công cụ `npm run import:topics` nhập theo đợt từng môn, hoàn tác được. Chuyên đề dưới 10 câu đã mở hiện "đang bổ sung". Migration `20261229200000_topic_batches.sql`.
 - Trang gói học, kho câu công khai trong trang quản trị, đếm lượt bài đầu vào theo ngày và môn, khối nhóm Zalo (ẩn tới khi có liên kết). Migration `20261229190000_public_pool.sql`.
