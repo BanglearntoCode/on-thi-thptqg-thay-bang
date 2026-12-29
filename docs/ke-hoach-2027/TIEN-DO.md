@@ -16,7 +16,7 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 09 | `giai-doan/09-nhiem-vu-va-cau-sai.md` | 02, 06, 07 | xong | PR 51 |
 | 10 | `giai-doan/10-cham-hoc-va-streak.md` | 09 | xong | PR 52 |
 | 11 | `giai-doan/11-thach-dau.md` | 06 | xong | PR 53 |
-| 12 | `giai-doan/12-quan-tri-giao-vien-so-lieu.md` | 08, 10, 11 | chờ cập nhật | PR kế tiếp |
+| 12 | `giai-doan/12-quan-tri-giao-vien-so-lieu.md` | 08, 10, 11 | xong | PR 54 |
 
 ## Điểm dừng
 
