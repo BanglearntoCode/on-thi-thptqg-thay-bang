@@ -6,6 +6,7 @@
 
 ## Chưa phát hành: Kế hoạch 2027
 
+- Kiểm tra đầu vào (`dau-vao.html`): chọn khối trong 69 khối, làm Toán và hai môn đã chọn, tổng kết môn nên bắt đầu, đăng nhập thì kết quả vào tài khoản. Bài 12 câu cho đủ mười môn, quản trị xem và đổi từng câu. Công cụ `npm run import:entry`. Migration `20261229180000_entry_test.sql`, `20261229180100_entry_free_picks.sql`.
 - Trang kết quả và bài làm thử có nhận xét theo đúng bài làm: làm tốt phần nào, mất điểm ở đâu, làm gì ngay. Bỏ các ghi chú phòng hờ ở kết quả làm thử. Migration `20261229170000_remark_inputs.sql`.
 - Luyện câu sai không trừ lượt, tối đa 20 bộ mỗi ngày. Trang kết quả của mọi môn có phần "Cần xem lại" và một nút chính: sửa đúng các câu sai của bài, làm bài tiếp theo hoặc nhập mã học. Migration `20261229160000_review_practice.sql`.
 

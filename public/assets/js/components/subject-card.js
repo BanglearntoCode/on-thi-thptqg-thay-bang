@@ -32,7 +32,7 @@ export function subjectOffers(subject, offer) {
   const free = offer.free ? freeView(offer.free, subject.code) : null;
   const row = (path, label, text) => el('li', {}, el('a', { class: 'subject-offer', href: siteUrl(path) }, badge(label), el('span', {}, text)));
   return el('ul', { class: 'subject-offers' },
-    offer.trial ? row(trialPath(subject.code), 'Làm thử', `${offer.trial.questions} câu, ${offer.trial.minutes} phút`) : null,
+    offer.trial ? row(subject.tracks && offer.tracks?.some((item) => item.trial) ? trialPath() : trialPath(subject.code), 'Làm thử', `${offer.trial.questions} câu, ${offer.trial.minutes} phút`) : null,
     free ? row(free.path, 'Miễn phí', `1 đề đầy đủ. ${free.text}`) : null);
 }
 

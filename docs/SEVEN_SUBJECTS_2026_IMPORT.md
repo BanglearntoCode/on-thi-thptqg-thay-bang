@@ -169,7 +169,7 @@ end $$;
 
 ## Mở 159 đề, từ ngày 29/12/2026
 
-Theo quyết định của thầy ngày 29/12/2026 (Q104). Bảy môn có **220 đề mở cho học sinh có quyền vào môn, 14 đề chỉ quản trị viên, 4 đề đã cất** (GK26-25, GK26-26, TH26-20-CS, TH26-20-ICT). Đề miễn phí không đổi. Duyệt cả loạt, chưa có người soát từng câu.
+Theo quyết định của thầy ngày 29/12/2026 (Q108). Bảy môn có **220 đề mở cho học sinh có quyền vào môn, 14 đề chỉ quản trị viên, 4 đề đã cất** (GK26-25, GK26-26, TH26-20-CS, TH26-20-ICT). Đề miễn phí không đổi. Duyệt cả loạt, chưa có người soát từng câu.
 
 | Môn | Mở thêm | Tổng đã mở | Giữ cho thi thử chung | Mã đợt |
 |---|---:|---:|---|---|

@@ -80,6 +80,7 @@ npm run import:lessons -- --text <thư mục> --images <hình> --batch <mã đ�
 npm run import:physics -- --package <thư mục> --review <thư mục>  # nhập đề Vật lý, mặc định chạy thử
 npm run import:release -- --package <gói>  # thay học liệu bằng gói đã chuẩn hóa, --restore để quay lại, mặc định chạy thử
 npm run import:canonical -- --package <gói>  # nhập gói một môn định dạng thay-bang-web-1, --check, --restore, mặc định chạy thử
+npm run import:entry -- --file <tệp>  # nhập câu kiểm tra đầu vào, mặc định chạy thử
 npm run replace:questions -- --plan <tệp>  # thay câu lỗi trong đề Vật lý, --undo để hoàn tác, mặc định chạy thử
 npm run check:solutions -- --package <goi-toan> --file <tệp>  # kiểm tra lời giải Toán, Vật lý nhận từ ngoài
 npm run backup -- --dir <thư mục>  # sao lưu database và ảnh, mặc định chạy thử, xem docs/BACKUP.md
@@ -93,4 +94,4 @@ Chạy `check`, `test` trước mỗi commit; thêm `test:ui` khi sửa `public/
 
 ## Trạng thái
 
-Toán và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42). Vật lý dùng ngân hàng chung. Từ ngày 28/12/2026 đã mở: Toán 49 đề MH và 13 chuyên đề với 49 bài lý thuyết dạng chữ, Vật lý 25 đề (01 đến 26, không có đề 15), 1 đề tự tạo, 4 bài kiểm tra, 42 bài lý thuyết. Đáp án được duyệt theo đợt (Q80), hoàn tác bằng `private.undo_batch`. 75 đề TT Toán và đề Vật lý 27 đến 57 vẫn cất. Hai khóa Toán cũ dạng ảnh không có đáp án, để nháp. Chi tiết ở `docs/PROJECT_STATUS.md` và `docs/upgrade/12-STATUS.md`. Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ (238 đề) đã nhập ngày 29/12/2026 vào ngân hàng chung: 220 đề đã mở (Q90, Q104), 14 đề giữ cho thi thử chung và chỉ quản trị viên thấy, Tin học 20 và GDKTPL 25, 26 đã cất, 18 đề đã giải lại các câu nghi ngờ (Q100): `docs/SEVEN_SUBJECTS_2026_IMPORT.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.
+Toán và Tiếng Anh (45 đề) dùng bộ bảng `thpt_*` (Q37, Q42). Vật lý dùng ngân hàng chung. Từ ngày 28/12/2026 đã mở: Toán 49 đề MH và 13 chuyên đề với 49 bài lý thuyết dạng chữ, Vật lý 25 đề (01 đến 26, không có đề 15), 1 đề tự tạo, 4 bài kiểm tra, 42 bài lý thuyết. Đáp án được duyệt theo đợt (Q80), hoàn tác bằng `private.undo_batch`. 75 đề TT Toán và đề Vật lý 27 đến 57 vẫn cất. Hai khóa Toán cũ dạng ảnh không có đáp án, để nháp. Chi tiết ở `docs/PROJECT_STATUS.md` và `docs/upgrade/12-STATUS.md`. Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ (238 đề) đã nhập ngày 29/12/2026 vào ngân hàng chung: 220 đề đã mở (Q90, Q108), 14 đề giữ cho thi thử chung và chỉ quản trị viên thấy, Tin học 20 và GDKTPL 25, 26 đã cất, 18 đề đã giải lại các câu nghi ngờ (Q100): `docs/SEVEN_SUBJECTS_2026_IMPORT.md`. Nhập môn mới: `docs/CONTENT_FORMAT.md`, `docs/MATH_2026_IMPORT.md`.

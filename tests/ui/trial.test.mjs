@@ -44,11 +44,13 @@ after(async () => { await browser?.close(); server?.close(); });
 
 test('khách: từ trang chủ chọn môn, làm bằng bàn phím, tải lại vẫn còn bài, nộp mới thấy đáp án', async () => {
   const { page, network } = await open('/');
-  assert.equal(await page.locator('h1').textContent(), 'Làm thử 15 phút, biết phần nên ôn');
-  assert.equal(await page.locator('.trial-pick').count(), 3);
-  assert.deepEqual(await page.locator('.subject-card[data-subject="vat-ly"] .badge').allTextContents(), ['Làm thử', 'Miễn phí']);
+  await page.getByRole('dialog').getByRole('button', { name: 'Để sau' }).click();
+  await page.locator('.subject-card').first().waitFor();
   assert.ok(await page.locator('.subject-card[data-subject="vat-ly"]').getByText('Cần mã học').count() > 0);
-  await page.getByRole('link', { name: /Làm thử Vật lý/ }).first().click();
+  await page.getByRole('link', { name: 'Làm thử một môn' }).click();
+  await page.locator('.trial-pick').first().waitFor();
+  assert.equal(await page.locator('.trial-pick').count(), 3);
+  await page.locator('.trial-pick', { hasText: 'Vật lý' }).click();
   await page.locator('.question-card').first().waitFor();
   assert.equal(await page.locator('.question-card').count(), 12);
   assert.ok(network.seen.filter((item) => item.name === 'trial_content').every((item) => !SECRETS.test(item.body)));
@@ -107,7 +109,8 @@ test('trong Zalo và Facebook: hướng dẫn mở bằng Chrome hoặc Safari t
   await fits(zalo.page, 'dang-nhap-trong-zalo-360');
   const facebook = await open('/', null, { userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480.0]' });
   await facebook.page.getByText('Chọn mở bằng Chrome').waitFor();
-  assert.equal(await facebook.page.locator('.trial-pick').count(), 3);
+  await facebook.page.getByRole('dialog').getByRole('button', { name: 'Để sau' }).click();
+  await facebook.page.getByRole('link', { name: 'Làm thử một môn' }).waitFor();
 });
 
 test('tài khoản mới chưa có mã: làm được đề miễn phí, thấy gợi ý học tiếp và cách nhận mã; đề khác bị chặn', async () => {

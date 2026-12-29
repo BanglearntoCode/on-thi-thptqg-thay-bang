@@ -25,7 +25,7 @@ const guest = (name, args = {}, headers = { 'cf-connecting-ip': '203.0.113.7' })
 });
 const denied = (promise, code, message) => assert.rejects(promise, (error) => (error.code === `PT${code}` || error.code === String(code)) && (!message || message.test(error.message)));
 const home = async (who = null) => Object.fromEntries((await (who ? rpc(who, 'trial_home') : guest('trial_home'))).map((item) => [item.subject, item]));
-const setTrial = (subject, engine, list) => rows('insert into private.trial_sets (subject_id, engine, questions) select id, $2, $3 from public.subjects where code = $1 on conflict (subject_id) do update set questions = excluded.questions', [subject, engine, list]);
+const setTrial = (subject, engine, list) => rows('insert into private.trial_sets (subject_id, engine, questions) select id, $2, $3 from public.subjects where code = $1 on conflict (subject_id, track) do update set questions = excluded.questions', [subject, engine, list]);
 const problems = async (subject, engine, list) => (await rows('select p.problem from public.subjects s cross join lateral private.trial_problems(s.id, $2, $3) p where s.code = $1', [subject, engine, list])).map((row) => row.problem);
 const startStandard = (who, exam) => rpc(who, 'start_attempt', { p_exam: exam, p_client_id: randomUUID() });
 const startReading = (who, exam) => rpc(who, 'thpt_start_exam', { p_exam_id: exam, p_client_id: randomUUID() });
@@ -122,9 +122,9 @@ describe('bài thử', () => {
     const [row] = await rows('select network, hits from private.trial_hits order by hits limit 1');
     assert.match(row.network, /^[0-9a-f]{64}$/);
     assert.equal(row.hits, 5);
-    await rows('update private.trial_hits set hits = 200 where network = $1', [row.network]); // hai lớp vừa mở vừa nộp
+    await rows('update private.trial_hits set hits = 800 where network = $1', [row.network]); // một lớp 45 em làm đủ ba môn
     await guest('trial_content', { p_subject: 'toan' }, network);
-    await rows('update private.trial_hits set hits = 400 where network = $1', [row.network]);
+    await rows('update private.trial_hits set hits = 1500 where network = $1', [row.network]);
     await denied(guest('trial_content', { p_subject: 'toan' }, network), 429);
     await denied(guest('trial_submit', { p_subject: 'toan', p_answers: { [MATH[0]]: 'A' } }, network), 429);
     await guest('trial_content', { p_subject: 'toan' }, { 'cf-connecting-ip': '203.0.113.99' });

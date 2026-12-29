@@ -939,3 +939,19 @@ a.state-label {
     max-width: 8rem;
   }
 }
+
+.free-set {
+  display: grid;
+  gap: 1rem;
+  margin: 0.75rem 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.free-set li {
+  display: grid;
+  gap: 0.375rem;
+  justify-items: start;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}

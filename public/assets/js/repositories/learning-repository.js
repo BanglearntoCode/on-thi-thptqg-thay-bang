@@ -6,8 +6,12 @@ export const getCatalog = (subject) => rpc('course_catalog', { p_subject: subjec
 export const getStudyHome = (subject) => rpc('study_home', { p_subject: subject });
 /** Bài thử và đề miễn phí của từng môn. Khách gọi được cả ba hàm; đáp án chỉ có trong kết quả sau khi nộp. */
 export const getTrialHome = () => rpc('trial_home');
-export const getTrial = (subject) => rpc('trial_content', { p_subject: subject });
-export const submitTrial = (subject, answers) => rpc('trial_submit', { p_subject: subject, p_answers: answers });
+export const getTrial = (subject, track = null) => rpc('trial_content', { p_subject: subject, p_track: track });
+export const submitTrial = (subject, answers, track = null) => rpc('trial_submit', { p_subject: subject, p_answers: answers, p_track: track });
+export const getEntryState = () => rpc('entry_state');
+export const saveEntryResults = (results) => rpc('entry_save', { p_results: results });
+export const saveStudyChoice = ({ subjects, block = null, tracks = {} }, keep = false) => rpc('save_study_choice', { p_subjects: subjects, p_block: block, p_tracks: tracks, p_keep: keep });
+export const saveStudyGoals = (goals, minutes) => rpc('save_study_goals', { p_goals: goals, p_minutes: minutes });
 /** Quyền, số lượt còn lại, bài dở của từng chuyên đề hoặc đề. */
 export const getAccess = (resources) => rpc('study_access', { p_resources: resources });
 export const getCourse = (code) => rpc('course_outline', { p_course: code });
