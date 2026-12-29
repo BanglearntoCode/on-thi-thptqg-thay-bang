@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## Học liệu 29/12/2026: mở bảy môn
+
+- Mở thêm 159 đề của Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ cho học sinh có quyền; giữ 14 đề cho thi thử chung. Thay 3 câu và sửa 2 lời dẫn trước khi mở. Chỉ đổi dữ liệu.
+
 ## Chưa phát hành: Kế hoạch 2027
 
 - Kiểm tra đầu vào (`dau-vao.html`): chọn khối trong 69 khối, làm Toán và hai môn đã chọn, tổng kết môn nên bắt đầu, đăng nhập thì kết quả vào tài khoản. Bài 12 câu cho đủ mười môn, quản trị xem và đổi từng câu. Công cụ `npm run import:entry`. Migration `20261229180000_entry_test.sql`, `20261229180100_entry_free_picks.sql`.
