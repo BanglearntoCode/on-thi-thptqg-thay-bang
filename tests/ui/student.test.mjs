@@ -46,6 +46,19 @@ const hand = async (page) => {
   await page.waitForURL(/ket-qua/);
   await page.locator('main h1').first().waitFor();
 };
+/** Ngay dưới điểm có phần cần xem lại và đúng một nút chính; bấm là vào bộ sửa câu sai của bài đó. */
+const fixMistakes = async (page, room, name) => {
+  const panel = page.locator('.next-up');
+  await panel.getByRole('heading', { name: 'Cần xem lại' }).waitFor();
+  assert.equal(await panel.locator('.button:not(.button--plain)').count(), 1);
+  assert.ok(await panel.locator('li').count() <= 3);
+  await panel.scrollIntoViewIfNeeded();
+  await fits(page, 'phần cần xem lại');
+  await shot(page, name);
+  await panel.getByRole('button', { name: /^Sửa \d+ câu sai$/ }).click();
+  await page.waitForURL(room);
+  await page.getByText(/Sửa câu sai/).first().waitFor();
+};
 /** Mọi liên kết trong trang đều dẫn tới tệp có thật. */
 const noDeadEnd = async (page) => {
   const links = await page.locator('main a[href]').evaluateAll((list) => [...new Set(list.map((link) => link.href.split('#')[0]))]);
@@ -136,6 +149,7 @@ test('Toán, có quyền một phần: từ trang chủ tới kết quả, bài 
   await shot(page, 'toan-3-ket-qua');
   assert.equal(await page.getByText('Xem giải ngay').count(), 0);
   await noDeadEnd(page);
+  assert.equal(await page.locator('.next-up .button:not(.button--plain)').count(), 1, 'bài chờ đáp án vẫn có một lối đi tiếp');
 });
 
 test('Vật lý: dữ kiện chung và hình, số lượt trước khi làm, phiên hết hạn vẫn giữ câu trả lời, cỡ chữ 200%', async () => {
@@ -161,6 +175,8 @@ test('Vật lý: dữ kiện chung và hình, số lượt trước khi làm, ph
   await saved(page);
   await hand(page);
   await noDeadEnd(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
+  await fixMistakes(page, /lam-bai/, 'ly-4-sua-cau-sai');
 });
 
 test('Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài thì có lối đăng nhập và câu trả lời còn nguyên', async () => {
@@ -194,7 +210,7 @@ test('Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài
   await noDeadEnd(page);
   await go('/hoc-tap.html');
   await page.locator('#bai-da-lam .row', { hasText: 'Đề giả GIA26-01' }).waitFor();
-  await page.locator('#bai-da-lam .row', { hasText: 'Đề 1' }).waitFor(); // hai kho bài trong một danh sách
+  await page.locator('#bai-da-lam .row', { hasText: 'Đề 1', hasNotText: 'Sửa câu sai' }).waitFor(); // hai kho bài trong một danh sách
   await shot(page, 'goc-hoc-tap');
   // Số trên trang phải đúng bằng số máy chủ trả; bộ lọc nằm trên địa chỉ nên tải lại vẫn giữ.
   await page.locator('.stat-subject', { hasText: 'Tiếng Anh' }).getByRole('button', { name: 'Xem chi tiết' }).click();
@@ -234,6 +250,7 @@ test('sổ câu sai: ghim, xem lại đúng câu, biết trước số câu th�
   await link.click();
   await page.waitForURL(/ket-qua-de/);
   await page.locator(`[id="${question}"]`).getByRole('button', { name: 'Bỏ ghim' }).waitFor();
+  assert.equal(await page.locator('.next-up').getByRole('button', { name: /^Sửa \d+ câu sai$/ }).count(), 1);
   await page.goBack();
   await page.getByText('Đang xem 1/1 câu').waitFor();
 

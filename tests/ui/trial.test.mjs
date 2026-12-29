@@ -123,7 +123,7 @@ test('tài khoản mới chưa có mã: làm được đề miễn phí, thấy 
   await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
   await page.waitForURL(/ket-qua-de/);
-  await page.getByRole('heading', { name: 'Nên học tiếp phần nào' }).waitFor();
+  await page.getByRole('heading', { name: 'Học tiếp môn này' }).waitFor();
   assert.equal(await page.locator('.free-next').getByRole('link', { name: /Facebook/ }).count(), 1);
   await fits(page, 'ket-qua-de-mien-phi-360');
   await page.goto(`${origin}/lam-bai.html?de=VL26-01`);
