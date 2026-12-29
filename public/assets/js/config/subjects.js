@@ -6,6 +6,8 @@
  *
  * code        Mã môn: cố định vĩnh viễn, dùng làm khóa trong database và content/.
  * status      Một trong SUBJECT_STATUS.
+ * isRequired  Môn thi bắt buộc, làm trước trong bài kiểm tra đầu vào.
+ * tracks      Định hướng của môn, nếu có. Mã phải khớp cột track của private.trial_sets và private.free_exams.
  * examBank    Mã môn trong bộ câu hỏi thpt_* của database. Môn không có mục này chưa có đề ở bộ đó.
  * examFormat  Số câu và điểm tối đa mỗi phần của đề thi tốt nghiệp THPT,
  *             theo Quyết định 764/QĐ-BGDĐT (áp dụng từ kỳ thi năm 2025).
@@ -40,6 +42,7 @@ export const SUBJECTS = Object.freeze(
       name: 'Toán',
       icon: 'toan',
       examBank: 'toan',
+      isRequired: true,
       color: '#2563EB',
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Hàm số, mũ và logarit, nguyên hàm và tích phân, hình học không gian, xác suất và thống kê.',
@@ -116,6 +119,7 @@ export const SUBJECTS = Object.freeze(
       code: 'tin-hoc',
       name: 'Tin học',
       icon: 'tin-hoc',
+      tracks: [{ code: 'khoa-hoc-may-tinh', name: 'Khoa học máy tính' }, { code: 'tin-hoc-ung-dung', name: 'Tin học ứng dụng' }],
       color: '#4338CA',
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Máy tính và mạng, thiết kế trang web, lập trình, cơ sở dữ liệu, trí tuệ nhân tạo.',
@@ -125,6 +129,7 @@ export const SUBJECTS = Object.freeze(
       code: 'cong-nghe',
       name: 'Công nghệ',
       icon: 'cong-nghe',
+      tracks: [{ code: 'cong-nghiep', name: 'Công nghiệp' }, { code: 'nong-nghiep', name: 'Nông nghiệp' }],
       color: '#4D7C0F',
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Đề theo hai định hướng: Công nghiệp và Nông nghiệp.',

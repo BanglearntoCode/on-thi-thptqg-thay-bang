@@ -9,7 +9,7 @@ import { importPackage } from '../../tools/import-content.mjs';
 export const BACKEND = { url: 'https://kiemthu.supabase.co', publishableKey: 'sb_publishable_kiem_thu' };
 export const STUDENT = '00000000-0000-0000-0000-0000000000a1';
 export const ADMIN = '00000000-0000-0000-0000-0000000000d1';
-const TEXT_ARRAYS = new Set(['p_questions', 'p_checked', 'p_resources']);
+const TEXT_ARRAYS = new Set(['p_questions', 'p_checked', 'p_resources', 'p_subjects']);
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 const SIGN = '/storage/v1/object/sign/question-media';
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');

@@ -17,7 +17,9 @@ export const adminExamPath = (code) => link('admin/bai.html', { ma: code });
 export const readingListPath = (subject) => link('de-thi.html', { mon: subject });
 /** Trang chỉ hiện đề miễn phí của môn. */
 export const freeListPath = (subject) => link('de-thi.html', { mon: subject, mien_phi: 1 });
-export const trialPath = (subject) => link('lam-thu.html', { mon: subject });
+export const trialPath = (subject, track) => link('lam-thu.html', { mon: subject, dh: track });
+/** Kiểm tra đầu vào: tổng kết, bài của một môn, hoặc lời giải của môn đó. */
+export const entryPath = (subject, isReview) => link('dau-vao.html', { mon: subject, xem: isReview ? 1 : null });
 export const readingAttemptPath = (id) => link('lam-de.html', { luot: id });
 export const readingResultPath = (id, question) => link('ket-qua-de.html', { luot: id }) + (question ? `#${question}` : '');
 export const readingPracticePath = (subject, tab) => link('luyen-tap.html', { mon: subject }) + (tab ? `#${tab}` : '');

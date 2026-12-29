@@ -27,7 +27,7 @@ export async function createReadingBackend(exams, { mathExams = [], readImage = 
     const keys = Object.keys(args);
     await tx.query("select set_config('request.jwt.claims', $1, true)", [claims ? JSON.stringify(claims) : '']);
     await tx.exec(`set local role ${role}`);
-    const values = keys.map((key) => (args[key] !== null && typeof args[key] === 'object' && key !== 'p_resources' ? JSON.stringify(args[key]) : args[key]));
+    const values = keys.map((key) => (args[key] !== null && typeof args[key] === 'object' && !['p_resources', 'p_subjects', 'p_questions'].includes(key) ? JSON.stringify(args[key]) : args[key]));
     return (await tx.query(`select public.${name}(${keys.map((key, index) => `${key} => $${index + 1}`).join(', ')}) as value`, values)).rows[0].value;
   });
   await importEnglish({ rpc: (name, args) => call('service_role', null, name, args), exams, apply: true, log: () => {} });

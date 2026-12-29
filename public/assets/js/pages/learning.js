@@ -4,7 +4,8 @@ import { contactBox } from '../components/contact.js';
 import { subjectEntries, subjectIcon, subjectOffers } from '../components/subject-card.js';
 import { alertBox, emptyState, linkButton } from '../components/ui.js';
 import { getMyLearning, getMyTasks, getStudyStats, redeemCode } from '../repositories/learning-repository.js';
-import { notebookPath, readingPracticePath } from '../services/navigation.js';
+import { loadEntry } from '../services/entry-service.js';
+import { entryPath, notebookPath, readingPracticePath } from '../services/navigation.js';
 import { adviceStep, newStep, urgentStep } from '../services/next-step.js';
 import { getStudyHome, getSubjectPath, getVisibleSubjects } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
@@ -60,11 +61,16 @@ const freePanel = (subjects, offers) => {
     el('div', { class: 'free-list' }, list.map((subject) => el('div', { class: 'free-list__item', vars: { '--subject': subject.color } }, subjectIcon(subject), el('h3', {}, subject.name), subjectOffers(subject, { free: offers.get(subject.code).free })))));
 };
 
+/** Kết quả đầu vào, hoặc lối vào bài kiểm tra khi chưa làm. */
+const entryPanel = (entry, names) => (entry ? el('section', { class: 'panel', id: 'dau-vao' }, el('h2', {}, 'Kiểm tra đầu vào'),
+  el('p', {}, entry.results.size > 0 ? [...entry.results.values()].map((item) => `${names.get(item.subject)} ${item.correct}/${item.count}`).join(', ') : 'Ba bài 12 câu, cho biết nên bắt đầu từ môn nào.'),
+  linkButton(entryPath(), entry.results.size > 0 ? 'Xem kết quả' : 'Làm bài', 'button--plain')) : null);
+
 const subjectPanel = (subject, home) => el('li', { class: 'subject-card', vars: { '--subject': subject.color } }, el('div', { class: 'subject-card__head' }, subjectIcon(subject), el('h3', {}, el('a', { href: siteUrl(getSubjectPath(subject.code)) }, subject.name))),
   subjectEntries(subject, home.filter((entry) => entry.subject === subject.code)), subject.examBank ? linkButton(readingPracticePath(subject.code), 'Luyện tập và tiến bộ', 'button--small button--plain') : null);
 
 await runPage(async () => {
-  const [data, tasks, home, subjects, reports, offers] = await Promise.all([getMyLearning(), getMyTasks(), getStudyHome(), getVisibleSubjects(), loadReports(), getOffers()]);
+  const [data, tasks, home, subjects, reports, offers, entry] = await Promise.all([getMyLearning(), getMyTasks(), getStudyHome(), getVisibleSubjects(), loadReports(), getOffers(), loadEntry().catch(() => null)]);
   openArea(data.roles);
   const names = new Map(subjects.map((subject) => [subject.code, subject.name]));
   // Môn đang mở, cộng môn đã có bài làm: học liệu cất đi thì lịch sử vẫn xem được.
@@ -87,6 +93,7 @@ await runPage(async () => {
       data.attempts.length > 0 ? el('section', { class: 'panel progress-panel', id: 'tien-do' }, el('h2', {}, 'Tiến độ học tập'), progressPanel(studied))
         : el('section', { id: 'tien-do' }, el('h2', {}, 'Tiến độ học tập'), emptyState('Chưa có lượt làm', 'Làm bài đầu tiên thì tiến độ sẽ hiện ở đây.')),
       el('section', { class: 'panel', id: 'so-cau-sai' }, el('h2', {}, 'Sổ câu sai'), el('p', {}, 'Xem lại câu sai, câu bỏ trống, câu bạn ghim và luyện lại theo chuyên đề.'), linkButton(notebookPath(), 'Mở sổ câu sai', 'button--plain')),
+      entryPanel(entry, names),
       reportsPanel(reports),
       hasJoined ? [free, foldedCode()] : null].flat().filter(Boolean)))];
 }, { area: { area: 'student', isHome: true } });

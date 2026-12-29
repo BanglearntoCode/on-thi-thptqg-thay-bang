@@ -16,6 +16,12 @@ export const getOffers = async () => {
   }
 };
 
+/** Bài thử và đề miễn phí hợp với định hướng đã chọn; định hướng thiếu phần nào thì dùng phần chung của môn. */
+export const offerOf = (offer, track) => {
+  const own = offer?.tracks?.find((item) => item.code === track);
+  return offer ? { ...offer, trial: own?.trial ?? offer.trial, free: own?.free ?? offer.free } : null;
+};
+
 export const listTrialQuestions = (trial) => (trial.engine === 'reading' ? trial.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: section.type }))) : trial.items);
 
 /** Trình duyệt tắt bộ nhớ thì vẫn làm được bài, chỉ không giữ lại khi đóng trang. */
