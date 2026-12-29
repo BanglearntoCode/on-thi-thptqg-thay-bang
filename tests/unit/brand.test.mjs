@@ -16,7 +16,7 @@ test('ghi tên mới vào trang, bỏ thẻ cũ, chạy lại không đổi gì'
   assert.doesNotMatch(html, /Tên cũ|cu\.svg/);
   assert.match(html, /<title>Môn học \| Tên &quot;mới&quot; &amp; hay<\/title>/);
   assert.match(html, /og:description" content="Mô tả"/);
-  assert.match(html, /og:image" content="https:\/\/vi-du\.test\/assets\/img\/anh-gui-link\.webp"/);
+  assert.match(html, /og:image" content="https:\/\/vi-du\.test\/assets\/img\/anh-gui-link\.jpg"/);
   assert.equal(applyBrand('mon-hoc.html', html, site), html);
 });
 
