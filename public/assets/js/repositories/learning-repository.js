@@ -3,6 +3,8 @@ import { rpc } from './supabase-client.js';
 
 export const getCatalog = (subject) => rpc('course_catalog', { p_subject: subject });
 /** Trang chủ và trang môn: khách cũng gọi được. */
+/** Tin tuyển sinh đã đăng, mỗi lần 10 tin. Khách gọi được. */
+export const listNews = ({ kind = null, old = false, offset = 0 } = {}) => rpc('news_list', { p_kind: kind, p_old: old, p_offset: offset });
 export const getStudyHome = (subject) => rpc('study_home', { p_subject: subject });
 /** Bài thử và đề miễn phí của từng môn. Khách gọi được cả ba hàm; đáp án chỉ có trong kết quả sau khi nộp. */
 export const getTrialHome = () => rpc('trial_home');

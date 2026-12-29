@@ -8,4 +8,6 @@ export const EXAM_RULES = Object.freeze({
   /** Môn bắt buộc chưa có trên website: chỉ hiện tên. */
   offline: Object.freeze({ 'ngu-van': 'Ngữ văn' }),
   electives: 2,
+  /** Ngày thi đầu tiên. isOfficial: false thì mọi nơi ghi thêm "dự kiến". Theo Quyết định 2308/QĐ-BGDĐT ngày 06/8/2026. */
+  examDay: Object.freeze({ date: '2027-06-11', isOfficial: false }),
 });
