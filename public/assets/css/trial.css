@@ -69,22 +69,6 @@
   flex: 1 1 260px;
 }
 
-.trial-topics li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding-block: 0.625rem;
-}
-
-.trial-topics li + li {
-  border-top: 1px solid var(--line);
-}
-
-.trial-topics b {
-  white-space: nowrap;
-}
-
 .trial-next {
   margin-top: 1.5rem;
 }

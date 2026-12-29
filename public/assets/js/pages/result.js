@@ -5,6 +5,7 @@ import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui
 import { getPinnedPositions, getResult, startPractice } from '../repositories/learning-repository.js';
 import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, notebookPath, topicPracticePath } from '../services/navigation.js';
+import { getSubject } from '../services/subject-service.js';
 import { freeNext } from './free-next.js';
 import { pinButton } from './notebook-panel.js';
 import { resultReview } from './result-review.js';
@@ -60,7 +61,7 @@ await runPage(async () => {
   const list = result.course ? { text: result.course.kind === 'exam' ? 'Về danh sách đề' : 'Về chuyên đề', path: result.course.kind === 'exam' ? coursePath(result.course.code, result.module?.code) : modulePath(result.module.code, 'luyen-tap') }
     : result.practice_course ? { text: 'Luyện chuyên đề khác', path: topicPracticePath(result.practice_course) } : { text: 'Về sổ câu sai', path: notebookPath(result.subject) };
   const detail = el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view);
-  const review = result.is_preview ? null : await resultReview({ attempt: result.id, subject: result.subject, student: Boolean(result.student), fallback: !answered && result.exam_code ? { text: 'Làm lại bài này', path: examPath(result.exam_code) } : list,
+  const review = result.is_preview ? null : await resultReview({ attempt: result.id, subject: { code: result.subject, name: (await getSubject(result.subject))?.name }, student: Boolean(result.student), fallback: !answered && result.exam_code ? { text: 'Làm lại bài này', path: examPath(result.exam_code) } : list,
     others: [open ? el('button', { type: 'button', class: 'button button--plain', onclick: () => detail.scrollIntoView({ block: 'start' }) }, 'Xem lời giải') : null, linkButton(list.path, list.text, 'button--plain'), redo] });
   return [section(
     breadcrumb([...(result.course ? [[result.course.title, coursePath(result.course.code)], [tidyTitle(result.module.title), result.course.kind === 'exam' ? coursePath(result.course.code, result.module.code) : modulePath(result.module.code, 'luyen-tap')]] : [result.practice_course ? ['Luyện chuyên đề', topicPracticePath(result.practice_course)] : ['Góc học tập', learningPath]]), ['Kết quả']]),

@@ -3,13 +3,14 @@
  *   nhan-xet/M1.json … M8.json     1.000 kịch bản nhận xét, chia theo mức để mỗi lần chỉ tải một tệp
  *   1000-nhan-xet.csv              bản mở bằng Excel để thầy đọc
  *   hoc-sinh-gia.json              1.000 bài làm giả, mỗi bài ứng với một kịch bản, chỉ dùng để kiểm thử
- * Chạy: node tao-du-lieu.mjs
+ * Chạy: node tao-du-lieu.mjs [thư mục ghi ra]. Đổi câu gốc thì chép lại nhan-xet/ vào public/assets/data/nhan-xet/; tests/unit/remark.test.mjs báo khi hai nơi lệch nhau.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { BOI_CANH, BOI_CANH_CAU, BOI_CANH_TRON_DIEM, KIEU, MAT_DIEM, MAT_DIEM_CAN_BANG, MO_DAU, MUC, VIEC_TIEP, VIEC_TIEP_CAN_BANG } from './cau-goc.mjs';
 import { chonKichBan } from './chon-nhan-xet.mjs';
 
-const OUT = new URL('./', import.meta.url);
+const OUT = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`) : new URL('./', import.meta.url);
 const kichBan = [];
 for (const muc of MUC) for (const kieu of Object.keys(KIEU).filter((k) => KIEU[k].includes(muc.ma))) {
   const tron = muc.ma === 'M8';

@@ -8,7 +8,7 @@ import { getPinnedPositions } from '../repositories/learning-repository.js';
 import { getReadingAttempt, listSkills } from '../repositories/reading-repository.js';
 import { formatClock, formatDateTime, formatNumber } from '../services/format.js';
 import { readingAttemptPath, readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
-import { listQuestions, PART_NAMES, partScores, resultOf, summarizeSkills, topicOfSet } from '../services/reading-service.js';
+import { listQuestions, PART_NAMES, partScores, resultOf, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
 import { freeNext } from './free-next.js';
 import { pinButton } from './notebook-panel.js';
@@ -91,7 +91,6 @@ await runPage(async () => {
 
   const target = items.find((item) => item.id === decodeURIComponent(location.hash.slice(1)));
   show(target ?? items[0]);
-  const bars = summarizeSkills(attempt, skills);
   const blank = items.filter((item) => !item.question.choice).length;
   const pending = attempt.pending_count ?? 0;
   const graded = attempt.question_count - pending;
@@ -99,7 +98,7 @@ await runPage(async () => {
   const seconds = (Date.parse(attempt.submitted_at) - Date.parse(attempt.started_at)) / 1000;
   const palette = el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons));
   const list = { text: topic ? 'Về chuyên đề' : isExam ? 'Chọn đề khác' : 'Luyện bài khác', path: back };
-  const review = await resultReview({ attempt: id, subject: subject.code, student: Boolean(attempt.student), fallback: list,
+  const review = await resultReview({ attempt: id, subject, student: Boolean(attempt.student), fallback: list,
     others: [pending === 0 ? el('button', { type: 'button', class: 'button button--plain', onclick: () => palette.scrollIntoView({ block: 'start' }) }, 'Xem lời giải') : null, linkButton(back, list.text, 'button--plain')] });
   if (target) requestAnimationFrame(() => go(target));
   return [el('div', { class: 'result-reading' }, section(
@@ -113,8 +112,5 @@ await runPage(async () => {
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
         hasImages ? el('div', { class: 'intro__actions' }, sizeControl()) : null)),
     review ?? '',
-    bars.length === 0 ? '' : el('details', { class: 'panel skill-summary' }, el('summary', {}, hasImages ? 'Kết quả theo chuyên đề' : 'Kết quả theo dạng'),
-      hasImages && isExam ? el('p', { class: 'hint' }, 'Chuyên đề của từng câu được phân loại tự động nên có thể lệch.') : null, el('ul', { class: 'skill-bars' }, bars.map((skill) => el('li', {},
-      el('span', {}, skill.name), el('span', { class: 'skill-bars__bar', 'aria-hidden': 'true', vars: { '--done': `${(skill.correct / skill.total) * 100}%` } }), el('b', {}, `${skill.correct}/${skill.total}`))))),
     palette, view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id)))];
 });

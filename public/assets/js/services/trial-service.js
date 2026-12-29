@@ -56,8 +56,3 @@ export function trialState(engine, question) {
   const isMixed = question.type === 'true_false' && [...question.choice].some((mark, index) => mark === question.correct[index]);
   return isMixed || (question.type === 'true_false' && isPartial(question.choice)) ? 'partial' : 'wrong';
 }
-
-
-
-/** Các chuyên đề còn câu chưa đúng, sai nhiều đứng trước. */
-export const topicsToReview = (result) => result.topics.filter((topic) => topic.correct < topic.total);

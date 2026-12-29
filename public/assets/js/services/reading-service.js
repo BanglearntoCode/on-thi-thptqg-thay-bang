@@ -84,15 +84,6 @@ export class ReadingSession extends AttemptSession {
   }
 }
 
-/** Gom kết quả theo dạng câu hoặc chuyên đề, giữ thứ tự của danh sách. Câu còn chờ đáp án không tính. */
-export function summarizeSkills(attempt, skills) {
-  const questions = attempt.sections.flatMap((section) => section.questions);
-  return skills.map((skill) => {
-    const list = questions.filter((question) => question.skill === skill.id && !question.pending);
-    return { ...skill, total: list.length, correct: list.filter((question) => question.is_correct).length };
-  }).filter((skill) => skill.total > 0);
-}
-
 /** Đáp án giáo viên nhập: trả về dạng viết chuẩn, hoặc null khi sai dạng. */
 export function checkKey(type, text) {
   const value = text.normalize('NFC').toUpperCase().replace(/\s/g, '');

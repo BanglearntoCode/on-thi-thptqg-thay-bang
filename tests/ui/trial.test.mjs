@@ -71,8 +71,8 @@ test('khách: từ trang chủ chọn môn, làm bằng bàn phím, tải lại 
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
   await page.getByRole('heading', { name: 'Kết quả làm thử môn Vật lý' }).waitFor();
   assert.equal(await page.locator('.score b').textContent(), '2/12');
-  await page.getByText('chưa đủ để kết luận năng lực').waitFor();
-  await page.getByRole('heading', { name: 'Phần nên xem lại' }).waitFor();
+  await page.locator('.remark').getByText('Làm ngay', { exact: true }).waitFor();
+  assert.equal(await page.getByText(/chưa đủ để kết luận|dự đoán điểm thi|không được lưu lại/).count(), 0);
   assert.equal(await page.locator('.solution').count(), 12);
   assert.equal(await page.getByRole('link', { name: /Zalo/ }).getAttribute('href'), 'https://zalo.me/0966402807');
   await fits(page, 'lam-thu-ket-qua-360');

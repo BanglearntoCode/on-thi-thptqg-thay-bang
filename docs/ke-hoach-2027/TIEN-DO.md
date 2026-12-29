@@ -5,8 +5,8 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | Số | Tệp | Cần trước | Trạng thái | Nhánh, PR |
 |---|---|---|---|---|
 | 00 | Đợt "5 phần" và đợt xử lý đáp án nghi sai: xem `docs/upgrade/13-STATUS.md` và `main` |  | xong | PR 33 đến 38 đã gộp |
-| 01 | `giai-doan/01-go-nut-that.md` | 00 | đang làm | `claude/project-thread-fw1ms5` |
-| 02 | `giai-doan/02-nhan-xet-nang-luc.md` | 01 | chưa làm | |
+| 01 | `giai-doan/01-go-nut-that.md` | 00 | xong | PR 39 |
+| 02 | `giai-doan/02-nhan-xet-nang-luc.md` | 01 | xong | PR 40 |
 | 03 | `giai-doan/03-kiem-tra-dau-vao.md` | 02 | chưa làm | |
 | 04 | `giai-doan/04-menu-hoc-sinh.md` | 03 | chưa làm | |
 | 05 | `giai-doan/05-phong-luyen-de.md` | 04 | chưa làm | |

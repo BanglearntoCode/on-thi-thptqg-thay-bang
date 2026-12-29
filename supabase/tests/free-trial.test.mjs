@@ -72,10 +72,11 @@ describe('bài thử', () => {
     const physics = await guest('trial_submit', { p_subject: 'vat-ly', p_answers: { [PHYSICS[0]]: { option: KEYS.single }, [PHYSICS[1]]: { option: 'A' }, [PHYSICS[2]]: { statements: KEYS.tf }, [PHYSICS[3]]: { text: '2,5' } } });
     assert.deepEqual([physics.correct, physics.answered, physics.count], [3, 4, 4]);
     assert.ok(physics.items.every((item) => item.answer && item.solution));
+    assert.ok(physics.items.every((item) => Number(item.max_points) > 0 && 'difficulty' in item));
     assert.equal(physics.topics.reduce((sum, topic) => sum + topic.total, 0), 4);
     const english = await guest('trial_submit', { p_subject: 'tieng-anh', p_answers: { [ENGLISH[0]]: keyOf(1), [ENGLISH[2]]: 'D' } });
     assert.deepEqual([english.correct, english.answered], [1, 2]);
-    assert.ok(english.sections.flatMap((section) => section.questions).every((item) => item.correct && item.explanation.length));
+    assert.ok(english.sections.flatMap((section) => section.questions).every((item) => item.correct && item.explanation.length && Number(item.max_points) > 0));
     const math = await guest('trial_submit', { p_subject: 'toan', p_answers: { [MATH[0]]: 'A', [MATH[2]]: ' −4,41 ' } });
     assert.equal(math.correct, 2);
     assert.deepEqual(await rows('select (select count(*) from public.attempts)::int + (select count(*) from private.thpt_attempts)::int as n'), [{ n: 0 }]);

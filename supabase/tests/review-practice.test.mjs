@@ -116,6 +116,7 @@ describe('phần cần xem lại', () => {
     assert.deepEqual([seen.open, seen.items.length, seen.fix], [true, total, total]);
     assert.ok(seen.items.every((item) => item.skill && Number(item.max_points) > 0));
     assert.doesNotMatch(JSON.stringify(seen), /GIAT-03-Q/, 'không trả mã câu');
+    assert.ok(Number.isInteger(seen.seconds) && seen.seconds_limit > 0 && seen.timed_out === false && Array.isArray(seen.history), 'đủ số liệu cho nhận xét');
     const made = await fix(id);
     const keys = (await rows('select answer_key from private.thpt_attempts where id = $1', [made.id]))[0].answer_key;
     for (const [question, choice] of Object.entries(keys)) await rpc(STUDENT, 'thpt_save_answer', { p_attempt_id: made.id, p_question_id: question, p_choice: choice });
@@ -127,6 +128,26 @@ describe('phần cần xem lại', () => {
     assert.equal((await review(made.id)).fix, 0, 'bộ sửa cũng có trang kết quả');
     const { attempts } = await rpc(STUDENT, 'study_stats', { p_subject: 'toan' });
     assert.equal(attempts.exam.submitted, 1, 'bộ sửa không tính là một đề');
+  });
+
+  test('nhận xét: ba bài trước cùng môn, cùng loại, mới nhất trước, ở cả hai kho câu; hết giờ thì có cờ', async () => {
+    const [last] = await rows("select id, resource_id from public.attempts where origin = 'normal' and kind = 'exam' and status <> 'in_progress' limit 1");
+    await rows('delete from public.attempts where id <> $1 and resource_id = $2', [last.id, last.resource_id]);
+    const copy = async (days, score, status = 'submitted') => (await rows(`insert into public.attempts (student_id, subject_id, kind, client_id, exam_id, exam_version, title, status, submitted_at, score, max_score, started_at, expires_at)
+      select student_id, subject_id, kind, gen_random_uuid(), exam_id, exam_version, title, $4, now() - make_interval(days => $2), $3, 10, now() - make_interval(days => $2) - interval '10 minutes', now() - make_interval(days => $2) from public.attempts where id = $1 returning id`, [last.id, days, score, status]))[0].id;
+    await rows("update public.attempts set submitted_at = now() - interval '9 days' where id = $1", [last.id]);
+    for (const [days, score] of [[4, 1], [3, 2], [2, 4], [1, 7]]) await copy(days, score);
+    const id = await bank('A');
+    await db.exec('alter table public.attempts disable trigger user');
+    await rows("update public.attempts set status = 'expired' where id = $1", [id]);
+    await db.exec('alter table public.attempts enable trigger user');
+    const physics = await review(id);
+    assert.deepEqual(physics.history.map(Number), [70, 40, 20]);
+    assert.ok(physics.seconds >= 0 && physics.seconds_limit > physics.seconds && physics.timed_out);
+    const [math1] = await rows("select id from private.thpt_attempts where exam_id = 'GIAT-03' and origin = 'normal'");
+    const before = (await review(math1.id)).history.length;
+    const later = await math('thpt_start_exam', { p_exam_id: 'GIAT-04' }, { 'GIAT-04-Q01': 'B' });
+    assert.equal((await review(later)).history.length, before + 1);
   });
 
   test('bài bỏ trống hoặc đáp án chưa mở: không lộ câu nào và không tạo được bộ sửa', async () => {

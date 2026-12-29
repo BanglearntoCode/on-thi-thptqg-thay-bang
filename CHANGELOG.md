@@ -2,6 +2,7 @@
 
 ## Chưa phát hành: Kế hoạch 2027
 
+- Trang kết quả và bài làm thử có nhận xét theo đúng bài làm: làm tốt phần nào, mất điểm ở đâu, làm gì ngay. Bỏ các ghi chú phòng hờ ở kết quả làm thử. Migration `20261229170000_remark_inputs.sql`.
 - Luyện câu sai không trừ lượt, tối đa 20 bộ mỗi ngày. Trang kết quả của mọi môn có phần "Cần xem lại" và một nút chính: sửa đúng các câu sai của bài, làm bài tiếp theo hoặc nhập mã học. Migration `20261229160000_review_practice.sql`.
 
 ## Chưa phát hành: Bài thử, đề miễn phí và khung ba khu

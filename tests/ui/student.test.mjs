@@ -46,14 +46,18 @@ const hand = async (page) => {
   await page.waitForURL(/ket-qua/);
   await page.locator('main h1').first().waitFor();
 };
-/** Ngay dưới điểm có phần cần xem lại và đúng một nút chính; bấm là vào bộ sửa câu sai của bài đó. */
+/** Ngay dưới điểm có nhận xét và đúng một nút chính; bấm là vào bộ sửa câu sai của bài đó. */
 const fixMistakes = async (page, room, name) => {
   const panel = page.locator('.next-up');
-  await panel.getByRole('heading', { name: 'Cần xem lại' }).waitFor();
+  await panel.getByText('Nhận xét', { exact: true }).waitFor();
+  await panel.getByText('Làm ngay', { exact: true }).waitFor();
   assert.equal(await panel.locator('.button:not(.button--plain)').count(), 1);
-  assert.ok(await panel.locator('li').count() <= 3);
+  assert.equal(await panel.locator('details[open]').count(), 0, 'danh sách đủ các phần đóng sẵn');
   await panel.scrollIntoViewIfNeeded();
-  await fits(page, 'phần cần xem lại');
+  const box = await panel.locator('.remark').boundingBox();
+  const main = await panel.locator('.button').first().boundingBox();
+  assert.ok(main.y + main.height - box.y < page.viewportSize().height, 'nhận xét và nút chính nằm gọn một màn hình');
+  await fits(page, 'nhận xét');
   await shot(page, name);
   await panel.getByRole('button', { name: /^Sửa \d+ câu sai$/ }).click();
   await page.waitForURL(room);

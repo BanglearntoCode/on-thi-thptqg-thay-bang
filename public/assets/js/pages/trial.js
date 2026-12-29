@@ -3,6 +3,7 @@ import { contactBox } from '../components/contact.js';
 import { el, icon, siteUrl } from '../components/dom.js';
 import { sizeControl } from '../components/image-question.js';
 import { answerInput, questionContent, questionReview, RESULT_LABELS } from '../components/question-view.js';
+import { allParts, remarkBlock } from '../components/remark.js';
 import { optionInputs, optionReview, paragraphs, passageBody, questionStem, solution } from '../components/reading-view.js';
 import { richText } from '../components/rich-text.js';
 import { subjectIcon } from '../components/subject-card.js';
@@ -12,8 +13,9 @@ import { getTrial, submitTrial } from '../repositories/learning-repository.js';
 import { freeView } from '../services/access-service.js';
 import { formatClock } from '../services/format.js';
 import { loginPath, trialPath } from '../services/navigation.js';
+import { fromTrial, getRemark } from '../services/remark-service.js';
 import { getSubject, getVisibleSubjects } from '../services/subject-service.js';
-import { getOffers, isDone, listTrialQuestions, topicsToReview, TrialDraft, trialState } from '../services/trial-service.js';
+import { getOffers, isDone, listTrialQuestions, TrialDraft, trialState } from '../services/trial-service.js';
 import { main, params, runPage, section, setTitle } from './shell.js';
 
 const cardId = (question) => `cau-${question.position}`;
@@ -47,8 +49,7 @@ async function chooser(message = null) {
     : el('ul', { class: 'trial-picks' }, open.map((subject) => el('li', {}, el('a', { class: 'trial-pick', href: siteUrl(trialPath(subject.code)), vars: { '--subject': subject.color } }, subjectIcon(subject), el('span', {}, el('b', {}, subject.name), el('small', {}, '12 câu, khoảng 15 phút')))))))];
 }
 
-function resultPage(subject, result, offer, restart) {
-  const review = topicsToReview(result);
+function resultPage(subject, result, offer, restart, remark) {
   const questions = listTrialQuestions(result);
   const free = offer?.free ? freeView(offer.free, subject.code) : null;
   const signedIn = looksSignedIn();
@@ -68,10 +69,9 @@ function resultPage(subject, result, offer, restart) {
       el('div', { class: 'score' }, el('b', {}, `${result.correct}/${result.count}`), el('span', {}, 'câu đúng')),
       el('div', {}, el('h1', { class: 'page-title', tabindex: '-1' }, `Kết quả làm thử môn ${subject.name}`),
         el('p', {}, `Bạn trả lời ${result.answered}/${result.count} câu, đúng ${result.correct} câu.`),
-        el('p', { class: 'hint' }, `${result.count} câu chưa đủ để kết luận năng lực, và không dùng để dự đoán điểm thi. Kết quả không được lưu lại.`))),
-    el('section', { class: 'panel' }, el('h2', {}, review.length === 0 ? 'Bạn làm đúng cả bài thử' : 'Phần nên xem lại'),
-      review.length === 0 ? el('p', {}, 'Làm một đề đầy đủ sẽ cho thấy rõ hơn phần nào cần ôn.')
-        : el('ul', { class: 'trial-topics' }, review.map((topic) => el('li', {}, el('span', {}, topic.title), el('b', {}, `đúng ${topic.correct}/${topic.total} câu`))))),
+        remark ? null : el('p', {}, result.correct === result.count ? 'Bạn làm đúng cả bài thử.' : 'Lời giải từng câu ở ngay bên dưới.'))),
+    el('section', { class: 'panel next-up' }, remark ? remarkBlock(remark) : null, el('div', { class: 'intro__actions' }, next, el('button', { type: 'button', class: 'button button--plain', onclick: () => goTo(questions.find((question) => !question.is_correct) ?? questions[0]) }, 'Xem lời giải')),
+      allParts(result.topics.map((topic) => ({ title: topic.title, note: `đúng ${topic.correct}/${topic.total} câu` })))),
     el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, questions.map((question) => {
       const state = trialState(result.engine, question);
       return el('button', { type: 'button', class: 'palette__item', 'data-result': state, 'aria-label': `Câu ${question.position}, ${RESULT_LABELS[state].label}`, onclick: () => goTo(question) }, String(question.position), icon(RESULT_LABELS[state].icon, 'icon icon--tiny'));
@@ -79,7 +79,7 @@ function resultPage(subject, result, offer, restart) {
     layout(result, card, blank),
     el('section', { class: 'panel trial-next' }, el('h2', {}, 'Học tiếp'),
       free ? el('p', {}, `Đề miễn phí: ${offer.free.title}, ${offer.free.questions} câu trong ${offer.free.minutes} phút. Chỉ cần đăng nhập Google, không cần mã học.`) : null,
-      el('div', { class: 'intro__actions' }, next, el('button', { type: 'button', class: 'button button--plain', onclick: restart }, 'Làm lại từ đầu'), linkButton('index.html', 'Chọn môn khác', 'button--plain')),
+      el('div', { class: 'intro__actions' }, el('button', { type: 'button', class: 'button button--plain', onclick: restart }, 'Làm lại từ đầu'), linkButton('index.html', 'Chọn môn khác', 'button--plain')),
       contactBox('Muốn học cả khóa, bạn hỏi thầy Bằng để nhận mã học')))];
 }
 
@@ -143,8 +143,9 @@ async function trialPage(subject) {
     if (missing > 0 && !(await askConfirm({ title: `Còn ${missing} câu chưa làm xong`, body: 'Nộp rồi thì đáp án và lời giải của cả bài sẽ hiện ra.', accept: 'Nộp bài', cancel: 'Làm tiếp' }))) return;
     const result = await submitTrial(subject.code, answers);
     clearInterval(timer);
+    const remark = await getRemark(fromTrial({ id: `${trial.version}-${startedAt}`, subjectName: subject.name, result, questions: listTrialQuestions(result), seconds: (Date.now() - startedAt) / 1000, limit: trial.minutes * 60 }), { subject: subject.code });
     setTitle(`Kết quả làm thử môn ${subject.name}`);
-    main.replaceChildren(...resultPage(subject, result, offers.get(subject.code), restart));
+    main.replaceChildren(...resultPage(subject, result, offers.get(subject.code), restart, remark));
     scrollTo({ top: 0, behavior: 'instant' });
     main.querySelector('h1').focus({ preventScroll: true });
   };
@@ -153,7 +154,7 @@ async function trialPage(subject) {
   return [el('div', { class: 'trial-bar', role: 'region', 'aria-label': 'Tiến độ bài thử' }, el('div', { class: 'wrap trial-bar__inner' }, count, clock)),
     section(breadcrumb([['Trang chủ', 'index.html'], ['Làm thử', 'lam-thu.html'], [subject.name]]),
       el('div', { class: 'page-head' }, el('h1', { class: 'page-title' }, `Làm thử môn ${subject.name}`), trial.engine === 'reading' && questions.some((question) => question.content) ? sizeControl() : null),
-      el('p', { class: 'trial-intro' }, `${questions.length} câu, khoảng ${trial.minutes} phút, không bắt buộc đúng giờ. Nộp xong bạn thấy ngay đáp án, lời giải và phần nên xem lại. Bài đang làm chỉ giữ trên máy này.`),
+      el('p', { class: 'trial-intro' }, `${questions.length} câu, khoảng ${trial.minutes} phút, không bắt buộc đúng giờ. Nộp xong bạn thấy ngay đáp án, lời giải và nhận xét. Bài đang làm chỉ giữ trên máy này.`),
       content, el('div', { class: 'trial-submit' }, actionButton('Nộp bài và xem kết quả', submit)))];
 }
 
