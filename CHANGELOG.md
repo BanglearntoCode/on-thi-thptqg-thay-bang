@@ -4,6 +4,11 @@
 
 - Mở thêm 159 đề của Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ cho học sinh có quyền; giữ 14 đề cho thi thử chung. Thay 3 câu và sửa 2 lời dẫn trước khi mở. Chỉ đổi dữ liệu.
 
+## Chưa phát hành: Logo và tên mới
+
+- Đổi tên hiển thị thành "Ôn thi THPTQG cùng thầy Trần Bằng", khai báo một chỗ ở `config/site.js`; `npm run brand` ghi vào các trang HTML, `npm run check` báo khi lệch.
+- Logo gọn ở đầu trang (32px, 40px từ 900px) và chân trang nền tối; biểu tượng tab, màn hình chính iPhone và Android; ảnh xem trước khi gửi link.
+
 ## Chưa phát hành: Kế hoạch 2027
 
 - Cây chuyên đề và dạng bài cho Hóa, Sử, Địa, Tin, Công nghệ; công cụ `npm run import:topics` nhập theo đợt từng môn, hoàn tác được. Chuyên đề dưới 10 câu đã mở hiện "đang bổ sung". Migration `20261229200000_topic_batches.sql`.

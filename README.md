@@ -1,4 +1,4 @@
-# Ôn thi THPTQG cùng thầy Bằng
+# Ôn thi THPTQG cùng thầy Trần Bằng
 
 Website luyện thi tốt nghiệp THPT cho mười môn: Toán, Vật lý, Hóa học, Sinh học, Lịch sử, Địa lý, Tiếng Anh, Giáo dục kinh tế và pháp luật, Tin học, Công nghệ.
 

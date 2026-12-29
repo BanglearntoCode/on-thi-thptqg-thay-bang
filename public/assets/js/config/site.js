@@ -1,9 +1,16 @@
 /** Cấu hình chung của website. Không đặt secret ở đây: tệp này công khai với trình duyệt. */
 
+/** Tên thầy: nơi khai báo duy nhất. Tên website và mọi lời nhắn trên giao diện lấy từ đây. */
+const TEACHER = 'Trần Bằng';
+
+/** Đổi name, shortName hoặc url xong thì chạy npm run brand để ghi vào các trang HTML. */
 export const SITE = Object.freeze({
-  name: 'Ôn thi THPTQG cùng thầy Bằng',
-  shortName: 'Thầy Bằng',
-  tagline: 'Ôn thi THPTQG',
+  name: `Ôn thi THPTQG cùng thầy ${TEACHER}`,
+  /** Tên dưới biểu tượng trên màn hình chính của điện thoại. */
+  shortName: `Thầy ${TEACHER}`,
+  teacher: `thầy ${TEACHER}`,
+  /** Địa chỉ chính thức, dùng cho ảnh xem trước khi gửi link. */
+  url: 'https://on-thi-thptqg-thay-bang.pages.dev/',
   /** Nơi học sinh hỏi mã học. Để trống href thì không hiện liên kết. */
   contacts: Object.freeze([
     { label: 'Zalo', detail: '0966 402 807', href: 'https://zalo.me/0966402807' },

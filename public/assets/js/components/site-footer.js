@@ -1,5 +1,6 @@
 import { NAVIGATION, SITE } from '../config/site.js';
 import { getSubjectPath, getVisibleSubjects } from '../services/subject-service.js';
+import { logo } from './brand.js';
 import { el, siteUrl } from './dom.js';
 
 const linkList = (title, links) =>
@@ -19,6 +20,7 @@ export async function mountSiteFooter(host) {
       el(
         'div',
         { class: 'site-footer__about' },
+        logo({ onDark: true }),
         el('p', { class: 'site-footer__name' }, SITE.name),
         el('p', {}, 'Học theo chuyên đề, luyện đề và xem lại câu sai.'),
       ),

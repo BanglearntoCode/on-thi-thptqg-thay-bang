@@ -1,4 +1,5 @@
 /** Trang cá nhân: mã học, khối và môn thi, mục tiêu, kết quả đầu vào, báo lỗi đã gửi, đăng xuất. */
+import { SITE } from '../config/site.js';
 import { communityBox } from '../components/community.js';
 import { contactBox } from '../components/contact.js';
 import { el, siteUrl } from '../components/dom.js';
@@ -24,7 +25,7 @@ export function codeForm() {
   } }, input, el('button', { class: 'button', type: 'submit' }, 'Dùng mã'), message);
 }
 
-export const codePanel = (id) => el('section', { class: 'panel', id }, el('h2', {}, 'Nhập mã học'), el('p', {}, 'Nhập mã thầy đưa để vào lớp và mở khóa học.'), codeForm(), contactBox('Chưa có mã? Hỏi thầy Bằng để nhận mã học'));
+export const codePanel = (id) => el('section', { class: 'panel', id }, el('h2', {}, 'Nhập mã học'), el('p', {}, 'Nhập mã thầy đưa để vào lớp và mở khóa học.'), codeForm(), contactBox(`Chưa có mã? Hỏi ${SITE.teacher} để nhận mã học`));
 
 const choicePanel = ({ choice, bySubject, changeChoice, notice }) => {
   const label = (code) => { const subject = bySubject.get(code); const track = subject?.tracks?.find((item) => item.code === choice.tracks?.[code]); return [subject?.name ?? code, track?.name].filter(Boolean).join(', '); };

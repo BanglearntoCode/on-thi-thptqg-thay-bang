@@ -1,4 +1,5 @@
 /** Lời báo khi vào khóa ở bộ câu hỏi thpt_*: tài khoản quản trị, khóa đang đóng, chưa được cấp quyền. */
+import { SITE } from '../config/site.js';
 import { communityBox } from '../components/community.js';
 import { contactBox, plansLink } from '../components/contact.js';
 import { alertBox, emptyState, linkButton } from '../components/ui.js';
@@ -20,6 +21,6 @@ export async function adminNote(course, subject) {
 /** Khóa không có gì để hiện: nói rõ vì sao và làm gì tiếp. */
 export function lockedState(course) {
   if (course && !course.is_open) return alertBox('Khóa học đang được chuẩn bị. Bạn quay lại sau nhé.');
-  if (course && !course.has_access) return emptyState('Tài khoản của bạn chưa được mở khóa này', 'Bạn nhập mã học thầy đưa.', linkButton(codePath, 'Nhập mã học'), contactBox('Chưa có mã, bạn hỏi thầy Bằng để nhận mã học'), plansLink(), communityBox());
+  if (course && !course.has_access) return emptyState('Tài khoản của bạn chưa được mở khóa này', 'Bạn nhập mã học thầy đưa.', linkButton(codePath, 'Nhập mã học'), contactBox(`Chưa có mã, bạn hỏi ${SITE.teacher} để nhận mã học`), plansLink(), communityBox());
   return emptyState('Chưa có bài nào', 'Bạn quay lại sau nhé.');
 }

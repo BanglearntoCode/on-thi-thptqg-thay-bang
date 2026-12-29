@@ -1,7 +1,7 @@
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, badge, emptyState, field, hashPages, selectBox } from '../components/ui.js';
 import { AREAS } from '../config/areas.js';
-import { QUESTION_TYPE_LABELS } from '../config/site.js';
+import { QUESTION_TYPE_LABELS, SITE } from '../config/site.js';
 import * as admin from '../repositories/admin-repository.js';
 import { getPracticeOptions } from '../repositories/learning-repository.js';
 import { DIFFICULTY_LABELS, formatNumber, tidyTitle, topicOptions } from '../services/format.js';
@@ -95,7 +95,7 @@ const questionsTab = async () => {
 
 const answersTab = async () => {
   const text = el('textarea', { rows: 10, placeholder: 'Dán ba cột từ Excel: mã câu, đáp án, lời giải\nNK26-TT02-001\tB\tVì ...\nNK26-TT02-013\tĐSSĐ\nNK26-TT02-018\t4,41' });
-  const provenance = el('input', { type: 'text', maxlength: 500, placeholder: 'Ví dụ: Thầy Bằng giải, 27/12/2026' });
+  const provenance = el('input', { type: 'text', maxlength: 500, placeholder: `Ví dụ: ${SITE.shortName} giải, 27/12/2026` });
   const report = el('div', {});
   const run = async (apply) => {
     let rows;

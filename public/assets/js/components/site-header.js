@@ -1,7 +1,8 @@
-import { NAVIGATION, SITE } from '../config/site.js';
+import { NAVIGATION } from '../config/site.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
 import { isConfigured } from '../repositories/supabase-client.js';
 import { learningPath } from '../services/navigation.js';
+import { brandLink } from './brand.js';
 import { el, icon, siteUrl } from './dom.js';
 
 export function mountSiteHeader(host) {
@@ -40,12 +41,7 @@ export function mountSiteHeader(host) {
     el(
       'div',
       { class: 'wrap site-header__inner' },
-      el(
-        'a',
-        { class: 'brand', href: siteUrl('index.html'), 'aria-label': `${SITE.name}, về trang chủ` },
-        icon('logo', 'brand__mark'),
-        el('span', { class: 'brand__text' }, el('span', { class: 'brand__small' }, SITE.tagline), SITE.shortName),
-      ),
+      brandLink(),
       toggle,
       nav,
     ),

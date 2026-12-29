@@ -2,7 +2,7 @@
   "name": "on-thi-thptqg-thay-bang",
   "version": "0.5.0",
   "private": true,
-  "description": "Ôn thi THPTQG cùng thầy Bằng: nền tảng luyện thi tốt nghiệp THPT",
+  "description": "Nền tảng luyện thi tốt nghiệp THPT",
   "type": "module",
   "engines": {
     "node": ">=22.9"
@@ -28,6 +28,7 @@
     "backup": "node --env-file-if-exists=.env tools/backup.mjs",
     "restore": "node --env-file-if-exists=.env.khoi-phuc tools/restore.mjs",
     "load": "node tests/load/run.mjs",
+    "brand": "node tools/brand.mjs",
     "qr": "node tools/build-qr.mjs",
     "configure": "node --env-file-if-exists=.env tools/configure.mjs",
     "test:ui:install": "playwright install chromium"

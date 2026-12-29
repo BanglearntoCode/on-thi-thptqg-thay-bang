@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Quy tắc cho mọi phiên Claude Code trong dự án **Ôn thi THPTQG cùng thầy Bằng**.
+Quy tắc cho mọi phiên Claude Code trong dự án **Ôn thi THPTQG cùng thầy Trần Bằng**.
 
 ## Đọc trước khi làm
 
@@ -39,6 +39,7 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 ## Quy tắc mã nguồn
 
 - Danh mục môn học chỉ có ở `public/assets/js/config/subjects.js`. Không viết tên hay mã môn ở trang khác. Thêm môn là thêm một mục ở đó, icon trong `icons.svg` và thư mục trong `content/`.
+- Tên website và tên thầy chỉ khai báo ở `public/assets/js/config/site.js`. Trong JavaScript dùng `SITE.name`, `SITE.teacher`; logo dùng `components/brand.js`. Trang HTML do `npm run brand` ghi.
 - Một template `mon-hoc.html` cho mọi môn.
 - Luồng phụ thuộc: `pages` dùng `components` và `services`; `services` dùng `repositories`; chỉ `repositories` được gọi Supabase.
 - Tạo DOM bằng `el()` trong `components/dom.js`. Không dùng `innerHTML`.
@@ -88,6 +89,7 @@ npm run backup -- --dir <thư mục>  # sao lưu database và ảnh, mặc đị
 npm run restore -- --dir <thư mục>  # khôi phục vào project trống, đọc .env.khoi-phuc, mặc định chạy thử
 npm run load      # đo tải, chỉ trên Supabase Local
 npm run qr        # tạo lại mã QR nhóm Zalo sau khi đổi liên kết trong config/site.js
+npm run brand     # ghi tên website, biểu tượng, thẻ xem trước link vào mọi trang HTML sau khi đổi config/site.js hoặc thêm trang
 npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
 ```

@@ -3,11 +3,10 @@
  * riêng học sinh có thanh dưới. Không dùng ở trang làm bài.
  */
 import { AREAS, areasOf, viewOf } from '../config/areas.js';
-import { SITE } from '../config/site.js';
+import { brandLink } from './brand.js';
 import { el, icon, siteUrl } from './dom.js';
 import { actionButton } from './ui.js';
 
-const brand = () => el('a', { class: 'brand', href: siteUrl('index.html'), 'aria-label': `${SITE.name}, về trang chủ` }, icon('logo', 'brand__mark'), el('span', { class: 'brand__text' }, el('span', { class: 'brand__small' }, SITE.tagline), SITE.shortName));
 const roleTag = (area) => el('p', { class: 'role-tag', 'data-area': area }, icon(AREAS[area].icon), AREAS[area].label);
 
 /** current: mục đang mở, dùng khi trang không phải trang chính của khu. isHome: các mục là phần của trang này, bấm vào thì đổi #hash. */
@@ -21,7 +20,7 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
   if (bottomBar) document.body.classList.add('app--bottom-bar');
 
   const close = el('button', { class: 'app-toggle app-side__close', type: 'button', 'aria-label': 'Đóng menu', onclick: () => setOpen(false) }, icon('close'));
-  const side = el('div', { class: 'app-side', id: 'app-side' }, close, el('div', { class: 'app-side__brand' }, brand()));
+  const side = el('div', { class: 'app-side', id: 'app-side' }, close, el('div', { class: 'app-side__brand' }, brandLink()));
   const shade = el('div', { class: 'app-shade', onclick: () => setOpen(false) });
   const toggle = el('button', { class: 'app-toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'app-side', 'aria-label': 'Mở menu', hidden: true, onclick: () => setOpen(true) }, icon('menu'));
   const tagPlace = el('div', { class: 'app-bar__role' });
@@ -68,7 +67,7 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
   };
 
   header.className = 'app-bar';
-  header.replaceChildren(toggle, brand(), tagPlace);
+  header.replaceChildren(toggle, brandLink(), tagPlace);
   header.after(shade, side);
   main.after(el('footer', { class: 'app-foot' }, el('a', { href: siteUrl('quyen-rieng-tu.html') }, 'Quyền riêng tư')));
 
