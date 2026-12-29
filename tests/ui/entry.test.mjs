@@ -137,7 +137,7 @@ test('khách trên điện thoại: chọn A00, làm Toán, Lý, Hóa, đóng gi
   await signed.page.goto(`${origin}/`);
   await signed.page.getByRole('link', { name: 'Xem kết quả đầu vào' }).waitFor();
   assert.equal(await signed.page.getByRole('dialog').count(), 0);
-  await signed.page.goto(`${origin}/hoc-tap.html`);
+  await signed.page.goto(`${origin}/hoc-tap.html#dau-vao`);
   await signed.page.locator('#dau-vao').getByText(/Hóa học \d+\/12/).waitFor();
 });
 

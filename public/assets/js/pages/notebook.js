@@ -1,14 +1,15 @@
 /** Sổ câu sai: so-cau-sai.html?mon=<mã môn>, thuộc góc học tập. */
 import { el } from '../components/dom.js';
 import { emptyState, linkButton } from '../components/ui.js';
-import { getMyLearning } from '../repositories/learning-repository.js';
+import { getMyLearning, getMyTasks } from '../repositories/learning-repository.js';
 import { getStudyHome, getVisibleSubjects } from '../services/subject-service.js';
 import { notebookPanel } from './notebook-panel.js';
-import { openArea, runPage, section, setTitle } from './shell.js';
+import { countTasks, openArea, runPage, section, setTitle } from './shell.js';
 
 await runPage(async () => {
   const [data, home, subjects] = await Promise.all([getMyLearning(), getStudyHome(), getVisibleSubjects()]);
-  openArea(data.roles);
+  openArea(data.roles, { name: data.name });
+  getMyTasks().then(countTasks, () => {});
   const active = new Set([...home.filter((entry) => entry.state !== 'preparing').map((entry) => entry.subject), ...data.attempts.map((attempt) => attempt.subject)]);
   const studied = subjects.filter((subject) => active.has(subject.code));
   setTitle('Sổ câu sai');

@@ -132,7 +132,7 @@ test('quản trị: hàng chờ, phản hồi, vị trí dùng câu, chặn phá
   assert.ok((await student.page.getByRole('dialog').locator('option').allInnerTexts()).includes('Lời giải'));
   await student.page.getByRole('dialog').getByRole('button', { name: 'Quay lại' }).click();
   await fits(student.page, 'ket-qua-bao-loi');
-  await student.page.goto(`${origin}/hoc-tap.html`);
+  await student.page.goto(`${origin}/hoc-tap.html#bao-loi`);
   await student.page.getByText('Báo lỗi đã gửi (1)').click();
   await student.page.getByText('Đang kiểm tra').waitFor();
   await fits(student.page, 'hoc-tap-bao-loi');

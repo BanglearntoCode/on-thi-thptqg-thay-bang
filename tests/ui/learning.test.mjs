@@ -248,7 +248,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
   test('câu sai vào sổ tay và luyện lại được', async () => {
     const page = people.student;
     await go(page, '/hoc-tap.html');
-    await page.getByRole('link', { name: 'Mở sổ câu sai' }).click();
+    await page.getByRole('navigation', { name: 'Menu Học sinh' }).getByRole('link', { name: 'Câu sai' }).click();
     await page.getByRole('button', { name: 'Luyện lại' }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu' }).click();
     await heading(page, 'Câu 1');

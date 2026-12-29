@@ -8,6 +8,7 @@ import { isConfigured } from '../repositories/supabase-client.js';
 import { codePath } from '../services/access-service.js';
 import { clearDrafts } from '../services/attempt-session.js';
 import { loginPath } from '../services/navigation.js';
+import { waitingTasks } from '../services/next-step.js';
 import { mountLayout } from './layout.js';
 
 export const params = new URLSearchParams(location.search);
@@ -54,7 +55,9 @@ export function showError(error) {
 let appShell = null;
 /** Hiện menu của khu khi đã biết vai trò. Trang không dùng khung ba khu thì không có tác dụng. */
 export const openArea = (roles, options) => appShell?.open(roles ?? [], options);
-const leave = async () => { clearDrafts(); await signOut(); location.replace(siteUrl('index.html')); };
+/** Số bài được giao chưa làm, hiện trên mục Trang chủ của học sinh. */
+export const countTasks = (tasks) => appShell?.setCount('hom-nay', waitingTasks(tasks).length, 'bài được giao chưa làm');
+export const leave = async () => { clearDrafts(); await signOut(); location.replace(siteUrl('index.html')); };
 
 /** render trả về danh sách phần tử của trang. area: { area, current, isHome } khi trang thuộc khu Quản trị, Giáo viên hoặc Góc học tập. */
 export async function runPage(render, { needsLogin = true, area = null } = {}) {

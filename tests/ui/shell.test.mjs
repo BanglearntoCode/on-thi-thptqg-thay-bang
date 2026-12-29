@@ -94,11 +94,12 @@ test('học sinh: thanh dưới 5 mục trên điện thoại, không vào đư�
   assert.equal(await links.count(), 5);
   assert.ok(await links.first().isVisible());
   assert.deepEqual(await touch(page), { small: [], overflow: false });
-  await page.getByRole('button', { name: 'Mở menu' }).click();
+  assert.deepEqual(await links.locator('span').allTextContents(), ['Trang chủ', 'Môn học', 'Luyện đề', 'Câu sai', 'Chăm học']);
   assert.equal(await page.getByRole('navigation', { name: 'Chuyển khu' }).count(), 0);
-  await page.getByRole('button', { name: 'Đăng xuất' }).waitFor();
-  await page.getByRole('button', { name: 'Đóng menu' }).click();
-  await links.last().click();
+  assert.equal(await page.getByRole('button', { name: 'Mở menu' }).count(), 0, 'chỉ có một khu thì không cần menu trượt');
+  await page.locator('.app-bar').getByRole('link', { name: 'Trang cá nhân' }).click();
+  await page.getByRole('button', { name: 'Đăng xuất' }).and(page.locator('main button')).waitFor();
+  await links.nth(3).click();
   await page.getByRole('heading', { level: 1, name: 'Sổ câu sai' }).waitFor();
   assert.equal(await menu(page, 'Học sinh').locator('[aria-current=page]').textContent(), 'Câu sai');
   for (const [address, text] of [['/admin/', 'Trang này dành cho quản trị.'], ['/teacher/', 'Trang này dành cho giáo viên.']]) {
@@ -145,27 +146,34 @@ test('tổng quan: thẻ việc cần làm dẫn đúng nơi, môn học mở m�
   await page.locator('tr', { hasText: 'Bùi Quang Nam' }).getByText('Hoạt động').waitFor();
 });
 
-test('góc học tập: đã vào lớp thì việc nên làm đứng đầu, ô nhập mã gập ở cuối và tự mở khi được dẫn tới', async () => {
+test('góc học tập: Trang chủ có việc nên làm, mọi #hash cũ tới đúng mục, nút cuối trang không bị thanh dưới che', async () => {
   const page = await open('/hoc-tap.html', STUDENT, PHONE);
-  const next = page.locator('.next-step');
-  await next.getByText('Bài đang làm dở').waitFor();
-  assert.match(await next.getByRole('link', { name: 'Làm tiếp' }).getAttribute('href'), /lam-de\.html\?luot=/);
-  const order = await page.locator('.study-stack > *').evaluateAll((nodes) => nodes.map((node) => node.id).filter(Boolean));
-  assert.deepEqual(order.filter((id) => ['hom-nay', 'bai-duoc-giao', 'mon-dang-hoc', 'tien-do', 'so-cau-sai', 'ma-hoc'].includes(id)), ['hom-nay', 'bai-duoc-giao', 'mon-dang-hoc', 'tien-do', 'so-cau-sai', 'ma-hoc']);
-  assert.equal(await page.getByLabel('Mã học').isVisible(), false);
+  await page.locator('.task-panel').getByRole('button', { name: 'Làm tiếp' }).waitFor();
+  assert.equal(await page.locator('.next-step').count(), 0, 'bài đang làm dở là bài được giao thì không nhắc hai lần');
+  for (const [hash, title, item] of [['hom-nay', /^Chào /, 'Trang chủ'], ['bai-duoc-giao', /^Chào /, 'Trang chủ'], ['mon-dang-hoc', 'Môn học', 'Môn học'], ['luyen-de', 'Luyện đề', 'Luyện đề'], ['tien-do', 'Chăm học', 'Chăm học'], ['bai-da-lam', 'Chăm học', 'Chăm học'], ['cham-hoc', 'Chăm học', 'Chăm học'],
+    ['ma-hoc', 'Trang cá nhân', null], ['dau-vao', 'Trang cá nhân', null], ['bao-loi', 'Trang cá nhân', null], ['ca-nhan', 'Trang cá nhân', null], ['khong-co', /^Chào /, 'Trang chủ']]) {
+    await page.goto(`${origin}/hoc-tap.html#${hash}`);
+    await page.getByRole('heading', { level: 1, name: title }).waitFor();
+    assert.deepEqual(await menu(page, 'Học sinh').locator('[aria-current=page] span').allTextContents(), item ? [item] : [], hash);
+    assert.deepEqual(await touch(page), { small: [], overflow: false }, hash);
+  }
   await page.goto(`${origin}/hoc-tap.html#ma-hoc`);
   await page.getByLabel('Mã học').waitFor();
-  assert.deepEqual(await touch(page), { small: [], overflow: false });
+  assert.ok(await page.evaluate(() => {
+    scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+    return document.querySelector('.app-foot').getBoundingClientRect().bottom <= document.querySelector('.app-nav').getBoundingClientRect().top + 1;
+  }), 'cuối trang nằm trên thanh dưới');
 });
 
 test('góc học tập: chưa có mã thì ô nhập mã và đề miễn phí nằm trên cùng', async () => {
   const page = await open('/hoc-tap.html', NEWCOMER, PHONE);
   const order = await page.locator('.study-stack .panel').evaluateAll((nodes) => nodes.map((node) => node.id));
-  assert.deepEqual(order.slice(0, 2), ['ma-hoc', 'de-mien-phi']);
+  assert.deepEqual(order.slice(0, 2), ['nhap-ma', 'de-mien-phi']);
   assert.ok(await page.getByLabel('Mã học').isVisible());
   assert.equal(await page.locator('#de-mien-phi .subject-offer').count(), 3);
-  assert.equal(await page.getByText('Chưa có lượt làm').count(), 1);
   assert.deepEqual(await touch(page), { small: [], overflow: false });
+  await page.goto(`${origin}/hoc-tap.html#tien-do`);
+  await page.getByText('Chưa có lượt làm').waitFor();
 });
 
 test('giáo viên: số đầu trang, học sinh cần quan tâm có lý do, bảng điểm giữ cột tên khi cuộn', async () => {

@@ -212,7 +212,7 @@ test('Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài
   await hand(page);
   await shot(page, 'anh-2-ket-qua');
   await noDeadEnd(page);
-  await go('/hoc-tap.html');
+  await go('/hoc-tap.html#bai-da-lam');
   await page.locator('#bai-da-lam .row', { hasText: 'Đề giả GIA26-01' }).waitFor();
   await page.locator('#bai-da-lam .row', { hasText: 'Đề 1', hasNotText: 'Sửa câu sai' }).waitFor(); // hai kho bài trong một danh sách
   await shot(page, 'goc-hoc-tap');
