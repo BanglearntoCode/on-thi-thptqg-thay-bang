@@ -7,6 +7,7 @@
 - Khối mã nguồn trong câu hỏi, giữ thụt đầu dòng. Migration `20261229100000_code_blocks.sql`.
 - Quản trị lọc được câu AI soạn thay, câu đã biên tập, câu có đáp án khác hoặc thiếu ở nguồn. Migration `20261229110000_question_notes_filter.sql`.
 - Mở 61 đề của bảy môn trên hệ thống thật ngày 29/12/2026, 177 đề còn nháp. Duyệt cả loạt theo quyết định của thầy, hoàn tác được.
+- Trạng thái "Chỉ quản trị viên" cho đề, chặn ở database; quản trị mở cho học sinh theo từng đề hoặc cả môn. Áp dụng cho 175 đề của bảy môn ngày 29/12/2026, cất đề Tin học 20. Migration `20261229130000_admin_only_exams.sql`.
 - Học sinh không thấy chuyên đề tạm "Chưa phân chuyên đề". Migration `20261229120000_unsorted_topic.sql`.
 
 ## Chưa phát hành: Gói nâng cấp 12 prompt
