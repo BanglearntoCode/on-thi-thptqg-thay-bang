@@ -4,8 +4,8 @@ import { SUBJECT_STATUS, SUBJECTS } from '../../public/assets/js/config/subjects
 import { getExamTotals, getSubject, getSubjectPath, getVisibleSubjects } from '../../public/assets/js/services/subject-service.js';
 import { checkSubjects } from '../../tools/check.mjs';
 
-test('có đúng bảy môn, đúng mã và đúng thứ tự', () => {
-  assert.deepEqual(SUBJECTS.map((subject) => subject.code), ['toan', 'vat-ly', 'hoa-hoc', 'sinh-hoc', 'lich-su', 'dia-ly', 'tieng-anh']);
+test('có đúng mười môn, đúng mã và đúng thứ tự', () => {
+  assert.deepEqual(SUBJECTS.map((subject) => subject.code), ['toan', 'vat-ly', 'hoa-hoc', 'sinh-hoc', 'lich-su', 'dia-ly', 'tieng-anh', 'gdktpl', 'tin-hoc', 'cong-nghe']);
 });
 
 test('mã môn không trùng và mọi môn đang ở trạng thái coming_soon', () => {
@@ -15,7 +15,7 @@ test('mã môn không trùng và mọi môn đang ở trạng thái coming_soon'
 
 test('danh mục hợp lệ, và phát hiện được mã trùng', () => {
   assert.deepEqual(checkSubjects(SUBJECTS, SUBJECT_STATUS), []);
-  const duplicated = [...SUBJECTS.slice(0, 6), SUBJECTS[0]];
+  const duplicated = [...SUBJECTS.slice(0, -1), SUBJECTS[0]];
   assert.ok(checkSubjects(duplicated, SUBJECT_STATUS).some((error) => error.includes('Trùng code')));
 });
 
@@ -24,7 +24,7 @@ test('tổng điểm mỗi đề là 10', () => {
 });
 
 test('service tìm môn theo mã, trả null khi không có', async () => {
-  assert.equal((await getVisibleSubjects()).length, 7);
+  assert.equal((await getVisibleSubjects()).length, 10);
   assert.equal((await getSubject('toan')).name, 'Toán');
   assert.equal(await getSubject('khong-co'), null);
   assert.equal(await getSubject(null), null);

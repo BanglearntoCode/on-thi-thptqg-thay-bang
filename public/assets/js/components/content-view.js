@@ -1,4 +1,4 @@
-/** Vẽ nội dung học liệu từ các khối (chữ, công thức, ảnh, bảng). Dữ liệu luôn được chèn dưới dạng văn bản. */
+/** Vẽ nội dung học liệu từ các khối (chữ, công thức, ảnh, bảng, mã nguồn). Dữ liệu luôn được chèn dưới dạng văn bản. */
 import { signMedia } from '../repositories/media-repository.js';
 import { el, icon, siteUrl } from './dom.js';
 
@@ -113,6 +113,7 @@ const leadText = ({ text, lead }) => (lead && text.startsWith(lead) ? [el('b', {
 function contentBlocks(blocks, media) {
   return (blocks ?? []).map((block) => {
     if (block.kind === 'text') return el(block.heading ? 'h3' : 'p', {}, leadText(block));
+    if (block.kind === 'code') return el('pre', { class: 'code-block', tabindex: 0, 'aria-label': 'Đoạn mã' }, el('code', {}, block.text));
     if (block.kind === 'formula') return formula(block.latex, true);
     if (block.kind === 'media') return media[block.media_id] ? mediaFigure(media[block.media_id]) : el('p', { class: 'crop__error' }, 'Thiếu ảnh');
     if (block.kind === 'table') {

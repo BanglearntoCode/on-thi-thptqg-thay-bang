@@ -106,6 +106,20 @@ describe('thay bằng gói đã chuẩn hóa', () => {
   });
 });
 
+describe('lọc câu theo ghi chú của gói', () => {
+  test('ghi chú đã xử lý vẫn lọc được theo loại, nhưng không tính là cờ; đáp án lệch nguồn có bộ lọc riêng', async () => {
+    const total = async (issue) => (await call(ADMIN, 'admin_questions', { p_course: COURSE, p_issue: issue })).total;
+    const flags = await total('any');
+    await rows(`insert into private.review_issues (question_id, code, detail, resolved_at) select id, 'generated_replacement', 'Thử', now() from private.questions where external_id = '${id(1, 2)}'`);
+    assert.equal(await total('generated_replacement'), 1);
+    assert.equal(await total('any'), flags);
+    const [{ n }] = await rows("select count(distinct q.id)::int as n from private.questions q join private.exam_items i on i.question_id = q.id join public.exams e on e.id = i.exam_id join public.courses c on c.id = e.course_id where c.code = 'vat-ly-2026' and not q.is_vetted and q.conversion_status <> 'pending'");
+    assert.ok(n > 0);
+    assert.equal(await total('answer_differs'), n);
+    await rows("delete from private.review_issues where detail = 'Thử' and code = 'generated_replacement'");
+  });
+});
+
 describe('quay lại', () => {
   test('xem trước không đổi gì; quay lại thì y như trước khi thay; áp dụng lại không tạo phiên bản thừa', async () => {
     const applied = await state();

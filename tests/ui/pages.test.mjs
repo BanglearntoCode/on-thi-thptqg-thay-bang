@@ -53,7 +53,7 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test('trang chủ hiển thị đủ bảy môn từ cấu hình, môn chưa có học liệu nằm trong danh sách gọn', async () => {
+test('trang chủ hiển thị đủ mười môn từ cấu hình, môn chưa có học liệu nằm trong danh sách gọn', async () => {
   const { page } = await open('/');
   const links = page.locator('#subject-more .subject-link');
   assert.deepEqual(await links.allTextContents(), SUBJECTS.map(({ name }) => name));
