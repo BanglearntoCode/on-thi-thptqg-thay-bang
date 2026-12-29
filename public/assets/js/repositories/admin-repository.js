@@ -60,6 +60,10 @@ export const getReplacements = (exam, question) => rpc('admin_replacement_option
 export const replaceQuestion = (exam, row, apply) => rpc('admin_replace_question', { p_exam: exam, p_row: row, p_apply: apply });
 export const undoReplacements = (exam, apply) => rpc('admin_undo_replacements', { p_exam: exam, p_apply: apply });
 
+/** Đề miễn phí của từng môn. resource null: tắt. */
+export const getFreeExams = () => rpc('admin_free_exams');
+export const setFreeExam = (subject, resource) => rpc('admin_set_free_exam', { p_subject: subject, p_resource: resource });
+
 /** Lượt làm, lộ trình và quyền theo từng chuyên đề hoặc đề. */
 export const listAttemptCounts = ({ search, only, offset }) => rpc('admin_attempts', { p_search: search, p_only: only, p_offset: offset });
 export const listAttemptsOf = (user, resource) => rpc('admin_attempt_list', { p_user: user, p_resource: resource });

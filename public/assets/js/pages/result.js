@@ -5,6 +5,7 @@ import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui
 import { getPinnedPositions, getResult, startPractice } from '../repositories/learning-repository.js';
 import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, notebookPath, topicPracticePath } from '../services/navigation.js';
+import { freeNext } from './free-next.js';
 import { pinButton } from './notebook-panel.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
@@ -67,5 +68,5 @@ await runPage(async () => {
           result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview }))))) : null,
           open && !result.is_preview && result.items.some((item) => item.answer && !item.is_correct) ? linkButton(notebookPath(result.subject), 'Sổ câu sai', 'button--plain') : null))),
     open ? sectionTable(result) : null,
-    el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view))];
+    el('div', { class: 'result__layout' }, el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view), result.student ? null : freeNext(result.subject, result.exam_code))];
 });

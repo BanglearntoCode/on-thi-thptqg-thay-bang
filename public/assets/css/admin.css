@@ -429,3 +429,30 @@ a.state-label {
   margin-block: 0.75rem;
   overflow-wrap: anywhere;
 }
+
+/* Đề miễn phí và bài thử */
+
+.free-row {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 1rem;
+}
+
+.free-row + .free-row {
+  border-top: 1px solid var(--line);
+}
+
+.free-row__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.free-row h4 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+.free-row .field {
+  flex: 1 1 260px;
+}

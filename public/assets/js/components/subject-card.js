@@ -1,6 +1,8 @@
-import { attemptUrl, entryView } from '../services/access-service.js';
+import { attemptUrl, entryView, freeView } from '../services/access-service.js';
+import { trialPath } from '../services/navigation.js';
 import { getSubjectPath } from '../services/subject-service.js';
 import { el, icon, siteUrl } from './dom.js';
+import { badge } from './ui.js';
 
 export function subjectIcon(subject) {
   return el('span', { class: 'subject-icon', vars: { '--subject': subject.color } }, icon(subject.icon));
@@ -12,7 +14,8 @@ const ENTRIES = [['topic', 'Chuyên đề', 'topic'], ['exam', 'Đề luyện', 
 export function subjectEntries(subject, entries) {
   return el('ul', { class: 'subject-entries' }, ENTRIES.map(([kind, label, picture]) => {
     const view = entries ? entryView(entries.find((entry) => entry.kind === kind), subject.code) : { text: '', path: getSubjectPath(subject.code) };
-    const content = [icon(picture, 'icon icon--small'), el('span', {}, el('b', {}, label), el('small', {}, view.text))];
+    const isLocked = ['guest', 'code'].includes(entries?.find((entry) => entry.kind === kind)?.state);
+    const content = [icon(isLocked ? 'lock' : picture, 'icon icon--small'), el('span', {}, el('b', {}, label), el('small', {}, view.text))];
     return el('li', {}, view.path ? el('a', { class: 'subject-entry', href: siteUrl(view.path) }, content) : el('span', { class: 'subject-entry is-empty' }, content));
   }));
 }
@@ -23,10 +26,20 @@ export function resumeLinks(entries) {
   return open.length === 0 ? null : el('ul', { class: 'resume-list' }, open.map(({ resume }) => el('li', {}, el('a', { class: 'button button--small', href: siteUrl(attemptUrl(resume)) }, 'Tiếp tục bài'), el('span', {}, resume.title))));
 }
 
-export function subjectCard(subject, entries = null) {
+/** Phần không cần mã học: bài thử và đề miễn phí. offer là phần của môn trong trial_home. */
+export function subjectOffers(subject, offer) {
+  if (!offer?.trial && !offer?.free) return null;
+  const free = offer.free ? freeView(offer.free, subject.code) : null;
+  const row = (path, label, text) => el('li', {}, el('a', { class: 'subject-offer', href: siteUrl(path) }, badge(label), el('span', {}, text)));
+  return el('ul', { class: 'subject-offers' },
+    offer.trial ? row(trialPath(subject.code), 'Làm thử', `${offer.trial.questions} câu, ${offer.trial.minutes} phút`) : null,
+    free ? row(free.path, 'Miễn phí', `1 đề đầy đủ. ${free.text}`) : null);
+}
+
+export function subjectCard(subject, entries = null, offer = null) {
   return el('li', { class: 'subject-card', 'data-subject': subject.code, vars: { '--subject': subject.color } },
     el('div', { class: 'subject-card__head' }, subjectIcon(subject), el('h3', {}, el('a', { href: siteUrl(getSubjectPath(subject.code)) }, subject.name))),
-    subjectEntries(subject, entries));
+    subjectOffers(subject, offer), subjectEntries(subject, entries));
 }
 
 /** Môn chưa có học liệu: chỉ một dòng, dẫn tới cấu trúc đề của môn. */

@@ -88,7 +88,7 @@ test('khách: mỗi môn đúng hai lối vào, bấm vào thì đăng nhập r�
   await loaded(page);
   for (const card of await page.locator('.subject-card').all()) assert.deepEqual(await card.locator('.subject-entry b').allTextContents(), ['Chuyên đề', 'Đề luyện']);
   await shot(page, 'trang-chu-khach');
-  assert.equal(await entry(page, 'toan', 'Chuyên đề').locator('small').textContent(), 'Đăng nhập để học');
+  assert.equal(await entry(page, 'toan', 'Chuyên đề').locator('small').textContent(), 'Cần mã học');
   await entry(page, 'toan', 'Chuyên đề').click();
   await page.waitForURL(/dang-nhap\.html\?ve=on-chuyen-de\.html%3Fmon%3Dtoan/);
 });
@@ -97,7 +97,7 @@ test('chưa có quyền: trang chủ dẫn tới ô nhập mã, danh sách khôn
   const { page, go } = await open(STRANGER);
   await go('/');
   await loaded(page);
-  assert.equal(await entry(page, 'toan', 'Đề luyện').locator('small').textContent(), 'Nhập mã học');
+  assert.equal(await entry(page, 'toan', 'Đề luyện').locator('small').textContent(), 'Cần mã học');
   await entry(page, 'toan', 'Đề luyện').click();
   await page.waitForURL(/hoc-tap\.html#ma-hoc$/);
   await page.getByLabel('Mã học').waitFor();

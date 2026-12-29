@@ -4,6 +4,11 @@ export const SITE = Object.freeze({
   name: 'Ôn thi THPTQG cùng thầy Bằng',
   shortName: 'Thầy Bằng',
   tagline: 'Ôn thi THPTQG',
+  /** Nơi học sinh hỏi mã học. Để trống href thì không hiện liên kết. */
+  contacts: Object.freeze([
+    { label: 'Zalo', detail: '0966 402 807', href: 'https://zalo.me/0966402807' },
+    { label: 'Facebook', detail: '', href: 'https://www.facebook.com/ntphuong.16.10.2005' },
+  ]),
 });
 
 /** Menu chính. href tính từ thư mục gốc của website. */

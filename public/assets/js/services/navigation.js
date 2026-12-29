@@ -15,6 +15,9 @@ export const loginPath = (returnTo) => link('dang-nhap.html', { ve: returnTo });
 export const reviewPath = (code) => link('admin/cau-hoi.html', { ma: code });
 export const adminExamPath = (code) => link('admin/bai.html', { ma: code });
 export const readingListPath = (subject) => link('de-thi.html', { mon: subject });
+/** Trang chỉ hiện đề miễn phí của môn. */
+export const freeListPath = (subject) => link('de-thi.html', { mon: subject, mien_phi: 1 });
+export const trialPath = (subject) => link('lam-thu.html', { mon: subject });
 export const readingAttemptPath = (id) => link('lam-de.html', { luot: id });
 export const readingResultPath = (id, question) => link('ket-qua-de.html', { luot: id }) + (question ? `#${question}` : '');
 export const readingPracticePath = (subject, tab) => link('luyen-tap.html', { mon: subject }) + (tab ? `#${tab}` : '');

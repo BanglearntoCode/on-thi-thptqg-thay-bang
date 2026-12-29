@@ -222,7 +222,7 @@ main:has(> .band--navy:last-child) + .site-footer {
 .site-footer__links a {
   display: inline-flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 44px;
   color: #cbd5e1;
   text-decoration: none;
 }
@@ -563,5 +563,106 @@ a.subject-entry:hover {
 
   .stat-bars__bar {
     grid-column: 1 / -1;
+  }
+}
+
+/* Bài thử, đề miễn phí và nơi hỏi mã học */
+
+.trial-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.trial-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 72px;
+  padding: 0.5rem 1.25rem 0.5rem 0.5rem;
+  border: 2px solid var(--subject);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.trial-pick:hover {
+  background: #eff4ff;
+}
+
+.trial-pick span:last-child {
+  display: grid;
+}
+
+.trial-pick b {
+  font-size: 1.125rem;
+}
+
+.trial-pick small {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.subject-offers {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.subject-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: #ecfdf3;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.subject-offer:hover {
+  background: #d8f7e4;
+}
+
+.subject-offer .badge {
+  background: var(--green-dark);
+  color: var(--white);
+}
+
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.embedded ol {
+  margin-block: 0.5rem;
+  padding-left: 1.25rem;
+  list-style: decimal;
+}
+
+.embedded__copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.embedded__copy input {
+  flex: 1 1 200px;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  border: 1px solid #64748b;
+  border-radius: 8px;
+  font: inherit;
+}
+
+@media (max-width: 640px) {
+  .trial-picks li {
+    width: 100%;
   }
 }

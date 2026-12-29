@@ -87,7 +87,8 @@ export function resultState(item, answersOpen) {
   return Number(item.points) > 0 ? 'partial' : 'wrong';
 }
 
-export function questionReview(item, answersOpen, items = []) {
+/** withVerdict: false khi trang tự hiện đúng sai và không tính điểm, như bài thử. */
+export function questionReview(item, answersOpen, items = [], { withVerdict = true } = {}) {
   const state = RESULT_LABELS[resultState(item, answersOpen)];
   const statements = item.type === 'true_false_group' && answersOpen && item.answer;
   const word = (value) => (value === true ? 'Đúng' : value === false ? 'Sai' : 'Bỏ trống');
@@ -105,7 +106,7 @@ export function questionReview(item, answersOpen, items = []) {
         }))))
       : el('dl', { class: 'facts' }, el('div', {}, el('dt', {}, 'Bạn trả lời'), el('dd', {}, describeAnswer(item.type, item.response))),
         answersOpen && item.answer ? el('div', {}, el('dt', {}, 'Đáp án'), el('dd', {}, describeAnswer(item.type, item.answer))) : null),
-    answersOpen ? el('p', { class: `verdict verdict--${resultState(item, answersOpen)}` }, icon(state.icon, 'icon icon--small'), ` ${state.label}`,
+    answersOpen && withVerdict ? el('p', { class: `verdict verdict--${resultState(item, answersOpen)}` }, icon(state.icon, 'icon icon--small'), ` ${state.label}`,
       item.answer ? `, ${formatNumber(item.points)}/${formatNumber(item.max_points)} điểm` : '') : null,
     answersOpen && item.answer ? el('div', { class: 'solution' }, el('h3', {}, 'Lời giải'), item.solution ? contentView(item.solution, item.media) : el('p', {}, 'Chưa có lời giải đã duyệt.')) : null);
 }

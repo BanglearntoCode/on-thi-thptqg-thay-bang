@@ -10,6 +10,7 @@ import { formatClock, formatDateTime, formatNumber } from '../services/format.js
 import { readingAttemptPath, readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
 import { listQuestions, PART_NAMES, partScores, resultOf, summarizeSkills, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
+import { freeNext } from './free-next.js';
 import { pinButton } from './notebook-panel.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { params, runPage, section, setTitle } from './shell.js';
@@ -109,5 +110,5 @@ await runPage(async () => {
     bars.length === 0 ? '' : el('details', { class: 'panel skill-summary', open: true }, el('summary', {}, hasImages ? 'Kết quả theo chuyên đề' : 'Kết quả theo dạng'),
       hasImages && isExam ? el('p', { class: 'hint' }, 'Chuyên đề của từng câu được phân loại tự động nên có thể lệch.') : null, el('ul', { class: 'skill-bars' }, bars.map((skill) => el('li', {},
       el('span', {}, skill.name), el('span', { class: 'skill-bars__bar', 'aria-hidden': 'true', vars: { '--done': `${(skill.correct / skill.total) * 100}%` } }), el('b', {}, `${skill.correct}/${skill.total}`))))),
-    el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view))];
+    el('div', { class: 'palette palette--result' }, el('div', { class: 'palette__grid' }, buttons)), view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id)))];
 });
