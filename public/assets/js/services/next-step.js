@@ -4,12 +4,13 @@ import { formatDateTime, tidyTitle } from './format.js';
 import { adviceReason, advicePath } from './stats-service.js';
 
 const isDone = (task) => ['graded', 'pending'].includes(task.mine.state);
+export const waitingTasks = (tasks) => tasks.filter((task) => !isDone(task));
 const canDo = (task) => !isDone(task) && (task.access.allowed_actions.includes('resume') || (task.can_start && task.access.allowed_actions.includes('start')));
 
 /** Bài đang làm dở và bài được giao: biết ngay từ dữ liệu của trang. */
 export function urgentStep({ attempts, tasks }) {
   const open = attempts.find((attempt) => attempt.status === 'in_progress');
-  if (open) return { kind: 'resume', label: 'Bài đang làm dở', title: tidyTitle(open.title), reason: `Bắt đầu lúc ${formatDateTime(open.started_at)}. Câu đã làm vẫn còn.`, action: 'Làm tiếp', path: attemptUrl(open) };
+  if (open) return { kind: 'resume', id: open.id, label: 'Bài đang làm dở', title: tidyTitle(open.title), reason: `Bắt đầu lúc ${formatDateTime(open.started_at)}. Câu đã làm vẫn còn.`, action: 'Làm tiếp', path: attemptUrl(open) };
   const task = tasks.filter(canDo).toSorted((a, b) => new Date(a.due_at) - new Date(b.due_at))[0];
   return task ? { kind: 'task', label: 'Bài được giao', title: tidyTitle(task.title), reason: `Hạn nộp ${formatDateTime(task.due_at)}.`, task } : null;
 }

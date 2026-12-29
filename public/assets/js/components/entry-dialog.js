@@ -1,10 +1,10 @@
-/** Hộp chọn khối và môn thi. Trả về lựa chọn { block, subjects, tracks }, hoặc null khi bấm "Để sau". */
+/** Hộp chọn khối và môn thi. accept: chữ trên nút chính khi chỉ đổi môn, không vào bài. Trả về lựa chọn { block, subjects, tracks }, hoặc null khi bấm "Để sau". */
 import { EXAM_RULES } from '../config/exam-rules.js';
 import { choiceProblem, electivesOf, findBlocks, fitsBlock, planOf, splitCode } from '../services/entry-service.js';
 import { el } from './dom.js';
 import { alertBox, field, selectBox } from './ui.js';
 
-export function askEntryChoice({ groups, subjects, offers, current = null }) {
+export function askEntryChoice({ groups, subjects, offers, current = null, accept = null }) {
   const bySubject = new Map(subjects.map((subject) => [subject.code, subject]));
   const nameOf = (code) => {
     const { subject, track } = splitCode(code);
@@ -58,7 +58,7 @@ export function askEntryChoice({ groups, subjects, offers, current = null }) {
       picks.replaceChildren(...[el('div', { class: 'entry-dialog__fixed' }, el('span', {}, bySubject.get(EXAM_RULES.first).name, el('small', {}, 'Bắt buộc')), Object.values(EXAM_RULES.offline).map((name) => el('span', {}, name, el('small', {}, 'Bắt buộc')))),
         picker(0), picker(1), block && isReady && !fitsBlock(block, state) ? el('p', { class: 'hint' }, `Khối ${block.ma} cần ${block.tu_chon.map(nameOf).join(' và ')}.`) : null].filter(Boolean));
       const plan = planOf({ subjects: state.subjects, tracks: state.tracks }, offers);
-      start.textContent = isReady ? `Bắt đầu kiểm tra: ${plan.length} môn, ${plan.reduce((sum, item) => sum + item.trial.questions, 0)} câu, khoảng ${plan.reduce((sum, item) => sum + item.trial.minutes, 0)} phút` : 'Bắt đầu kiểm tra';
+      start.textContent = accept ?? (isReady ? `Bắt đầu kiểm tra: ${plan.length} môn, ${plan.reduce((sum, item) => sum + item.trial.questions, 0)} câu, khoảng ${plan.reduce((sum, item) => sum + item.trial.minutes, 0)} phút` : 'Bắt đầu kiểm tra');
       message.replaceChildren();
       mark();
       if (focus) dialog.querySelector(`#${focus}`)?.focus();
@@ -69,7 +69,7 @@ export function askEntryChoice({ groups, subjects, offers, current = null }) {
       el('div', { class: 'entry-dialog__blocks' }, groups[0].khoi.map(blockButton), none),
       el('details', { ontoggle: (event) => { if (event.target.open && found.children.length === 0) drawFound(); } }, el('summary', {}, 'Khối khác'), field('Tìm khối', search), found),
       el('h3', {}, 'Bốn môn thi của bạn'), picks, message),
-    el('div', { class: 'dialog__actions' }, start, el('button', { type: 'button', class: 'button button--plain', onclick: () => dialog.close() }, 'Để sau')));
+    el('div', { class: 'dialog__actions' }, start, el('button', { type: 'button', class: 'button button--plain', onclick: () => dialog.close() }, accept ? 'Quay lại' : 'Để sau')));
     document.body.append(dialog);
     draw();
     dialog.showModal();

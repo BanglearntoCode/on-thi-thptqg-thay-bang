@@ -283,11 +283,11 @@ main:has(> .band--navy:last-child) + .site-footer {
   gap: 0.875rem;
 }
 
-.subject-card h3 {
+.subject-card :is(h2, h3) {
   font-size: 1.25rem;
 }
 
-.subject-card h3 a {
+.subject-card :is(h2, h3) a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -295,7 +295,7 @@ main:has(> .band--navy:last-child) + .site-footer {
   text-decoration: none;
 }
 
-.subject-card h3 a:hover {
+.subject-card :is(h2, h3) a:hover {
   text-decoration: underline;
 }
 

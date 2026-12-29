@@ -1347,12 +1347,7 @@ input:disabled {
   height: 24px;
 }
 
-.fold-code[open] > summary {
-  margin-bottom: 0.5rem;
-}
-
-.fold-code .contact,
-#ma-hoc .contact {
+:is(#ma-hoc, #nhap-ma) .contact {
   margin-top: 1rem;
 }
 
@@ -1376,6 +1371,129 @@ input:disabled {
   margin: 0;
 }
 
-#ma-hoc .inline-form > input {
+:is(#ma-hoc, #nhap-ma) .inline-form > input {
   flex-basis: 210px;
+}
+
+/* Bốn mục và trang cá nhân của học sinh */
+
+.choice-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
+  border-left: 4px solid var(--blue);
+  border-radius: 8px;
+  background: #eaf1ff;
+}
+
+.choice-strip__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.subject-progress {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.subject-progress:empty {
+  display: none;
+}
+
+.all-subjects > summary {
+  min-height: 44px;
+  padding-block: 0.625rem;
+  color: var(--blue-dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subject-picker {
+  display: flex;
+  gap: 0.5rem;
+  margin-block: 1rem;
+  padding-block: 0.25rem;
+  overflow-x: auto;
+}
+
+.subject-picker button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #94a3b8;
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subject-picker button[aria-pressed='true'] {
+  border-color: var(--blue);
+  box-shadow: inset 0 0 0 1px var(--blue);
+  background: #eaf1ff;
+}
+
+.subject-picker .subject-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.subject-picker .subject-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.subject-picker .subject-picker__more {
+  border-style: dashed;
+  color: var(--blue-dark);
+}
+
+.facts-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.375rem 1.25rem;
+  margin-block: 0.75rem 1rem;
+}
+
+.facts-list dt {
+  color: var(--muted);
+}
+
+.facts-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.account-panel > .button,
+#mon-thi .hint,
+#dau-vao > .button {
+  margin-top: 0.75rem;
+}
+
+.goal-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 0.75rem 1rem;
+  margin-block: 1rem;
+}
+
+.account-panel {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .subject-picker {
+    flex-wrap: wrap;
+  }
 }

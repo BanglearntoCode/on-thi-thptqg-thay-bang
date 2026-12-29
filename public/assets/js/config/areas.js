@@ -11,12 +11,20 @@ export const AREAS = Object.freeze({
   teacher: { label: 'Giáo viên', icon: 'teacher', home: 'teacher/', start: 'bao-cao', groups: [
     ['', [{ key: 'bao-cao', label: 'Báo cáo lớp', icon: 'chart' }, { key: 'giao-bai', label: 'Giao bài', icon: 'task' }]],
   ] },
-  /** Trên điện thoại là thanh dưới, tối đa 5 mục, nhãn ngắn. */
-  student: { label: 'Học sinh', icon: 'student', home: 'hoc-tap.html', start: 'hom-nay', bottomBar: true, groups: [
-    ['', [{ key: 'hom-nay', label: 'Hôm nay', icon: 'today' }, { key: 'bai-duoc-giao', label: 'Bài giao', icon: 'task' }, { key: 'mon-dang-hoc', label: 'Môn học', icon: 'lesson' },
-      { key: 'tien-do', label: 'Tiến độ', icon: 'chart' }, { key: 'cau-sai', label: 'Câu sai', icon: 'notebook', path: 'so-cau-sai.html' }]],
-  ] },
+  /** Trên điện thoại là thanh dưới, tối đa 5 mục, nhãn ngắn. own: trang riêng của tài khoản, mở từ ảnh đại diện. aliases: địa chỉ cũ và phần nằm trong từng mục. */
+  student: { label: 'Học sinh', icon: 'student', home: 'hoc-tap.html', start: 'hom-nay', bottomBar: true, own: { key: 'ca-nhan', label: 'Trang cá nhân' },
+    aliases: { 'bai-duoc-giao': 'hom-nay', 'de-mien-phi': 'hom-nay', 'tien-do': 'cham-hoc', 'bai-da-lam': 'cham-hoc', 'ma-hoc': 'ca-nhan', 'dau-vao': 'ca-nhan', 'bao-loi': 'ca-nhan' }, groups: [
+      ['', [{ key: 'hom-nay', label: 'Trang chủ', icon: 'today' }, { key: 'mon-dang-hoc', label: 'Môn học', icon: 'lesson' }, { key: 'luyen-de', label: 'Luyện đề', icon: 'paper' },
+        { key: 'cau-sai', label: 'Câu sai', icon: 'notebook', path: 'so-cau-sai.html' }, { key: 'cham-hoc', label: 'Chăm học', icon: 'chart' }]],
+    ] },
 });
 
 /** Khu mà tài khoản vào được. Góc học tập dành cho mọi người đã đăng nhập; quản trị xem được trang giáo viên. Chỉ để hiện menu, quyền thật do máy chủ kiểm tra. */
 export const areasOf = (roles) => ['admin', 'teacher', 'student'].filter((code) => code === 'student' || roles.includes(code) || (code === 'teacher' && roles.includes('admin')));
+
+/** Mục đang mở ứng với một #hash, kể cả địa chỉ cũ. Hash lạ thì về mục đầu. */
+export function viewOf(area, hash) {
+  const { groups, start, own, aliases = {} } = AREAS[area];
+  const key = aliases[hash] ?? hash;
+  return key === own?.key || groups.some(([, list]) => list.some((item) => item.key === key && !item.path)) ? key : start;
+}
