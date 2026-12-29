@@ -43,7 +43,7 @@ async function introPage() {
           exam.duration_seconds ? el('li', {}, 'Đồng hồ do máy chủ giữ và vẫn chạy khi bạn đóng trang. Hết giờ, bài được tính với các câu đã lưu.') : el('li', {}, 'Không giới hạn giờ. Bạn có thể dừng rồi quay lại làm tiếp.'),
           el('li', {}, 'Câu trả lời tự lưu sau mỗi lần chọn.'),
           el('li', {}, { after_submit: 'Đáp án mở sau khi nộp bài.', after_due: 'Đáp án mở sau hạn nộp.', manual: 'Đáp án mở khi thầy cho phép.' }[exam.answer_policy])),
-        exam.open_attempt ? null : canStart ? el('p', { class: 'hint' }, attemptsText(exam.access, exam.course.kind === 'exam' ? 'đề này' : 'chuyên đề này, tính chung mọi bài luyện'), ' Mỗi lần bấm bắt đầu là dùng một lượt.') : accessNote(exam.access, { history: exam.history.length > 0 ? `${examPath(exam.code)}#bai-da-lam` : undefined }),
+        exam.open_attempt ? null : exam.admin_only ? alertBox('Chỉ quản trị viên thấy đề này. Học sinh không mở được, kể cả khi có đường dẫn.') : canStart ? el('p', { class: 'hint' }, attemptsText(exam.access, exam.course.kind === 'exam' ? 'đề này' : 'chuyên đề này, tính chung mọi bài luyện'), ' Mỗi lần bấm bắt đầu là dùng một lượt.') : accessNote(exam.access, { history: exam.history.length > 0 ? `${examPath(exam.code)}#bai-da-lam` : undefined }),
         el('div', { class: 'intro__actions' },
           exam.open_attempt ? linkButton(attemptPath(exam.open_attempt), 'Làm tiếp bài dở')
             : canStart ? actionButton(exam.attempts > 0 ? 'Làm lại từ đầu' : 'Bắt đầu làm bài', begin(false)) : null,

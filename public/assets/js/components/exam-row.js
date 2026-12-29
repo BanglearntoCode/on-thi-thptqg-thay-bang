@@ -12,5 +12,5 @@ export function examRow(exam) {
       el('h3', {}, el('a', { href: siteUrl(exam.open_attempt ? attemptPath(exam.open_attempt) : examPath(exam.code)) }, exam.title)),
       el('p', {}, `${exam.questions} câu, ${formatMinutes(exam.duration_seconds).toLowerCase()}${exam.attempts > 0 ? `, đã làm ${exam.attempts} lượt` : ''}`)),
     exam.attempts > 0 ? badge(`Cao nhất ${formatScore(exam.best_score, exam.max_score)}`, 'active') : null,
-    status.locked ? lockedBadge(status.text) : badge(status.text, status.kind));
+    exam.admin_only ? badge('Chỉ quản trị viên') : status.locked ? lockedBadge(status.text) : badge(status.text, status.kind));
 }

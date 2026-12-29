@@ -211,7 +211,7 @@ await runAdminPage(async () => {
       question.proposals.length === 0 ? emptyState('Chưa có bản đáp án nào') : el('ul', { class: 'proposals' }, question.proposals.map((item) => proposalItem(question, item, item === proposal ? checks : null))),
       el('details', { open: question.proposals.length === 0 }, el('summary', {}, 'Nhập đáp án mới'), answerForm(question))),
     el('section', { class: 'panel' }, el('h2', {}, '3. Duyệt xong'),
-      isDone ? alertBox('Câu này đã duyệt cả nội dung và đáp án.', 'success')
+      isDone ? (question.approval_note ? alertBox(question.approval_note) : alertBox('Câu này đã duyệt cả nội dung và đáp án.', 'success'))
         : question.status === 'needs_review' ? alertBox('Câu đang bị chặn. Bạn sửa nội dung cho đủ dữ kiện, câu sẽ về trạng thái chờ duyệt.')
           : canFinish ? [el('p', {}, 'Bấm khi bạn đã so với tài liệu gốc: số liệu, đơn vị, số mũ, hình, dữ kiện, quy tắc làm tròn và đáp án. Mọi cờ còn lại được coi là đã kiểm tra.'), finish]
             : el('p', {}, 'Cần có đáp án trước khi duyệt xong.')),

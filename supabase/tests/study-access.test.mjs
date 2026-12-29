@@ -225,7 +225,7 @@ describe('quản lý học liệu', () => {
     await denied(call(ADMIN, 'admin_library', { p_subject: 'toan', p_kind: 'exam' }, { aal: 'aal1' }), 403);
     await rows("update private.thpt_answers set correct = null, key_source = 'chua_co', review_status = 'can_duyet' where question_id = 'GIAT-03-Q02'");
     const { counts, items } = await library('todo', { p_search: 'giat-0' });
-    assert.deepEqual(counts, { todo: 1, ready: 0, released: 1, archived: 0 });
+    assert.deepEqual(counts, { todo: 1, ready: 0, released: 1, admin_only: 0, archived: 0 });
     assert.deepEqual([items[0].code, items[0].questions, items[0].release_ok], ['GIAT-03', 6, false]);
     assert.deepEqual(items[0].problems.filter((problem) => problem.blocking).map((problem) => [problem.code, problem.count, problem.first]), [['no_answer', 1, 'GIAT-03-Q02']]);
     assert.equal((await library('todo', { p_search: 'không có đề này' })).total, 0);
@@ -241,7 +241,7 @@ describe('quản lý học liệu', () => {
     assert.equal((await library('ready')).total, 1, 'xem trước không ghi');
     const both = await release([fresh, { id: OTHER, mark: 'cũ' }], 'publish', true);
     assert.deepEqual(both.map((item) => item.ok), [true, false]);
-    assert.deepEqual((await library(null)).counts, { todo: 0, ready: 0, released: 2, archived: 0 });
+    assert.deepEqual((await library(null)).counts, { todo: 0, ready: 0, released: 2, admin_only: 0, archived: 0 });
     assert.equal((await rows("select count(*)::int as n from public.audit_logs where target_type = 'thpt_exams' and target_id = 'GIAT-03' and actor_id = $1", [ADMIN]))[0].n, 1);
     await denied(call(ONE, 'admin_release', { p_items: [fresh], p_action: 'publish', p_apply: true }), 403);
   });
