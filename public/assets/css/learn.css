@@ -901,6 +901,113 @@ input:disabled {
   max-width: 100%;
 }
 
+.notebook__reason {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.notebook__reason select {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.plan {
+  display: grid;
+  margin: 1rem 0;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.plan > p {
+  margin: 0;
+}
+
+.plan__groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 0.5rem;
+}
+
+.plan__group {
+  display: grid;
+  min-height: 64px;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.plan__group b {
+  font-size: 1.5rem;
+}
+
+.plan__group[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: #f3f7ff;
+}
+
+.subject-home__map:not(:empty) {
+  margin-bottom: 1.5rem;
+}
+
+.topic-map {
+  display: grid;
+  margin: 1rem 0 0;
+  padding: 0;
+  gap: 0.5rem;
+  list-style: none;
+}
+
+.topic-map__item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.topic-map__item summary {
+  display: flex;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+
+.topic-map__item summary .badge {
+  flex: none;
+}
+
+.topic-map__why {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 0.75rem 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.topic-map__why p {
+  margin: 0;
+}
+
+.topic-map__rest {
+  margin-top: 1rem;
+}
+
+.topic-map__rest > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+
 .login {
   display: grid;
   min-height: 60vh;
@@ -1313,6 +1420,21 @@ input:disabled {
 .next-step__label {
   color: var(--blue-dark);
   font-weight: 600;
+}
+
+.next-step__done {
+  font-weight: 600;
+}
+
+.next-step__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.next-step__actions .link-button {
+  min-height: 44px;
 }
 
 .next-step h3 {

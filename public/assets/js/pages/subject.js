@@ -6,7 +6,9 @@ import { resumeLinks, subjectEntries, subjectIcon, subjectOffers, subjectLink } 
 import { catalogError } from '../components/ui.js';
 import { getStudyHome, getSubject, getVisibleSubjects, isReady } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
+import { looksSignedIn } from '../repositories/auth-repository.js';
 import { mountLayout } from './layout.js';
+import { topicMap } from './topic-map.js';
 
 function renderSubject(subject) {
   document.title = `${subject.name} | ${SITE.name}`;
@@ -21,9 +23,11 @@ function renderSubject(subject) {
     }
   };
   load();
+  const map = el('div', { class: 'subject-home__map' });
+  if (looksSignedIn()) topicMap(subject.code).then((panel) => { if (panel) map.replaceChildren(panel); }, () => {}); // lỗi tải thì phần còn lại của trang vẫn dùng được
   return [
     el('section', { class: 'subject-hero', vars: { '--subject': subject.color } }, el('div', { class: 'wrap subject-hero__inner' }, subjectIcon(subject), el('h1', {}, subject.name))),
-    el('section', { class: 'band band--compact' }, el('div', { class: 'wrap' }, host, el('div', { class: 'panel' }, el('h2', {}, 'Cấu trúc đề thi'), examFormat(subject), el('a', { class: 'more-link', href: siteUrl('cau-truc-de.html') }, 'Cấu trúc đề các môn khác')))),
+    el('section', { class: 'band band--compact' }, el('div', { class: 'wrap' }, host, map, el('div', { class: 'panel' }, el('h2', {}, 'Cấu trúc đề thi'), examFormat(subject), el('a', { class: 'more-link', href: siteUrl('cau-truc-de.html') }, 'Cấu trúc đề các môn khác')))),
   ];
 }
 

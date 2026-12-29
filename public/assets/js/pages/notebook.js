@@ -14,6 +14,6 @@ await runPage(async () => {
   const studied = subjects.filter((subject) => active.has(subject.code));
   setTitle('Sổ câu sai');
   return [section(el('h1', {}, 'Sổ câu sai'),
-    el('p', {}, 'Làm đúng trọn vẹn ở lần gần nhất thì câu được tính là đã khắc phục, sai lại thì mở lại. Xem sổ không tốn lượt.'),
+    el('p', {}, 'Câu sai quay lại đúng ngày để bạn nhớ lâu. Làm đúng thì giãn ngày, sai lại thì ôn từ đầu.'),
     studied.length > 0 ? notebookPanel(studied) : emptyState('Chưa có môn nào để xem', 'Bạn chọn một môn và làm bài trước.', linkButton('index.html#mon-hoc', 'Chọn môn học')))];
 }, { area: { area: 'student', current: 'cau-sai' } });

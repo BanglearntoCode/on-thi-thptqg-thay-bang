@@ -27,9 +27,17 @@ export const markLesson = (code, done) => rpc('mark_lesson', { p_lesson: code, p
 
 export const getExam = (code) => rpc('exam_intro', { p_exam: code });
 export const startAttempt = (exam, clientId, preview = false) => rpc('start_attempt', { p_exam: exam, p_client_id: clientId, p_preview: preview });
-/** Sổ câu sai chung cho mọi môn. state: open, wrong, partial, blank, fixed, pinned, all. */
+/** Sổ câu sai chung cho mọi môn. state: open, wrong, partial, blank, fixed, pinned, all, due, soon, solid. */
 export const getNotebook = ({ subject, topic = null, skill = null, state = 'open', days = null }, offset = 0) =>
   rpc('notebook', { p_subject: subject, p_topic: topic, p_skill: skill, p_state: state, p_days: days, p_offset: offset });
+/** Nhiệm vụ hôm nay. Máy chủ chọn câu và giữ nguyên bộ câu cả ngày. */
+export const getMission = () => rpc('mission_today');
+export const switchMission = (subject) => rpc('switch_mission', { p_subject: subject });
+export const startMission = (clientId) => rpc('start_mission', { p_client_id: clientId });
+export const getTopicMap = (subject) => rpc('topic_map', { p_subject: subject });
+/** reason: method, slip, misread, time; null để bỏ. */
+export const setMistakeReason = (attempt, position, reason) => rpc('set_mistake_reason', { p_attempt: attempt, p_position: position, p_reason: reason });
+export const startDuePractice = (subject, clientId) => rpc('start_due_practice', { p_subject: subject, p_client_id: clientId });
 /** Trả về { engine, id }. */
 export const startNotebookPractice = (subject, topic, count, clientId, withFixed) =>
   rpc('start_notebook_practice', { p_subject: subject, p_topic: topic, p_count: count, p_client_id: clientId, p_fixed: withFixed });

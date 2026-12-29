@@ -2,12 +2,22 @@
 import { el, siteUrl } from '../components/dom.js';
 import { allParts, partList, remarkBlock } from '../components/remark.js';
 import { actionButton, linkButton } from '../components/ui.js';
-import { getResultReview, startResultPractice } from '../repositories/learning-repository.js';
+import { getMission, getResultReview, startResultPractice } from '../repositories/learning-repository.js';
 import { attemptUrl } from '../services/access-service.js';
+import { fixedText } from '../services/mission-service.js';
 import { fromReview, getRemark } from '../services/remark-service.js';
+import { getVisibleSubjects } from '../services/subject-service.js';
 import { mainAction, partNote, partsOf, weakParts } from '../services/result-review.js';
 
 const listed = (parts) => parts.map((part) => ({ title: part.title, note: partNote(part) }));
+
+/** Sau nhiệm vụ: số câu sửa được và môn của ngày mai. */
+async function missionLines({ mission }) {
+  if (!mission) return [];
+  const [today, subjects] = await Promise.all([getMission(), getVisibleSubjects()]).catch(() => [{}, []]);
+  const tomorrow = subjects.find((item) => item.code === today.tomorrow);
+  return [fixedText(mission), tomorrow ? `Nhiệm vụ ngày mai là môn ${tomorrow.name}.` : null].filter(Boolean).map((text) => el('p', {}, text));
+}
 
 /** subject: { code, name }. fallback: { text, path } khi không còn gì để gợi ý. others: các nút phụ. student: đang xem bài của học sinh khác, nên không có nút luyện. */
 export async function resultReview({ attempt, subject, fallback, others = [], student = false }) {
@@ -20,9 +30,10 @@ export async function resultReview({ attempt, subject, fallback, others = [], st
   const parts = remark ? allParts(listed(partsOf(review.items))) : null;
   if (student) return summary ? el('section', { class: 'panel next-up' }, summary, parts) : null;
   const action = mainAction(review, subject.code, fallback);
+  const mission = await missionLines(review);
   const clientId = crypto.randomUUID(); // bấm lại khi mạng lỗi vẫn là cùng một bộ
-  return el('section', { class: 'panel next-up', 'aria-label': 'Việc nên làm tiếp' }, summary,
-    action.note ? el('p', {}, `Tiếp theo: ${action.note}`) : null,
+  return el('section', { class: 'panel next-up', 'aria-label': 'Việc nên làm tiếp' }, summary, mission,
+    action.note ? el('p', {}, `${review.mission ? 'Muốn học thêm' : 'Tiếp theo'}: ${action.note}`) : null,
     el('div', { class: 'intro__actions' },
       action.kind === 'fix' ? actionButton(action.text, async () => location.assign(siteUrl(attemptUrl(await startResultPractice(attempt, clientId))))) : linkButton(action.path, action.text),
       others.filter((node) => node && node.getAttribute('href') !== siteUrl(action.path ?? ''))),
