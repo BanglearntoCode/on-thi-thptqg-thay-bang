@@ -1,13 +1,13 @@
 /** Tab Lớp và quyền học: từng lớp, danh sách học sinh, nhập CSV, chuyển lớp, quyền, giáo viên, lịch sử. */
 import { el } from '../components/dom.js';
-import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, selectBox } from '../components/ui.js';
+import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, innerTabs, selectBox } from '../components/ui.js';
 import * as admin from '../repositories/admin-repository.js';
 import { eventText, fromVietnamTime, impactText, MEMBER_TEMPLATE, parseMembers, toCsv } from '../services/class-service.js';
 import { formatDateTime } from '../services/format.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
 
 const PAGE = 25;
-const table = (head, rows) => el('div', { class: 'table-scroll' }, el('table', { class: 'table' }, el('thead', {}, el('tr', {}, head.map((label) => el('th', { scope: 'col' }, label)))), el('tbody', {}, rows)));
+const table = (head, rows, kind = '') => el('div', { class: `table-scroll ${kind}`.trim() }, el('table', { class: 'table' }, el('thead', {}, el('tr', {}, head.map((label) => el('th', { scope: 'col' }, label)))), el('tbody', {}, rows)));
 const untilText = (value) => (value ? `Đến ${formatDateTime(value)}` : 'Không thời hạn');
 
 /** Những gì cấp được: cả môn, cả khóa, hoặc một chuyên đề. grant() gọi đúng lệnh theo lựa chọn. */
@@ -27,7 +27,7 @@ export const revokeButton = (rule, reload) => actionButton('Thu hồi', async ()
 }, { variant: 'button--small button--plain' });
 
 /** Danh sách lịch sử theo lớp hoặc theo người, mỗi lần 30 dòng. */
-export function historyBox(target) {
+export function historyBox(target, { open = false } = {}) {
   const list = el('ul', { class: 'row-list' });
   const box = el('div', {});
   const load = async () => {
@@ -35,6 +35,7 @@ export function historyBox(target) {
     list.append(...items.map((item) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, eventText(item), el('p', {}, `${formatDateTime(item.at)}, ${item.actor ? `do ${item.actor}` : 'tự động'}${item.expires_at ? `, hạn ${formatDateTime(item.expires_at)}` : ''}`)))));
     box.replaceChildren(...(total === 0 ? [el('p', {}, 'Chưa có thay đổi nào.')] : [list, ...(list.children.length < total ? [actionButton('Xem thêm', load, { variant: 'button--small button--plain' })] : [])]));
   };
+  if (open) { load().catch((error) => box.replaceChildren(alertBox(error.message, 'error'))); return box; }
   return el('details', { class: 'class-history', ontoggle: (event) => { if (event.target.open && list.children.length === 0) load().catch((error) => box.replaceChildren(alertBox(error.message, 'error'))); } }, el('summary', {}, 'Lịch sử thay đổi'), box);
 }
 
@@ -75,17 +76,17 @@ function memberList(klass, classes, reload) {
     try {
       const { total, items, waiting } = await admin.listMembers(klass.id, search, offset, PAGE);
       const move = (step) => { offset += step; load(); };
-      box.replaceChildren(...[total === 0 ? el('p', {}, search ? 'Không có học sinh nào khớp.' : 'Lớp chưa có học sinh. Tạo mã học hoặc nhập danh sách bên trên.')
+      box.replaceChildren(...[total === 0 ? el('p', {}, search ? 'Không có học sinh nào khớp.' : 'Lớp chưa có học sinh. Tạo ở mục Mã học hoặc nhập danh sách bên dưới.')
         : table(['Tên', 'Email', 'Lớp khác', 'Vào lớp', ''], items.map((student) => {
           const target = selectBox({ 'aria-label': `Lớp mới của ${student.name}` }, others.map((item) => [item.id, `${item.name} (${item.year})`]));
-          return el('tr', {}, el('td', {}, student.name || 'Chưa đặt tên', student.own_access > 0 ? el('small', {}, ` có ${student.own_access} quyền riêng`) : null), el('td', {}, student.email ?? ''), el('td', {}, student.other_classes.join(', ')), el('td', {}, formatDateTime(student.joined_at)),
+          return el('tr', {}, el('th', { scope: 'row' }, student.name || 'Chưa đặt tên', student.own_access > 0 ? el('small', {}, ` có ${student.own_access} quyền riêng`) : null), el('td', { 'data-label': 'Email' }, student.email ?? 'Không có'), el('td', { 'data-label': 'Lớp khác' }, student.other_classes.join(', ') || 'Không có'), el('td', { 'data-label': 'Vào lớp' }, formatDateTime(student.joined_at)),
             el('td', { class: 'table__actions' }, others.length === 0 ? null : el('span', { class: 'inline-form' }, target, actionButton('Chuyển lớp', () => previewChange([{ user_id: student.id, class_id: target.value, from_class_id: klass.id }], result, reload), { variant: 'button--small button--plain' })),
               actionButton('Cho ra khỏi lớp', async () => {
                 const impact = await admin.getLeaveImpact(klass.id, student.id);
                 if (!(await askConfirm({ title: 'Cho học sinh ra khỏi lớp?', body: `${impactText(impact)}. Kết quả đã làm vẫn được giữ.` }))) return;
                 await admin.removeStudent(klass.id, student.id); reload();
               }, { variant: 'button--small button--plain' })));
-        })),
+        }), 'table-cards'),
       total > PAGE ? el('div', { class: 'pager' }, el('button', { type: 'button', class: 'button button--plain', disabled: offset === 0, onclick: () => move(-PAGE) }, 'Trang trước'), el('span', {}, `${offset + 1} đến ${offset + items.length} trong ${total}`),
         el('button', { type: 'button', class: 'button button--plain', disabled: offset + PAGE >= total, onclick: () => move(PAGE) }, 'Trang sau')) : null,
       waiting.length > 0 ? el('details', {}, el('summary', {}, `Đang chờ đăng nhập (${waiting.length})`), el('ul', { class: 'row-list' }, waiting.map((item) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, item.email),
@@ -102,31 +103,40 @@ function memberList(klass, classes, reload) {
     }, { variant: 'button--small button--plain' })), result, box];
 }
 
+const OPEN_KEY = 'on-thi-lop';
+const PART_KEY = 'on-thi-lop-muc';
+/** Chọn sẵn lớp và phần cần xem trước khi mở mục này. */
+export const openClass = (id, part) => { sessionStorage.setItem(OPEN_KEY, id); sessionStorage.setItem(PART_KEY, part); };
+
 function classCard(item, { classes, access, teachers, subjects, reload }) {
-  const course = selectBox({ 'aria-label': 'Khóa học hoặc chuyên đề' }, access.options);
-  const until = el('input', { type: 'date', 'aria-label': 'Hết hạn' });
-  const count = el('input', { type: 'number', min: 1, max: 100, value: 10, 'aria-label': 'Số mã' });
-  const teacher = selectBox({ 'aria-label': 'Giáo viên' }, teachers.map((person) => [person.user_id, person.full_name || person.email]));
-  const subject = selectBox({ 'aria-label': 'Môn' }, subjects.map((entry) => [entry.code, entry.name]));
-  const codes = el('div', {});
-  return el('section', { class: 'panel klass' }, el('h2', {}, `${item.name} (${item.year})`),
-    el('h3', {}, 'Được học'), item.access.length === 0 ? el('p', {}, 'Chưa cấp môn, khóa hay chuyên đề nào.') : el('ul', { class: 'row-list' }, item.access.map((rule) => el('li', { class: 'row' },
-      el('div', { class: 'row__body' }, rule.course, el('p', {}, untilText(rule.expires_at))), revokeButton(rule, reload)))),
-    el('div', { class: 'inline-form' }, course, until, actionButton('Cấp quyền', async () => { await access.grant(course.value, { classId: item.id, expiresAt: fromVietnamTime(until.value) }); reload(); }, { variant: 'button--small' })),
-    el('h3', {}, `Học sinh (${item.students.length})`), ...memberList(item, classes, reload),
-    el('p', { class: 'hint' }, `Còn ${item.unused_codes} mã học chưa dùng.`),
-    el('div', { class: 'inline-form' }, count, actionButton('Tạo mã học', async () => {
-      const list = await admin.createCodes(item.id, Number(count.value), 30);
-      codes.replaceChildren(alertBox('Chép các mã này ngay. Mỗi mã dùng một lần, hạn 30 ngày, và không xem lại được.'), el('textarea', { rows: Math.min(list.length + 1, 12), readonly: true, 'aria-label': 'Mã học mới' }, list.join('\n')));
-    }, { variant: 'button--small' })), codes,
-    el('h3', {}, 'Giáo viên'), el('ul', { class: 'row-list' }, item.teachers.map((entry) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, `${entry.name || 'Chưa đặt tên'}, ${entry.subject}`, el('p', {}, entry.can_assign ? 'Xem kết quả và giao bài' : 'Chỉ xem kết quả')),
+  const accessPart = () => {
+    const course = selectBox({ 'aria-label': 'Khóa học hoặc chuyên đề' }, access.options);
+    const until = el('input', { type: 'date' });
+    return [item.access.length === 0 ? alertBox('Lớp chưa được cấp môn, khóa hay chuyên đề nào, nên học sinh chưa mở được bài.') : el('ul', { class: 'row-list' }, item.access.map((rule) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, rule.course, el('p', {}, untilText(rule.expires_at))), revokeButton(rule, reload)))),
+      el('div', { class: 'inline-form' }, field('Cấp thêm', course), field('Hết hạn', until, 'Để trống là không thời hạn'), actionButton('Cấp quyền', async () => { await access.grant(course.value, { classId: item.id, expiresAt: fromVietnamTime(until.value) }); reload(); }, { variant: 'button--small' }))];
+  };
+  const teacherPart = () => {
+    const teacher = selectBox({}, teachers.map((person) => [person.user_id, person.full_name || person.email]));
+    const subject = selectBox({}, subjects.map((entry) => [entry.code, entry.name]));
+    return [item.teachers.length === 0 ? el('p', {}, 'Lớp chưa có giáo viên.') : el('ul', { class: 'row-list' }, item.teachers.map((entry) => el('li', { class: 'row' }, el('div', { class: 'row__body' }, `${entry.name || 'Chưa đặt tên'}, ${entry.subject}`, el('p', {}, entry.can_assign ? 'Xem kết quả và giao bài' : 'Chỉ xem kết quả')),
       actionButton(entry.can_assign ? 'Bỏ quyền giao bài' : 'Cho giao bài', async () => { await admin.setCanAssign(entry.id, !entry.can_assign); reload(); }, { variant: 'button--small button--plain' }),
       actionButton('Bỏ phân công', async () => { await admin.removeTeacher(entry.id); reload(); }, { variant: 'button--small button--plain', confirm: { title: 'Bỏ phân công giáo viên?', body: 'Người này sẽ không xem được kết quả môn này của lớp. Bài đã giao vẫn giữ.' } })))),
-    teachers.length === 0 ? el('p', { class: 'hint' }, 'Đặt vai trò giáo viên ở tab Tài khoản trước.') : el('div', { class: 'inline-form' }, teacher, subject, actionButton('Phân công', async () => { await admin.assignTeacher(item.id, teacher.value, subject.value); reload(); }, { variant: 'button--small' })),
-    historyBox({ classId: item.id }));
+    teachers.length === 0 ? el('p', { class: 'hint' }, 'Đặt vai trò giáo viên ở mục Tài khoản trước.') : el('div', { class: 'inline-form' }, field('Giáo viên', teacher), field('Môn', subject), actionButton('Phân công', async () => { await admin.assignTeacher(item.id, teacher.value, subject.value); reload(); }, { variant: 'button--small' }))];
+  };
+  const codePart = () => {
+    const count = el('input', { type: 'number', min: 1, max: 100, value: 10 });
+    const codes = el('div', { class: 'stack' });
+    return [el('p', {}, `Còn ${item.unused_codes} mã học chưa dùng.`), el('div', { class: 'inline-form' }, field('Số mã', count), actionButton('Tạo mã học', async () => {
+      const list = await admin.createCodes(item.id, Number(count.value), 30);
+      codes.replaceChildren(alertBox('Chép các mã này ngay. Mỗi mã dùng một lần, hạn 30 ngày, và không xem lại được.'), el('textarea', { rows: Math.min(list.length + 1, 12), readonly: true, 'aria-label': 'Mã học mới' }, list.join('\n')));
+    }, { variant: 'button--small' })), codes];
+  };
+  return el('section', { class: 'panel klass' }, el('h2', {}, `${item.name} (${item.year})`), ...innerTabs([
+    ['hoc-sinh', `Học sinh (${item.students.length})`, () => [...memberList(item, classes, reload), importBox(reload)]], ['quyen', `Quyền học (${item.access.length})`, accessPart], ['giao-vien', `Giáo viên (${item.teachers.length})`, teacherPart],
+    ['ma-hoc', 'Mã học', codePart], ['nhat-ky', 'Lịch sử lớp', () => historyBox({ classId: item.id }, { open: true })],
+  ], sessionStorage.getItem(PART_KEY), (part) => sessionStorage.setItem(PART_KEY, part)));
 }
 
-const OPEN_KEY = 'on-thi-lop';
 /** usedCourses: hàm lấy các khóa chưa lưu trữ, dùng chung với các tab khác. */
 export const classesTab = (usedCourses) => async (reload) => {
   const [classes, courses, subjects, teachers] = await Promise.all([admin.listClasses(), usedCourses(), getVisibleSubjects(), admin.listTeachers()]);
@@ -139,7 +149,7 @@ export const classesTab = (usedCourses) => async (reload) => {
   const open = (id) => { sessionStorage.setItem(OPEN_KEY, id); body.replaceChildren(classCard(classes.find((item) => item.id === id), { classes, access, teachers, subjects, reload })); };
   const first = classes.find((item) => item.id === sessionStorage.getItem(OPEN_KEY)) ?? classes[0];
   if (first) open(first.id);
-  return [el('div', { class: 'inline-form' }, field('Tên lớp', name), field('Năm học', year), actionButton('Tạo lớp', async () => { sessionStorage.setItem(OPEN_KEY, await admin.createClass(name.value, year.value)); reload(); })),
-    classes.length === 0 ? emptyState('Chưa có lớp nào') : importBox(reload),
+  return [classes.length === 0 ? emptyState('Chưa có lớp nào', 'Tạo lớp đầu tiên ở bên dưới.') : null,
+    el('details', { class: 'panel fold-box', open: classes.length === 0 }, el('summary', {}, 'Tạo lớp mới'), el('div', { class: 'inline-form' }, field('Tên lớp', name), field('Năm học', year), actionButton('Tạo lớp', async () => { openClass(await admin.createClass(name.value, year.value), 'quyen'); reload(); }))),
     classes.length === 0 ? null : field('Đang xem lớp', selectBox({ onchange: (event) => open(event.target.value) }, classes.map((item) => [item.id, `${item.name} (${item.year}), ${item.students.length} học sinh${item.waiting > 0 ? `, ${item.waiting} đang chờ` : ''}`]), first.id)), body].filter(Boolean);
 };

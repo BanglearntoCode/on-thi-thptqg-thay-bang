@@ -106,6 +106,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await page.getByRole('button', { name: 'Xác nhận' }).click();
     await page.getByRole('link', { name: 'Tổng quan' }).click();
     await page.getByRole('heading', { name: 'Dung lượng hệ thống' }).waitFor();
+    await page.locator('.subject-row summary', { hasText: 'Toán' }).click();
     await heading(page, `Khóa thử ${fixture.run}`);
   });
 
@@ -156,6 +157,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await accept(page, 'Đồng ý');
     await page.getByRole('row', { name: /Lý thuyết thử/ }).getByText('Đang mở').waitFor();
     await go(page, '/admin/#tong-quan');
+    await page.locator('.subject-row summary', { hasText: 'Toán' }).click();
     await page.locator('.overview', { hasText: fixture.run }).getByRole('button', { name: 'Mở khóa' }).click();
     await accept(page, 'Đồng ý');
     await page.locator('.overview', { hasText: fixture.run }).getByRole('button', { name: 'Đóng khóa' }).waitFor();
@@ -164,15 +166,21 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
   test('tạo lớp, cấp khóa, phân công giáo viên, phát mã', async () => {
     const page = people.admin;
     await go(page, '/admin/#lop');
+    await page.getByText('Tạo lớp mới').waitFor();
+    if (!(await page.getByLabel('Tên lớp').isVisible())) await page.getByText('Tạo lớp mới').click();
     await page.getByLabel('Tên lớp').fill(fixture.run);
-    await page.getByRole('button', { name: 'Tạo lớp' }).click();
+    await page.getByRole('button', { name: 'Tạo lớp', exact: true }).click();
     const card = page.locator('.klass').filter({ has: page.getByRole('heading', { name: fixture.run }) });
+    const part = (name) => card.getByRole('tab', { name }).click();
+    await part('Quyền học');
     await card.getByLabel('Khóa học hoặc chuyên đề').selectOption(fixture.course);
     await card.getByRole('button', { name: 'Cấp quyền' }).click();
     await card.getByText('Không thời hạn').waitFor();
-    await card.getByLabel('Giáo viên').selectOption(teacher.id);
+    await part('Giáo viên');
+    await card.getByRole('combobox', { name: 'Giáo viên' }).selectOption(teacher.id);
     await card.getByRole('button', { name: 'Phân công' }).click();
     await card.getByText('Giáo viên thử, Toán').waitFor();
+    await part('Mã học');
     await card.getByRole('button', { name: 'Tạo mã học' }).click();
     code = (await card.getByLabel('Mã học mới').inputValue()).split('\n')[0];
   });
