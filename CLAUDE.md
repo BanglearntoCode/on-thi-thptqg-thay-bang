@@ -81,6 +81,7 @@ npm run import:lessons -- --text <thư mục> --images <hình> --batch <mã đ�
 npm run import:physics -- --package <thư mục> --review <thư mục>  # nhập đề Vật lý, mặc định chạy thử
 npm run import:release -- --package <gói>  # thay học liệu bằng gói đã chuẩn hóa, --restore để quay lại, mặc định chạy thử
 npm run import:canonical -- --package <gói>  # nhập gói một môn định dạng thay-bang-web-1, --check, --restore, mặc định chạy thử
+npm run import:topics -- --file <mon.json>  # xếp chuyên đề, dạng, độ khó cho một môn, mặc định chạy thử
 npm run import:entry -- --file <tệp>  # nhập câu kiểm tra đầu vào, mặc định chạy thử
 npm run replace:questions -- --plan <tệp>  # thay câu lỗi trong đề Vật lý, --undo để hoàn tác, mặc định chạy thử
 npm run check:solutions -- --package <goi-toan> --file <tệp>  # kiểm tra lời giải Toán, Vật lý nhận từ ngoài

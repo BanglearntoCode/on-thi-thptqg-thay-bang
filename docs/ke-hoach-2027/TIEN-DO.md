@@ -11,7 +11,7 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 04 | `giai-doan/04-menu-hoc-sinh.md` | 03 | xong | PR 44 |
 | 05 | `giai-doan/05-phong-luyen-de.md` | 04 | xong | PR 45 |
 | 06 | `giai-doan/06-goi-hoc-va-cong-dong.md` | 03 | xong | PR 46 |
-| 07 | `giai-doan/07-phan-loai-chuyen-de.md` | 00 | đang làm | `claude/project-thread-fw1ms5` |
+| 07 | `giai-doan/07-phan-loai-chuyen-de.md` | 00 | chờ cập nhật | PR 47 |
 | 08 | `giai-doan/08-trang-chu-tin-tuc.md` | 03, 04 | chưa làm | |
 | 09 | `giai-doan/09-nhiem-vu-va-cau-sai.md` | 02, 06, 07 | chưa làm | |
 | 10 | `giai-doan/10-cham-hoc-va-streak.md` | 09 | chưa làm | |
@@ -26,6 +26,7 @@ Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn 
 
 | Thứ tự | Giai đoạn | Migration, dữ liệu | PR | Cách hoàn tác |
 |---|---|---|---|---|
+| 1 | 07 | `20261229200000_topic_batches.sql`, rồi 7 tệp nhãn (Lịch sử, Địa lý, Tin học, Hóa học, Công nghệ, Sinh học, GDKTPL) | 47 | `private.undo_batch('chuyen-de-2027-<mã môn>')`, rồi tệp cùng tên trong `docs/upgrade/hoan-tac` |
 
 ## Việc chờ thầy
 
