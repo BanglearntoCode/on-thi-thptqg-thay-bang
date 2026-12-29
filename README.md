@@ -1,6 +1,6 @@
 # Ôn thi THPTQG cùng thầy Bằng
 
-Website luyện thi tốt nghiệp THPT cho bảy môn: Toán, Vật lý, Hóa học, Sinh học, Lịch sử, Địa lý, Tiếng Anh.
+Website luyện thi tốt nghiệp THPT cho mười môn: Toán, Vật lý, Hóa học, Sinh học, Lịch sử, Địa lý, Tiếng Anh, Giáo dục kinh tế và pháp luật, Tin học, Công nghệ.
 
 Đã có hai khóa Toán (theo chuyên đề và luyện đề), làm bài và chấm trên máy chủ, sổ tay câu sai, trang quản trị và trang giáo viên. Học liệu chỉ mở sau khi thầy duyệt. Tình trạng mới nhất ở [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 

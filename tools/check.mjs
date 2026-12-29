@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
 const CONTENT_FOLDERS = ['raw', 'extracted', 'normalized', 'review', 'approved', 'media', 'manifests'];
-const EXPECTED_SUBJECT_COUNT = 7;
+const EXPECTED_SUBJECT_COUNT = 10;
 
 const REQUIRED_FILES = [
   'README.md', 'CLAUDE.md', 'CHANGELOG.md', '.env.example', '.gitignore',

@@ -17,7 +17,8 @@ import { section, setTitle } from './shell.js';
 
 export const REVIEW_LABELS = { extracted: 'Chờ duyệt', normalized: 'Chờ duyệt', needs_review: 'Bị chặn', approved: 'Đã duyệt', rejected: 'Loại' };
 const KEY_LABELS = { approved: 'Đáp án đã duyệt', verified: 'Đáp án đã kiểm tra', draft: 'Đáp án nháp', missing: 'Chưa có đáp án' };
-const ISSUE_LABELS = { package_note: 'Ghi chú của gói', formula_check: 'Kiểm tra công thức', figure_check: 'Kiểm tra hình', figure_missing: 'Thiếu hình', answer_unverified: 'Đáp án chưa đối chiếu', solution_unsplit: 'Lời giải chưa tách chữ', shared_context: 'Dữ kiện dùng chung', page_break: 'Câu qua trang', section_boundary_trimmed: 'Cắt ở ranh giới phần', heading_conflict: 'Lệch tiêu đề phần', number_reset: 'Số câu nhảy', duplicate_pair: 'Trùng câu', invalid_condition: 'Đề có lỗi', option_marker_missing: 'Thiếu ký hiệu phương án', manual_block: 'Chặn bằng tay' };
+const ISSUE_LABELS = { package_note: 'Ghi chú của gói', formula_check: 'Kiểm tra công thức', figure_check: 'Kiểm tra hình', figure_missing: 'Thiếu hình', answer_unverified: 'Đáp án chưa đối chiếu', solution_unsplit: 'Lời giải chưa tách chữ', shared_context: 'Dữ kiện dùng chung', page_break: 'Câu qua trang', section_boundary_trimmed: 'Cắt ở ranh giới phần', heading_conflict: 'Lệch tiêu đề phần', number_reset: 'Số câu nhảy', duplicate_pair: 'Trùng câu', invalid_condition: 'Đề có lỗi', option_marker_missing: 'Thiếu ký hiệu phương án', manual_block: 'Chặn bằng tay',
+  answer_differs: 'Đáp án khác hoặc thiếu ở nguồn', generated_replacement: 'Câu AI soạn thay', editor_note: 'Đã biên tập so với nguồn', answer_format: 'Có đơn vị hoặc cách làm tròn' };
 
 const table = (head, rows) => el('div', { class: 'table-scroll' }, el('table', { class: 'table' }, el('thead', {}, el('tr', {}, head.map((label) => el('th', { scope: 'col' }, label)))), el('tbody', {}, rows)));
 
@@ -104,10 +105,10 @@ const questionsTab = async () => {
   load();
   return [el('div', { class: 'filters filters--grid' },
     field('Tìm', el('input', { type: 'search', value: filter.search ?? '', placeholder: 'Mã câu, mã đề hoặc chữ trong đề', oninput: (event) => { clearTimeout(timer); timer = setTimeout(() => { filter.search = event.target.value; filter.offset = 0; load(); }, 400); } })),
-    choose('module', 'Học phần', courses.flatMap((course) => course.modules.map((module) => [module.code, tidyTitle(module.title)]))),
+    choose('module', 'Học phần', courses.flatMap((course) => course.modules.map((module) => [module.code, `${course.title}: ${tidyTitle(module.title)}`]))),
     choose('type', 'Dạng câu', ['single_choice', 'true_false_group', 'short_answer'].map((type) => [type, QUESTION_TYPE_LABELS[type]])),
     choose('status', 'Nội dung', [['normalized', 'Chờ duyệt'], ['needs_review', 'Bị chặn'], ['approved', 'Đã duyệt']]),
-    choose('key', 'Đáp án', Object.entries(KEY_LABELS)), choose('issue', 'Cờ kiểm tra', [['any', 'Có cờ bất kỳ'], ...Object.entries(ISSUE_LABELS)]),
+    choose('key', 'Đáp án', Object.entries(KEY_LABELS)), choose('issue', 'Cờ và ghi chú', [['any', 'Có cờ bất kỳ'], ...Object.entries(ISSUE_LABELS)]),
     topics.length > 0 ? choose('topic', 'Chuyên đề', topics) : null, choose('difficulty', 'Độ khó', Object.entries(DIFFICULTY_LABELS)),
     field('Thứ tự', selectBox({ onchange: (event) => { filter.sort = event.target.value; filter.offset = 0; load(); } }, [['code', 'Theo mã câu'], ['priority', 'Ưu tiên kiểm tra']], filter.sort))), list];
 };

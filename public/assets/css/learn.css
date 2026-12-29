@@ -753,6 +753,18 @@ input:disabled {
   display: none;
 }
 
+.code-block {
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.9em;
+  line-height: 1.5;
+  white-space: pre;
+}
+
 .table-scroll {
   margin-top: 1rem;
   overflow-x: auto;

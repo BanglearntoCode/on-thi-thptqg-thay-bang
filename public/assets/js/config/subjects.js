@@ -28,6 +28,11 @@ const formatWithShortAnswer = Object.freeze({
   ]),
 });
 
+const formatWithoutShortAnswer = Object.freeze({
+  minutes: 50,
+  parts: Object.freeze([part('single_choice', 24, 6), part('true_false_group', 4, 4)]),
+});
+
 export const SUBJECTS = Object.freeze(
   [
     {
@@ -77,10 +82,7 @@ export const SUBJECTS = Object.freeze(
       color: '#B45309',
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Lịch sử thế giới và Việt Nam, rèn kỹ năng đọc tư liệu và nhận định đúng sai.',
-      examFormat: {
-        minutes: 50,
-        parts: [part('single_choice', 24, 6), part('true_false_group', 4, 4)],
-      },
+      examFormat: formatWithoutShortAnswer,
     },
     {
       code: 'dia-ly',
@@ -100,6 +102,33 @@ export const SUBJECTS = Object.freeze(
       status: SUBJECT_STATUS.COMING_SOON,
       description: 'Đọc hiểu, điền từ vào đoạn văn, sắp xếp câu, từ vựng và ngữ pháp trong ngữ cảnh.',
       examFormat: { minutes: 50, parts: [part('single_choice', 40, 10)] },
+    },
+    {
+      code: 'gdktpl',
+      name: 'Giáo dục kinh tế và pháp luật',
+      icon: 'gdktpl',
+      color: '#9F1239',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Kinh tế thị trường, tài chính cá nhân, kinh doanh, quyền và nghĩa vụ công dân, pháp luật Việt Nam và quốc tế.',
+      examFormat: formatWithoutShortAnswer,
+    },
+    {
+      code: 'tin-hoc',
+      name: 'Tin học',
+      icon: 'tin-hoc',
+      color: '#4338CA',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Máy tính và mạng, thiết kế trang web, lập trình, cơ sở dữ liệu, trí tuệ nhân tạo.',
+      examFormat: formatWithoutShortAnswer,
+    },
+    {
+      code: 'cong-nghe',
+      name: 'Công nghệ',
+      icon: 'cong-nghe',
+      color: '#4D7C0F',
+      status: SUBJECT_STATUS.COMING_SOON,
+      description: 'Đề theo hai định hướng: Công nghiệp và Nông nghiệp.',
+      examFormat: formatWithoutShortAnswer,
     },
   ].map((subject) => Object.freeze(subject)),
 );
