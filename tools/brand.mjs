@@ -41,8 +41,8 @@ export function applyBrand(file, html, site = SITE) {
     `<meta name="apple-mobile-web-app-title" content="${escape(site.shortName)}">`,
     og('type', 'website'), og('locale', 'vi_VN'), og('site_name', name), og('title', title),
     description ? og('description', description) : null,
-    og('image', new URL('assets/img/anh-gui-link.webp', site.url).href),
-    og('image:type', 'image/webp'), og('image:width', '1200'), og('image:height', '630'), og('image:alt', name),
+    og('image', new URL('assets/img/anh-gui-link.jpg', site.url).href),
+    og('image:type', 'image/jpeg'), og('image:width', '1200'), og('image:height', '630'), og('image:alt', name),
     '<meta name="twitter:card" content="summary_large_image">',
   ].filter(Boolean).map((line) => `  ${line}\n`).join('');
   return html
