@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## Học liệu 29/12/2026: mở bảy môn
+
+- Mở thêm 159 đề của Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ cho học sinh có quyền; giữ 14 đề cho thi thử chung. Thay 3 câu và sửa 2 lời dẫn trước khi mở. Chỉ đổi dữ liệu.
+
 ## Chưa phát hành: Kế hoạch 2027
 
 - Trang kết quả và bài làm thử có nhận xét theo đúng bài làm: làm tốt phần nào, mất điểm ở đâu, làm gì ngay. Bỏ các ghi chú phòng hờ ở kết quả làm thử. Migration `20261229170000_remark_inputs.sql`.
