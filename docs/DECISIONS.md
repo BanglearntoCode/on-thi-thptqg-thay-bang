@@ -135,3 +135,7 @@ Thêm quyết định mới ở cuối. Không sửa quyết định cũ: nếu 
 | Q127 | Nhiệm vụ và bộ ôn đến hạn chỉ lấy câu từ `private.open_questions`. Bộ câu lấy bằng mã học bị khóa khi mã hết hiệu lực | Một chỗ quyết định câu nào học sinh được làm | Kỹ thuật |
 | Q128 | Câu đến hạn ôn được lặp lại trong 14 ngày; quy tắc không lặp câu đã đúng chỉ áp dụng cho câu cần ôn, câu mới, câu cũ | Mốc 3 và 7 ngày nằm trong 14 ngày | Kế hoạch 2027 |
 | Q129 | Môn có câu đến hạn từ 5 trở lên được ưu tiên nhưng không giao hai ngày liền khi còn môn khác. Xong nhiệm vụ thì máy chủ hẹn môn ngày mai và giữ lời hẹn | Vẫn luân phiên các môn | Kế hoạch 2027 |
+| Q130 | Thời gian học tính theo nhịp mỗi phút, máy chủ tự lấy giờ, mỗi nhịp cộng tối đa 90 giây. Phiên cắt ở nửa đêm. Lưu một dòng mỗi phiên và một dòng mỗi ngày | Học sinh không khai giờ được, nhiều tab không cộng trùng | Kế hoạch 2027 |
+| Q131 | Nghỉ từ 90 giây tới 5 phút thì phiên vẫn liền nhưng chỉ cộng 90 giây, nên cần học bù phần đã nghỉ mới đủ 60 phút | Đúng hai quy tắc "tối đa 90 giây" và "nghỉ tới 5 phút" cùng lúc | Kế hoạch 2027 |
+| Q132 | Mất chuỗi thì chuỗi mới bắt đầu với đủ số ngày được lỡ của tuần | Bắt đầu lại không bị phạt tiếp | Kế hoạch 2027 |
+| Q133 | Đổi quy tắc streak bằng cách thêm dòng vào `private.streak_rules` với ngày bắt đầu sau hôm nay | Ngày đã qua giữ quy tắc cũ | Kế hoạch 2027 |

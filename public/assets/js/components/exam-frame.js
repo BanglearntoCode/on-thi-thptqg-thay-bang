@@ -4,6 +4,7 @@
  * Bố cục lấy ý từ devoloper-1/quanta (js/views/ExamView.js, giấy phép MIT), không chép mã.
  */
 import { formatClock } from '../services/format.js';
+import { allowThinking } from '../services/study-clock.js';
 import { el, icon, siteUrl } from './dom.js';
 import { sizeControl } from './text-size.js';
 import { alertBox } from './ui.js';
@@ -182,6 +183,7 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
   drawSave();
   document.body.classList.add('is-player');
   if (isTimed) {
+    allowThinking();
     timer = setInterval(() => { tick(); gateClock.textContent = formatClock(Math.max(session.secondsLeft, 0)); }, 1000);
     gateClock.textContent = formatClock(session.secondsLeft);
   }

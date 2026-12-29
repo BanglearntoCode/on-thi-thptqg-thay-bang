@@ -62,3 +62,18 @@ Tính trên 20 lần trả lời gần nhất của chuyên đề, không tính 
 | Cần ôn | 10 lần gần nhất đạt dưới 70% |
 | Vững | 10 lần và 20 lần gần nhất đều đạt từ 85% |
 | Đang lên | Còn lại |
+
+## Thời gian học và streak
+
+Quy tắc nằm ở `private.streak_rules`, đang dùng: khung 19:00 đến 21:00 giờ Việt Nam, 60 phút, nghỉ tối đa 5 phút, lỡ 1 ngày mỗi tuần. Đổi quy tắc: thêm dòng có `from_day` sau hôm nay.
+
+| Số | Cách tính |
+|---|---|
+| Phút học | Tổng thời gian giữa các nhịp trên trang lý thuyết, chuyên đề, làm bài, kết quả, sổ câu sai. Mỗi nhịp cộng tối đa 90 giây |
+| Phiên | Các nhịp cách nhau không quá 5 phút trong cùng một ngày |
+| Đạt streak | Một phiên có đủ 60 phút nằm trong khung giờ |
+| Chuỗi | Số ngày đạt. Tuần từ thứ Hai, lỡ quá 1 ngày thì về 0. Hôm nay chưa đạt thì chưa tính là lỡ |
+
+Trình duyệt chỉ gửi nhịp khi tab đang hiện và có thao tác trong 5 phút (10 phút khi làm bài có giờ).
+
+Dung lượng đo trên PostgreSQL: 1.000 học sinh, mỗi ngày 3 phiên trong 6 tháng, hết khoảng 88MB (phiên 68MB, ngày 20MB) trên 500MB của gói miễn phí.

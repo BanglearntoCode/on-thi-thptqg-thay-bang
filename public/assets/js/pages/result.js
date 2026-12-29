@@ -77,4 +77,4 @@ await runPage(async () => {
           result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview })))), { variant: 'button--plain' }) : null))),
     review, open ? sectionTable(result) : null,
     detail, result.student ? null : freeNext(result.subject, result.exam_code), result.student || result.is_preview ? null : communityBox())];
-});
+}, { isStudy: true });

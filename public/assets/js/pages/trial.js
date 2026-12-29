@@ -65,4 +65,4 @@ await runPage(async () => {
     if ([404, 409].includes(error.status)) return chooser(error.message);
     throw error;
   }
-}, { needsLogin: false });
+}, { needsLogin: false, isStudy: true });

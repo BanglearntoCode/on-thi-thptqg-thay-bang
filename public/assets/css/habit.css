@@ -1,0 +1,246 @@
+/* Mục Chăm học: streak, lịch ngày học, so sánh tuần. */
+
+.habit {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.habit [data-level='0'] {
+  --level: var(--white);
+  --level-text: var(--muted);
+}
+
+.habit [data-level='1'] {
+  --level: #dbeafe;
+  --level-text: var(--navy);
+}
+
+.habit [data-level='2'] {
+  --level: #93c5fd;
+  --level-text: var(--navy);
+}
+
+.habit [data-level='3'] {
+  --level: #2563eb;
+  --level-text: var(--white);
+}
+
+.habit [data-level='4'] {
+  --level: #1e3a8a;
+  --level-text: var(--white);
+}
+
+.streak {
+  display: grid;
+  gap: 0.75rem 2rem;
+}
+
+.streak__now {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+}
+
+.streak__now .icon {
+  width: 3rem;
+  height: 3rem;
+}
+
+.streak__now[data-on] .icon {
+  color: #c2410c;
+}
+
+.streak__now b {
+  color: var(--navy);
+  font-size: 2.25rem;
+  line-height: 1.1;
+}
+
+.streak .facts-list {
+  margin-block: 0;
+}
+
+.streak__tonight {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.streak__tonight .progress {
+  width: 100%;
+}
+
+.streak__badges ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.streak__badges li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #fdba74;
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-weight: 600;
+}
+
+.streak summary {
+  min-height: 44px;
+  padding-block: 0.5rem;
+  color: var(--blue-dark);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.calendar__head > div {
+  display: flex;
+}
+
+.calendar__step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--blue-dark);
+  cursor: pointer;
+}
+
+.calendar__step:disabled {
+  color: var(--line);
+  cursor: default;
+}
+
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.calendar__weekday {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.calendar__day {
+  position: relative;
+  min-height: 44px;
+  border: 2px solid var(--white);
+  border-radius: 8px;
+  background: var(--level);
+  color: var(--level-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.calendar__day[data-level='0'] {
+  background: var(--background);
+}
+
+.calendar__day:disabled {
+  background: none;
+  color: #94a3b8;
+  cursor: default;
+}
+
+.calendar__day[aria-current] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.calendar__day[aria-pressed='true'] {
+  border-color: var(--navy);
+}
+
+.calendar__day .icon {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  padding: 1px;
+  border-radius: 50%;
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.calendar__detail {
+  margin-block: 0.5rem;
+}
+
+.calendar__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.calendar__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.calendar__legend span {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--level);
+}
+
+.calendar__legend .icon {
+  color: #c2410c;
+}
+
+.weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 0.75rem;
+}
+
+.weeks .facts-list {
+  gap: 0.25rem 0.5rem;
+  margin-block: 0.25rem 0;
+  font-size: 0.9375rem;
+}
+
+.weeks dd {
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .calendar.panel {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .streak {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.4fr);
+    align-items: center;
+  }
+
+  .streak > :is(.streak__badges, details) {
+    grid-column: 1 / -1;
+  }
+
+  .calendar__months {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}

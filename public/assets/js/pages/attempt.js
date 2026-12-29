@@ -131,4 +131,4 @@ async function playerPage() {
   return frame.mount();
 }
 
-await runPage(() => (params.get('luot') ? playerPage() : introPage()));
+await runPage(() => (params.get('luot') ? playerPage() : introPage()), { isStudy: true });

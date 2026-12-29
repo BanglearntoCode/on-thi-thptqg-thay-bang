@@ -26,4 +26,4 @@ await runPage(async () => {
     el('nav', { class: 'pager', 'aria-label': 'Bài lý thuyết khác' },
       lesson.previous ? linkButton(lessonPath(lesson.previous), 'Bài trước', 'button--plain') : el('span'),
       lesson.next ? linkButton(lessonPath(lesson.next), 'Bài tiếp theo') : linkButton(modulePath(lesson.module.code, 'luyen-tap'), 'Về chuyên đề')))];
-});
+}, { isStudy: true });

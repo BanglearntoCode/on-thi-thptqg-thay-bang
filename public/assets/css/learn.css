@@ -1619,3 +1619,43 @@ input:disabled {
     flex-wrap: wrap;
   }
 }
+
+.cheer {
+  text-align: center;
+}
+
+.cheer__flame {
+  color: #c2410c;
+}
+
+.cheer__flame .icon {
+  width: 4rem;
+  height: 4rem;
+  margin-inline: auto;
+  animation: cheer 0.6s ease-out;
+}
+
+.cheer__badge {
+  font-weight: 600;
+}
+
+.cheer .dialog__actions {
+  justify-content: center;
+}
+
+@keyframes cheer {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cheer__flame .icon {
+    animation: none;
+  }
+}
