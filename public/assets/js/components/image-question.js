@@ -14,28 +14,6 @@ const pathsOf = (question) => (!question.content ? [] : isText(question) ? figur
 const WIDE = 230; // cụm dài hơn mức này thì cuộn ngang riêng, không đẩy tràn trang
 const px = (value) => `calc(var(--pt) * ${value})`;
 
-// Cỡ chữ -------------------------------------------------------------------------
-const SIZES = [1.2, 1.4, 1.6, 1.8];
-const SIZE_KEY = 'on-thi-co-chu';
-const savedSize = () => (SIZES.includes(Number(localStorage.getItem(SIZE_KEY))) ? Number(localStorage.getItem(SIZE_KEY)) : SIZES[1]);
-const applySize = (size) => document.documentElement.style.setProperty('--pt', `${size}px`);
-applySize(savedSize());
-
-/** Hai nút đổi cỡ chữ, nhớ trên máy của học sinh. */
-export function sizeControl() {
-  const step = (offset) => {
-    const size = SIZES[SIZES.indexOf(savedSize()) + offset] ?? savedSize();
-    localStorage.setItem(SIZE_KEY, size);
-    applySize(size);
-    draw();
-  };
-  const smaller = el('button', { type: 'button', class: 'button button--small button--plain', 'aria-label': 'Chữ nhỏ hơn', onclick: () => step(-1) }, 'A−');
-  const larger = el('button', { type: 'button', class: 'button button--small button--plain', 'aria-label': 'Chữ to hơn', onclick: () => step(1) }, 'A+');
-  const draw = () => { smaller.disabled = savedSize() === SIZES[0]; larger.disabled = savedSize() === SIZES.at(-1); };
-  draw();
-  return el('span', { class: 'size-control', role: 'group', 'aria-label': 'Cỡ chữ của đề' }, smaller, larger);
-}
-
 // Tải ảnh ------------------------------------------------------------------------
 const loaded = new Map(); // đường dẫn -> lời hứa trả về ảnh đã tải; giữ ảnh để trình duyệt không bỏ khỏi bộ nhớ
 let signing = null; // lần xin đường dẫn cho cả đề; từng câu đợi nó thay vì tự xin riêng
@@ -79,7 +57,7 @@ const watcher = new IntersectionObserver((entries) => {
     watcher.unobserve(target);
     target.dispatchEvent(new CustomEvent('visible'));
   }
-}, { rootMargin: '800px' });
+}, { rootMargin: '800px', scrollMargin: '800px' });
 
 /** Khung của một câu: tải ảnh khi câu sắp vào màn hình, lỗi thì có nút tải lại. */
 function imageScope(content, children) {

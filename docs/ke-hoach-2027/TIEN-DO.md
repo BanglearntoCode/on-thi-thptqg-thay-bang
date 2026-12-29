@@ -9,7 +9,7 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 02 | `giai-doan/02-nhan-xet-nang-luc.md` | 01 | xong | PR 40 |
 | 03 | `giai-doan/03-kiem-tra-dau-vao.md` | 02 | xong | PR 42 |
 | 04 | `giai-doan/04-menu-hoc-sinh.md` | 03 | xong | PR 44 |
-| 05 | `giai-doan/05-phong-luyen-de.md` | 04 | đang làm | `claude/project-thread-fw1ms5` |
+| 05 | `giai-doan/05-phong-luyen-de.md` | 04 | xong | PR 45 |
 | 06 | `giai-doan/06-goi-hoc-va-cong-dong.md` | 03 | chưa làm | |
 | 07 | `giai-doan/07-phan-loai-chuyen-de.md` | 00 | chưa làm | |
 | 08 | `giai-doan/08-trang-chu-tin-tuc.md` | 03, 04 | chưa làm | |

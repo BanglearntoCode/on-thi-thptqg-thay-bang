@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { createDevServer } from '../../tools/dev-server.mjs';
 import { readBackend } from '../../tools/site-config.mjs';
 import { createUser, importFixture, KEYS, LOCAL, service, totp } from './backend.mjs';
+import { pressSubmit } from './exam-gate.mjs';
 
 describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supabase trên máy' }, () => {
   let server; let browser; let origin; let fixture; let admin; let student; let outsider; let teacher; let code;
@@ -52,7 +53,7 @@ describe('luồng học và quản trị', { skip: !LOCAL && 'chưa chạy Supab
     await page.locator('.player__save', { hasText: 'Đã lưu' }).waitFor();
   };
   const submit = async (page) => {
-    await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
+    await pressSubmit(page);
     await accept(page, 'Nộp bài');
     await page.waitForURL(/ket-qua/);
     await page.locator('.score b').waitFor();

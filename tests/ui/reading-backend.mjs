@@ -5,6 +5,7 @@
 import { createDatabase } from '../../supabase/tests/database.mjs';
 import { importEnglish } from '../../tools/import-english.mjs';
 import { importMath } from '../../tools/import-math.mjs';
+import { skipGate } from './exam-gate.mjs';
 
 export const BACKEND = { url: 'https://kiemthu.supabase.co', publishableKey: 'sb_publishable_kiem_thu' };
 export const COURSE = 'anh-luyen-de-2026';
@@ -38,6 +39,7 @@ export async function createReadingBackend(exams, { mathExams = [], readImage = 
 
   /** Nối một ngữ cảnh trình duyệt với database. userId null: khách. offline: giả mất mạng; expired: phiên hết hạn; broken: tên hàm bị lỗi máy chủ; seen: mọi phản hồi đã trả về. */
   async function connect(context, userId = STUDENT, aal = userId === ADMIN ? 'aal2' : 'aal1') {
+    await skipGate(context);
     const claims = { sub: userId, aal, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 86_400, amr: [] };
     const user = { id: userId, aud: 'authenticated', email: 'thu@thu.local', factors: userId === ADMIN ? [{ id: '00000000-0000-0000-0000-0000000000f0', factor_type: 'totp', status: 'verified' }] : [], app_metadata: {}, user_metadata: {} };
     const session = { access_token: `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(claims)}.${encode('x')}`, refresh_token: 'x', token_type: 'bearer', expires_in: 86_400, expires_at: claims.exp, user };

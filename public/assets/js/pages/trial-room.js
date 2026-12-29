@@ -1,6 +1,6 @@
 /** Khung làm và xem kết quả của bài 12 câu, dùng chung cho Làm thử và Kiểm tra đầu vào. */
 import { el, icon } from '../components/dom.js';
-import { sizeControl } from '../components/image-question.js';
+import { sizeControl } from '../components/text-size.js';
 import { answerInput, questionContent, questionReview, RESULT_LABELS } from '../components/question-view.js';
 import { optionInputs, optionReview, paragraphs, passageBody, questionStem, solution } from '../components/reading-view.js';
 import { allParts, remarkBlock } from '../components/remark.js';

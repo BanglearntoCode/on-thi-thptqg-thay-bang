@@ -1,7 +1,8 @@
 /** Kết quả của bộ câu hỏi thpt_*: ket-qua-de.html?luot=<id>#<mã câu>. */
 import { el, icon, siteUrl } from '../components/dom.js';
-import { questionBody, signImages, sizeControl } from '../components/image-question.js';
+import { questionBody, signImages } from '../components/image-question.js';
 import { optionReview, paragraphs, passageBody, questionStem, solution } from '../components/reading-view.js';
+import { sizeControl } from '../components/text-size.js';
 import { richText } from '../components/rich-text.js';
 import { alertBox, breadcrumb, linkButton } from '../components/ui.js';
 import { getPinnedPositions } from '../repositories/learning-repository.js';

@@ -5,6 +5,7 @@ import { chromium } from 'playwright';
 import { createDevServer } from '../../tools/dev-server.mjs';
 import { keyOf, readingExam } from '../fixtures/reading-exam.mjs';
 import { ADMIN, BACKEND, createReadingBackend, STUDENT } from './reading-backend.mjs';
+import { pressSubmit } from './exam-gate.mjs';
 
 const OTHER = '00000000-0000-0000-0000-0000000000a2';
 let server; let browser; let origin; let backend;
@@ -30,8 +31,7 @@ const begin = async (page, exam = 'GIA26-01') => {
 };
 const saved = (page) => page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
 const hand = async (page) => {
-  if (await page.locator('.player__toggle').isVisible()) await page.locator('.player__toggle').click();
-  await page.locator('.player__side').getByRole('button', { name: 'Nộp bài' }).click();
+  await pressSubmit(page);
   const text = await page.getByRole('dialog').innerText();
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
   return text;
@@ -85,10 +85,10 @@ test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộ
   await saved(page);
   network.offline = true;
   await page.keyboard.press('b');
-  await page.getByText('Chưa lưu', { exact: false }).first().waitFor();
+  await page.getByText('Mất mạng, sẽ tự gửi lại').waitFor();
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('c');
-  assert.match(await hand(page), /Còn 5 câu chưa làm: 4, 5, 6, 7, 8/);
+  assert.match(await hand(page), /Còn 5 câu chưa làm:\s*4\s*5\s*6\s*7\s*8/);
   await page.getByText('Chưa nộp được').waitFor();
   assert.match(page.url(), /lam-de/);
   network.offline = false;
@@ -108,7 +108,7 @@ test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộ
   assert.ok(network.seen.length > 5);
   assert.doesNotMatch(network.seen.map(({ body }) => body).join(), /"correct"|is_correct|explanation|translation|stem_vi/, 'đáp án tới trình duyệt trước khi nộp');
 
-  assert.match(await hand(page), /Còn 1 câu chưa làm: 8[\s\S]*1 câu đánh dấu/);
+  assert.match(await hand(page), /Còn 1 câu chưa làm:\s*8[\s\S]*1 câu đánh dấu/);
   await page.waitForURL(/ket-qua-de/);
   assert.equal(await page.locator('.score b').innerText(), '7,5');
   await page.locator('.palette__item').nth(6).click();
@@ -134,7 +134,8 @@ test('điện thoại 375px: một cột, mở lại được bài đọc, khôn
   assert.ok(!(await page.locator('.exam-room__passage').isVisible()));
   for (let part = 0; part < 4; part += 1) {
     await fits(page, `phần ${part + 1}`);
-    if (part < 3) await page.getByRole('button', { name: 'Phần tiếp' }).click();
+    const first = await page.locator('.question-card').first().getAttribute('data-id');
+    while (part < 3 && (await page.locator('.question-card').first().getAttribute('data-id')) === first) await page.getByRole('button', { name: 'Câu tiếp' }).click();
     if (await page.getByRole('button', { name: 'Về câu hỏi' }).isVisible()) await page.getByRole('button', { name: 'Về câu hỏi' }).click();
   }
   await saved(page);

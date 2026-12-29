@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { importPackage } from '../../tools/import-content.mjs';
+import { skipGate } from './exam-gate.mjs';
 
 export const BACKEND = { url: 'https://kiemthu.supabase.co', publishableKey: 'sb_publishable_kiem_thu' };
 export const STUDENT = '00000000-0000-0000-0000-0000000000a1';
@@ -45,6 +46,7 @@ export async function createBankBackend({ db, content, imported = false }) {
 
   /** Nối một ngữ cảnh trình duyệt với database. offline: giả mất mạng; seen: mọi phản hồi đã trả về. */
   async function connect(context, userId = STUDENT) {
+    await skipGate(context);
     const claims = claimsOf(userId);
     const user = { id: userId, aud: 'authenticated', email: 'thu@thu.local', app_metadata: {}, user_metadata: {},
       factors: userId === ADMIN ? [{ id: '00000000-0000-0000-0000-0000000000f0', factor_type: 'totp', status: 'verified' }] : [] };
