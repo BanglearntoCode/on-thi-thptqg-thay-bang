@@ -1,6 +1,7 @@
 /** Cập nhật từ bản đang dùng và cài mới trên hai database tách biệt: cùng cấu trúc, bài đã làm và điểm không đổi. Dữ liệu giả. */
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { before, describe, test } from 'node:test';
 import { textExam } from '../../tests/fixtures/image-exam.mjs';
 import { readingExam } from '../../tests/fixtures/reading-exam.mjs';
@@ -85,4 +86,13 @@ describe('cập nhật từ bản đang dùng', () => {
     const [{ n }] = await old.rows("select count(*)::int as n from private.thpt_attempts where user_id = $1 and exam_id = 'GIAT-03'", [STUDENT]);
     assert.equal(n, 2);
   });
+});
+
+test('các tệp hoàn tác ở docs/upgrade/hoan-tac chạy ngược thứ tự thì trả cấu trúc về đúng bản trước', async () => {
+  const folder = new URL('../../docs/upgrade/hoan-tac/', import.meta.url);
+  const files = readdirSync(folder).filter((file) => file.endsWith('.sql')).sort().reverse();
+  const [current, before] = await Promise.all([createDatabase(), createDatabase({ until: '20261229130000' })]);
+  for (const file of files) await current.db.exec(readFileSync(new URL(file, folder), 'utf8'));
+  const [undone, wanted] = await Promise.all([structure(current), structure(before)]);
+  for (const part of Object.keys(wanted)) assert.deepEqual(undone[part], wanted[part], part);
 });

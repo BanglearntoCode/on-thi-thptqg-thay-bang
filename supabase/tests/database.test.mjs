@@ -50,13 +50,13 @@ describe('cấu trúc an toàn', () => {
     assert.deepEqual(schemas, { student: false, guest: false, guest_app: false });
   });
 
-  test('hàm security definer đặt search_path rỗng; khách chỉ chạy được hàm xem danh mục khóa', async () => {
+  test('hàm security definer đặt search_path rỗng; khách chỉ chạy được hàm xem danh mục khóa và bài thử', async () => {
     const functions = await rows(`select p.oid::regprocedure::text as name, p.prosecdef as definer, p.proconfig as config,
         has_function_privilege('anon', p.oid, 'EXECUTE') as guest
       from pg_proc p where pronamespace in ('public'::regnamespace, 'private'::regnamespace, 'app'::regnamespace)`);
     assert.ok(functions.length > 20);
     for (const fn of functions) {
-      assert.equal(fn.guest, ['course_catalog(text)', 'study_home(text)'].includes(fn.name), fn.name);
+      assert.equal(fn.guest, ['course_catalog(text)', 'study_home(text)', 'trial_home()', 'trial_content(text)', 'trial_submit(text,jsonb)'].includes(fn.name), fn.name);
       assert.ok(fn.config?.includes('search_path=""'), fn.name);
     }
   });
