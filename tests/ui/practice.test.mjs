@@ -160,9 +160,14 @@ describe('luyện chuyên đề và duyệt câu', () => {
   });
 
   test('học sinh luyện chuyên đề, xem tỉ lệ đúng và luyện lại đúng bộ câu', async () => {
+    await backend.rows("insert into public.topics (subject_id, code, title, position) select id, 'vat-ly-moi', 'Chuyên đề mới', 99 from public.subjects where code = 'vat-ly'");
+    await backend.rows("insert into public.course_topics (course_id, topic_id, subject_id, position) select c.id, t.id, c.subject_id, 99 from public.courses c, public.topics t where c.code = $1 and t.code = 'vat-ly-moi'", [COURSE]);
     const { page, go } = await open(STUDENT, PHONE);
-    await go(`/luyen-chuyen-de.html?khoa=${COURSE}`);
+    await go(`/luyen-chuyen-de.html?khoa=${COURSE}&chuyen_de=vat-ly-moi`);
     await fits(page, 'luyện chuyên đề');
+    const waiting = page.getByRole('option', { name: 'Chuyên đề mới (đang bổ sung)' });
+    assert.equal(await waiting.evaluate((option) => option.disabled), true, 'dưới 10 câu đã mở thì chưa cho luyện');
+    assert.equal(await page.getByLabel('Chuyên đề').inputValue(), '');
     assert.equal(await page.getByText('chỉ quản trị thấy').count(), 0);
     await page.getByLabel('Chuyên đề').selectOption('');
     await page.getByRole('button', { name: 'Bắt đầu luyện' }).click();
