@@ -1,10 +1,10 @@
 /** Khung trang quản trị: bắt buộc xác thực hai lớp trước khi hiện nội dung. */
 import { el, siteUrl } from '../components/dom.js';
-import { alertBox, field, linkButton } from '../components/ui.js';
+import { alertBox, field } from '../components/ui.js';
 import { enrollTwoFactor, getTwoFactorState, verifyTwoFactor } from '../repositories/auth-repository.js';
 import { getMyLearning } from '../repositories/learning-repository.js';
 import { ApiError } from '../repositories/supabase-client.js';
-import { runPage, section, setTitle } from './shell.js';
+import { openArea, runPage, section, setTitle } from './shell.js';
 
 async function twoFactorForm(state) {
   const factor = state === 'enroll' ? await enrollTwoFactor() : null;
@@ -25,16 +25,21 @@ async function twoFactorForm(state) {
   field('Mã 6 số', code), message, el('button', { class: 'button', type: 'submit' }, 'Xác nhận')));
 }
 
+/** Trang con của khu quản trị thuộc mục nào trên menu. Có nơi đăng website bỏ đuôi .html nên chỉ so tên. */
+const PARENTS = { 'cau-hoi': 'cau-hoi', bai: 'hoc-lieu', 'de-thi': 'quan-ly', 'dap-an': 'quan-ly' };
+const parent = PARENTS[location.pathname.split('/').at(-1).replace('.html', '')] ?? null;
+
 export const runAdminPage = (render) => runPage(async () => {
   const { roles } = await getMyLearning();
   if (!roles?.includes('admin')) throw new ApiError('Trang này dành cho quản trị.', 403);
   const state = await getTwoFactorState();
+  openArea(roles, { withMenu: state === 'ok' });
   if (state !== 'ok') {
     setTitle('Xác thực hai lớp');
     return [await twoFactorForm(state)];
   }
   return render();
-});
+}, { area: { area: 'admin', current: parent, isHome: parent === null } });
 
-export const adminHead = (title, ...actions) => el('div', { class: 'page-head' }, el('h1', {}, title), el('div', { class: 'page-head__actions' }, ...actions, linkButton('admin/', 'Về quản trị', 'button--plain')));
+export const adminHead = (title, ...actions) => el('div', { class: 'page-head' }, el('h1', {}, title), el('div', { class: 'page-head__actions' }, ...actions));
 export const adminUrl = (hash = '') => siteUrl(`admin/${hash}`);

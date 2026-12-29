@@ -1,14 +1,15 @@
 /** Kết quả lớp và giao bài, dành cho giáo viên được phân công. teacher/index.html?lop=<id>&mon=<mã>#bao-cao */
 import { el, siteUrl } from '../components/dom.js';
 import { statsView } from '../components/study-stats.js';
-import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, hashTabs, selectBox } from '../components/ui.js';
-import { getClassBoard, getClassStats, getTaskChoices, getTaskReadiness, listClassTasks, listTeacherClasses, saveTask, setTaskStatus } from '../repositories/learning-repository.js';
+import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, hashPages, selectBox } from '../components/ui.js';
+import { getClassBoard, getClassStats, getMyLearning, getTaskChoices, getTaskReadiness, listClassTasks, listTeacherClasses, saveTask, setTaskStatus } from '../repositories/learning-repository.js';
+import { ApiError } from '../repositories/supabase-client.js';
 import { blockedText, cellStatus, countStates, fromVietnamTime, LATE_RULES, taskStatus, toCsv, toVietnamInput } from '../services/class-service.js';
 import { formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { readingResultPath, resultPath } from '../services/navigation.js';
 import { attemptCounts, averageText, dayRange } from '../services/stats-service.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
-import { params, runPage, section, setQuery, setTitle } from './shell.js';
+import { openArea, params, runPage, section, setQuery, setTitle } from './shell.js';
 
 const resultLink = ({ engine, attempt_id: id }, text) => (id ? el('a', { href: siteUrl(engine === 'reading' ? readingResultPath(id) : resultPath(id)) }, text) : text);
 /** Mọi bài đã nộp của một mục, để xem được cả các lần trước. Chỉ một bài thì tên mục đã là liên kết. */
@@ -110,6 +111,9 @@ async function tasksTab({ klass, subject, canAssign }, reload) {
 
 await runPage(async () => {
   setTitle('Lớp của tôi');
+  const { roles } = await getMyLearning();
+  if (!roles?.some((role) => role === 'teacher' || role === 'admin')) throw new ApiError('Trang này dành cho giáo viên.', 403);
+  openArea(roles);
   const [classes, subjects] = await Promise.all([listTeacherClasses(), getVisibleSubjects()]);
   const open = classes.filter((item) => item.subjects.length > 0);
   if (open.length === 0) return [section(el('h1', {}, 'Lớp của tôi'), emptyState('Bạn chưa được phân công lớp nào', 'Quản trị phân công giáo viên ở trang Quản trị.'))];
@@ -117,26 +121,31 @@ await runPage(async () => {
   const klassBox = selectBox({}, open.map((item) => [item.id, `${item.name} (${item.year}), ${item.students} học sinh`]), params.get('lop') ?? '');
   const subjectBox = el('select', {});
   const body = el('div', {});
+  let drawPage = () => {};
+  let view;
   const draw = () => {
     const klass = open.find((item) => item.id === klassBox.value);
     const wanted = subjectBox.value || params.get('mon');
     const chosen = klass.subjects.find((item) => item.code === wanted) ?? klass.subjects[0];
     subjectBox.replaceChildren(...klass.subjects.map((item) => el('option', { value: item.code, selected: item === chosen }, names.get(item.code) ?? item.code)));
     setQuery({ lop: klass.id, mon: chosen.code });
-    const view = { klass, subject: chosen.code, canAssign: chosen.can_assign };
-    const render = async (key, panel) => {
-      panel.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tải…'));
-      try {
-        panel.replaceChildren(...await (key === 'giao-bai' ? tasksTab : reportTab)(view, () => render(key, panel)));
-      } catch (error) {
-        if (error.status === undefined) console.error(error);
-        panel.replaceChildren(alertBox(error.message, 'error'));
-      }
-    };
-    body.replaceChildren(...hashTabs([['bao-cao', 'Báo cáo'], ['giao-bai', 'Giao bài']], render));
+    view = { klass, subject: chosen.code, canAssign: chosen.can_assign };
+    drawPage();
   };
+  const render = async (key, panel = el('div', { class: 'tab-panel' })) => {
+    if (!panel.isConnected) body.replaceChildren(panel);
+    panel.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tải…'));
+    try {
+      panel.replaceChildren(...await (key === 'giao-bai' ? tasksTab : reportTab)(view, () => render(key, panel)));
+    } catch (error) {
+      if (error.status === undefined) console.error(error);
+      panel.replaceChildren(alertBox(error.message, 'error'));
+    }
+  };
+  const title = el('h1', {});
   klassBox.addEventListener('change', draw);
   subjectBox.addEventListener('change', draw);
   draw();
-  return [section(el('h1', {}, 'Lớp của tôi'), el('div', { class: 'filters' }, field('Lớp', klassBox), field('Môn', subjectBox)), body)];
-});
+  drawPage = hashPages(['bao-cao', 'giao-bai'], (key) => { title.textContent = key === 'giao-bai' ? 'Giao bài' : 'Báo cáo lớp'; setTitle(title.textContent); render(key); });
+  return [section(title, el('div', { class: 'filters' }, field('Lớp', klassBox), field('Môn', subjectBox)), body)];
+}, { area: { area: 'teacher', isHome: true } });
