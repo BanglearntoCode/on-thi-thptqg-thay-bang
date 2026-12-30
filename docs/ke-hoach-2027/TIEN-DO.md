@@ -22,6 +22,7 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 15 | `dot-2.md` mục 15: lộ trình từng tuần | 14 | xong | PR 58 |
 | 16 | `dot-2.md` mục 16: buổi thi thử chung | 15 | xong | PR 60 |
 | 17 | `dot-2.md` mục 17: nhắc học | 16 | chờ thầy | PR 61, thầy còn bước thử trên iPhone |
+| 18 | Khóa TSA, khung HSA. Phần 1: database kỳ thi, đề trọn bộ | 16, 17 | đang làm | |
 
 ## Điểm dừng
 

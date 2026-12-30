@@ -80,7 +80,7 @@ describe('danh mục môn', () => {
     assert.equal(readFileSync(SEED_FILE, 'utf8'), buildSubjectSeed(), 'Chạy npm run seed:build');
     const actual = await trial(async (sql) => {
       await sql(buildSubjectSeed());
-      return sql('select code, name, status from public.subjects order by position');
+      return sql('select code, name, status from public.subjects where program_id is null order by position');
     });
     assert.deepEqual(actual, SUBJECTS.map(({ code, name, status }) => ({ code, name, status })));
   });

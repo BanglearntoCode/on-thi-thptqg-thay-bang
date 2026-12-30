@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Khóa TSA, phần 1
+
+- Database cho kỳ thi riêng (TSA, HSA), đề trọn bộ nhiều phần nối tiếp và lượt làm trọn bộ. Học sinh chưa thấy gì khác: cả hai kỳ thi đang ẩn, mười môn hiện tại giữ nguyên.
+- Migration `20261230140000_programs`.
+
 ## 30/12/2026: Cài web như ứng dụng và nhắc học
 
 - Cài web lên màn hình chính; trang "Đang mất mạng"; lời mời cài sau khi xong nhiệm vụ.
