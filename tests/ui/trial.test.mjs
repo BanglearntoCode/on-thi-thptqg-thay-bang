@@ -92,7 +92,7 @@ test('bài thử Tiếng Anh và Toán: ô trống trong bài đọc đổi theo
   await fits(page, 'lam-thu-tieng-anh-1366');
   await page.getByRole('button', { name: 'Nộp bài và xem kết quả' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
-  await page.getByText('đúng 1 câu').waitFor();
+  await page.getByText('Đúng 1/8 câu').first().waitFor();
   await page.getByRole('button', { name: 'Làm lại từ đầu' }).click();
   await page.getByText('0/8 câu đã làm').waitFor();
   await page.goto(`${origin}/lam-thu.html?mon=toan`);
