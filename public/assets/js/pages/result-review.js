@@ -9,6 +9,7 @@ import { fixedText } from '../services/mission-service.js';
 import { fromReview, getRemark } from '../services/remark-service.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
 import { mainAction, partNote, partsOf, weakParts } from '../services/result-review.js';
+import { installCard } from './install-card.js';
 
 const listed = (parts) => parts.map((part) => ({ title: part.title, note: partNote(part) }));
 
@@ -38,5 +39,5 @@ export async function resultReview({ attempt, subject, fallback, others = [], st
     el('div', { class: 'intro__actions' },
       action.kind === 'fix' ? actionButton(action.text, async () => location.assign(siteUrl(attemptUrl(await startResultPractice(attempt, clientId))))) : linkButton(action.path, action.text),
       [...others, challengeLink(subject.code)].filter((node) => node && node.getAttribute('href') !== siteUrl(action.path ?? ''))),
-    action.kind === 'fix' ? el('p', { class: 'hint' }, 'Luyện câu sai không trừ lượt.') : null, parts);
+    action.kind === 'fix' ? el('p', { class: 'hint' }, 'Luyện câu sai không trừ lượt.') : null, parts, review.mission ? installCard() : null);
 }

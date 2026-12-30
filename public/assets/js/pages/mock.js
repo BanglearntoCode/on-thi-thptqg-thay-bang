@@ -9,6 +9,7 @@ import { formatNumber, formatScore } from '../services/format.js';
 import { GRADE_SECONDS, leaveText, secondsTo, showTime, showWhen } from '../services/mock-service.js';
 import { loginPath, mockPath, plansPath, readingResultPath, resultPath } from '../services/navigation.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
+import { mockReminder } from './push-panel.js';
 import { resultReview } from './result-review.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
@@ -115,6 +116,6 @@ await runPage(async () => {
   }
   if (mock.state === 'waiting') reloadAt(mock, mock.opens_at, loadedAt);
   return [section(...head, el('div', { class: 'study-stack' },
-    mock.state === 'waiting' ? el('div', { class: 'panel' }, countdown(mock, loadedAt), session && !mock.allowed ? planOnly() : null) : openPart(mock, loadedAt, Boolean(session)),
+    mock.state === 'waiting' ? el('div', { class: 'panel' }, countdown(mock, loadedAt), session && !mock.allowed ? planOnly() : null, session && mock.allowed && secondsTo(mock, mock.opens_at, loadedAt) > 1800 ? mockReminder(mock) : null) : openPart(mock, loadedAt, Boolean(session)),
     mock.mine?.submitted_at ? null : el('div', { class: 'panel' }, el('h2', {}, 'Quy tắc'), rules(mock))))];
 }, { needsLogin: false, isStudy: false });

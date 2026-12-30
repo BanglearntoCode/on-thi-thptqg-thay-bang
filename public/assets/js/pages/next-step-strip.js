@@ -30,11 +30,12 @@ function askSwitch(choices, names) {
 
 /**
  * Thứ tự: bài làm dở trong ngày và bài được giao (hiện ngay), nhiệm vụ hôm nay, bài dở cũ, dạng cần ôn, bài mới. Ba việc sau hỏi máy chủ nên không giữ cả trang chờ.
+ * missionFirst: mở từ thông báo nhắc học thì nhiệm vụ đứng trước mọi việc khác.
  * tasksShown: bài được giao đã nằm ngay trên dải thì không nhắc lần nữa, trả về null.
  */
-export function nextStep({ data, tasks, home, offers, names, tasksShown = true }) {
+export function nextStep({ data, tasks, home, offers, names, tasksShown = true, missionFirst = false }) {
   const attempts = data.attempts.filter((attempt) => attempt.origin !== 'mission');
-  const urgent = urgentStep({ attempts: attempts.filter((attempt) => Date.now() - Date.parse(attempt.started_at) < DAY), tasks });
+  const urgent = missionFirst ? null : urgentStep({ attempts: attempts.filter((attempt) => Date.now() - Date.parse(attempt.started_at) < DAY), tasks });
   if (tasksShown && (urgent?.task || (urgent && waitingTasks(tasks).some((task) => [task.mine.attempt_id, task.access.resume_attempt_id].includes(urgent.id))))) return null;
   const host = el('section', { class: 'panel next-step', 'aria-label': 'Học tiếp', 'aria-live': 'polite' });
   const show = (step, done = null) => host.replaceChildren(...[done ? el('p', { class: 'next-step__done' }, done) : null, el('div', { class: 'next-step__row' }, step ? [

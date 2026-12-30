@@ -20,8 +20,8 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 13 | `dot-2.md` mục 13: sao lưu mỗi đêm lên Google Drive | 12 | chờ thầy | PR 58, thầy còn bước thiết lập |
 | 14 | `dot-2.md` mục 14: trang riêng từng môn, sitemap | 13 | xong | PR 58 |
 | 15 | `dot-2.md` mục 15: lộ trình từng tuần | 14 | xong | PR 58 |
-| 16 | `dot-2.md` mục 16: buổi thi thử chung | 15 | đang làm | |
-| 17 | `dot-2.md` mục 17: nhắc học | 16 | chưa làm | |
+| 16 | `dot-2.md` mục 16: buổi thi thử chung | 15 | xong | PR 60 |
+| 17 | `dot-2.md` mục 17: nhắc học | 16 | đang làm | Nhánh đợt 2 |
 
 ## Điểm dừng
 
@@ -41,6 +41,7 @@ Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn 
 | 14 | Mua tên miền rồi làm theo `docs/TEN-MIEN.md`; xác minh Search Console | Địa chỉ trong sitemap đang là địa chỉ hiện tại |
 | 15 | Đọc danh sách chuyên đề phải học trước (Q152), báo chỗ sai | Không có |
 | 16 | Tạo buổi thi đầu tiên ở Quản trị, mục Thi thử. Toán, Vật lý chọn đề đã cất hoặc đề mới; Tiếng Anh cần đề mới | Dòng "Buổi thi tới" ở trang chủ chỉ hiện khi có buổi thi |
+| 17 | Thử nhắc học trên iPhone theo mục cuối của `docs/NHAC-HOC.md` | Không ẩn gì; phần iPhone mới thử bằng trình duyệt giả lập |
 | 06 | Gửi link nhóm Zalo, giá và thời hạn các gói, 2 đến 3 câu giới thiệu | Khối nhóm Zalo, bảng giá, lời giới thiệu |
 | 07 | Đọc 20 câu mẫu mỗi môn (`chuyen-de-2027/cau-mau.md` trong thư mục dự án), báo mã câu xếp sai | Không có |
 | 11 | Thêm ít nhất 1 câu Toán vào kho công khai (Quản trị, mục Kho công khai, Toán) | Toán chưa có trong mục Thách bạn bè vì mới có 29/30 câu công khai |
