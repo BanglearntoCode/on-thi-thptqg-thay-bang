@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Khóa TSA, phần 3 và 4
+
+- Danh mục chuyên đề, kỹ năng của ba phần thi TSA (`tools/program-topics.mjs`). Kỹ năng chỉ gắn thêm vào câu, không nằm trong bản đồ chuyên đề. Migration `20261230160000_program_topics`.
+- Lệnh `npm run import:program` nhập gói `thay-bang-ky-thi-1`: từ chối gói lỗi, dò câu trùng, hoàn tác theo đợt. Đề trùng quá 20% với đề khác không phát hành được. Migration `20261230170000_program_import`.
+
 ## 30/12/2026: Khóa TSA, phần 2
 
 - Thêm dạng câu nhiều đáp án, kéo thả; câu điền ô chấm được. Phần thi của kỳ thi riêng tính điểm theo cả câu, đề tốt nghiệp giữ nguyên cách chấm.

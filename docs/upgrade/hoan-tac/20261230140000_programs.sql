@@ -514,7 +514,7 @@ AS $function$
       having bool_or(o.trial is not null or o.free is not null) or bool_or(exists (select 1 from private.trial_sets t where t.subject_id = s.id))) x
 $function$;
 drop function if exists app.program_open(uuid);
-drop function if exists enter_set_part(uuid,integer,text);
+drop function if exists public.enter_set_part(uuid,integer,text);
 drop function if exists private.close_set(uuid,text);
 drop function if exists private.grade_attempt(uuid);
 drop function if exists private.own_set(uuid);
@@ -523,9 +523,9 @@ drop function if exists private.set_idle_hours();
 drop function if exists private.set_problems(uuid,boolean);
 drop function if exists private.set_refusal(uuid,exam_sets);
 drop function if exists private.sync_set(uuid);
-drop function if exists set_state(uuid);
-drop function if exists start_set(text,uuid,boolean);
-drop function if exists stop_set(uuid);
+drop function if exists public.set_state(uuid);
+drop function if exists public.start_set(text,uuid,boolean);
+drop function if exists public.stop_set(uuid);
 
 drop index public.attempts_one_open;
 create unique index attempts_one_open on public.attempts (student_id, exam_id, assignment_id) nulls not distinct where status = 'in_progress' and kind = 'exam';

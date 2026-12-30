@@ -54,7 +54,10 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `review_issues` | `question_id`, `code`, `detail`, `resolved_at`. Còn cờ thì chưa duyệt được |
 | `solutions` | `question_version_id`, `origin`, `content`, nguồn |
 | `question_sources` | `question_id`, `source_document_id`, `page_start`, `page_end`, `label`, `bbox`. Một câu có thể xuất hiện ở nhiều tài liệu |
-| `question_topics` | `question_id`, `topic_id`, `is_primary` |
+| `question_topics` | `question_id`, `topic_id`, `is_primary`. Kỹ năng (`topics.kind = 'skill'`) chỉ là chủ đề phụ |
+| `question_extras` | Câu của kỳ thi riêng: mức đối chiếu đáp án, bản trắc nghiệm gốc, đoạn căn cứ, nhật ký soát. Chỉ quản trị thấy, trừ đoạn căn cứ trả cùng lời giải |
+| `solution_media` | Ảnh trong lời giải theo phiên bản câu; chỉ đọc được khi đáp án của lượt làm đã mở |
+| `program_imports`, `program_import_items` | Các đợt nhập đề kỳ thi riêng và trạng thái trước khi đổi, để `undo_program_import` hoàn tác |
 | `media_assets` | `external_id`, `sha256` duy nhất, `storage_path`, `kind`, `alt_text`, `caption`, `is_essential`, `usage` (`display`, `source_only`, `pending_review`, `rejected`), nguồn |
 | `question_media`, `question_group_media` | Phiên bản câu hoặc dữ kiện chung, `media_id` |
 | `duplicate_candidates` | `question_id`, `other_question_id`, `score`, `decision` |
