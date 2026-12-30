@@ -26,13 +26,14 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 19 | TSA phần 2: dạng câu mới, cách chấm | 18 | xong | PR 62 |
 | 20 | TSA phần 3: chuyên đề và kỹ năng | 19 | xong | PR 62 |
 | 21 | TSA phần 4: định dạng gói, lệnh nhập | 20 | xong | PR 62 |
-| 22 | TSA phần 5: giao diện | 21 | xong | PR 62 (máy chủ), PR sau (giao diện) |
+| 22 | TSA phần 5, 6, 7: giao diện, phòng thi, chấm chi tiết | 21 | xong | PR 62, PR 63 |
+| 23 | TSA phần 8: nhập 15 đề | 22 | xong phần nhập; giải lại và sửa form để sau | PR 64 |
 
 ## Điểm dừng
 
 Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn xong: việc đã xong, việc đang dở, tệp đang sửa, lệnh cần chạy tiếp.
 
-Khóa TSA: yêu cầu ở `/mnt/project-files/tsa/prompt-khoa-tsa.md`, gói đề `goi-tsa.zip` cùng thư mục, không đưa vào Git. Đã xong phần 1 đến 7 (máy chủ ở PR 62, giao diện ở PR sau). Tiếp theo là phần 8: rà đáp án và sửa Đề 1 cho đúng form trong gói, nhập Đề 1, xem trong phòng thi thật, rồi tới 14 đề còn lại. Bản gói đã sửa (phân loại bài đọc, hai câu lỗi) nằm ở `content/tsa/`, chép sang `/mnt/project-files/tsa/goi/`, nhật ký là `nhat-ky.md`.
+Khóa TSA: phần 1 đến 7 đã lên web (PR 62, 63); phần 8 đã nhập, duyệt theo gói và mở đề từng phần. Yêu cầu, gói đã sửa và nhật ký `nhat-ky.md` ở `/mnt/project-files/tsa/`, không đưa vào Git. Việc để dành khi thầy có hạn mức: giải lại đáp án (câu nghi ngờ ghi trong nhật ký), đổi khoảng 10 đến 12 câu Toán mỗi đề cho đúng form, dồn Khoa học về 8 bài đọc 5 câu, gán lại mức độ, rồi mở đề trọn bộ. Không đổi được dạng của câu đã nhập: câu đổi dạng phải là câu mới.
 
 ## Hàng chờ database
 

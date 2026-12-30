@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Khóa TSA, nhập 15 đề
+
+- 1.500 câu, 130 bài đọc, 415 hình vào hệ thống thật. 45 đề từng phần đã phát hành, Đề 1 miễn phí, đề trọn bộ còn nháp. TSA và HSA vẫn ẩn.
+
 ## 30/12/2026: Khóa TSA, giao diện của phần 5, 6, 7
 
 - Trang `luyen-thi.html` (hai thẻ TSA, HSA và trang từng kỳ thi), `phong-thi.html` (hướng dẫn, chuyển phần, phòng thi trọn bộ), `ket-qua-ky-thi.html` (kết quả chi tiết). Mục TSA, HSA ở quản trị để ẩn, hiện, mở đề và đặt đề miễn phí; cấp gói đủ ba phần ở tab Lớp và quyền học.
