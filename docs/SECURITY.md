@@ -18,6 +18,8 @@
 | Công thức trong học liệu chèn mã | KaTeX đặt `trust: false`, giới hạn mở rộng macro | Đọc mã |
 | Gắn nhầm khóa hay nhầm project lên website | `npm run configure` chỉ nhận khóa publishable và project ref khớp địa chỉ | `npm test` |
 
+| Lấy trộm dữ liệu qua đường sao lưu | Edge Function `sao-luu` chỉ trả tệp đã mã hóa bằng khóa công khai, đòi mã truy cập 32 ký tự (lưu dấu băm), sai 10 lần trong 15 phút thì chặn mạng đó; khóa mở không lên máy chủ | `supabase/tests/drive-backup.test.mjs` |
+
 ## Nguyên tắc với Supabase
 
 - Project mới, riêng cho website này. Công cụ so project ref với `.env` trước khi ghi.

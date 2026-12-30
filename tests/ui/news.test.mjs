@@ -65,15 +65,15 @@ test('quản trị soạn tin: thẻ HTML thành chữ, liên kết javascript b
   await page.locator('.news-editor').getByRole('textbox', { name: /^Tiêu đề/ }).fill('Lịch thi <img src=x onerror=alert(1)> dự kiến');
   await page.getByLabel('Tóm tắt').fill('Kỳ thi dự kiến diễn ra trong tháng 6. <script>alert(1)</script> Chờ văn bản chính thức.');
   await page.getByLabel('Bạn cần làm gì').fill('Chưa cần làm gì.');
-  await page.getByLabel('Mức chắc chắn').selectOption('draft');
+  await page.locator('.news-editor').getByLabel('Mức chắc chắn').selectOption('draft');
   await page.getByLabel('Tên nguồn').fill('Nguồn giả');
-  await page.getByLabel('Liên kết nguồn').fill('javascript:alert(1)');
+  await page.locator('.news-editor').getByLabel('Liên kết nguồn').fill('javascript:alert(1)');
   await page.getByRole('button', { name: 'Lưu bản nháp' }).click();
   await page.getByText('Liên kết nguồn phải bắt đầu bằng https://').waitFor();
   assert.equal(await page.locator('.news-preview a').count(), 0);
   assert.equal(await page.locator('.news-preview .news-card--lead').count(), 1);
   assert.equal(await page.locator('.news-preview .news-card').count(), 2, 'xem trước cả hai dạng');
-  await page.getByLabel('Liên kết nguồn').fill('https://example.com/lich');
+  await page.locator('.news-editor').getByLabel('Liên kết nguồn').fill('https://example.com/lich');
   await shot(page, 'soan-tin-1366');
   await page.getByRole('button', { name: 'Lưu bản nháp' }).click();
   const row = page.locator('li[data-news]');
@@ -105,6 +105,7 @@ test('quản trị soạn tin: thẻ HTML thành chữ, liên kết javascript b
 test('trang chủ: khách thấy đủ lưới môn, học sinh thấy môn của mình có tiến độ và môn khác; nút chính nằm trong màn hình đầu', async () => {
   await add('Tin cũ hơn nhưng được ghim', { pinned: true, day: '2026-11-01' });
   await add('Tin mới hơn không ghim', { day: '2026-12-10' });
+  await demo.rows("update private.study_choices set subjects = '{vat-ly,hoa-hoc}' where student_id = $1", [STUDENT]);
   for (const [width, viewport] of [...Object.entries(SIZES), [375, { width: 375, height: 740 }]]) {
     const guest = await open('/', null, viewport);
     await guest.locator('.news-line__title').waitFor();
@@ -118,7 +119,7 @@ test('trang chủ: khách thấy đủ lưới môn, học sinh thấy môn củ
     await shot(guest, `trang-chu-khach-${width}`);
     const student = await open('/', STUDENT, viewport);
     await student.locator('.next-step').getByRole('link').waitFor();
-    assert.equal(await student.locator('.home-lead a').count(), 1);
+    assert.equal(await student.locator('.home-lead .button').count(), 1);
     await student.locator('.subject-tile--wide .progress').first().waitFor();
     assert.equal(await student.locator('#subject-title').textContent(), 'Môn của bạn');
     await student.getByRole('heading', { name: 'Môn khác' }).waitFor();

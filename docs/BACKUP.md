@@ -1,8 +1,27 @@
 # Sao lưu và khôi phục
 
-**Tình trạng ngày 28/12/2026: đã có công cụ và đã thử khôi phục bằng dữ liệu giả. Chưa có bản sao lưu nào của hệ thống thật và chưa có lịch tự động.** Gói miễn phí của Supabase không tự sao lưu. Người chịu trách nhiệm chạy và giữ bản sao: thầy Bằng.
+**Tình trạng ngày 28/12/2026: đã có công cụ và đã thử khôi phục bằng dữ liệu giả. Lịch tự động đã có từ 30/12/2026, bắt đầu chạy khi thầy thiết lập.** Gói miễn phí của Supabase không tự sao lưu. Người chịu trách nhiệm chạy và giữ bản sao: thầy Bằng.
 
-## Cần chuẩn bị một lần
+## Cách 1: tự động mỗi đêm vào Google Drive
+
+Thiết lập một lần ở **Quản trị, mục Sao lưu**: tạo khóa, cất tệp khóa mở, dán mã vào Google Apps Script. Mỗi đêm Apps Script lấy dữ liệu đã mã hóa từ Edge Function `sao-luu`, ghi vào Drive, đọc lại và so mã băm; chỉ khớp đủ mới ghi là thành công.
+
+- **Có gì:** mọi bảng `public`, `private`, tài khoản đăng nhập, mọi ảnh. Không có mật khẩu, mã xác nhận, phiên đăng nhập, bảng `*_secrets`.
+- **Bản trọn và bản ngày:** học liệu chép trọn mỗi tuần hoặc khi có thay đổi, các đêm khác chỉ chép phần của học sinh. Ảnh chép dần khoảng 20 MB một đêm, lần đầu mất khoảng 22 đêm.
+- **Giữ:** 7 ngày gần nhất, bản trọn của 4 tuần và 6 tháng gần nhất. Bản cũ vào thùng rác của Drive.
+- **Mất tệp khóa mở là không mở được bản sao.** Tạo khóa mới thì ảnh chép lại từ đầu.
+- **Chưa kiểm tra được:** một đêm chạy thật từ Apps Script và khôi phục từ bản thật, vì khóa chỉ thầy tạo được. Đọc toàn bộ dữ liệu thật mất khoảng 18 giây (đo ngày 30/12/2026), giới hạn là 150 giây.
+
+**Khôi phục:** tải thư mục từ Drive về, giải nén, tạo project trống như phần "Khôi phục" bên dưới, rồi:
+
+```bash
+npm run restore:drive -- --dir <thư mục> --key <tệp khóa mở>           # kiểm tra bản sao
+npm run restore:drive -- --dir <thư mục> --key <tệp khóa mở> --apply   # ghi vào project trong .env.khoi-phuc
+```
+
+## Cách 2: chạy trên máy
+
+### Cần chuẩn bị một lần
 
 1. Một thư mục **ngoài kho mã**, tốt nhất là ổ cứng rời hoặc thư mục đồng bộ riêng của thầy. Mỗi bản khoảng 0,4 GB ở lần đầu, các lần sau chỉ thêm phần database và ảnh mới.
 2. Máy có Node.js 22.9 trở lên và bộ lệnh PostgreSQL 17 (`pg_dump`, `psql`).
@@ -27,8 +46,6 @@ Bản sao gồm: các bảng `public`, `private`, tài khoản đăng nhập, v�
 | Ngay trước mỗi migration hoặc lần nhập học liệu | Tới khi kiểm tra xong thay đổi |
 
 Giữ ở hai nơi, một nơi không nối mạng thường xuyên. Chạy `--check` sau mỗi lần ghi. Công cụ không tự xóa bản cũ. Với lịch mỗi tuần, khi mất cả project có thể mất tối đa 7 ngày bài làm.
-
-Lịch tự động (GitHub Actions hoặc máy của thầy) chưa bật, vì cần đưa khóa hệ thống thật vào nơi chạy lịch và chọn nơi lưu. Việc này chờ thầy quyết định.
 
 ## Khôi phục
 

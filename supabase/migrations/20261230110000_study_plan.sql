@@ -229,10 +229,10 @@ create function private.plan_progress(p_user uuid, p_plan jsonb, p_since date) r
 language sql stable set search_path = '' as $$
   with items as (select i.v, i.o, i.v ->> 'subject' as code, i.v ->> 'kind' as kind, i.v ->> 'topic' as topic, (i.v ->> 'questions')::integer as need from jsonb_array_elements(p_plan #> '{weeks,0,items}') with ordinality i(v, o)),
   papers as materialized (select a.id, s.code, a.kind from private.stat_attempts(p_user) a join public.subjects s on s.id = a.subject_id where a.submitted_at is not null and private.local_day(a.submitted_at) >= p_since),
-  answers as materialized (select s.code, h.topic, p.kind = 'exam' as in_paper from private.stat_answers(p_user) h join public.subjects s on s.id = h.subject_id left join papers p on p.id = h.attempt_id where not h.blank and private.local_day(h.answered_at) >= p_since),
+  answers as materialized (select s.code, h.topic, p.kind in ('exam', 'mock') as in_paper from private.stat_answers(p_user) h join public.subjects s on s.id = h.subject_id left join papers p on p.id = h.attempt_id where not h.blank and private.local_day(h.answered_at) >= p_since),
   by_topic as (select i.*, least(i.need, (select count(*) from answers a where a.code = i.code and a.topic = i.topic))::integer as did from items i where i.kind = 'topic'),
   scored as (select b.o, b.v, b.did from by_topic b
-    union all select i.o, i.v, least(i.need, case i.kind when 'exam' then (select count(*) from papers p where p.code = i.code and p.kind = 'exam') - (select count(*) from items e where e.kind = 'exam' and e.code = i.code and e.o < i.o)
+    union all select i.o, i.v, least(i.need, case i.kind when 'exam' then (select count(*) from papers p where p.code = i.code and p.kind in ('exam', 'mock')) - (select count(*) from items e where e.kind = 'exam' and e.code = i.code and e.o < i.o)
       else (select count(*) from answers a where a.code = i.code and not coalesce(a.in_paper, false)) - (select coalesce(sum(b.did), 0) from by_topic b where b.code = i.code) end)::integer from items i where i.kind <> 'topic')
   select coalesce(jsonb_agg(v || jsonb_build_object('done', greatest(0, did)) order by o), '[]') from scored
 $$;

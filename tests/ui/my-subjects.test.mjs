@@ -48,6 +48,7 @@ afterEach(async () => { await context?.close(); assert.deepEqual(errors.splice(0
 after(async () => { await browser?.close(); server?.close(); });
 
 test('học sinh cũ: dải nhắc gợi ý môn, đổi môn đổi danh sách, bài đã làm còn nguyên, mục tiêu hiện ở Môn học', async () => {
+  await demo.rows('delete from private.study_choices where student_id = $1', [STUDENT]);
   const page = await open('/hoc-tap.html');
   const count = async () => (await demo.rows('select count(*)::int as n from private.study_attempts where user_id = $1', [STUDENT]))[0].n;
   const before = await count();

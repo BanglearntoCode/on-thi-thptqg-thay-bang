@@ -86,6 +86,7 @@ test('chọn đủ mọi khối: môn tự chọn điền đúng, khối cần m
 });
 
 test('khách trên điện thoại: chọn A00, làm Toán, Lý, Hóa, đóng giữa chừng, tổng kết, đăng nhập thì kết quả còn nguyên', async () => {
+  await demo.rows('delete from private.study_choices');
   const { context, page, network } = await open('/');
   await fits(page, 'dau-vao-hop-360');
   await page.locator('.entry-block[data-block="A00"]').click();

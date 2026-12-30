@@ -71,7 +71,9 @@ async function renderLead() {
     place('entry-title').textContent = learner.data.name ? `Chào ${learner.data.name}` : 'Chào bạn';
     place('entry-text').remove();
     place('entry-actions').replaceWith(nextStep({ ...learner, home, offers: await offersLoaded, names, tasksShown: false }));
-    place('dau-vao').append(weekStrip(names));
+    const week = weekStrip(names);
+    place('dau-vao').append(week.host);
+    await week.ready;
   } else {
     if (signedIn) { place('entry-title').textContent = 'Luyện thi tốt nghiệp THPT'; place('entry-text').hidden = false; }
     await renderEntry(entry);
