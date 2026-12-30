@@ -30,7 +30,9 @@
         "true_false_group",
         "short_answer",
         "numeric",
-        "fill_blank"
+        "fill_blank",
+        "multiple_choice",
+        "drag_drop"
       ]
     },
     "group_id": {
@@ -135,6 +137,10 @@
         "max_length": {
           "type": "integer",
           "minimum": 1
+        },
+        "reuse_options": {
+          "type": "boolean",
+          "description": "Câu kéo thả: một thẻ được dùng cho nhiều ô"
         }
       },
       "description": "Hướng dẫn nhập, ví dụ đơn vị hoặc cách làm tròn"
@@ -297,6 +303,48 @@
           "statements": false
         },
         "required": [
+          "blanks"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "multiple_choice"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "statements": false,
+          "blanks": false
+        },
+        "required": [
+          "options"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "drag_drop"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "statements": false
+        },
+        "required": [
+          "options",
           "blanks"
         ]
       }

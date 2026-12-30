@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Khóa TSA, phần 2
+
+- Thêm dạng câu nhiều đáp án, kéo thả; câu điền ô chấm được. Phần thi của kỳ thi riêng tính điểm theo cả câu, đề tốt nghiệp giữ nguyên cách chấm.
+- Migration `20261230150000_question_formats`. Chưa có thay đổi nào học sinh nhìn thấy.
+
 ## 30/12/2026: Khóa TSA, phần 1
 
 - Database cho kỳ thi riêng (TSA, HSA), đề trọn bộ nhiều phần nối tiếp và lượt làm trọn bộ. Học sinh chưa thấy gì khác: cả hai kỳ thi đang ẩn, mười môn hiện tại giữ nguyên.

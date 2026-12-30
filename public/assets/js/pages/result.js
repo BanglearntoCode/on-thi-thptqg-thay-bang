@@ -18,8 +18,9 @@ function sectionTable(result) {
     const states = items.map((item) => resultState(item, true));
     const total = (list) => list.reduce((sum, state) => sum + (states.filter((item) => item === state).length), 0);
     const statements = items.filter((item) => item.type === 'true_false_group' && item.detail);
-    const right = statements.flatMap((item) => Object.values(item.detail.statements)).filter((value) => value === true).length;
-    return el('tr', {}, el('th', { scope: 'row' }, title, statements.length > 0 ? el('small', {}, ` (đúng ${right}/${statements.length * 4} ý)`) : null),
+    const marks = statements.flatMap((item) => Object.values(item.detail.statements));
+    const right = marks.filter((value) => value === true).length;
+    return el('tr', {}, el('th', { scope: 'row' }, title, statements.length > 0 ? el('small', {}, ` (đúng ${right}/${marks.length} ý)`) : null),
       el('td', {}, total(['right'])), el('td', {}, total(['partial'])), el('td', {}, total(['wrong'])), el('td', {}, total(['blank'])),
       el('td', {}, `${formatNumber(items.reduce((sum, item) => sum + Number(item.points ?? 0), 0))}/${formatNumber(items.reduce((sum, item) => sum + (item.answer ? Number(item.max_points) : 0), 0))}`));
   });

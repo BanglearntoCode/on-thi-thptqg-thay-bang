@@ -22,6 +22,8 @@
 | `true_false_group` | Đúng sai nhiều ý | `statements` | `statements`: mỗi ý đúng hay sai |
 | `short_answer` | Trả lời ngắn | | `accepted`: các cách viết được chấp nhận |
 | `numeric` | Câu hỏi số | `answer_input.unit` | `value`, `tolerance` |
+| `multiple_choice` | Nhiều đáp án | `options` | `options`: danh sách mã, không kể thứ tự |
+| `drag_drop` | Kéo thả | `blanks`, và `options` là các thẻ dùng chung; `answer_input.reuse_options` khi một thẻ dùng được nhiều lần | `blanks`: mã thẻ của từng ô |
 | `fill_blank` | Điền khuyết | `blanks`; ô có `options` là chọn, không có là tự điền | `blanks`: theo từng ô |
 
 Đọc hiểu, điền từ vào đoạn văn và câu dùng chung dữ kiện: tạo một `question-group`, mỗi câu con ghi `group_id` và `group_position`.

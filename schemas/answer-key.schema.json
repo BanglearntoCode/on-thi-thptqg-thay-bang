@@ -134,6 +134,55 @@
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "options"
+          ],
+          "properties": {
+            "type": {
+              "const": "multiple_choice"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/$defs/localKey"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "blanks"
+          ],
+          "properties": {
+            "type": {
+              "const": "drag_drop"
+            },
+            "blanks": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": {
+                "$ref": "common.schema.json#/$defs/localKey"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 1
+              }
+            }
+          }
         }
       ]
     },

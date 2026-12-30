@@ -22,21 +22,28 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 15 | `dot-2.md` mục 15: lộ trình từng tuần | 14 | xong | PR 58 |
 | 16 | `dot-2.md` mục 16: buổi thi thử chung | 15 | xong | PR 60 |
 | 17 | `dot-2.md` mục 17: nhắc học | 16 | chờ thầy | PR 61, thầy còn bước thử trên iPhone |
-| 18 | Khóa TSA, khung HSA. Phần 1: database kỳ thi, đề trọn bộ | 16, 17 | đang làm | |
+| 18 | Khóa TSA, khung HSA. Phần 1: database kỳ thi, đề trọn bộ | 16, 17 | chờ cập nhật | PR 62 |
+| 19 | TSA phần 2: dạng câu mới, cách chấm | 18 | chờ cập nhật | PR 62 |
+| 20 | TSA phần 3: chuyên đề và kỹ năng | 19 | đang làm | PR 62 |
 
 ## Điểm dừng
 
 Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn xong: việc đã xong, việc đang dở, tệp đang sửa, lệnh cần chạy tiếp.
 
+Khóa TSA: yêu cầu ở `/mnt/project-files/tsa/prompt-khoa-tsa.md`, gói đề `goi-tsa.zip` cùng thư mục, không đưa vào Git. Phiên này chỉ được đẩy lên một nhánh nên các phần nằm chung PR 62, mỗi phần một commit. Đã xong phần 1, 2; đang làm phần 3.
+
 ## Hàng chờ database
 
 | Thứ tự | Giai đoạn | Migration, dữ liệu | PR | Cách hoàn tác |
 |---|---|---|---|---|
+| 1 | 18 | `20261230140000_programs.sql`, rồi `supabase/seed/subjects_programs.sql`. Bản sao lưu đã có ở schema `backup_20261230_tsa` | 62 | `docs/upgrade/hoan-tac/20261230140000_programs.sql` |
+| 2 | 19 | `20261230150000_question_formats.sql` | 62 | `docs/upgrade/hoan-tac/20261230150000_question_formats.sql` |
 
 ## Việc chờ thầy
 
 | Giai đoạn | Cần thầy làm gì | Phần nào đang ẩn hoặc chưa mở |
 |---|---|---|
+| 18 | Mở Claude, nhắn "chạy đi" rồi bấm đồng ý khi Supabase hỏi | Toàn bộ khóa TSA |
 | 13 | Vào Quản trị, mục Sao lưu, làm theo các bước trên màn hình. Sáng hôm sau mở lại xem dấu "Đã sao lưu" | Lịch sao lưu mỗi đêm |
 | 14 | Mua tên miền rồi làm theo `docs/TEN-MIEN.md`; xác minh Search Console | Địa chỉ trong sitemap đang là địa chỉ hiện tại |
 | 15 | Đọc danh sách chuyên đề phải học trước (Q152), báo chỗ sai | Không có |

@@ -9,7 +9,7 @@ import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import { getAttempt, getExam, startAttempt } from '../repositories/learning-repository.js';
 import { attemptsText } from '../services/access-service.js';
 import { AttemptSession } from '../services/attempt-session.js';
-import { answeredParts, formatDateTime, formatMinutes, formatNumber, formatScore, tidyTitle } from '../services/format.js';
+import { answeredParts, formatDateTime, formatMinutes, formatNumber, formatScore, hasScale, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, mockPath, modulePath, resultPath, topicPracticePath } from '../services/navigation.js';
 import { mockGuard } from './mock-guard.js';
 import { loadReports, reportButton } from './report-panel.js';
@@ -17,7 +17,7 @@ import { failureNotice, params, runPage, section, setTitle } from './shell.js';
 
 // Trước khi làm ---------------------------------------------------------------
 
-const scoringText = ({ type, scoring }) => (type === 'true_false_group'
+const scoringText = ({ type, scoring }) => (hasScale({ type, scoring })
   ? `đúng 1, 2, 3, 4 ý được ${scoring.true_false_scale.map(formatNumber).join('; ')} điểm`
   : `mỗi câu đúng ${formatNumber(scoring.points_per_question)} điểm`);
 

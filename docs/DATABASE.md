@@ -69,7 +69,7 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | Bảng | Schema | Cột chính |
 |---|---|---|
 | `exams` | `public` | `subject_id`, `mode` (`fixed`, `generated`), `title`, `duration_seconds`, `max_attempts`, `answer_policy`, `status` (`draft`, `admin_only`, `published`, `archived`), `restricted_at` (khác null: chỉ quản trị viên thấy), `code`, `module_id`, `kind`, `version`, `settings_confirmed_at` |
-| `exam_sections` | `public` | `exam_id`, `position`, `title`, `question_type`, `scoring` (jsonb: điểm mỗi câu, thang điểm theo số ý) |
+| `exam_sections` | `public` | `exam_id`, `position`, `title`, `question_type`, `scoring` (jsonb: điểm mỗi câu, thang điểm theo số ý; `all_or_nothing` thì cả câu đúng hết mới có điểm) |
 | `exam_items` | `private` | `exam_id`, `exam_section_id`, `question_id`, `question_version_id`, `position`. Đề cố định; một câu không lặp trong một đề. `included = false` là giữ để đối chiếu nguồn |
 | `exam_notes` | `private` | Phần "Cho biết" ở đầu đề, có người xác nhận mới hiện cho học sinh |
 | `exam_blueprints` | `private` | `exam_section_id`, `topic_id`, `type`, `level`, `count`. Đề sinh tự động |
