@@ -9,7 +9,8 @@
  * Trạng thái mở, ẩn không nằm ở đây: quản trị đổi trên web, lưu ở bảng public.programs.
  * Sửa xong chạy npm run seed:build.
  */
-const part = (code, name, shortName, questions, minutes, color, icon) => Object.freeze({ code, name, shortName, questions, minutes, color, icon });
+/** sheetName: tên ghi trên phiếu điểm ở trang kết quả. */
+const part = (code, name, shortName, questions, minutes, color, icon, sheetName = name) => Object.freeze({ code, name, shortName, questions, minutes, color, icon, sheetName });
 
 export const PROGRAMS = Object.freeze([
   Object.freeze({
@@ -25,7 +26,7 @@ export const PROGRAMS = Object.freeze([
     parts: Object.freeze([
       part('tsa-toan', 'Tư duy Toán học', 'Toán', 40, 60, '#2563EB', 'toan'),
       part('tsa-doc-hieu', 'Tư duy Đọc hiểu', 'Đọc hiểu', 20, 30, '#B45309', 'topic'),
-      part('tsa-khoa-hoc', 'Tư duy Khoa học, giải quyết vấn đề', 'Khoa học', 40, 60, '#0F766E', 'hoa-hoc'),
+      part('tsa-khoa-hoc', 'Tư duy Khoa học, giải quyết vấn đề', 'Khoa học', 40, 60, '#0F766E', 'hoa-hoc', 'Tư duy Khoa học/Giải quyết vấn đề'),
     ]),
   }),
   Object.freeze({

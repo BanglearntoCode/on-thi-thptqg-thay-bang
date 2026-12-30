@@ -10,7 +10,7 @@ import { getPinnedPositions, getResult } from '../repositories/learning-reposito
 import { getPartReview, getSetReview, startWeakPractice } from '../repositories/program-repository.js';
 import { formatClock, formatDateTime } from '../services/format.js';
 import { attemptPath, examPath, examSetPath, notebookPath, programPath, setAttemptPath, setResultPath } from '../services/navigation.js';
-import { estimateReview, estimateRows, LEVELS, programStats, progressRows, weakest } from '../services/program-stats.js';
+import { estimateReview, estimateRows, isStopped, LEVELS, programStats, progressRows, weakest } from '../services/program-stats.js';
 import { fromProgram, getRemark, programRemarks } from '../services/remark-service.js';
 import { showTsa, tsaRank } from '../services/tsa-score.js';
 import { pinButton } from './notebook-panel.js';
@@ -89,7 +89,7 @@ function questionViewer(stats, { mine }) {
     draw();
     if (list.length > 0) open(list.includes(current) ? current : list[0], scroll);
   }
-  const node = el('section', { class: 'result__layout', id: 'tung-cau' }, el('h2', {}, 'Xem từng câu'), tabs, palette, view);
+  const node = el('section', { class: 'result__layout', id: 'tung-cau' }, el('h2', { tabindex: '-1' }, 'Xem từng câu'), tabs, palette, view);
   const [, slot, position] = /^#(?:phan-(\d+)-)?cau-(\d+)$/.exec(location.hash) ?? [];
   const wanted = stats.items.find((item) => item.position === Number(position) && (!slot || item.slot === Number(slot)));
   draw();
@@ -114,10 +114,24 @@ function timePanel(stats, viewer) {
 
 const rankText = (score) => { const rank = tsaRank(score); return rank >= 99 ? ' Thuộc nhóm 1% cao nhất.' : rank < 10 ? '' : ` Cao hơn khoảng ${rank}% thí sinh năm 2026.`; };
 
-/** Ô điểm đầu trang. estimate: điểm TSA ước tính, null thì chỉ có số câu đúng. */
-const scoreBox = ({ correct, questions }, estimate) => (estimate === null ? el('div', { class: 'score' }, el('b', {}, correct), el('span', {}, `trên ${questions} câu đúng`))
-  : el('div', { class: 'score score--estimate' }, el('span', {}, 'Điểm TSA ước tính'), el('b', {}, showTsa(estimate)), el('small', {}, `Có thể lệch khoảng 5 điểm so với thi thật.${rankText(estimate)}`),
-    el('p', {}, 'Số câu đúng ', el('strong', {}, `${correct}/${questions}`))));
+/** Đầu trang của lượt trọn bộ, bố cục phiếu điểm: thẻ điểm, thông tin bài thi, dòng lưu ý. onReview: tới phần xem từng câu. */
+function scoreSheet(review, stats, onReview) {
+  const { total, parts } = stats;
+  const estimate = estimateReview(review, stats);
+  const stopped = isStopped(review, stats);
+  const worked = parts.filter((part) => part.seconds !== null);
+  const facts = [['Đề', review.title], ['Bắt đầu', formatDateTime(review.started_at)], ['Nộp bài', formatDateTime(review.submitted_at)],
+    worked.length > 0 ? ['Thời gian làm', worked.map((part) => el('span', {}, `${nameOf(part.subject)}: ${Math.round(part.seconds / 60)}${part.limit ? `/${Math.round(part.limit / 60)}` : ''} phút`))] : null,
+    ['Kết quả', `Đúng ${total.correct}, sai ${total.wrong}, bỏ trống ${total.blank}`]].filter(Boolean);
+  return [el('div', { class: 'panel sheet-score' },
+    el('div', { class: 'sheet-score__card' },
+      el('div', { class: 'sheet-score__total' }, el('p', {}, estimate === null ? 'Tổng số câu đúng' : 'Điểm TSA ước tính'), el('b', {}, estimate === null ? `${total.correct}/${total.questions}` : showTsa(estimate))),
+      el('div', { class: 'sheet-score__parts' }, el('p', {}, 'Số câu đúng:'), el('ul', {}, parts.map((part) => el('li', {}, `${programPart(part.subject).part.sheetName}: `, el('b', {}, `${part.correct}/${part.questions}`))))),
+      el('button', { type: 'button', class: 'button', onclick: onReview }, 'Xem từng câu')),
+    el('div', { class: 'sheet-score__info' }, el('h2', {}, 'Thông tin bài thi'), el('dl', { class: 'facts' }, facts.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value)))))),
+  estimate === null ? null : el('p', { class: 'hint sheet-score__note' }, `Có thể lệch khoảng 5 điểm so với thi thật.${stopped ? '' : rankText(estimate)}`),
+  stopped ? alertBox(estimate === null ? 'Bài dừng giữa chừng, phần chưa làm tính là bỏ trống.' : 'Bài dừng giữa chừng, phần chưa làm tính là bỏ trống nên điểm thấp hơn sức thật.') : null];
+}
 
 function historyPanel(review) {
   const estimates = estimateRows(review);
@@ -154,13 +168,14 @@ async function resultView(review) {
   const viewer = questionViewer(stats, { mine: review.mine && !review.is_preview });
   const remark = review.is_preview ? null : await getRemark(fromProgram({ review, stats, name: program.name }), { subject: program.code, remember: review.mine });
   const extra = programRemarks(stats, nameOf);
+  const toReview = () => { viewer.node.scrollIntoView({ block: 'start' }); viewer.node.querySelector('h2').focus({ preventScroll: true }); };
+  const notes = [review.is_preview ? alertBox('Lượt làm thử của quản trị, không tính vào thống kê.') : null, parts.some((part) => part.timedOut) ? alertBox('Có phần được chốt khi hết giờ, tính các câu đã lưu.') : null];
   return [section(crumbs,
-    el('div', { class: 'result__head' }, scoreBox(total, estimateReview(review, stats)),
-      el('div', {}, el('h1', { class: 'page-title' }, review.title), el('p', {}, `Đúng ${total.correct}, sai ${total.wrong}, bỏ trống ${total.blank}. ${review.mode === 'practice' ? 'Bài luyện tập' : 'Nộp lúc'} ${formatDateTime(review.submitted_at)}.`),
-        review.is_preview ? alertBox('Lượt làm thử của quản trị, không tính vào thống kê.') : null,
-        parts.some((part) => part.isSkipped) ? alertBox('Đề dừng giữa chừng. Phần chưa làm tính là bỏ trống.') : parts.some((part) => part.timedOut) ? alertBox('Có phần được chốt khi hết giờ, tính các câu đã lưu.') : null)),
+    ...(isSet ? [el('h1', { class: 'page-title' }, review.title), ...scoreSheet(review, stats, toReview), ...notes]
+      : [el('div', { class: 'result__head' }, el('div', { class: 'score' }, el('b', {}, total.correct), el('span', {}, `trên ${total.questions} câu đúng`)),
+        el('div', {}, el('h1', { class: 'page-title' }, review.title), el('p', {}, `Đúng ${total.correct}, sai ${total.wrong}, bỏ trống ${total.blank}. ${review.mode === 'practice' ? 'Bài luyện tập' : 'Nộp lúc'} ${formatDateTime(review.submitted_at)}.`), ...notes))]),
     el('div', { class: 'program-result' },
-      isSet ? panel('Từng phần', table(['Phần', 'Đúng', 'Sai', 'Bỏ trống'], parts.map((part) => el('tr', {}, el('th', { scope: 'row' }, programPart(part.subject).part.name), el('td', {}, `${part.correct}/${part.questions}`), el('td', {}, part.wrong), el('td', {}, part.blank))))) : null,
+      isSet ? el('details', { class: 'panel sheet-details' }, el('summary', {}, 'Đúng, sai, bỏ trống từng phần'), table(['Phần', 'Đúng', 'Sai', 'Bỏ trống'], parts.map((part) => el('tr', {}, el('th', { scope: 'row' }, programPart(part.subject).part.name), el('td', {}, `${part.correct}/${part.questions}`), el('td', {}, part.wrong), el('td', {}, part.blank))))) : null,
       missedOne.length > 0 ? el('section', { class: 'panel program-missed' }, el('h2', {}, 'Mất vì thiếu một ý'), el('p', {}, el('b', {}, `${missedOne.length} câu`), ' em làm đúng gần hết, chỉ sai hoặc thiếu đúng một ý nên không được tính.'),
         el('button', { type: 'button', class: 'button', onclick: () => { viewer.choose('one', true); } }, 'Xem các câu này')) : null,
       panel('Theo chủ đề', stats.topics.length > 0 ? groupTable('Chủ đề', stats.topics, isSet) : el('p', {}, 'Các câu này chưa xếp chủ đề.'), stats.skills.length > 0 ? [el('h3', {}, 'Theo kỹ năng'), groupTable('Kỹ năng', stats.skills, isSet)] : null,

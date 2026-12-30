@@ -9,7 +9,7 @@
 export const TSA_CURVE = Object.freeze({
   mean: 54.95, // điểm TSA ở giữa phổ điểm 2026
   deviation: 8.7, // độ lệch chuẩn của phổ điểm 2026
-  middle: 50, // đúng bao nhiêu câu thì được điểm giữa phổ; đề khó hơn đề thật thì giảm, dễ hơn thì tăng
+  middle: 53, // đúng bao nhiêu câu thì được điểm giữa phổ; đề khó hơn đề thật thì giảm, dễ hơn thì tăng
   slope: 16.5,
   mathFrom: 35, // Toán từ bao nhiêu câu thì được cộng
   mathBonus: 5, // mức cộng tối đa, khi đúng 40/40

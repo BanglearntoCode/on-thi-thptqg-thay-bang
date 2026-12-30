@@ -301,9 +301,10 @@ test('thi trọn bộ: ba phần nối tiếp, tải lại đúng chỗ, che đ�
   await bank.rows("update public.attempts set expires_at = now() - interval '1 millisecond' where set_slot = 3");
   await page.reload();
   await page.waitForURL(/ket-qua-ky-thi/);
-  await page.locator('.score').waitFor();
-  assert.match(await page.locator('.score').innerText(), /^4\s+trên 15 câu đúng$/);
-  await page.getByText('Đúng 4, sai 3, bỏ trống 8.').waitFor();
+  // Đề giả có 5 câu mỗi phần nên không ước tính điểm, chỉ ghi số câu đúng.
+  await page.locator('.sheet-score__total').waitFor();
+  assert.equal((await page.locator('.sheet-score__total').innerText()).replace(/\s+/g, ' '), 'Tổng số câu đúng 4/15');
+  await page.getByText('Đúng 4, sai 3, bỏ trống 8').waitFor();
   await page.locator('.program-missed').getByText('3 câu').waitFor();
   await page.locator('.result__question .verdict').waitFor();
   await shot(page, 'ket-qua', true);
@@ -348,6 +349,7 @@ test('điện thoại: luyện tập, kéo bằng ngón tay, xem lời giải t�
   for (let step = 1; step <= 6; step += 1) await send('touchMove', a.x + 20 + ((b.x + b.width / 2 - a.x - 20) * step) / 6, a.y + 20 + ((b.y + b.height / 2 - a.y - 20) * step) / 6);
   await shot(page, 'keo-ngon-tay-360');
   await send('touchEnd');
+  await page.waitForTimeout(80); // như hàm drag: trang bỏ qua cú bấm ngay sau khi thả
   assert.match(await to.innerText(), /c3/);
   await tile(page, 'c1').tap();
   await slot(page, 2).tap();
@@ -363,7 +365,7 @@ test('điện thoại: luyện tập, kéo bằng ngón tay, xem lời giải t�
   await close();
 });
 
-test('điểm TSA ước tính: có ở lượt trọn bộ đủ ba phần và ở bảng so các lần, không có khi dừng giữa chừng', async () => {
+test('phiếu điểm TSA: điểm ước tính, số câu từng phần, thông tin bài thi; lượt dừng giữa chừng ghi rõ và không vào biểu đồ', async () => {
   const fill = (count) => Array(count).fill('single_choice');
   await createSet(bank.rows, { code: 'GIA27-02', plan: [fill(40), fill(20), fill(40)] });
   /** counts: số câu đúng từng phần; thiếu phần nào thì dừng đề ở đó. */
@@ -384,20 +386,33 @@ test('điểm TSA ước tính: có ở lượt trọn bộ đủ ba phần và 
   for (const width of [360, 1280]) {
     const { page, close } = await open(STUDENT, { width });
     await page.goto(`${origin}/ket-qua-ky-thi.html?luot=${second}`);
-    await page.locator('.score--estimate').waitFor();
-    assert.equal((await page.locator('.score').innerText()).replace(/\s+/g, ' '), 'Điểm TSA ước tính 68,78 Có thể lệch khoảng 5 điểm so với thi thật. Cao hơn khoảng 94% thí sinh năm 2026. Số câu đúng 70/100');
-    assert.deepEqual(await page.locator('.program-history__score li > b').allInnerTexts(), ['54,95', '68,78']);
-    assert.equal(await page.getByText(/Không quy đổi/).count(), 0);
-    await fits(page, `điểm ước tính ${width}`);
-    await shot(page, `uoc-tinh-${width}`);
-    await page.locator('.program-history').scrollIntoViewIfNeeded();
-    await shot(page, `uoc-tinh-lan-truoc-${width}`);
+    const card = page.locator('.sheet-score__card');
+    await card.waitFor();
+    assert.equal((await card.innerText()).replace(/\s+/g, ' '), 'Điểm TSA ước tính 66,81 Số câu đúng: Tư duy Toán học: 28/40 Tư duy Đọc hiểu: 14/20 Tư duy Khoa học/Giải quyết vấn đề: 28/40 XEM TỪNG CÂU');
+    assert.equal(await page.locator('.sheet-score__note').innerText(), 'Có thể lệch khoảng 5 điểm so với thi thật. Cao hơn khoảng 91% thí sinh năm 2026.');
+    assert.deepEqual(await page.locator('.sheet-score__info dt').allInnerTexts(), ['Đề', 'Bắt đầu', 'Nộp bài', 'Thời gian làm', 'Kết quả']);
+    assert.equal(await page.locator('.score').count(), 0, 'không còn hộp điểm cũ');
+    const [left, right] = [await card.boundingBox(), await page.locator('.sheet-score__info').boundingBox()];
+    assert.ok(width === 360 ? right.y >= left.y + left.height : right.x >= left.x + left.width, 'máy tính hai cột, điện thoại một cột với thẻ điểm ở trên');
+    assert.equal(await page.locator('.sheet-details table').isVisible(), false, 'bảng từng phần mặc định đóng');
+    assert.deepEqual(await page.locator('.program-history__score li > b').allInnerTexts(), ['52,99', '66,81'], 'lượt dừng giữa chừng không vào biểu đồ');
+    await fits(page, `phiếu điểm ${width}`);
+    await shot(page, `phieu-diem-${width}`);
+    await page.locator('.sheet-details summary').click();
+    await page.locator('.sheet-details table').waitFor();
+    await fits(page, `bảng từng phần ${width}`);
+    await card.getByRole('button', { name: 'Xem từng câu' }).click();
+    await page.waitForFunction(() => { const { top } = document.querySelector('#tung-cau h2').getBoundingClientRect(); return top >= 60 && top < 300; });
+    await shot(page, `phieu-diem-xem-cau-${width}`);
     await page.goto(`${origin}/ket-qua-ky-thi.html?luot=${first}`);
-    await page.locator('.score--estimate').waitFor();
+    await card.waitFor();
     await page.goto(`${origin}/ket-qua-ky-thi.html?luot=${stopped}`);
-    await page.getByText('Đề dừng giữa chừng').waitFor();
-    assert.equal(await page.getByText('Điểm TSA ước tính').count(), 0);
-    assert.match(await page.locator('.score').innerText(), /^28\s+trên 100 câu đúng$/);
+    await page.getByText('Bài dừng giữa chừng, phần chưa làm tính là bỏ trống nên điểm thấp hơn sức thật.').waitFor();
+    assert.equal(await page.locator('.sheet-score__total b').innerText(), '37,58');
+    assert.deepEqual(await page.locator('.sheet-score__parts li b').allInnerTexts(), ['28/40', '0/20', '0/40']);
+    assert.equal(await page.locator('.sheet-score__note').innerText(), 'Có thể lệch khoảng 5 điểm so với thi thật.');
+    await fits(page, `dừng giữa chừng ${width}`);
+    await shot(page, `phieu-diem-dung-${width}`);
     await close();
   }
 });
