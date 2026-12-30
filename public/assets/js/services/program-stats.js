@@ -82,8 +82,11 @@ export function estimateParts(parts) {
   return estimateTsa({ math, reading, science });
 }
 
-/** Chỉ ước tính cho lượt trọn bộ TSA đã làm đủ ba phần. Dừng giữa chừng, làm riêng từng phần, luyện tập hay kỳ thi khác thì null. */
-export const estimateReview = (review, stats) => (review.program === 'tsa' && review.kind === 'set' && review.status === 'submitted' ? estimateParts(stats.parts.filter((part) => !part.isSkipped)) : null);
+/** Lượt trọn bộ dừng trước khi xong phần cuối. */
+export const isStopped = (review, stats) => review.kind === 'set' && (review.status === 'abandoned' || stats.parts.some((part) => part.isSkipped));
+
+/** Chỉ ước tính cho lượt trọn bộ TSA đã kết thúc; phần chưa làm tính 0 câu đúng như thi thật. Làm riêng từng phần, luyện tập hay kỳ thi khác thì null. */
+export const estimateReview = (review, stats) => (review.program === 'tsa' && review.kind === 'set' && review.status !== 'in_progress' ? estimateParts(stats.parts) : null);
 
 /** Điểm ước tính của từng lượt trọn bộ, cũ trước. Lượt thiếu phần thì không có điểm. */
 export function estimateRows(review) {

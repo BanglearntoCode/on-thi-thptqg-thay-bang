@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Kết quả đề trọn bộ TSA theo bố cục phiếu điểm
+
+- Đầu trang có thẻ điểm ước tính kèm số câu đúng từng phần, nút "Xem từng câu" và cột thông tin bài thi. Bảng từng phần chuyển thành mục thu gọn.
+- Lượt dừng giữa chừng cũng có điểm, phần chưa làm tính 0 câu; không vào biểu đồ so các lần.
+- Chỉnh công thức ước tính theo một bài thi thật: `middle` từ 50 thành 53, điểm ở khoảng giữa thấp hơn trước chừng 2 điểm. Xem Q180. Không đổi database.
+
 ## 30/12/2026: Điểm TSA ước tính
 
 - Kết quả đề trọn bộ TSA có "Điểm TSA ước tính" cạnh số câu đúng; bảng so các lần trước ghi điểm của từng lượt. Lượt thiếu phần hoặc dừng giữa chừng không có điểm. Cách tính và cách chỉnh: Q180. Không đổi database.
