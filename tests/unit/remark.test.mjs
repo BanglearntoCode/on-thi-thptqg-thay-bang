@@ -69,6 +69,21 @@ test('bài làm thử của cả hai loại engine cũng ra nhận xét; thiếu
   assert.ok((await getRemark(input(reading), { subject: 'tieng-anh', load, storage: memory() })).text);
   assert.equal(input([{ ...reading[0], max_points: undefined }]), null);
 });
+test('làm quá nhanh thì khuyên làm lại chậm hơn, không kết luận về sức học', async () => {
+  const fast = (more) => fromReview({ attempt: 'nhanh', subjectName: 'Toán', review: { ...review, history: [], seconds: 51, seconds_limit: null, items: [item(0.05, 'Hàm số'), ...Array(9).fill(item(0, 'Hàm số'))], ...more } });
+  const blanks = Array(10).fill(item(0, 'Hàm số', { blank: true }));
+  for (const more of [{}, { seconds_limit: 900 }, { history: [80, 85] }, { items: blanks }]) for (const attempt of ['a', 'b', 'c', 'd', 'e', 'f']) {
+    const remark = await getRemark({ ...fast(more), ma: attempt }, { subject: 'toan', load, storage: memory() });
+    const text = Object.values(remark).filter(Boolean).join(' ');
+    assert.match(remark.title, /chậm hơn/);
+    assert.match(remark.next, /chậm hơn/);
+    assert.doesNotMatch(text, /quá sức|phần cơ bản|\bbạn\b/i);
+  }
+  const slow = await getRemark(fast({ seconds: 600 }), { subject: 'toan', load, storage: memory() });
+  assert.doesNotMatch(slow.title, /chậm hơn/);
+  const good = await getRemark(fast({ items: Array(10).fill(item(0.25, 'Hàm số')) }), { subject: 'toan', load, storage: memory() });
+  assert.doesNotMatch(good.title, /chậm hơn/);
+});
 test('mở lại bài cũ thì nhận xét giữ nguyên, bài mới cùng tình huống thì đổi cách viết', async () => {
   const storage = memory();
   const see = (attempt, more = {}) => getRemark(fromReview({ attempt, subjectName: 'Vật lý', review }), { subject: 'vat-ly', load, storage, ...more });

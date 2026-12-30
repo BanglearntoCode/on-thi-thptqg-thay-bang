@@ -13,7 +13,7 @@ export function missionStep(mission, names) {
 }
 export const doneText = (mission, names) => (mission.state === 'done' ? `Bạn đã xong nhiệm vụ hôm nay.${mission.tomorrow ? ` Ngày mai là môn ${names.get(mission.tomorrow) ?? ''}.` : ''}` : null);
 /** result: phần mission của result_review. */
-export const fixedText = ({ due, fixed }) => (due > 0 ? `Bạn sửa được ${fixed}/${due} câu đến hạn.` : null);
+export const fixedText = ({ due, fixed }) => (due > 0 ? `Em sửa được ${fixed}/${due} câu đến hạn.` : null);
 
 /** Trạng thái của một chuyên đề, theo thứ tự cần chú ý. Định nghĩa ở docs/STATISTICS.md. */
 export const LEVELS = { review: { label: 'Cần ôn', kind: 'locked' }, rising: { label: 'Đang lên', kind: 'doing' }, solid: { label: 'Vững', kind: 'active' }, unknown: { label: 'Chưa đủ dữ liệu', kind: '' } };

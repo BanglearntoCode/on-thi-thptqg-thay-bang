@@ -14,7 +14,7 @@ test('dải nhiệm vụ nói rõ số câu và thành phần; không giao đư�
   for (const state of ['done', 'locked', 'empty']) assert.equal(missionStep({ ...ready, state }, NAMES), null);
   assert.equal(doneText({ state: 'done', tomorrow: 'vat-ly' }, NAMES), 'Bạn đã xong nhiệm vụ hôm nay. Ngày mai là môn Vật lý.');
   assert.equal(doneText(ready, NAMES), null);
-  assert.equal(fixedText({ due: 5, fixed: 3 }), 'Bạn sửa được 3/5 câu đến hạn.');
+  assert.equal(fixedText({ due: 5, fixed: 3 }), 'Em sửa được 3/5 câu đến hạn.');
   assert.equal(fixedText({ due: 0, fixed: 0 }), null);
 });
 

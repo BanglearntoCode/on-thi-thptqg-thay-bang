@@ -66,10 +66,10 @@ after(async () => {
   assert.deepEqual(errors, []);
 });
 
-test('danh sách chia nhóm, có tên tác giả; mỗi môn chỉ thấy đề của mình', async () => {
+test('danh sách chia nhóm, không hiện tên tác giả; mỗi môn chỉ thấy đề của mình', async () => {
   const { page, close } = await open('/de-thi.html?mon=toan');
   assert.deepEqual(await page.locator('.exam-group h2').allInnerTexts(), ['Đề các trường, các sở (1)', 'Đề ôn chuẩn cấu trúc 2026 (1)']);
-  await page.getByText('Tác giả tài liệu: Tác Giả Giả').waitFor();
+  assert.equal(await page.getByText(/Tác giả|Tác Giả Giả/).count(), 0);
   assert.equal(await page.getByText('Chấm sau khi có đáp án').count(), 2);
   await page.goto(`${origin}/de-thi.html?mon=tieng-anh`);
   await page.locator('main h1').waitFor();
@@ -155,9 +155,11 @@ test('quản trị dán bảng đáp án; bài đang chờ được chấm, kế
   await page.waitForURL(/ket-qua-de/);
   // Câu 1 đúng 0,25; câu 4 đúng ba ý 0,5; câu 5 và 6 đúng 1.
   assert.equal(await page.locator('.score b').innerText(), '1,75');
+  await page.getByText(/^Đúng 3\/6 câu, 1 câu đúng một phần, bỏ trống 2 câu\./).waitFor();
+  assert.equal(await page.getByText(/Tác giả|Tác Giả Giả/).count(), 0);
   assert.deepEqual(await page.locator('.part-scores li').allInnerTexts(), ['Trắc nghiệm: 0,25/0,75', 'Đúng sai: 0,5/1', 'Trả lời ngắn: 1/1']);
   await page.getByRole('button', { name: 'Câu 4, Đúng một phần' }).click();
-  await page.locator('.truth-row[data-result="wrong"]', { hasText: 'Bạn chọn Sai' }).waitFor();
+  await page.locator('.truth-row[data-result="wrong"]', { hasText: 'Em chọn Sai' }).waitFor();
   await close();
 });
 

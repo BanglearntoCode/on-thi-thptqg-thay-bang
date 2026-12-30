@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Trang kết quả và nhận xét
+
+- Bỏ dòng ghi tên người biên soạn ở mọi trang học sinh và khách. Trường `credit` trong database và trang quản trị giữ nguyên.
+- Trang kết quả ghi rõ câu đúng một phần, ví dụ "Đúng 0/10 câu, 1 câu đúng một phần".
+- Phần kết quả và nhận xét gọi học sinh thống nhất là "em".
+- Làm quá nhanh so với số câu thì nhận xét khuyên làm lại chậm hơn, không kết luận về sức học. Không đổi database.
+
 ## 30/12/2026: Sao lưu mỗi đêm, trang riêng từng môn, lộ trình từng tuần
 
 - Quản trị, mục Sao lưu: tạo khóa, lấy mã để dán vào Google Apps Script, xem các bản đã chép. Khôi phục bằng `npm run restore:drive`.
