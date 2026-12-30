@@ -190,6 +190,7 @@ test('chuyên đề: lý thuyết, bộ 20 câu; luyện ngẫu nhiên nhắc kh
   await fits(page, 'chuyên đề');
   await page.locator('.row', { hasText: 'Bộ 2' }).getByRole('button', { name: 'Làm bài' }).click();
   await page.waitForURL(/lam-de/);
+  await page.locator('.palette__item').first().waitFor(); // địa chỉ đổi trước khi đề tải xong
   assert.equal(await page.locator('.palette__item').count(), 2);
   assert.equal(await page.locator('.player__clock').count(), 0);
   await page.getByRole('radio').first().check();
