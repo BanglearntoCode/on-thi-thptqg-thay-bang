@@ -4,6 +4,8 @@ Cập nhật: 30/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, C�
 
 ## Đang làm
 
+Khóa TSA (30/12/2026): 15 đề, 1.500 câu, 415 hình đã ở hệ thống thật, đợt nhập `tsa-2027-dot-1`, đợt duyệt `tsa-2027-duyet-1`, đợt mở `tsa-2027-mo-1`. 45 đề từng phần đã phát hành, ba phần của Đề 1 miễn phí. 15 đề trọn bộ còn nháp. Kỳ thi TSA, HSA vẫn ẩn; thầy bật ở Quản trị, mục TSA, HSA. Đáp án lấy theo gói, chưa giải lại độc lập trừ Toán và Đọc hiểu của Đề 1 (Q177). Hoàn tác: `private.undo_batch` cho hai đợt duyệt, mở; `npm run import:program -- --undo tsa-2027-dot-1` cho đợt nhập.
+
 Ngày 30/12/2026 sửa trang kết quả: ghi câu đúng một phần, nhận xét dùng "em", làm quá nhanh thì khuyên làm lại chậm hơn; bỏ dòng ghi tên người biên soạn ở trang học sinh.
 
 Đợt 2 (mục 13 đến 17: sao lưu Google Drive, tìm thấy trên Google, lộ trình từng tuần, thi thử chung, nhắc học): yêu cầu ở [ke-hoach-2027/dot-2.md](ke-hoach-2027/dot-2.md), tiến độ ở `TIEN-DO.md`.
