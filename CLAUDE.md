@@ -32,7 +32,7 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 ## Công nghệ đã chốt
 
 - Frontend: HTML, CSS, JavaScript thuần, ES Modules, không bước build. **Không** React, Vue, Angular, Next.js, Tailwind, Bootstrap.
-- Backend: Supabase (PostgreSQL, Auth với Google OAuth, Storage; xử lý máy chủ bằng hàm SQL, riêng sao lưu dùng một Edge Function).
+- Backend: Supabase (PostgreSQL, Auth với Google OAuth, Storage; xử lý máy chủ bằng hàm SQL, riêng sao lưu và nhắc học dùng Edge Function).
 - Công thức: KaTeX trong `public/assets/vendor/`; mhchem cho hóa học chưa cài.
 - Công cụ: Node.js 22.9 trở lên. Python cho xử lý PDF.
 

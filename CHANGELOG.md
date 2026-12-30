@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Cài web như ứng dụng và nhắc học
+
+- Cài web lên màn hình chính; trang "Đang mất mạng"; lời mời cài sau khi xong nhiệm vụ.
+- Trang cá nhân có mục Nhắc học: chọn giờ, ngày, tắt được. Buổi thi thử có nút nhắc trước 30 phút.
+- Database: migration `20261230130000_study_push`. Edge Function `nhac-hoc`. Hướng dẫn: `docs/NHAC-HOC.md`.
+
 ## 30/12/2026: Thi thử chung
 
 - Quản trị, mục Thi thử: tạo, sửa, hủy buổi thi, xem báo cáo, khôi phục bài. Trang mới `thi-thu.html`: phòng chờ, vào thi, kết quả và thứ hạng. Trang chủ có một dòng "Buổi thi tới".

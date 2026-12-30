@@ -18,7 +18,7 @@ const GENERATED = /^ *<(?:link rel="(?:icon|apple-touch-icon|manifest|canonical|
 export function manifestText(site = SITE) {
   const image = (name, sizes, purpose) => ({ src: `assets/img/${name}.png`, sizes, type: 'image/png', purpose });
   return `${JSON.stringify({
-    name: site.name, short_name: site.shortName, lang: 'vi', start_url: './', scope: './', display: 'browser',
+    name: site.name, short_name: site.shortName, lang: 'vi', id: './', start_url: './', scope: './', display: 'standalone',
     background_color: '#ffffff', theme_color: '#ffffff',
     icons: [image('icon-192', '192x192', 'any'), image('icon-512', '512x512', 'any'), image('icon-maskable-512', '512x512', 'maskable')],
   }, null, 2)}\n`;

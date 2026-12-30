@@ -43,7 +43,7 @@ function homeView({ data, tasks, home, offers, names, entry, changeChoice, mine,
   examDay((day) => { const line = countdownLine(day); countdown.replaceChildren(...[line, line && el('a', { class: 'more-link', href: siteUrl(planPath) }, 'Xem lộ trình')].filter(Boolean)); });
   const waiting = waitingTasks(tasks);
   const assigned = taskPanel(tasks, names);
-  const next = nextStep({ data, tasks, home, offers, names });
+  const next = nextStep({ data, tasks, home, offers, names, missionFirst: new URLSearchParams(location.search).get('tu') === 'nhac' });
   const free = freePanel(mine, offers);
   const ready = mine.filter((subject) => isReady(home.filter((item) => item.subject === subject.code)));
   // Chưa chọn môn và chưa học gì thì mọi môn đều hiện, ô nào cũng "Chưa bắt đầu" là thừa.

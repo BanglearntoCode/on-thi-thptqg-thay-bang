@@ -18,6 +18,7 @@
 | Công thức trong học liệu chèn mã | KaTeX đặt `trust: false`, giới hạn mở rộng macro | Đọc mã |
 | Gắn nhầm khóa hay nhầm project lên website | `npm run configure` chỉ nhận khóa publishable và project ref khớp địa chỉ | `npm test` |
 
+| Lợi dụng nhắc học để gửi bừa hoặc gọi địa chỉ lạ | Edge Function `nhac-hoc` đòi mã ngẫu nhiên chỉ nằm trong database, không nhận nội dung từ người gọi; máy chủ chỉ nhận địa chỉ của Google, Apple, Mozilla, Microsoft. Khóa VAPID và địa chỉ nhận nằm ở bảng `*_secrets`, không vào bản sao lưu |
 | Lấy trộm dữ liệu qua đường sao lưu | Edge Function `sao-luu` chỉ trả tệp đã mã hóa bằng khóa công khai, đòi mã truy cập ngẫu nhiên 44 ký tự (máy chủ chỉ lưu dấu băm), sai 10 lần trong 15 phút thì chặn mạng đó; khóa mở không lên máy chủ | `supabase/tests/drive-backup.test.mjs` |
 
 ## Nguyên tắc với Supabase
