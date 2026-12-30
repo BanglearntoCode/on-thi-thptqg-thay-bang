@@ -35,10 +35,10 @@ function goalPanel(entry, plan) {
   const scores = [['', 'Chưa đặt'], ...Array.from({ length: 11 }, (_, i) => String(5 + i / 2)).map((value) => [value, value.replace('.', ',')])];
   const inputs = plan.map((item) => [item.subject, selectBox({}, scores, String(entry.choice.goals?.[item.subject] ?? ''))]);
   const minutes = selectBox({}, [['15', '15 phút'], ['30', '30 phút'], ['45', '45 phút'], ['60', '1 giờ'], ['90', '1 giờ 30 phút'], ['120', '2 giờ']], '45');
-  const panel = el('section', { class: 'panel entry-goals' }, el('h2', {}, 'Mục tiêu của bạn'), el('div', { class: 'entry-goals__fields' }, inputs.map(([code, input]) => field(`Điểm ${bySubject.get(code).name}`, input)), field('Học mỗi ngày', minutes)),
+  const panel = el('section', { class: 'panel entry-goals' }, el('h2', {}, 'Mục tiêu của em'), el('div', { class: 'entry-goals__fields' }, inputs.map(([code, input]) => field(`Điểm ${bySubject.get(code).name}`, input)), field('Học mỗi ngày', minutes)),
     el('div', { class: 'intro__actions' }, actionButton('Lưu mục tiêu', async () => {
       await saveStudyGoals(Object.fromEntries(inputs.filter(([, input]) => input.value).map(([code, input]) => [code, Number(input.value)])), Number(minutes.value));
-      panel.replaceChildren(el('h2', {}, 'Mục tiêu của bạn'), el('p', { role: 'status' }, 'Đã lưu.'));
+      panel.replaceChildren(el('h2', {}, 'Mục tiêu của em'), el('p', { role: 'status' }, 'Đã lưu.'));
     }, { variant: 'button--plain' }), el('button', { type: 'button', class: 'button button--plain', onclick: () => { localStorage.setItem('on-thi-bo-qua-muc-tieu', '1'); panel.remove(); } }, 'Bỏ qua')));
   return panel;
 }

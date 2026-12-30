@@ -48,7 +48,7 @@ async function trialPage(subject, track) {
       tail: el('section', { class: 'panel trial-next' }, el('h2', {}, 'Học tiếp'),
         free ? el('p', {}, `Đề miễn phí: ${offer.free.title}, ${offer.free.questions} câu trong ${offer.free.minutes} phút. Chỉ cần đăng nhập Google, không cần mã học.`) : null,
         el('div', { class: 'intro__actions' }, el('button', { type: 'button', class: 'button button--plain', onclick: restart }, 'Làm lại từ đầu'), linkButton('lam-thu.html', 'Chọn môn khác', 'button--plain')),
-        contactBox(`Muốn học cả khóa, bạn hỏi ${SITE.teacher} để nhận mã học`)) }));
+        contactBox(`Muốn học cả khóa, em hỏi ${SITE.teacher} để nhận mã học`)) }));
     scrollTo({ top: 0, behavior: 'instant' });
     main.querySelector('h1').focus({ preventScroll: true });
   } });

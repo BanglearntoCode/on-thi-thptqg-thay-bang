@@ -97,14 +97,14 @@ export function questionReview(item, answersOpen, items = [], { withVerdict = tr
     partsList(item.parts, item.media),
     statements
       ? el('div', { class: 'table-scroll' }, el('table', { class: 'table' },
-        el('thead', {}, el('tr', {}, ['Ý', 'Bạn chọn', 'Đáp án', 'Kết quả'].map((cell) => el('th', { scope: 'col' }, cell)))),
+        el('thead', {}, el('tr', {}, ['Ý', 'Em chọn', 'Đáp án', 'Kết quả'].map((cell) => el('th', { scope: 'col' }, cell)))),
         el('tbody', {}, item.parts.map(({ key }) => {
           const given = item.response.statements?.[key];
           const right = given === item.answer.statements[key];
           return el('tr', {}, el('th', { scope: 'row' }, `${key})`), el('td', {}, word(given)), el('td', {}, word(item.answer.statements[key])),
             el('td', { class: right ? 'is-right' : 'is-wrong' }, icon(right ? 'check' : 'cross', 'icon icon--small'), right ? ' Đúng' : given === undefined ? ' Bỏ trống' : ' Chưa đúng'));
         }))))
-      : el('dl', { class: 'facts' }, el('div', {}, el('dt', {}, 'Bạn trả lời'), el('dd', {}, describeAnswer(item.type, item.response))),
+      : el('dl', { class: 'facts' }, el('div', {}, el('dt', {}, 'Em trả lời'), el('dd', {}, describeAnswer(item.type, item.response))),
         answersOpen && item.answer ? el('div', {}, el('dt', {}, 'Đáp án'), el('dd', {}, describeAnswer(item.type, item.answer))) : null),
     answersOpen && withVerdict ? el('p', { class: `verdict verdict--${resultState(item, answersOpen)}` }, icon(state.icon, 'icon icon--small'), ` ${state.label}`,
       item.answer ? `, ${formatNumber(item.points)}/${formatNumber(item.max_points)} điểm` : '') : null,

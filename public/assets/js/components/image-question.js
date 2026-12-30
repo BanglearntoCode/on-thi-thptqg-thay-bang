@@ -205,7 +205,7 @@ const LETTERS = { T: 'Đúng', F: 'Sai' };
 /** Lựa chọn và đáp án. correct null: câu chưa có đáp án, chỉ hiện lựa chọn. */
 export function answerReview(type, question, correct = question.correct ?? null, choice = question.choice ?? null) {
   if (type === 'short_answer') {
-    return el('dl', { class: 'number-review' }, choice === null ? null : el('div', {}, el('dt', {}, 'Bạn trả lời'), el('dd', {}, describeChoice(choice))),
+    return el('dl', { class: 'number-review' }, choice === null ? null : el('div', {}, el('dt', {}, 'Em trả lời'), el('dd', {}, describeChoice(choice))),
       correct === null ? null : el('div', {}, el('dt', {}, 'Đáp án'), el('dd', {}, describeChoice(correct))));
   }
   if (type === 'true_false') {
@@ -214,7 +214,7 @@ export function answerReview(type, question, correct = question.correct ?? null,
       const key = correct?.[index];
       return el('div', { class: 'truth-row', 'data-result': !key || mark === '-' ? null : mark === key ? 'right' : 'wrong' }, el('b', { class: 'option__key' }, `${option.id})`), optionView(question, option),
         el('div', { class: 'truth-row__review' }, key ? el('span', {}, 'Đáp án: ', el('b', {}, LETTERS[key])) : null,
-          choice === null ? null : mark === '-' ? el('small', { class: 'option__note' }, 'Bạn bỏ trống') : key ? note(mark === key, `Bạn chọn ${LETTERS[mark]}`) : el('small', { class: 'option__note' }, `Bạn chọn ${LETTERS[mark]}`)));
+          choice === null ? null : mark === '-' ? el('small', { class: 'option__note' }, 'Em bỏ trống') : key ? note(mark === key, `Em chọn ${LETTERS[mark]}`) : el('small', { class: 'option__note' }, `Em chọn ${LETTERS[mark]}`)));
     }));
   }
   return optionGrid(question.options, question.options.map((option) => {
@@ -222,6 +222,6 @@ export function answerReview(type, question, correct = question.correct ?? null,
     const isChosen = option.id === choice;
     return el('div', { class: 'option', 'data-result': isRight ? 'right' : isChosen && correct ? 'wrong' : isChosen ? 'chosen' : null }, el('b', { class: 'option__key' }, option.id),
       el('div', { class: 'option__body' }, optionView(question, option),
-        isRight || (isChosen && correct) ? note(isRight, isRight && isChosen ? 'Bạn chọn đúng' : isRight ? 'Đáp án đúng' : 'Bạn chọn') : isChosen ? el('small', { class: 'option__note' }, 'Bạn chọn') : null));
+        isRight || (isChosen && correct) ? note(isRight, isRight && isChosen ? 'Em chọn đúng' : isRight ? 'Đáp án đúng' : 'Em chọn') : isChosen ? el('small', { class: 'option__note' }, 'Em chọn') : null));
   }), 'options--review');
 }

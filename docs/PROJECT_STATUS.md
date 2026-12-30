@@ -4,6 +4,8 @@ Cập nhật: 30/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, C�
 
 ## Đang làm
 
+Ngày 30/12/2026 sửa trang kết quả: ghi câu đúng một phần, nhận xét dùng "em", làm quá nhanh thì khuyên làm lại chậm hơn; bỏ dòng ghi tên người biên soạn ở trang học sinh.
+
 Đợt 2 (mục 13 đến 17: sao lưu Google Drive, tìm thấy trên Google, lộ trình từng tuần, thi thử chung, nhắc học): yêu cầu ở [ke-hoach-2027/dot-2.md](ke-hoach-2027/dot-2.md), tiến độ ở `TIEN-DO.md`.
 
 Ngày 30/12/2026 làm lại trang chủ, menu và trang tin `tin.html` (Q144 đến Q148). Mốc thi ở `config/exam-milestones.js` cần sửa tay khi trường đổi lịch.

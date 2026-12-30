@@ -51,6 +51,12 @@ export const MUC = [
 ];
 
 export const KIEU = {
+  lam_nhanh: [
+    'M1',
+    'M2',
+    'M3',
+    'M4'
+  ],
   het_gio: [
     'M1',
     'M2',
@@ -64,12 +70,6 @@ export const KIEU = {
     'M3',
     'M4',
     'M5'
-  ],
-  lam_nhanh: [
-    'M1',
-    'M2',
-    'M3',
-    'M4'
   ],
   sai_cau_de: [
     'M3',

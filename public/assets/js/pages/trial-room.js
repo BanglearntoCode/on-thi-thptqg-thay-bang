@@ -7,7 +7,7 @@ import { allParts, remarkBlock } from '../components/remark.js';
 import { richText } from '../components/rich-text.js';
 import { actionButton, askConfirm, breadcrumb, progress } from '../components/ui.js';
 import { countTrial, submitTrial } from '../repositories/learning-repository.js';
-import { formatClock } from '../services/format.js';
+import { correctText, formatClock } from '../services/format.js';
 import { isDone, listTrialQuestions, trialState } from '../services/trial-service.js';
 import { section } from './shell.js';
 
@@ -36,6 +36,7 @@ const cardHead = (question, extra = null) => el('div', { class: 'question-card__
 /** title, crumbs: đầu trang. next: nút chính. others: nút phụ. summary: khối thay cho nhận xét. after: khối ngay dưới nút. tail: phần cuối trang. */
 export function trialResult({ result, remark = null, summary = null, title, crumbs, next, others = [], after = null, tail = null }) {
   const questions = listTrialQuestions(result);
+  const partial = questions.filter((question) => !question.is_correct && Number(question.points) > 0).length;
   const verdict = (question) => {
     const state = trialState(result.engine, question);
     return el('span', { class: `verdict verdict--${state}` }, icon(RESULT_LABELS[state].icon, 'icon icon--small'), ` ${RESULT_LABELS[state].label}`);
@@ -50,8 +51,8 @@ export function trialResult({ result, remark = null, summary = null, title, crum
     el('div', { class: 'trial-result' },
       el('div', { class: 'score' }, el('b', {}, `${result.correct}/${result.count}`), el('span', {}, 'câu đúng')),
       el('div', {}, el('h1', { class: 'page-title', tabindex: '-1' }, title),
-        el('p', {}, `Bạn trả lời ${result.answered}/${result.count} câu, đúng ${result.correct} câu.`),
-        remark || summary ? null : el('p', {}, result.correct === result.count ? 'Bạn làm đúng cả bài thử.' : 'Lời giải từng câu ở ngay bên dưới.'))),
+        el('p', {}, `Trả lời ${result.answered}/${result.count} câu. ${correctText(result.correct, result.count, partial)}.`),
+        remark || summary ? null : el('p', {}, result.correct === result.count ? 'Em làm đúng cả bài thử.' : 'Lời giải từng câu ở ngay bên dưới.'))),
     el('section', { class: 'panel next-up' }, remark ? remarkBlock(remark) : summary, el('div', { class: 'intro__actions' }, next, el('button', { type: 'button', class: 'button button--plain', onclick: () => goTo(questions.find((question) => !question.is_correct) ?? questions[0]) }, 'Xem lời giải'), others),
       allParts(result.topics.map((topic) => ({ title: topic.title, note: `đúng ${topic.correct}/${topic.total} câu` })))),
     after,
