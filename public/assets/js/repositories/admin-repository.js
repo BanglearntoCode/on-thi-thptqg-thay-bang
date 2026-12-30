@@ -111,3 +111,7 @@ export const lockChallenge = (code, isLocked) => rpc('admin_lock_challenge', { p
 export const getNewsDesk = () => rpc('admin_news');
 export const saveNews = (id, news) => rpc('admin_save_news', { p_id: id, p_news: news });
 export const changeNews = (id, change) => rpc('admin_set_news', { p_id: id, p_change: change });
+
+/** Sao lưu lên Google Drive. publicKey null: chỉ đổi mã truy cập. */
+export const getBackupState = () => rpc('admin_backup_state');
+export const changeBackupKey = (codeHash, publicKey = null) => rpc('admin_backup_key', { p_code_hash: codeHash, p_public_key: publicKey });

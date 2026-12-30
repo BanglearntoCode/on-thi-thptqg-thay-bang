@@ -13,9 +13,9 @@ import { parseArgs } from 'node:util';
 import { createGunzip } from 'node:zlib';
 import { each, listObjects, mediaFile, objectPath, openFile, query, readSealed, readSettings, run, safeDirectory, verify } from './backup.mjs';
 
-const EMPTY = "select (select count(*) from auth.users) + (select count(*) from private.questions) + (select count(*) from private.thpt_questions) + (select count(*) from storage.objects)";
+export const EMPTY = "select (select count(*) from auth.users) + (select count(*) from private.questions) + (select count(*) from private.thpt_questions) + (select count(*) from storage.objects)";
 /** Danh mục môn do migration tạo sẵn có mã khác bản sao, nên xóa trước khi nạp. Chỉ chạy sau khi EMPTY trả về 0. */
-const CLEAR = `set session_replication_role = replica;
+export const CLEAR = `set session_replication_role = replica;
 do $$ begin execute (select 'truncate ' || string_agg(format('%I.%I', schemaname, tablename), ', ') from pg_tables where schemaname in ('public', 'private')); end $$;
 `;
 

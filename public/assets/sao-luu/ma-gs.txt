@@ -1,0 +1,237 @@
+/**
+ * Sao lưu website mỗi đêm vào Google Drive này. Dán nguyên tệp, không cần sửa gì.
+ *
+ * Dữ liệu đã được mã hóa từ trước khi tới đây: mã này và Google không đọc được nội dung.
+ * Mã truy cập không viết ở đây. Vào Cài đặt dự án, mục Thuộc tính tập lệnh, thêm thuộc tính MA_TRUY_CAP.
+ * Quyền Drive chỉ gồm tệp do chính mã này tạo ra.
+ */
+var DIA_CHI = '__DIA_CHI__';
+var GIO_CHAY = 2; // khoảng 2 giờ sáng, giờ Việt Nam
+var TOI_DA_MS = 4.5 * 60 * 1000; // Google dừng mỗi lần chạy sau 6 phút
+var SO_LAN_THU = 3;
+var GIU = { ngay: 7, tuan: 4, thang: 6 };
+
+/** Bấm chạy hàm này một lần: đặt lịch mỗi đêm rồi sao lưu thử ngay. */
+function caiDat() {
+  maTruyCap_();
+  ScriptApp.getProjectTriggers().forEach(function (item) { ScriptApp.deleteTrigger(item); });
+  ScriptApp.newTrigger('saoLuu').timeBased().everyDays(1).atHour(GIO_CHAY).inTimezone('Asia/Ho_Chi_Minh').create();
+  saoLuu();
+}
+
+/** Lịch mỗi đêm gọi hàm này. Bấm chạy bằng tay cũng được. */
+function saoLuu() {
+  PropertiesService.getScriptProperties().deleteProperty('LAN_LOI');
+  chay_();
+}
+
+/** Tự đặt lịch gọi khi một lần chạy chưa đủ thời gian hoặc cần thử lại. */
+function tiepTuc() { chay_(); }
+
+function chay_() {
+  var khoa = LockService.getScriptLock();
+  if (!khoa.tryLock(1000)) return;
+  var nho = PropertiesService.getScriptProperties();
+  var viec = { ban: null };
+  try {
+    boHen_();
+    if (motLan_(viec, Date.now() + TOI_DA_MS)) {
+      nho.deleteProperty('LAN_LOI');
+      console.log('Sao lưu xong, bản số ' + viec.ban);
+    } else {
+      hen_(1);
+      console.log('Chưa xong, tự chạy tiếp sau 1 phút');
+    }
+  } catch (loi) {
+    var lan = Number(nho.getProperty('LAN_LOI') || 0) + 1;
+    nho.setProperty('LAN_LOI', String(lan));
+    console.error(loi.message);
+    if (viec.ban !== null) { try { goi_({ viec: 'loi', ban: viec.ban, noi_dung: loi.message }); } catch (bo) { console.error(bo.message); } }
+    if (lan < SO_LAN_THU && !loi.saiMa) hen_(30);
+    else {
+      MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Sao lưu website bị lỗi', 'Bản sao lưu đêm nay chưa xong.\n\nLý do: ' + loi.message
+        + '\n\nCác bản cũ vẫn còn nguyên. Đêm mai hệ thống tự thử lại. Nếu lỗi lặp lại, thầy mở trang Quản trị, mục Sao lưu.');
+    }
+    throw loi;
+  } finally {
+    khoa.releaseLock();
+  }
+}
+
+/** Trả về true khi bản sao đã đủ và đã kiểm tra; false khi hết thời gian, lần sau làm tiếp từ chỗ dừng. */
+function motLan_(viec, hanChot) {
+  var goc = thuMucGoc_();
+  var cu = cacBan_(goc);
+  var ban = goi_({ viec: 'bat-dau' }).json;
+  if (ban.base !== null && !cu.some(function (item) { return item.xong && item.ban === ban.base; })) {
+    // Bản trọn đi cùng không còn trong Drive nên bản chỉ có phần học sinh sẽ vô dụng: chép trọn lại.
+    goi_({ viec: 'loi', ban: ban.run, noi_dung: 'Không thấy bản trọn trong Drive', dung: true });
+    ban = goi_({ viec: 'bat-dau', ca_bo: true }).json;
+  }
+  viec.ban = ban.run;
+  var thuMuc = thuMucBan_(goc, cu, ban);
+  var ten = function (so) { return 'phan-' + ('00' + so).slice(-3) + '.bin'; };
+
+  var daCo = tepTrong_(thuMuc);
+  for (var i = 0; i < ban.parts.length; i += 1) {
+    if (daCo[ten(ban.parts[i])]) continue;
+    if (Date.now() > hanChot) return false;
+    var phan = goi_({ viec: 'phan', ban: ban.run, phan: ban.parts[i] });
+    ghi_(thuMuc, ten(ban.parts[i]), phan.bytes, phan.maBam);
+  }
+
+  var kho = thuMucAnh_(goc);
+  var trongKho = tepTrong_(kho);
+  var tenGoi = function (so) { return 'goi-' + ('00000' + so).slice(-6) + '.bin'; };
+  var mat = goi_({ viec: 'muc-luc', ban: ban.run }).json.packs.filter(function (goi) { return !trongKho[tenGoi(goi.pack)] || trongKho[tenGoi(goi.pack)].maBam !== goi.sha256; });
+  if (mat.length > 0) goi_({ viec: 'mat-goi', goi: mat.map(function (goi) { return goi.pack; }) });
+  while (true) {
+    if (Date.now() > hanChot) return false;
+    var anh = goi_({ viec: 'anh', ban: ban.run });
+    if (anh.ma === 204) break;
+    ghi_(kho, tenGoi(anh.goi), anh.bytes, anh.maBam);
+    goi_({ viec: 'anh-xong', goi: anh.goi, ma_bam: anh.maBam });
+  }
+
+  // Đọc lại mã băm từ Drive, không tin vào những gì vừa ghi.
+  daCo = tepTrong_(thuMuc);
+  var maBam = {};
+  ban.parts.forEach(function (so) { if (daCo[ten(so)]) maBam[String(so)] = daCo[ten(so)].maBam; });
+  var mucLuc = goi_({ viec: 'muc-luc', ban: ban.run });
+  if (daCo['muc-luc.json']) bo_(daCo['muc-luc.json'].id);
+  ghi_(thuMuc, 'muc-luc.json', Utilities.newBlob(mucLuc.chu, 'application/json').getBytes(), null);
+  try {
+    goi_({ viec: 'xong', ban: ban.run, phan: maBam });
+  } catch (loi) {
+    // Mã băm lệch: bỏ các phần đã ghi để lần thử sau lấy lại từ đầu.
+    if (loi.ma === 409) ban.parts.forEach(function (so) { if (daCo[ten(so)]) bo_(daCo[ten(so)].id); });
+    throw loi;
+  }
+  Drive.Files.update({ appProperties: { xong: '1' } }, thuMuc);
+  don_(cacBan_(goc), ban.run);
+  return true;
+}
+
+// Gọi website ---------------------------------------------------------------
+
+function maTruyCap_() {
+  var ma = (PropertiesService.getScriptProperties().getProperty('MA_TRUY_CAP') || '').trim();
+  if (!ma) throw loi_('Chưa có mã truy cập. Vào Cài đặt dự án, Thuộc tính tập lệnh, thêm MA_TRUY_CAP.', 401);
+  return ma;
+}
+function loi_(chu, ma) { var loi = new Error(chu); loi.ma = ma; loi.saiMa = ma === 401; return loi; }
+
+function goi_(noiDung) {
+  var tra;
+  for (var lan = 1; ; lan += 1) {
+    var ma = 0;
+    try {
+      tra = UrlFetchApp.fetch(DIA_CHI, { method: 'post', contentType: 'application/json', payload: JSON.stringify(noiDung), headers: { 'x-ma-truy-cap': maTruyCap_() }, muteHttpExceptions: true, followRedirects: false });
+      ma = tra.getResponseCode();
+    } catch (loi) {
+      if (loi.saiMa || lan === 3) throw loi;
+    }
+    if (ma > 0 && ma < 500) break;
+    if (lan === 3) throw loi_('Website không trả lời (' + ma + ') ở bước ' + noiDung.viec, ma);
+    Utilities.sleep(lan * 5000);
+  }
+  if (ma === 204) return { ma: ma };
+  if (ma !== 200) {
+    var chu = '';
+    try { chu = JSON.parse(tra.getContentText()).loi; } catch (bo) { chu = 'lỗi ' + ma; }
+    throw loi_(chu + ' (bước ' + noiDung.viec + ')', ma);
+  }
+  var dau = {};
+  var goc = tra.getHeaders();
+  Object.keys(goc).forEach(function (ten) { dau[ten.toLowerCase()] = goc[ten]; });
+  if (dau['x-ma-bam']) return { ma: ma, bytes: tra.getContent(), maBam: dau['x-ma-bam'], goi: Number(dau['x-goi']) };
+  return { ma: ma, chu: tra.getContentText(), json: JSON.parse(tra.getContentText()) };
+}
+
+// Google Drive ----------------------------------------------------------------
+
+function lietKe_(dieuKien, truong) {
+  var ket = [];
+  var trang = null;
+  do {
+    var tra = Drive.Files.list({ q: dieuKien + ' and trashed = false', fields: 'nextPageToken, files(' + truong + ')', pageSize: 1000, pageToken: trang });
+    ket = ket.concat(tra.files || []);
+    trang = tra.nextPageToken;
+  } while (trang);
+  return ket;
+}
+function taoThuMuc_(ten, cha, dau) {
+  return Drive.Files.create({ name: ten, mimeType: 'application/vnd.google-apps.folder', parents: cha ? [cha] : undefined, appProperties: dau }, null, { fields: 'id' }).id;
+}
+function thuMucGoc_() {
+  var co = lietKe_("appProperties has { key='saoluu' and value='goc' }", 'id');
+  return co.length > 0 ? co[0].id : taoThuMuc_('Sao lưu Ôn thi THPTQG', null, { saoluu: 'goc' });
+}
+function thuMucAnh_(goc) {
+  var co = lietKe_("'" + goc + "' in parents and appProperties has { key='saoluu' and value='anh' }", 'id');
+  return co.length > 0 ? co[0].id : taoThuMuc_('anh', goc, { saoluu: 'anh' });
+}
+function cacBan_(goc) {
+  return lietKe_("'" + goc + "' in parents and appProperties has { key='saoluu' and value='ban' }", 'id, appProperties').map(function (tep) {
+    var dau = tep.appProperties;
+    return { id: tep.id, ban: Number(dau.ban), tron: dau.loai === 'full', di: dau.di ? Number(dau.di) : null, luc: Number(dau.luc), xong: dau.xong === '1' };
+  });
+}
+function thuMucBan_(goc, cu, ban) {
+  var co = cu.filter(function (item) { return item.ban === ban.run; });
+  if (co.length > 0) return co[0].id;
+  var luc = new Date(ban.taken_at);
+  var ngay = Utilities.formatDate(luc, 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd HH.mm');
+  return taoThuMuc_(ngay + (ban.kind === 'full' ? ' (trọn)' : ' (học sinh)') + ' bản ' + ban.run, goc,
+    { saoluu: 'ban', ban: String(ban.run), loai: ban.kind, di: ban.base === null ? '' : String(ban.base), luc: String(luc.getTime()) });
+}
+function tepTrong_(thuMuc) {
+  var ket = {};
+  lietKe_("'" + thuMuc + "' in parents", 'id, name, sha256Checksum').forEach(function (tep) { ket[tep.name] = { id: tep.id, maBam: tep.sha256Checksum }; });
+  return ket;
+}
+/** Ghi tệp rồi so mã băm do Drive tính với mã băm website gửi kèm. Lệch thì bỏ tệp và báo lỗi. */
+function ghi_(thuMuc, ten, bytes, maBam) {
+  var tep = Drive.Files.create({ name: ten, parents: [thuMuc] }, Utilities.newBlob(bytes, 'application/octet-stream', ten), { fields: 'id, sha256Checksum' });
+  if (maBam === null || tep.sha256Checksum === maBam) return;
+  bo_(tep.id);
+  throw loi_('Tệp ' + ten + ' ghi vào Drive bị sai nội dung', 0);
+}
+/** Vào thùng rác, Google giữ thêm 30 ngày. */
+function bo_(id) { Drive.Files.update({ trashed: true }, id); }
+
+// Dọn bản cũ --------------------------------------------------------------------
+
+/** Số các bản cần giữ: 7 ngày gần nhất, bản trọn của 4 tuần và 6 tháng gần nhất, và bản trọn đi cùng mỗi bản được giữ. */
+function banCanGiu_(cacBan) {
+  var xong = cacBan.filter(function (item) { return item.xong; }).sort(function (a, b) { return b.luc - a.luc; });
+  var ngay = function (item) { return Math.floor((item.luc + 7 * 3600000) / 86400000); };
+  var thang = function (item) { return new Date(item.luc + 7 * 3600000).toISOString().slice(0, 7); };
+  var giu = {};
+  var moiNhat = function (list, nhom, soNhom) {
+    var thay = [];
+    list.forEach(function (item) {
+      var ten = nhom(item);
+      if (thay.indexOf(ten) >= 0 || thay.length >= soNhom) return;
+      thay.push(ten);
+      giu[item.ban] = true;
+    });
+  };
+  var tron = xong.filter(function (item) { return item.tron; });
+  moiNhat(xong, ngay, GIU.ngay);
+  moiNhat(tron, function (item) { return Math.floor((ngay(item) + 3) / 7); }, GIU.tuan);
+  moiNhat(tron, thang, GIU.thang);
+  xong.forEach(function (item) { if (giu[item.ban] && item.di !== null) giu[item.di] = true; });
+  return giu;
+}
+/** Chỉ gọi sau khi bản mới đã kiểm tra đạt. Chỉ thấy và chỉ dọn thư mục do mã này tạo. */
+function don_(cacBan, banMoi) {
+  if (!cacBan.some(function (item) { return item.ban === banMoi && item.xong; })) return;
+  var giu = banCanGiu_(cacBan);
+  cacBan.forEach(function (item) { if (item.ban !== banMoi && !giu[item.ban]) bo_(item.id); });
+}
+
+// Lịch chạy tiếp ------------------------------------------------------------------
+
+function boHen_() { ScriptApp.getProjectTriggers().forEach(function (item) { if (item.getHandlerFunction() === 'tiepTuc') ScriptApp.deleteTrigger(item); }); }
+function hen_(phut) { ScriptApp.newTrigger('tiepTuc').timeBased().after(phut * 60 * 1000).create(); }

@@ -16,7 +16,7 @@ export const PAGES = [
   ['lam-thu-vat-ly', '/lam-thu.html?mon=vat-ly', null], ['lam-thu-tieng-anh', '/lam-thu.html?mon=tieng-anh', null],
   ['goc-hoc-tap', '/hoc-tap.html', STUDENT], ['goc-hoc-tap-chua-ma', '/hoc-tap.html', NEWCOMER],
   ['quan-tri-tong-quan', '/admin/#tong-quan', ADMIN], ['quan-tri-hoc-lieu', '/admin/#quan-ly', ADMIN], ['quan-tri-tai-khoan', '/admin/#tai-khoan', ADMIN], ['quan-tri-lop', '/admin/#lop', ADMIN], ['quan-tri-bao-loi', '/admin/#bao-loi', ADMIN],
-  ['giao-vien', '/teacher/', TEACHER], ['giao-vien-giao-bai', '/teacher/#giao-bai', TEACHER],
+  ['quan-tri-sao-luu', '/admin/#sao-luu', ADMIN], ['giao-vien', '/teacher/', TEACHER], ['giao-vien-giao-bai', '/teacher/#giao-bai', TEACHER],
 ];
 
 const demo = await createDemo();
