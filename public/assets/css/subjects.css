@@ -1,0 +1,17 @@
+/* Do npm run brand ghi từ config/subjects.js, không sửa tay. */
+.mau-toan { --subject: #2563EB; }
+.mau-vat-ly { --subject: #7C3AED; }
+.mau-hoa-hoc { --subject: #0F766E; }
+.mau-sinh-hoc { --subject: #15803D; }
+.mau-lich-su { --subject: #B45309; }
+.mau-dia-ly { --subject: #0369A1; }
+.mau-tieng-anh { --subject: #BE185D; }
+.mau-gdktpl { --subject: #9F1239; }
+.mau-tin-hoc { --subject: #4338CA; }
+.mau-cong-nghe { --subject: #4D7C0F; }
+.phan-150 { --share: 15%; }
+.phan-300 { --share: 30%; }
+.phan-400 { --share: 40%; }
+.phan-450 { --share: 45%; }
+.phan-600 { --share: 60%; }
+.phan-1000 { --share: 100%; }

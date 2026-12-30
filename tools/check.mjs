@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { staleBrandFiles } from './brand.mjs';
 import { checkQr } from './build-qr.mjs';
+import { indexingErrors } from './seo.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 
@@ -94,7 +95,7 @@ export function checkSecrets(root, files) {
 export function checkSubjectHardcoding(root, files, subjects) {
   const errors = [];
   const source = 'public/assets/js/config/subjects.js';
-  for (const file of files.filter((item) => /^public\/.*\.(html|js|css)$/.test(item) && item !== source)) {
+  for (const file of files.filter((item) => /^public\/.*\.(html|js|css)$/.test(item) && item !== source && !/^public\/(mon\/|assets\/css\/subjects\.css$)/.test(item))) { // hai nhóm sau do npm run brand sinh ra, lệch thì mục Tên và logo báo
     const text = read(root, file);
     for (const { code, name } of subjects) {
       if (new RegExp(`(?<![\\w-])${code}(?![\\w-])`).test(text) || new RegExp(`(["'>])${name}(["'<])`).test(text)) {
@@ -116,7 +117,7 @@ export function checkFrontend(root, files) {
     const targets = [];
     if (file.endsWith('.html')) {
       if (!text.includes('Content-Security-Policy')) errors.push(`${file}: thiếu Content-Security-Policy`);
-      if (/<script(?![^>]*\bsrc=)|\son[a-z]+="|\sstyle="/i.test(text)) errors.push(`${file}: có script, style hoặc sự kiện viết trực tiếp trong HTML`);
+      if (/<script(?! type="application\/ld\+json">)(?![^>]*\bsrc=)|\son[a-z]+="|\sstyle="/i.test(text)) errors.push(`${file}: có script, style hoặc sự kiện viết trực tiếp trong HTML`);
       for (const [, url] of text.matchAll(/\b(?:href|src)="([^"]*)"/g)) targets.push(url);
     }
     if (file.endsWith('.js')) {
@@ -146,6 +147,12 @@ export function checkBrand(root, files, site) {
     ...typed.map((file) => `${file}: viết cứng tên website hoặc tên thầy, hãy dùng SITE trong ${source}`),
     ...staleBrandFiles(path.join(root, 'public'), site).map(([file]) => `public/${file}: tên, biểu tượng hoặc thẻ xem trước link lệch cấu hình, chạy npm run brand`),
   ];
+}
+
+/** Trang công khai và trang riêng tư phải khớp với sitemap. Tệp xác minh của Google không phải trang. */
+export function checkIndexing(root, files, site) {
+  const pages = files.filter((file) => /^public\/.*\.html$/.test(file) && file !== `public/${site.googleFile}`).map((file) => [file.slice('public/'.length), read(root, file)]);
+  return indexingErrors(new Map(pages));
 }
 
 /** Mọi icon trong cấu hình phải có trong sprite. */
@@ -180,6 +187,7 @@ export async function runChecks(root = ROOT) {
     ['Môn học không viết cứng', checkSubjectHardcoding(root, files, SUBJECTS)],
     ['Giao diện và liên kết', checkFrontend(root, files)],
     ['Tên và logo website', existsSync(path.join(root, 'public/assets/js/config/site.js')) ? checkBrand(root, files, (await config('site.js')).SITE) : []],
+    ['Máy tìm kiếm', existsSync(path.join(root, 'public/mon-hoc.html')) && existsSync(path.join(root, 'public/assets/js/config/site.js')) ? checkIndexing(root, files, (await config('site.js')).SITE) : []],
     ['Icon', checkIcons(root, [...SUBJECTS.map((item) => item.icon), ...areas.flatMap((area) => [area.icon, ...area.groups.flatMap(([, items]) => items.map((item) => item.icon))])])],
     ['Cú pháp', checkSyntax(root, files)],
     ['Mã QR nhóm Zalo', existsSync(path.join(root, 'public/assets/js/config/site.js')) ? await checkQr(pathToFileURL(root.endsWith(path.sep) ? root : root + path.sep), (await config('site.js')).SITE.group?.href) : []],

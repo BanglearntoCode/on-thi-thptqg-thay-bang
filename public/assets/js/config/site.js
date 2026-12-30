@@ -9,8 +9,10 @@ export const SITE = Object.freeze({
   /** Tên dưới biểu tượng trên màn hình chính của điện thoại. */
   shortName: `Thầy ${TEACHER}`,
   teacher: `thầy ${TEACHER}`,
-  /** Địa chỉ chính thức, dùng cho ảnh xem trước khi gửi link. */
+  /** Địa chỉ chính thức, dùng cho sitemap, ảnh xem trước khi gửi link và nút Chia sẻ. Đổi tên miền: xem docs/TEN-MIEN.md. */
   url: 'https://on-thi-thptqg-thay-bang.pages.dev/',
+  /** Tên tệp xác minh Google Search Console, ví dụ google1234567890abcdef.html. Để trống thì chưa có. */
+  googleFile: '',
   /** Nơi học sinh hỏi mã học. Để trống href thì không hiện liên kết. */
   contacts: Object.freeze([
     { label: 'Zalo', detail: '0966 402 807', href: 'https://zalo.me/0966402807' },

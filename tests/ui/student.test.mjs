@@ -39,8 +39,8 @@ const fits = async (page, name) => assert.ok(await page.evaluate(() => document.
 const shot = async (page, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }); } };
 /** Từ trang chủ bấm ô môn để tới trang môn, nơi có hai lối vào Chuyên đề và Đề luyện. */
 const openSubject = async (page, subject) => {
-  await page.locator(`:is(.subject-tile, .subject-link)[href$="mon=${subject}"]`).click();
-  await page.waitForURL(/mon-hoc/);
+  await page.locator(`:is(.subject-tile, .subject-link)[href$="mon/${subject}.html"]`).click();
+  await page.waitForURL(/\/mon\//);
   await page.locator('.subject-entry small', { hasText: /./ }).first().waitFor();
 };
 const entry = (page, label) => page.locator('.subject-entry', { hasText: label });

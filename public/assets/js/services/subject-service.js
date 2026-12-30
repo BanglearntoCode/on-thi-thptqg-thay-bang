@@ -39,7 +39,7 @@ export const getStudyHome = async (code = null) => (isConfigured ? fetchStudyHom
 export const isReady = (entries) => entries.some((entry) => entry.state !== 'preparing');
 
 export function getSubjectPath(code) {
-  return `mon-hoc.html?mon=${encodeURIComponent(code)}`;
+  return `mon/${encodeURIComponent(code)}.html`;
 }
 
 export function getExamTotals(examFormat) {

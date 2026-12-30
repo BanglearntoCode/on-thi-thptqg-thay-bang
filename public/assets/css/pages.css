@@ -159,3 +159,26 @@
 .prose li + li {
   margin-top: 0.5rem;
 }
+
+/* Trang công khai của từng môn */
+.subject-hero p {
+  margin: 0.25rem 0 0;
+}
+
+.outline {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 0.5rem 1.5rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.outline li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel--next {
+  margin-top: 1.5rem;
+}

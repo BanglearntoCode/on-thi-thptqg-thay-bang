@@ -27,6 +27,7 @@
 }
 
 /* Khung giữ chiều cao lúc tải, chân trang không nhảy lên rồi xuống. */
+.news-page .news-feed:empty,
 .news-feed__body:has(> .loading) {
   min-height: 100vh;
 }
