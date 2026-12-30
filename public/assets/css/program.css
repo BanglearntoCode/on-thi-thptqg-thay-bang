@@ -11,6 +11,11 @@
   margin-block: 0 1rem;
 }
 
+/* Ô môn xếp dạng lưới nên nhãn phải tự co theo chữ. */
+.only-narrow .badge {
+  justify-self: start;
+}
+
 /* Thẻ kỳ thi */
 
 .program-cards {

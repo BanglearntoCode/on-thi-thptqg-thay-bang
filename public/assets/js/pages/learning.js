@@ -3,6 +3,7 @@ import { viewOf } from '../config/areas.js';
 import { PROGRAM_PARTS } from '../config/programs.js';
 import { el, siteUrl } from '../components/dom.js';
 import { askEntryChoice } from '../components/entry-dialog.js';
+import { programBadge } from '../components/program-link.js';
 import { subjectEntries, subjectIcon, subjectLink, subjectOffers, subjectTiles } from '../components/subject-card.js';
 import { actionButton, emptyState, linkButton, progress } from '../components/ui.js';
 import { getMyLearning, getMyTasks, getStudyStats } from '../repositories/learning-repository.js';
@@ -10,7 +11,7 @@ import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '..
 import { examDay } from '../services/exam-day.js';
 import { formatNumber } from '../services/format.js';
 import { needsEntry, splitSubjects, suggestChoice } from '../services/my-subjects.js';
-import { challengePath, entryPath, planPath, programListPath, readingPracticePath } from '../services/navigation.js';
+import { challengePath, entryPath, planPath, programPath, readingPracticePath } from '../services/navigation.js';
 import { waitingTasks } from '../services/next-step.js';
 import { watchPrograms } from '../services/program-service.js';
 import { averageText } from '../services/stats-service.js';
@@ -92,10 +93,10 @@ function studyView({ data, subjects, home, names }) {
     : emptyState('Chưa có lượt làm', 'Làm bài đầu tiên thì tiến độ sẽ hiện ở đây.'))];
 }
 
-/** Hai ô TSA, HSA: chỉ trên điện thoại, vì thanh dưới đã đủ năm mục. Máy tính có mục ở thanh bên. */
+/** Mỗi kỳ thi riêng một ô: chỉ trên điện thoại, vì thanh dưới đã đủ năm mục. Máy tính có mục ở thanh bên. */
 function programTiles() {
   const host = el('div', { class: 'only-narrow' });
-  watchPrograms((list) => host.replaceChildren(...(list.length === 0 ? [] : [el('ul', { class: 'subject-tiles' }, list.map((program) => el('li', {}, el('a', { class: 'subject-tile', href: siteUrl(programListPath), 'data-program': program.code, vars: { '--subject': program.color } }, subjectIcon(program), el('b', {}, program.name)))))])));
+  watchPrograms((list) => host.replaceChildren(...(list.length === 0 ? [] : [el('ul', { class: 'subject-tiles' }, list.map((program) => el('li', {}, el('a', { class: 'subject-tile', href: siteUrl(programPath(program.code)), 'data-program': program.code, vars: { '--subject': program.color } }, subjectIcon(program), el('b', {}, program.name), programBadge(program)))))])));
   return host;
 }
 

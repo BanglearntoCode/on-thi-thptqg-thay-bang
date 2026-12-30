@@ -5,6 +5,7 @@
 import { AREAS, areasOf, viewOf } from '../config/areas.js';
 import { brandLink } from './brand.js';
 import { el, icon, siteUrl } from './dom.js';
+import { programLink } from './program-link.js';
 import { actionButton } from './ui.js';
 
 const roleTag = (area) => el('p', { class: 'role-tag', 'data-area': area }, icon(AREAS[area].icon), AREAS[area].label);
@@ -60,7 +61,7 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
     if (location.hash === `#${key}`) dispatchEvent(new HashChangeEvent('hashchange'));
     else location.hash = key;
   };
-  let hasPrograms = false;
+  let programs = [];
   const itemLink = ({ key, label, icon: name, path }) => {
     const link = el('a', { href: siteUrl(path ?? `${home}${key === start && !isHome ? '' : `#${key}`}`), onclick: goTo(key, path) }, icon(name), el('span', {}, label));
     links.set(key, link);
@@ -82,11 +83,12 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
     // Chỉ có một khu thì menu trượt không còn gì để chứa: đăng xuất nằm ở trang cá nhân.
     toggle.hidden = Boolean(own) && others.length === 0;
     side.append(...[roleTag(area),
-      withMenu ? el('nav', { class: 'app-nav', 'aria-label': `Menu ${AREAS[area].label}` }, groups.map(([title, list]) => el('div', { class: 'app-nav__group' }, title ? el('p', { class: 'app-nav__title' }, title) : null, el('ul', {}, list.map((item) => el('li', item.needsProgram ? { class: 'needs-program', hidden: !hasPrograms } : {}, itemLink(item))))))) : null,
+      withMenu ? el('nav', { class: 'app-nav', 'aria-label': `Menu ${AREAS[area].label}` }, groups.map(([title, list]) => el('div', { class: 'app-nav__group' }, title ? el('p', { class: 'app-nav__title' }, title) : null, el('ul', {}, list.map((item) => el('li', {}, itemLink(item))))))) : null,
       el('div', { class: 'app-more' },
         others.length > 0 ? el('nav', { 'aria-label': 'Chuyển khu' }, el('p', { class: 'app-nav__title' }, 'Chuyển khu'), el('ul', {}, others.map((code) => el('li', {}, el('a', { href: siteUrl(AREAS[code].home), 'data-area': code }, icon(AREAS[code].icon), el('span', {}, AREAS[code].label)))))) : null,
         own ? avatarLink(name, 'app-avatar--row') : el('ul', {}, el('li', {}, el('a', { href: siteUrl('index.html') }, icon('today'), el('span', {}, 'Trang chủ website')))),
         actionButton('Đăng xuất', onSignOut, { variant: 'button--small button--plain' }))].filter(Boolean));
+    drawPrograms();
     mark();
   }
   /** Số việc đang chờ ở một mục. text là phần đọc cho trình đọc màn hình. */
@@ -94,10 +96,15 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
     links.get(key)?.querySelector('.app-nav__count')?.remove();
     if (count > 0) links.get(key)?.append(el('b', { class: 'app-nav__count', role: 'img', 'aria-label': `, ${count} ${text}` }, count > 9 ? '9+' : count));
   }
-  /** Mục TSA, HSA chỉ hiện khi máy chủ cho biết có kỳ thi được mở. */
-  function showPrograms(on) {
-    hasPrograms = on;
-    for (const item of side.querySelectorAll('.needs-program')) item.hidden = !on;
+  /** Mỗi kỳ thi riêng một mục, ngay sau mục có programsAfter. Vẽ lại thì thay cả nhóm. */
+  function drawPrograms() {
+    for (const item of side.querySelectorAll('.app-nav__program')) item.remove();
+    const before = groups.flatMap(([, list]) => list).find((item) => item.programsAfter);
+    links.get(before?.key)?.parentElement.after(...programs.map((program) => el('li', { class: 'app-nav__program' }, programLink(program, { withIcon: true }))));
+  }
+  function showPrograms(list) {
+    programs = list;
+    drawPrograms();
   }
   addEventListener('hashchange', mark);
   return { open, setCount, showPrograms };

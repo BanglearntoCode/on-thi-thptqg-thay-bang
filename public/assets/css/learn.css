@@ -1213,7 +1213,9 @@ input:disabled {
   .review {
     padding: 0.75rem;
   }
+}
 
+@media (max-width: 1023px) {
   .site-nav__account {
     border: 0;
   }

@@ -8,12 +8,20 @@ import { daysBetween, showDay, vietnamDay } from './news-service.js';
 const KEY = 'on-thi-ky-thi';
 const saved = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch { return null; } };
 
-/** Danh sách kỳ thi được hiện, theo thứ tự ở config/programs.js. Máy chủ chưa có hàm này hoặc mất mạng thì coi như chưa có kỳ thi nào. */
-export async function visiblePrograms() {
-  const list = isConfigured ? await listPrograms().catch(() => null) : [];
-  if (list) { try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch { /* bộ nhớ bị tắt */ } }
-  return withConfig(list ?? []);
+/** Đăng xuất thì quên, để kỳ thi đang ẩn mà quản trị viên thấy không còn trong menu của người dùng sau. */
+export const forgetPrograms = () => { try { sessionStorage.removeItem(KEY); } catch { /* bộ nhớ bị tắt */ } };
+
+/** Nhãn cạnh tên kỳ thi trong menu. Kỳ thi đang ẩn chỉ có trong danh sách của quản trị viên. */
+export const MENU_LABELS = Object.freeze({ coming_soon: 'Sắp có', hidden: 'Đang ẩn' });
+
+/** Danh sách kỳ thi được hiện, theo thứ tự ở config/programs.js. Lỗi tải được báo ra ngoài. */
+export async function loadPrograms() {
+  const list = isConfigured ? await listPrograms() : [];
+  try { sessionStorage.setItem(KEY, JSON.stringify(list)); } catch { /* bộ nhớ bị tắt */ }
+  return withConfig(list);
 }
+/** Như trên, nhưng mất mạng thì coi như chưa có kỳ thi nào. */
+export const visiblePrograms = () => loadPrograms().catch(() => []);
 const withConfig = (list) => PROGRAMS.flatMap((program) => { const found = list.find((item) => item.code === program.code); return found ? [{ ...program, ...found }] : []; });
 
 /** Gọi draw với danh sách nhớ từ trang trước để menu không nhảy, rồi gọi lại nếu máy chủ trả về khác. */

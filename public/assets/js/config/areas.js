@@ -11,10 +11,10 @@ export const AREAS = Object.freeze({
   teacher: { label: 'Giáo viên', icon: 'teacher', home: 'teacher/', start: 'bao-cao', groups: [
     ['', [{ key: 'bao-cao', label: 'Báo cáo lớp', icon: 'chart' }, { key: 'giao-bai', label: 'Giao bài', icon: 'task' }]],
   ] },
-  /** Trên điện thoại là thanh dưới, tối đa 5 mục, nhãn ngắn. needsProgram: chỉ hiện trên máy tính, khi có kỳ thi riêng được mở. own: trang riêng của tài khoản, mở từ ảnh đại diện. aliases: địa chỉ cũ và phần nằm trong từng mục. */
+  /** Trên điện thoại là thanh dưới, tối đa 5 mục, nhãn ngắn. programsAfter: các kỳ thi riêng đang được hiện nằm ngay sau mục này, chỉ trên máy tính. own: trang riêng của tài khoản, mở từ ảnh đại diện. aliases: địa chỉ cũ và phần nằm trong từng mục. */
   student: { label: 'Học sinh', icon: 'student', home: 'hoc-tap.html', start: 'hom-nay', bottomBar: true, own: { key: 'ca-nhan', label: 'Trang cá nhân' },
     aliases: { 'bai-duoc-giao': 'hom-nay', 'de-mien-phi': 'hom-nay', 'tien-do': 'cham-hoc', 'bai-da-lam': 'cham-hoc', 'ma-hoc': 'ca-nhan', 'dau-vao': 'ca-nhan', 'mon-thi': 'ca-nhan', 'muc-tieu': 'ca-nhan', 'bao-loi': 'ca-nhan', 'nhac-hoc': 'ca-nhan' }, groups: [
-      ['', [{ key: 'hom-nay', label: 'Trang chủ', icon: 'today' }, { key: 'mon-dang-hoc', label: 'Môn học', icon: 'lesson' }, { key: 'luyen-thi', label: 'TSA, HSA', icon: 'tsa', path: 'luyen-thi.html', needsProgram: true }, { key: 'luyen-de', label: 'Luyện đề', icon: 'paper' },
+      ['', [{ key: 'hom-nay', label: 'Trang chủ', icon: 'today' }, { key: 'mon-dang-hoc', label: 'Môn học', icon: 'lesson', programsAfter: true }, { key: 'luyen-de', label: 'Luyện đề', icon: 'paper' },
         { key: 'cau-sai', label: 'Câu sai', icon: 'notebook', path: 'so-cau-sai.html' }, { key: 'cham-hoc', label: 'Chăm học', icon: 'chart' }]],
     ] },
 });

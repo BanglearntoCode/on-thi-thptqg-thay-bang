@@ -6,6 +6,7 @@ import { attemptUrl } from '../services/access-service.js';
 import { doneText, missionStep } from '../services/mission-service.js';
 import { adviceStep, newStep, urgentStep, waitingTasks } from '../services/next-step.js';
 import { examCountdown } from '../services/news-service.js';
+import { within } from '../services/within.js';
 
 export const countdownLine = (examDay) => { const next = examCountdown(examDay); return next ? el('p', { class: 'countdown' }, next.text) : null; };
 
@@ -31,6 +32,7 @@ function askSwitch(choices, names) {
 /**
  * Thứ tự: bài làm dở trong ngày và bài được giao (hiện ngay), nhiệm vụ hôm nay, bài dở cũ, dạng cần ôn, bài mới. Ba việc sau hỏi máy chủ nên không giữ cả trang chờ.
  * missionFirst: mở từ thông báo nhắc học thì nhiệm vụ đứng trước mọi việc khác.
+ * home, offers: dữ liệu hoặc promise của dữ liệu, chỉ cần khi tới bước bài mới.
  * tasksShown: bài được giao đã nằm ngay trên dải thì không nhắc lần nữa, trả về null.
  */
 export function nextStep({ data, tasks, home, offers, names, tasksShown = true, missionFirst = false }) {
@@ -48,12 +50,13 @@ export function nextStep({ data, tasks, home, offers, names, tasksShown = true, 
   host.replaceChildren(el('p', { class: 'loading', role: 'status' }, 'Đang tìm bài phù hợp…'));
   (async () => {
     // Không giao được nhiệm vụ, hay lỗi tải, thì vẫn chỉ tới chuyên đề hoặc đề.
-    const mission = await getMission().catch(() => ({ state: 'empty' }));
+    const mission = await within(getMission().catch(() => ({ state: 'empty' })), { state: 'empty' });
     const step = missionStep(mission, names) ?? urgentStep({ attempts, tasks: [] });
     if (step) { show(step, doneText(mission, names)); return; }
     const studied = [...new Set(data.attempts.map((attempt) => attempt.subject).filter(Boolean))];
-    const stats = await Promise.all(studied.map((subject) => getStudyStats({ subject }).then((value) => [subject, value], () => [subject, {}])));
-    show(adviceStep(stats, names) ?? newStep({ attempts: data.attempts, home, offers, names }), doneText(mission, names));
+    const stats = await Promise.all(studied.map((subject) => within(getStudyStats({ subject }).then((value) => [subject, value], () => [subject, {}]), [subject, {}])));
+    const [homeNow, offersNow] = await Promise.all([within(home, []), within(offers, new Map())]);
+    show(adviceStep(stats, names) ?? newStep({ attempts: data.attempts, home: homeNow, offers: offersNow, names }), doneText(mission, names));
   })();
   return host;
 }

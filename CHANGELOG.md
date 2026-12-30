@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Tách menu TSA và HSA, trang chủ không còn trống khi mạng chậm
+
+- Menu đầu trang, Góc học tập trên máy tính và hai ô trên điện thoại: mỗi kỳ thi một mục, mở thẳng trang của kỳ thi đó. Nhãn "Sắp có", "Đang ẩn". Khách xem trang giới thiệu trước khi đăng nhập. Menu thu vào nút khi màn hẹp hơn 1024px.
+- Trang chủ của học sinh: trước đây lưới môn chờ bốn yêu cầu cùng xong nên một yêu cầu treo là trang trống. Nay lưới môn hiện ngay, phần cá nhân tải sau.
+- Không đổi database.
+
 ## 30/12/2026: Khóa TSA, nhập 15 đề
 
 - 1.500 câu, 130 bài đọc, 415 hình vào hệ thống thật. 45 đề từng phần đã phát hành, Đề 1 miễn phí, đề trọn bộ còn nháp. TSA và HSA vẫn ẩn.

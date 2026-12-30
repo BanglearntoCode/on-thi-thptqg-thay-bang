@@ -11,6 +11,7 @@ import { embeddedBrowser } from '../services/browser.js';
 import { examDay } from '../services/exam-day.js';
 import { EXAM_RULES } from '../config/exam-rules.js';
 import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '../services/entry-service.js';
+import { SLOW_MS } from '../services/within.js';
 import { splitSubjects } from '../services/my-subjects.js';
 import { entryPath, learningPath, loginPath } from '../services/navigation.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
@@ -65,27 +66,26 @@ async function openChooser(entry) {
 async function renderLead() {
   const embedded = signedIn ? null : embeddedBrowser();
   if (embedded) place('dau-vao').after(embeddedNotice(embedded, siteUrl(loginPath(learningPath))));
-  const [entry, learner] = await Promise.all([entryLoaded, learnerLoaded]);
-  const home = learner && await homeLoaded.catch(() => null);
-  if (home && (learner.data.attempts.length > 0 || learner.tasks.length > 0)) {
+  const learner = await learnerLoaded;
+  if (learner && (learner.data.attempts.length > 0 || learner.tasks.length > 0)) {
     const names = new Map(subjects.map((subject) => [subject.code, subject.name]));
     place('entry-title').textContent = learner.data.name ? `Chào ${learner.data.name}` : 'Chào bạn';
     place('entry-text').remove();
-    place('entry-actions').replaceWith(nextStep({ ...learner, home, offers: await offersLoaded, names, tasksShown: false }));
+    place('entry-actions').replaceWith(nextStep({ ...learner, home: homeLoaded.catch(() => []), offers: offersLoaded, names, tasksShown: false }));
     const week = weekStrip(names);
     place('dau-vao').append(week.host);
     await week.ready;
   } else {
     if (signedIn) { place('entry-title').textContent = 'Luyện thi tốt nghiệp THPT'; place('entry-text').hidden = false; }
-    await renderEntry(entry);
+    await renderEntry(await entryLoaded);
   }
 }
 
-/** Học sinh đã có môn của mình thì các môn đó thành ô lớn có tiến độ, môn khác thành nút nhỏ. Còn lại thấy lưới đủ môn. */
+/** Học sinh đã có môn của mình thì các môn đó thành ô lớn có tiến độ, môn khác thành nút nhỏ. Còn lại thấy lưới đủ môn. Lưới đủ môn đã hiện từ đầu, phần của riêng học sinh thay vào khi tải xong. */
 async function renderSubjects() {
   const more = place('subject-more');
   try {
-    const [home, offers, entry, learner] = await Promise.all([homeLoaded.catch(() => getStudyHome()), offersLoaded, entryLoaded, learnerLoaded]);
+    const [home, entry, learner] = await Promise.all([homeLoaded.catch(() => getStudyHome()), entryLoaded, learnerLoaded]);
     const ready = subjects.filter((subject) => isReady(home.filter((item) => item.subject === subject.code)));
     const waiting = subjects.filter((subject) => !ready.includes(subject));
     const split = learner ? splitSubjects(subjects, { choice: entry?.choice, tasks: learner.tasks, attempts: learner.data.attempts, home, isStaff: entry?.isStaff }) : { mine: subjects, others: [] };
@@ -94,8 +94,10 @@ async function renderSubjects() {
     const isMine = split.others.length > 0 && mine.length > 0;
     place('subject-title').textContent = isMine ? 'Môn của bạn' : 'Chọn môn để học';
     hint.hidden = isMine || ready.length === 0;
-    if (!ready.every(({ code }) => offers.get(code)?.trial?.questions === 12 && offers.get(code).free)) hint.textContent = 'Bấm vào môn để xem chuyên đề và đề luyện.';
-    hint.classList.remove('is-loading');
+    offersLoaded.then((offers) => {
+      if (!ready.every(({ code }) => offers.get(code)?.trial?.questions === 12 && offers.get(code).free)) hint.textContent = 'Bấm vào môn để xem chuyên đề và đề luyện.';
+      hint.classList.remove('is-loading');
+    });
     list.replaceChildren(isMine ? subjectTiles(mine, new Set(learner.data.attempts.map((attempt) => attempt.subject))) : subjectTiles(ready));
     const group = (title, items) => (items.length > 0 ? el('div', { class: 'subject-group' }, el('h3', {}, title), el('ul', { class: 'subject-links' }, items.map(subjectLink))) : null);
     more.replaceChildren(...[isMine ? group('Môn khác', others) : null, group('Đang chuẩn bị học liệu', waiting)].filter(Boolean));
@@ -121,7 +123,10 @@ if (signedIn) {
   hint.hidden = true;
   place('dau-vao').classList.add('home-lead--student');
   area.setAttribute('aria-busy', 'true');
-} else list.replaceChildren(subjectTiles(subjects));
+  // Máy chủ chậm: vẫn có một nút để đi tiếp. Tải xong thì phần đúng thay vào.
+  setTimeout(() => { const actions = place('entry-actions'); if (actions?.childElementCount === 0) actions.replaceChildren(linkButton(learningPath, 'Vào Góc học tập')); }, SLOW_MS);
+}
+list.replaceChildren(subjectTiles(subjects));
 place('tin').replaceWith(newsLine());
 place('buoi-thi').replaceWith(mockLine(new Map(subjects.map((subject) => [subject.code, subject.name]))));
 await Promise.all([countLoaded, renderLead(), renderSubjects(), mountLayout()]);
