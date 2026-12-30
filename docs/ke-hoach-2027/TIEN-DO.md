@@ -21,7 +21,7 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 14 | `dot-2.md` mục 14: trang riêng từng môn, sitemap | 13 | xong | PR 58 |
 | 15 | `dot-2.md` mục 15: lộ trình từng tuần | 14 | xong | PR 58 |
 | 16 | `dot-2.md` mục 16: buổi thi thử chung | 15 | xong | PR 60 |
-| 17 | `dot-2.md` mục 17: nhắc học | 16 | chờ cập nhật | PR 61 |
+| 17 | `dot-2.md` mục 17: nhắc học | 16 | chờ thầy | PR 61, thầy còn bước thử trên iPhone |
 
 ## Điểm dừng
 
@@ -31,7 +31,6 @@ Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn 
 
 | Thứ tự | Giai đoạn | Migration, dữ liệu | PR | Cách hoàn tác |
 |---|---|---|---|---|
-| 1 | 17 | `20261230130000_study_push` (Edge Function `nhac-hoc` đã đưa lên, chưa làm gì khi chưa có migration) | PR 61, chỉ gộp sau khi áp dụng | `docs/upgrade/hoan-tac/20261230130000_study_push.sql` |
 
 ## Việc chờ thầy
 
