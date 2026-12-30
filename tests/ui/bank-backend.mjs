@@ -44,6 +44,9 @@ export async function createBankBackend({ db, content, imported = false }) {
   const claimsOf = (userId) => ({ sub: userId, aal: userId === ADMIN ? 'aal2' : 'aal1', role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 86_400, amr: [] });
   const rpc = (userId, name, args = {}) => call('authenticated', claimsOf(userId), name, args);
 
+  /** Gọi như khách chưa đăng nhập. */
+  const guest = (name, args = {}) => call('anon', null, name, args);
+
   /** Nối một ngữ cảnh trình duyệt với database. offline: giả mất mạng; seen: mọi phản hồi đã trả về. */
   async function connect(context, userId = STUDENT) {
     await skipGate(context);
@@ -81,5 +84,5 @@ export async function createBankBackend({ db, content, imported = false }) {
     });
     return network;
   }
-  return { rows, rpc, connect };
+  return { rows, rpc, guest, connect };
 }

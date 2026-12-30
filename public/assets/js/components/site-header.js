@@ -1,9 +1,10 @@
 import { NAVIGATION } from '../config/site.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
 import { isConfigured } from '../repositories/supabase-client.js';
-import { learningPath, programListPath } from '../services/navigation.js';
+import { learningPath } from '../services/navigation.js';
 import { brandLink } from './brand.js';
 import { el, icon, siteUrl } from './dom.js';
+import { programLink } from './program-link.js';
 
 export function mountSiteHeader(host) {
   const nav = el(
@@ -26,9 +27,13 @@ export function mountSiteHeader(host) {
     toggle.replaceChildren(icon(open ? 'close' : 'menu'));
   };
 
-  /** Mục TSA, HSA nằm ngay sau Môn học, chỉ có khi máy chủ cho biết có kỳ thi được mở. */
-  const programs = el('a', { href: siteUrl(programListPath) }, 'TSA, HSA');
-  const showPrograms = (on) => { if (on) nav.children[0].after(programs); else programs.remove(); };
+  /** Mỗi kỳ thi riêng một mục, ngay sau Môn học. list: các kỳ thi máy chủ cho hiện; gọi lại thì thay cả nhóm. */
+  let programs = [];
+  const showPrograms = (list) => {
+    for (const link of programs) link.remove();
+    programs = list.map((program) => programLink(program));
+    nav.children[0].after(...programs);
+  };
 
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   nav.addEventListener('click', (event) => {

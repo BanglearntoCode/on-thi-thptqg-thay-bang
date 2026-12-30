@@ -5,7 +5,7 @@ import { watchPrograms } from '../services/program-service.js';
 
 export async function mountLayout() {
   const { showPrograms } = mountSiteHeader(document.getElementById('site-header'));
-  watchPrograms((list) => showPrograms(list.length > 0));
+  watchPrograms(showPrograms);
   startApp();
   await mountSiteFooter(document.getElementById('site-footer'));
 }

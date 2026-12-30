@@ -19,14 +19,30 @@ let server; let browser; let origin; let bank;
 const shot = async (page, name, fullPage = false) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `ky-thi-${name}.png`), fullPage }); } };
 const fits = async (page, name) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} tràn ngang`);
 async function open(user = STUDENT, { width = 1366, touch = false } = {}) {
-  const context = await browser.newContext({ viewport: SIZES[width], hasTouch: touch, isMobile: touch });
+  const context = await browser.newContext({ viewport: SIZES[width] ?? { width, height: 800 }, hasTouch: touch, isMobile: touch });
   context.setDefaultTimeout(8000);
-  const network = user ? await bank.connect(context, user) : await bank.connect(context, null);
+  const network = user ? await bank.connect(context, user) : await connectGuest(context);
   const page = await context.newPage();
   page.on('pageerror', (error) => errors.push(`${page.url()} ${error.message}`));
   page.on('console', (message) => { if (/Content Security Policy/.test(message.text())) errors.push(message.text()); });
   return { page, network, close: () => context.close() };
 }
+/** Khách thật: không có phiên trên máy, máy chủ gọi bằng vai trò anon. */
+async function connectGuest(context) {
+  const network = { seen: [] };
+  await context.route(`${BACKEND.url}/**`, async (route) => {
+    const name = /\/rpc\/(\w+)$/.exec(new URL(route.request().url()).pathname)?.[1];
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    network.seen.push({ name });
+    if (name !== 'program_list') return route.fulfill({ json: [], headers });
+    return route.fulfill({ json: await bank.guest('program_list'), headers });
+  });
+  return network;
+}
+const setStatus = (code, status) => bank.rpc(ADMIN, 'admin_set_program_status', { p_program: code, p_status: status });
+const programLinks = (page) => page.locator('.site-nav [data-program]');
+const NAMES = ['Môn học', 'TSA', 'HSA', 'Tin tuyển sinh', 'Gói học'];
 const enterRoom = async (page) => { await page.getByRole('button', { name: 'Vào phòng thi' }).click(); await page.locator('.player__stage').waitFor(); };
 const saved = (page) => page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
 const cell = (page, number) => page.locator('.player__side .palette__item').nth(number - 1);
@@ -39,6 +55,7 @@ async function drag(page, from, to) {
   await page.mouse.move(a.x + a.width / 2 + 12, a.y + a.height / 2 + 4);
   await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 4 });
   await page.mouse.up();
+  await page.waitForTimeout(80); // trang bỏ qua cú bấm trong 50 ms sau khi thả, người thật không bấm nhanh như vậy
 }
 const slot = (page, key) => page.locator('.slot').nth(key - 1);
 const tile = (page, key) => page.locator('.tray .tile', { hasText: `Nội dung giả ${key}` });
@@ -64,12 +81,18 @@ test('kỳ thi đang ẩn: học sinh không thấy mục nào; quản trị th�
   const student = await open();
   await student.page.goto(`${origin}/hoc-tap.html#mon-dang-hoc`);
   await student.page.locator('main h1').waitFor();
-  assert.equal(await student.page.getByRole('link', { name: 'TSA, HSA' }).filter({ visible: true }).count(), 0);
+  await student.page.waitForLoadState('networkidle');
+  assert.equal(await student.page.locator('[data-program]').count(), 0);
+  await student.page.goto(`${origin}/luyen-thi.html?ky=tsa`);
+  await student.page.getByRole('heading', { name: 'Không tìm thấy trang này' }).waitFor();
   await student.page.goto(`${origin}/luyen-thi.html`);
   await student.page.getByText('Khóa luyện đang được chuẩn bị').waitFor();
   await student.close();
 
   const admin = await open(ADMIN);
+  await admin.page.goto(`${origin}/tin.html`);
+  await programLinks(admin.page).first().waitFor();
+  assert.deepEqual(await programLinks(admin.page).evaluateAll((nodes) => nodes.map((node) => [...node.children].map((child) => child.textContent))), [['TSA', 'Đang ẩn'], ['HSA', 'Đang ẩn']]);
   await admin.page.goto(`${origin}/admin/#ky-thi`);
   const tsa = admin.page.locator('[data-program="tsa"]');
   await tsa.getByText('Đang ẩn').waitFor();
@@ -78,22 +101,31 @@ test('kỳ thi đang ẩn: học sinh không thấy mục nào; quản trị th�
   await admin.page.getByRole('dialog').getByRole('button', { name: /Đồng ý|Tiếp tục|Hiện|Xác nhận/ }).first().click();
   await tsa.getByText('Đang chuẩn bị', { exact: true }).waitFor();
   await admin.page.goto(`${origin}/luyen-thi.html`);
-  await admin.page.locator('[data-program="tsa"]').getByText('Đang chuẩn bị').waitFor();
+  await admin.page.locator('main [data-program="tsa"]').getByText('Đang chuẩn bị').waitFor();
   assert.equal(await admin.page.getByRole('link', { name: 'Vào khóa TSA' }).count(), 0, 'chưa mở thì không bấm vào được');
-  await bank.rpc(ADMIN, 'admin_set_program_status', { p_program: 'tsa', p_status: 'active' });
+  await setStatus('tsa', 'active');
+  await setStatus('hsa', 'coming_soon');
   await admin.close();
 });
 
 test('menu trên máy tính, ô trên điện thoại, trang kỳ thi', async () => {
   const wide = await open();
   await wide.page.goto(`${origin}/tin.html`);
-  await wide.page.locator('.site-nav a', { hasText: 'TSA, HSA' }).waitFor();
-  assert.deepEqual((await wide.page.locator('.site-nav a').allInnerTexts()).slice(0, 4), ['Môn học', 'TSA, HSA', 'Tin tuyển sinh', 'Gói học']);
+  await programLinks(wide.page).first().waitFor();
+  assert.deepEqual(await wide.page.locator('.site-nav a').evaluateAll((nodes) => nodes.slice(0, 5).map((node) => node.firstChild.textContent)), NAMES);
+  // Vẽ lại từ danh sách nhớ trong phiên rồi từ máy chủ: không trùng mục.
+  await wide.page.reload();
+  await wide.page.waitForLoadState('networkidle');
+  assert.equal(await programLinks(wide.page).count(), 2);
   await wide.page.goto(`${origin}/hoc-tap.html#mon-dang-hoc`);
-  await wide.page.locator('.app-side').getByRole('link', { name: 'TSA, HSA' }).click();
+  await wide.page.locator('.app-side [data-program]').first().waitFor();
+  assert.deepEqual(await wide.page.locator('.app-nav a').evaluateAll((nodes) => nodes.slice(0, 5).map((node) => node.querySelector('span').textContent)), ['Trang chủ', 'Môn học', 'TSA', 'HSA', 'Luyện đề']);
+  await shot(wide.page, 'goc-hoc-tap');
+  await wide.page.goto(`${origin}/luyen-thi.html`);
   await wide.page.getByRole('link', { name: 'Vào khóa TSA' }).waitFor();
   await shot(wide.page, 'hai-the', true);
-  await wide.page.getByRole('link', { name: 'Vào khóa TSA' }).click();
+  await wide.page.goto(`${origin}/hoc-tap.html#mon-dang-hoc`);
+  await wide.page.locator('.app-side [data-program="tsa"]').click();
   await wide.page.locator('[data-set="GIA27-01"]').waitFor();
   await shot(wide.page, 'trang-tsa', true);
   await wide.page.getByRole('tab', { name: 'Luyện từng phần' }).click();
@@ -103,15 +135,76 @@ test('menu trên máy tính, ô trên điện thoại, trang kỳ thi', async ()
 
   const small = await open(STUDENT, { width: 360, touch: true });
   await small.page.goto(`${origin}/hoc-tap.html#mon-dang-hoc`);
-  await small.page.locator('[data-program="tsa"]').waitFor();
+  await small.page.locator('main [data-program="tsa"]').waitFor();
   assert.equal(await small.page.locator('.app-nav li').filter({ visible: true }).count(), 5, 'thanh dưới vẫn năm mục');
   await fits(small.page, 'môn học');
   await shot(small.page, 'o-dien-thoai');
-  await small.page.locator('[data-program="tsa"]').tap();
-  await small.page.getByRole('link', { name: 'Vào khóa TSA' }).waitFor();
-  await fits(small.page, 'hai thẻ');
-  await shot(small.page, 'hai-the-360', true);
+  await small.page.locator('main [data-program="tsa"]').tap();
+  await small.page.locator('[data-set="GIA27-01"]').waitFor();
+  await fits(small.page, 'trang TSA');
+  await small.page.goto(`${origin}/hoc-tap.html#mon-dang-hoc`);
+  await small.page.locator('main [data-program="hsa"]').tap();
+  await small.page.getByRole('heading', { name: 'HSA: Đánh giá năng lực' }).waitFor();
   await small.close();
+});
+
+test('TSA đang mở, HSA sắp có: khách và học sinh thấy hai mục riêng, bấm vào đúng trang của từng kỳ thi', async () => {
+  for (const user of [null, STUDENT]) {
+    const { page, network, close } = await open(user);
+    await page.goto(`${origin}/tin.html`);
+    await programLinks(page).first().waitFor();
+    assert.deepEqual(await programLinks(page).evaluateAll((nodes) => nodes.map((node) => [...node.children].map((child) => child.textContent))), [['TSA'], ['HSA', 'Sắp có']]);
+    await programLinks(page).nth(1).click();
+    await page.getByRole('heading', { name: 'HSA: Đánh giá năng lực' }).waitFor();
+    for (const text of ['Đại học Quốc gia Hà Nội', 'Đợt thi tới', 'Đang chuẩn bị']) await page.locator('main').getByText(text, { exact: true }).waitFor();
+    assert.equal(await page.locator('main [data-program]').count(), 1, 'chỉ có HSA');
+    assert.equal(await page.locator('main .button').count(), 0, 'không có nút vào học');
+    assert.ok(!network.seen.some(({ name }) => name === 'program_home'));
+    await fits(page, 'giới thiệu HSA');
+    await shot(page, `hsa-${user ? 'hoc-sinh' : 'khach'}`);
+    await programLinks(page).first().click();
+    if (user) await page.locator('[data-set="GIA27-01"]').waitFor();
+    else {
+      await page.getByRole('heading', { name: 'TSA: Đánh giá tư duy' }).waitFor();
+      assert.match(page.url(), /luyen-thi\.html\?ky=tsa$/, 'khách không bị đẩy sang đăng nhập');
+      await shot(page, 'tsa-khach');
+      await page.getByRole('link', { name: 'Đăng nhập để vào khóa TSA' }).click();
+      await page.waitForURL(/dang-nhap\.html\?.*luyen-thi/);
+    }
+    await close();
+  }
+});
+
+test('menu đầu trang ở mọi độ rộng: chữ không xuống dòng, không tràn, không đè nhau', async () => {
+  // Quản trị viên khi cả hai kỳ thi đang ẩn là lúc menu dài nhất.
+  const check = async (user, label) => {
+    for (const width of [360, 761, 820, 1024, 1280]) {
+      const { page, close } = await open(user, { width });
+      await page.goto(`${origin}/tin.html`);
+      await programLinks(page).first().waitFor({ state: 'attached' });
+      const toggle = page.locator('.nav-toggle');
+      if (await toggle.isVisible()) { await toggle.click(); await programLinks(page).nth(1).waitFor(); }
+      const seen = await page.evaluate(() => {
+        const boxes = [...document.querySelectorAll('.site-nav a')].map((node) => node.getBoundingClientRect());
+        const range = document.createRange();
+        const lines = [...document.querySelectorAll('.site-nav a')].map((node) => { range.selectNodeContents(node.firstChild); return range.getClientRects().length; });
+        const header = document.querySelector('.site-header').getBoundingClientRect();
+        return { lines, tall: Math.max(...boxes.map((box) => box.height)), rows: new Set(boxes.map((box) => Math.round(box.top))).size, open: document.querySelector('.nav-toggle').getBoundingClientRect().width > 0, header: header.height };
+      });
+      assert.ok(seen.lines.every((count) => count === 1) && seen.tall <= 48, `${label} ${width}: chữ xuống dòng`);
+      assert.equal(seen.rows, seen.open ? 6 : 1, `${label} ${width}: mục lệch hàng`);
+      if (!seen.open) assert.ok(seen.header < 80, `${label} ${width}: menu rơi xuống dòng thứ hai`);
+      await fits(page, `${label} ${width}`);
+      await shot(page, `menu-${label}-${width}`);
+      await close();
+    }
+  };
+  await check(null, 'khach');
+  await check(STUDENT, 'hoc-sinh');
+  await setStatus('tsa', 'hidden');
+  await setStatus('hsa', 'hidden');
+  await check(ADMIN, 'quan-tri');
+  await setStatus('tsa', 'active');
 });
 
 test('thi trọn bộ: ba phần nối tiếp, tải lại đúng chỗ, che đề khi rời màn hình, kết quả đủ các bảng', async () => {

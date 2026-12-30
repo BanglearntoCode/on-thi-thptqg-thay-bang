@@ -13,7 +13,7 @@ const SIZES = { 360: { width: 360, height: 740 }, 768: { width: 768, height: 102
 const contexts = []; const errors = [];
 let demo; let server; let origin; let browser;
 
-async function open(address, userId = null, viewport = SIZES[1366], { block = null, now = null, context: options = {}, script = null } = {}) {
+async function open(address, userId = null, viewport = SIZES[1366], { block = null, now = null, context: options = {}, script = null, rules = {} } = {}) {
   const context = await browser.newContext({ viewport, ...options });
   contexts.push(context);
   context.setDefaultTimeout(8000);
@@ -21,6 +21,8 @@ async function open(address, userId = null, viewport = SIZES[1366], { block = nu
   await context.addInitScript(() => localStorage.setItem('on-thi-dau-vao', JSON.stringify({ choice: null, results: {}, snoozedUntil: Date.now() + 1e9 })));
   if (script) await context.addInitScript(script);
   if (block) await context.route(block, (route) => route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+  // Yêu cầu "treo" không bao giờ có phản hồi, giống máy chủ quá chậm.
+  for (const [name, mode] of Object.entries(rules)) await context.route(`**/rpc/${name}`, (route) => (mode === 'treo' ? null : route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, body: '{}' })));
   const page = await context.newPage();
   if (now) await page.clock.setFixedTime(new Date(now));
   page.on('pageerror', (error) => errors.push(`${page.url()} ${error.message}`));
@@ -248,4 +250,14 @@ test('máy chủ lỗi phần tin: trang chủ vẫn đủ môn và Học tiếp
   await news.context().unroute(/rpc\/news_list/);
   await news.getByRole('button', { name: 'Thử lại' }).click();
   await news.locator('.news-card--lead').waitFor();
+});
+
+test('trang chủ của học sinh: một yêu cầu treo hoặc lỗi thì lưới môn và việc cần làm vẫn hiện', async () => {
+  for (const name of ['trial_home', 'study_home', 'entry_state', 'my_learning', 'my_tasks']) {
+    for (const mode of ['treo', 'lỗi']) {
+      const page = await open('/', STUDENT, SIZES[1366], { rules: { [name]: mode } });
+      await page.locator('#subject-list .subject-tile').first().waitFor().catch(() => assert.fail(`${name} ${mode}: không có ô môn nào`));
+      await page.locator('#dau-vao :is(.next-step, #entry-actions) a').first().waitFor({ timeout: 12_000 }).catch(() => assert.fail(`${name} ${mode}: khối đầu trang không có nút nào`));
+    }
+  }
 });

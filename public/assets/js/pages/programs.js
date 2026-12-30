@@ -1,13 +1,14 @@
-/** Kỳ thi riêng: luyen-thi.html là hai thẻ TSA, HSA; ?ky=<mã> là trang của một kỳ thi. */
+/** Kỳ thi riêng: ?ky=<mã> là trang của một kỳ thi (giới thiệu khi chưa mở hoặc chưa đăng nhập); luyen-thi.html không có mã là địa chỉ cũ, hiện mọi kỳ thi. */
 import { accessNote } from '../components/access-note.js';
 import { el, siteUrl } from '../components/dom.js';
 import { subjectIcon } from '../components/subject-card.js';
-import { badge, breadcrumb, emptyState, hashTabs, linkButton } from '../components/ui.js';
+import { badge, emptyState, hashTabs, linkButton } from '../components/ui.js';
 import { programByCode, programPart } from '../config/programs.js';
+import { getSession } from '../repositories/auth-repository.js';
 import { getProgram } from '../repositories/program-repository.js';
 import { formatDateTime, formatMinutes, formatNumber } from '../services/format.js';
-import { attemptPath, examPath, examSetPath, programListPath, programPath, setAttemptPath, setResultPath } from '../services/navigation.js';
-import { nextRound, programTotals, REFUSALS, visiblePrograms } from '../services/program-service.js';
+import { attemptPath, examPath, examSetPath, loginPath, programPath, setAttemptPath, setResultPath } from '../services/navigation.js';
+import { loadPrograms, nextRound, programTotals, REFUSALS, visiblePrograms } from '../services/program-service.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const STATES = { coming_soon: ['Đang chuẩn bị', ''], hidden: ['Đang ẩn, chỉ quản trị thấy', 'locked'] };
@@ -34,6 +35,26 @@ async function listPage() {
   const programs = await visiblePrograms();
   return [section(el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, 'TSA, HSA'), el('p', { class: 'lead' }, 'Luyện thi đánh giá tư duy và đánh giá năng lực.'))),
     programs.length > 0 ? el('div', { class: 'program-cards' }, programs.map(card)) : emptyState('Khóa luyện đang được chuẩn bị', 'Bạn quay lại sau nhé.', linkButton('index.html', 'Về trang chủ')))];
+}
+
+/** Trang giới thiệu của riêng một kỳ thi: khách xem trước khi đăng nhập, hoặc kỳ thi còn đang chuẩn bị. */
+function introPage(program) {
+  setTitle(`${program.name}, ${program.fullName}`);
+  const isOpen = program.status === 'active';
+  const facts = [['Tên đầy đủ', program.fullName], ['Đơn vị tổ chức', program.organizer], ['Đợt thi tới', roundLine(program) ?? 'Chưa có lịch'], ['Trạng thái', isOpen ? 'Đang mở' : STATES[program.status][0]]];
+  return [section(el('article', { class: 'panel program-card', 'data-program': program.code, vars: { '--subject': program.color } },
+    el('div', { class: 'program-card__head' }, subjectIcon(program), el('div', {}, el('h1', {}, `${program.name}: ${program.fullName}`))),
+    el('dl', { class: 'facts' }, facts.map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value)))), structure(program),
+    isOpen ? linkButton(loginPath(programPath(program.code)), `Đăng nhập để vào khóa ${program.name}`) : el('p', { class: 'hint' }, `Khóa ${program.name} đang được chuẩn bị, chưa có đề để làm.`)))];
+}
+
+async function programPage() {
+  const program = (await loadPrograms()).find((item) => item.code === params.get('ky'));
+  const isSignedIn = Boolean(await getSession());
+  if (program && (program.status === 'coming_soon' || !isSignedIn)) return introPage(program);
+  if (isSignedIn) return homePage();
+  setTitle('Khóa luyện đang được chuẩn bị');
+  return [section(el('h1', {}, 'Khóa luyện đang được chuẩn bị'), emptyState('Kỳ thi này chưa mở', 'Bạn quay lại sau nhé.', linkButton('index.html', 'Về trang chủ')))];
 }
 
 // Trang của một kỳ thi ---------------------------------------------------------------------
@@ -70,9 +91,8 @@ async function homePage() {
     panel.replaceChildren(el('p', {}, 'Làm riêng một phần: tính giờ, hoặc luyện tập và xem lời giải sau từng câu.'),
       ...home.parts.flatMap(({ subject, exams }) => [el('h2', { class: 'program-part' }, programPart(subject).part.name), exams.length > 0 ? el('ul', { class: 'row-list' }, exams.map((exam) => partRow(exam, home.can_preview))) : el('p', { class: 'hint' }, 'Phần này chưa có đề nào mở.')]));
   };
-  return [section(breadcrumb([['TSA, HSA', programListPath], [program.name]]),
-    el('div', { class: 'program-card__head', vars: { '--subject': program.color } }, subjectIcon(program), el('div', {}, el('h1', {}, `${program.name}: ${program.fullName}`), roundLine(program))),
+  return [section(el('div', { class: 'program-card__head', vars: { '--subject': program.color } }, subjectIcon(program), el('div', {}, el('h1', {}, `${program.name}: ${program.fullName}`), roundLine(program))),
     home.has_access ? null : accessNote({ access_reason: 'no_access' }), ...hashTabs([['tron-bo', 'Thi trọn bộ'], ['tung-phan', 'Luyện từng phần']], draw))];
 }
 
-await runPage(params.get('ky') ? homePage : listPage, { needsLogin: Boolean(params.get('ky')) });
+await runPage(params.get('ky') ? programPage : listPage, { needsLogin: false });
