@@ -1,5 +1,26 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Khóa TSA, phần máy chủ của phần 5, 6, 7
+
+- Trang của kỳ thi, cấp quyền cả gói, luyện từng phần có lời giải từng câu, số liệu chấm chi tiết. Migration `20261230180000_program_home`, `20261230190000_program_practice`, `20261230200000_program_results`. Giao diện chưa có.
+- Sửa lỗi luyện từ sổ câu sai do cột `topics.kind`: `20261230210000_notebook_topic_name`.
+- Tám migration của khóa TSA đã chạy trên hệ thống thật; TSA và HSA vẫn ẩn.
+
+## 30/12/2026: Khóa TSA, phần 3 và 4
+
+- Danh mục chuyên đề, kỹ năng của ba phần thi TSA (`tools/program-topics.mjs`). Kỹ năng chỉ gắn thêm vào câu, không nằm trong bản đồ chuyên đề. Migration `20261230160000_program_topics`.
+- Lệnh `npm run import:program` nhập gói `thay-bang-ky-thi-1`: từ chối gói lỗi, dò câu trùng, hoàn tác theo đợt. Đề trùng quá 20% với đề khác không phát hành được. Migration `20261230170000_program_import`.
+
+## 30/12/2026: Khóa TSA, phần 2
+
+- Thêm dạng câu nhiều đáp án, kéo thả; câu điền ô chấm được. Phần thi của kỳ thi riêng tính điểm theo cả câu, đề tốt nghiệp giữ nguyên cách chấm.
+- Migration `20261230150000_question_formats`. Chưa có thay đổi nào học sinh nhìn thấy.
+
+## 30/12/2026: Khóa TSA, phần 1
+
+- Database cho kỳ thi riêng (TSA, HSA), đề trọn bộ nhiều phần nối tiếp và lượt làm trọn bộ. Học sinh chưa thấy gì khác: cả hai kỳ thi đang ẩn, mười môn hiện tại giữ nguyên.
+- Migration `20261230140000_programs`.
+
 ## 30/12/2026: Cài web như ứng dụng và nhắc học
 
 - Cài web lên màn hình chính; trang "Đang mất mạng"; lời mời cài sau khi xong nhiệm vụ.

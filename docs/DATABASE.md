@@ -31,6 +31,7 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | Bảng | Cột chính |
 |---|---|
 | `subjects` | `code` duy nhất, `name`, `status`, `position`. Sinh từ `config/subjects.js` |
+| `programs` | Kỳ thi riêng (`tsa`, `hsa`): `code`, `name`, `status` (`hidden`, `coming_soon`, `active`). `subjects.program_id` null là môn thi tốt nghiệp; khác null thì không xuất hiện ở các danh sách môn |
 | `courses` | `subject_id`, `academic_year_id`, `code`, `title`, `status`, `kind` (`topic`, `exam`), `position` |
 | `course_modules` | `course_id`, `code`, `title`, `position`, `topic_id`. Chuyên đề hoặc nhóm đề |
 | `lessons`, `lesson_progress` | Bài lý thuyết và đánh dấu đã học. Nội dung ở `private.lesson_contents`, `private.lesson_media` |
@@ -53,7 +54,10 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | `review_issues` | `question_id`, `code`, `detail`, `resolved_at`. Còn cờ thì chưa duyệt được |
 | `solutions` | `question_version_id`, `origin`, `content`, nguồn |
 | `question_sources` | `question_id`, `source_document_id`, `page_start`, `page_end`, `label`, `bbox`. Một câu có thể xuất hiện ở nhiều tài liệu |
-| `question_topics` | `question_id`, `topic_id`, `is_primary` |
+| `question_topics` | `question_id`, `topic_id`, `is_primary`. Kỹ năng (`topics.kind = 'skill'`) chỉ là chủ đề phụ |
+| `question_extras` | Câu của kỳ thi riêng: mức đối chiếu đáp án, bản trắc nghiệm gốc, đoạn căn cứ, nhật ký soát. Chỉ quản trị thấy, trừ đoạn căn cứ trả cùng lời giải |
+| `solution_media` | Ảnh trong lời giải theo phiên bản câu; chỉ đọc được khi đáp án của lượt làm đã mở |
+| `program_imports`, `program_import_items` | Các đợt nhập đề kỳ thi riêng và trạng thái trước khi đổi, để `undo_program_import` hoàn tác |
 | `media_assets` | `external_id`, `sha256` duy nhất, `storage_path`, `kind`, `alt_text`, `caption`, `is_essential`, `usage` (`display`, `source_only`, `pending_review`, `rejected`), nguồn |
 | `question_media`, `question_group_media` | Phiên bản câu hoặc dữ kiện chung, `media_id` |
 | `duplicate_candidates` | `question_id`, `other_question_id`, `score`, `decision` |
@@ -68,10 +72,12 @@ Phần lớn bảng có `id uuid` và `created_at`; bảng sửa được có th
 | Bảng | Schema | Cột chính |
 |---|---|---|
 | `exams` | `public` | `subject_id`, `mode` (`fixed`, `generated`), `title`, `duration_seconds`, `max_attempts`, `answer_policy`, `status` (`draft`, `admin_only`, `published`, `archived`), `restricted_at` (khác null: chỉ quản trị viên thấy), `code`, `module_id`, `kind`, `version`, `settings_confirmed_at` |
-| `exam_sections` | `public` | `exam_id`, `position`, `title`, `question_type`, `scoring` (jsonb: điểm mỗi câu, thang điểm theo số ý) |
+| `exam_sections` | `public` | `exam_id`, `position`, `title`, `question_type`, `scoring` (jsonb: điểm mỗi câu, thang điểm theo số ý; `all_or_nothing` thì cả câu đúng hết mới có điểm) |
 | `exam_items` | `private` | `exam_id`, `exam_section_id`, `question_id`, `question_version_id`, `position`. Đề cố định; một câu không lặp trong một đề. `included = false` là giữ để đối chiếu nguồn |
 | `exam_notes` | `private` | Phần "Cho biết" ở đầu đề, có người xác nhận mới hiện cho học sinh |
 | `exam_blueprints` | `private` | `exam_section_id`, `topic_id`, `type`, `level`, `count`. Đề sinh tự động |
+| `exam_sets`, `exam_set_parts` | `public` | Đề trọn bộ của một kỳ thi và các phần: `slot` là thứ tự, mỗi phần là một đề con có giờ riêng, `choice_label` khi phần có nhiều lựa chọn. Chỉ phát hành khi mọi đề con đã phát hành |
+| `exam_set_attempts` | `public` | Một lượt làm trọn bộ: `current_slot`, `status` (`in_progress`, `submitted`, `abandoned`). Bài từng phần ở `attempts` với `origin = 'set'`, `set_attempt_id`, `set_slot`; chỉ được chấm khi cả bộ kết thúc |
 | `assignments`, `assignment_targets` | `public` | Bài giao, hạn nộp, lớp hoặc học sinh nhận |
 | `attempts` | `public` | `student_id`, `kind` (`exam`, `practice`), `exam_id` hoặc `topic_id`, `assignment_id`, `client_id`, `started_at`, `expires_at`, `submitted_at`, `status`, `score` |
 | `attempt_items` | `private` | `attempt_id`, `question_version_id`, `position`, bản chụp đáp án và thang điểm lúc bắt đầu, nên sửa sau không đổi bài đã làm |
@@ -154,6 +160,7 @@ Trình duyệt chỉ làm việc qua các hàm này. Mỗi hàm tự kiểm tra 
 |---|---|
 | Xem khóa học | `course_catalog` (khách gọi được), `course_outline`, `module_detail`, `list_exams`, `lesson_detail`, `mark_lesson`, `exam_intro` |
 | Làm bài | `start_attempt`, `start_mistake_practice`, `practice_options`, `start_practice`, `attempt_content`, `save_response`, `submit_attempt`, `attempt_result` |
+| Đề trọn bộ | `start_set`, `set_state`, `enter_set_part`, `stop_set`; nộp phần bằng `submit_attempt`. Kỳ thi chưa `active` thì mọi quyền học của các môn trong đó chưa có tác dụng (`app.program_open`) |
 | Cá nhân | `my_learning`, `my_skills`, `redeem_code` |
 | Giáo viên | `teacher_classes`, `class_report` |
 | Quản trị | `admin_*`: tổng quan, duyệt câu, đáp án, bài, lớp, quyền, tài khoản |
@@ -177,6 +184,6 @@ Bài hết giờ được chốt khi có người mở lại (không cần tác 
 ## 7. Migration
 
 - Tên `YYYYMMDDHHMMSS_mo_ta.sql`.
-- Danh mục môn nằm ở `supabase/seed/subjects.sql`, sinh bằng `npm run seed:build`.
+- Danh mục môn nằm ở `supabase/seed/subjects.sql`, kỳ thi ở `subjects_programs.sql`, sinh bằng `npm run seed:build`.
 - Không sửa migration đã chạy. Sai thì viết migration mới.
 - Mỗi migration tạo bảng có kiểm thử quyền trong `supabase/tests/`.

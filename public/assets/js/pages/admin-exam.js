@@ -2,7 +2,7 @@
 import { el, siteUrl } from '../components/dom.js';
 import { actionButton, alertBox, badge, field, linkButton, selectBox } from '../components/ui.js';
 import * as admin from '../repositories/admin-repository.js';
-import { formatDateTime, formatNumber } from '../services/format.js';
+import { formatDateTime, formatNumber, hasScale } from '../services/format.js';
 import { contentView } from '../components/content-view.js';
 import { textToBlocks } from '../services/question-text.js';
 import { adminExamPath, examPath, reviewPath } from '../services/navigation.js';
@@ -17,17 +17,17 @@ function settingsForm(exam) {
   const attempts = el('input', { type: 'number', min: 1, max: 15, value: exam.max_attempts ?? '' });
   const policy = selectBox({}, POLICIES, exam.answer_policy);
   const scores = exam.sections.map((part) => {
-    const scale = part.type === 'true_false_group' ? part.scoring.true_false_scale : [part.scoring.points_per_question];
-    return { part, inputs: scale.map((value, index) => el('input', { type: 'number', min: 0, step: 'any', value, disabled: !isDraft, 'aria-label': part.type === 'true_false_group' ? `${part.title}, đúng ${index + 1} ý` : `${part.title}, điểm mỗi câu` })) };
+    const scale = hasScale(part) ? part.scoring.true_false_scale : [part.scoring.points_per_question];
+    return { part, inputs: scale.map((value, index) => el('input', { type: 'number', min: 0, step: 'any', value, disabled: !isDraft, 'aria-label': hasScale(part) ? `${part.title}, đúng ${index + 1} ý` : `${part.title}, điểm mỗi câu` })) };
   });
   return el('section', { class: 'panel' }, el('h2', {}, 'Cài đặt'), el('div', { class: 'form' },
     field('Thời gian (phút)', minutes, 'Để trống là không giới hạn giờ.'), field('Số lượt làm tối đa', attempts, 'Để trống là 15 lượt, mức cao nhất cho mỗi học sinh.'), field('Mở đáp án', policy),
-    scores.map(({ part, inputs }) => el('fieldset', { class: 'scores' }, el('legend', {}, `${part.title} (${part.questions} câu)`), el('span', {}, part.type === 'true_false_group' ? 'Điểm khi đúng 1, 2, 3, 4 ý' : 'Điểm mỗi câu đúng'), el('div', { class: 'scores__inputs' }, inputs))),
+    scores.map(({ part, inputs }) => el('fieldset', { class: 'scores' }, el('legend', {}, `${part.title} (${part.questions} câu)`), el('span', {}, hasScale(part) ? 'Điểm khi đúng 1, 2, 3, 4 ý' : 'Điểm mỗi câu đúng'), el('div', { class: 'scores__inputs' }, inputs))),
     isDraft ? null : el('p', { class: 'hint' }, exam.status === 'admin_only' ? 'Muốn đổi thời gian và thang điểm, đóng đề về bản nháp ở Quản lý học liệu trước.' : 'Bài đang mở nên không đổi được thời gian và thang điểm.'),
     actionButton('Lưu cài đặt', async () => {
       const scoring = isDraft ? Object.fromEntries(scores.map(({ part, inputs }) => {
         const values = inputs.map((input) => Number(input.value));
-        return [part.position, part.type === 'true_false_group' ? { points_per_question: values.at(-1), true_false_scale: values } : { points_per_question: values[0] }];
+        return [part.position, hasScale(part) ? { points_per_question: values.at(-1), true_false_scale: values } : { ...(part.scoring.all_or_nothing ? { all_or_nothing: true } : {}), points_per_question: values[0] }];
       })) : {};
       await admin.updateExam(exam.code, { durationSeconds: minutes.value ? Number(minutes.value) * 60 : null, maxAttempts: attempts.value ? Number(attempts.value) : null, answerPolicy: policy.value, scoring });
       location.reload();
@@ -78,7 +78,7 @@ await runAdminPage(async () => {
   const questions = new Map();
   for (const { question, problem } of exam.problems) if (question) questions.set(question, [...(questions.get(question) ?? []), problem]);
   sessionStorage.setItem('on-thi-ds-cau', JSON.stringify(questions.size > 0 ? [...questions.keys()].sort((a, b) => exam.items.indexOf(a) - exam.items.indexOf(b)) : exam.items));
-  const total = exam.sections.reduce((sum, part) => sum + part.questions * (part.type === 'true_false_group' ? part.scoring.true_false_scale.at(-1) : part.scoring.points_per_question), 0);
+  const total = exam.sections.reduce((sum, part) => sum + part.questions * (hasScale(part) ? part.scoring.true_false_scale.at(-1) : part.scoring.points_per_question), 0);
   const ready = exam.problems.length === 0;
   // Database chưa có hàm này thì chỉ không hiện nút.
   const approvable = questions.size > 0 && !exam.is_generated ? (await admin.approveExam(exam.code, false).catch(() => null))?.count ?? 0 : 0;

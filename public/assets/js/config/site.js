@@ -41,5 +41,7 @@ export const QUESTION_TYPE_LABELS = Object.freeze({
   true_false_group: 'Đúng sai nhiều ý',
   short_answer: 'Trả lời ngắn',
   numeric: 'Câu hỏi số',
-  fill_blank: 'Điền khuyết',
+  fill_blank: 'Điền vào ô trống',
+  multiple_choice: 'Nhiều đáp án',
+  drag_drop: 'Kéo thả',
 });

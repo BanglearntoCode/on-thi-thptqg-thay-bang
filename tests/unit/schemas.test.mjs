@@ -36,6 +36,13 @@ test('nhận đủ các dạng câu hỏi, số phương án không cố định
   accept('question', question({ type: 'short_answer' }));
   accept('question', question({ type: 'numeric', answer_input: { unit: 'cm', instruction: 'Làm tròn đến hàng phần mười' } }));
   accept('question', question({ type: 'fill_blank', blanks: [{ key: '1' }, { key: '2', options: keyed('A', 'B') }] }));
+  accept('question', question({ type: 'multiple_choice', options: keyed('A', 'B', 'C') }));
+  accept('question', question({ type: 'drag_drop', options: keyed('a', 'b'), blanks: [{ key: '1' }, { key: '2' }, { key: '3' }], answer_input: { reuse_options: true } }));
+  reject('question', question({ type: 'drag_drop', blanks: [{ key: '1' }] }));
+  const key = (answer) => ({ schema_version: 1, question_id: 'toan-mau.c001', status: 'teacher_confirmed', confirmed_by: 'thay-bang', answer });
+  accept('answer-key', key({ type: 'multiple_choice', options: ['A', 'C'] }));
+  reject('answer-key', key({ type: 'multiple_choice', options: ['A', 'A'] }));
+  accept('answer-key', key({ type: 'drag_drop', blanks: { 1: ['c'], 2: ['a'] } }));
   accept('question', question({ type: 'single_choice', options: keyed('A', 'B'), group_id: 'toan-mau.n01', group_position: 1 }));
 });
 

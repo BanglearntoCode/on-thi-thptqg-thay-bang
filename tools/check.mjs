@@ -91,11 +91,11 @@ export function checkSecrets(root, files) {
   return errors;
 }
 
-/** Tên và mã môn chỉ được viết trong config/subjects.js, để thêm môn không phải sửa nhiều trang. */
+/** Tên và mã môn chỉ được viết trong config/subjects.js (và phần thi của kỳ thi riêng trong config/programs.js), để thêm môn không phải sửa nhiều trang. */
 export function checkSubjectHardcoding(root, files, subjects) {
   const errors = [];
   const source = 'public/assets/js/config/subjects.js';
-  for (const file of files.filter((item) => /^public\/.*\.(html|js|css)$/.test(item) && item !== source && !/^public\/(mon\/|assets\/css\/subjects\.css$)/.test(item))) { // hai nhóm sau do npm run brand sinh ra, lệch thì mục Tên và logo báo
+  for (const file of files.filter((item) => /^public\/.*\.(html|js|css)$/.test(item) && item !== source && item !== 'public/assets/js/config/programs.js' && !/^public\/(mon\/|assets\/css\/subjects\.css$)/.test(item))) { // hai nhóm sau do npm run brand sinh ra, lệch thì mục Tên và logo báo
     const text = read(root, file);
     for (const { code, name } of subjects) {
       if (new RegExp(`(?<![\\w-])${code}(?![\\w-])`).test(text) || new RegExp(`(["'>])${name}(["'<])`).test(text)) {

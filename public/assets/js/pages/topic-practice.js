@@ -28,7 +28,7 @@ function practiceForm(options) {
   const wanted = params.get('chuyen_de') ?? (roots.length === 1 ? roots[0].code : '');
   const topic = selectBox({}, [['', 'Chọn chuyên đề'], ...topicOptions(shown)], [...waiting].some((root) => isInside(wanted, root)) ? '' : wanted);
   for (const option of topic.options) option.disabled = waiting.has(option.value);
-  const type = selectBox({}, [['', 'Mọi dạng câu'], ...TYPES.map((key) => [key, QUESTION_TYPE_LABELS[key]])]);
+  const type = selectBox({}, [['', 'Mọi dạng câu'], ...TYPES.concat(Object.keys(QUESTION_TYPE_LABELS).filter((key) => !TYPES.includes(key) && options.pool.concat(options.preview_pool ?? []).some((row) => row.type === key))).map((key) => [key, QUESTION_TYPE_LABELS[key]])]);
   const levels = Object.entries(DIFFICULTY_LABELS).map(([value, label]) => [Number(value), el('input', { type: 'checkbox', value }), label]);
   const count = el('input', { type: 'number', min: 1, max: 50, value: 10, inputmode: 'numeric' });
   const mistakes = el('input', { type: 'checkbox' });

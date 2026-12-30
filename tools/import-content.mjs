@@ -12,7 +12,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-const BATCH = { question: 100, release_question: 50, media: 250, exam: 20 };
+const BATCH = { question: 100, release_question: 50, program_question: 50, program_group: 50, media: 250, exam: 20 };
 const UPLOADS_AT_ONCE = 12;
 const REVIEW_STATUS = { draft: 'normalized', reviewed: 'normalized', blocked: 'needs_review' }; // gói không tự duyệt được câu
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');

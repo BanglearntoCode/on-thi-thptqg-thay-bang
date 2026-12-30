@@ -28,10 +28,14 @@ export function topicOptions(topics, parent = null, depth = 0) {
   return topics.filter((topic) => topic.parent === parent).flatMap((topic) => [[topic.code, `${'\u2003'.repeat(depth)}${topic.title}`], ...topicOptions(topics, topic.code, depth + 1)]);
 }
 
-/** Đã trả lời mấy phần: câu đúng sai tính theo ý, câu khác là 0 hoặc 1. */
+/** Đã trả lời mấy phần: câu đúng sai tính theo ý, câu có ô trống tính theo ô, câu khác là 0 hoặc 1. */
 export function answeredParts(item, answer = item.answer) {
   if (item.type === 'true_false_group') return { done: Object.values(answer.statements ?? {}).filter((value) => value !== null).length, total: item.parts.length };
-  const filled = item.type === 'single_choice' ? answer.option : answer.text?.trim();
+  if (item.type === 'fill_blank' || item.type === 'drag_drop') {
+    const blanks = item.parts.filter((part) => part.kind === 'blank');
+    return { done: blanks.filter(({ key }) => answer.blanks?.[key]?.trim()).length, total: blanks.length };
+  }
+  const filled = item.type === 'single_choice' ? answer.option : item.type === 'multiple_choice' ? answer.options?.length > 0 : answer.text?.trim();
   return { done: filled ? 1 : 0, total: 1 };
 }
 
@@ -42,8 +46,16 @@ export function describeAnswer(type, value) {
   if (type === 'true_false_group') {
     return Object.entries(value.statements ?? {}).sort().map(([key, item]) => `${key}) ${item === true ? 'Đúng' : item === false ? 'Sai' : 'trống'}`).join(', ');
   }
+  if (type === 'multiple_choice') return [...(value.options ?? [])].sort().join(', ') || 'Bỏ trống';
+  if (type === 'fill_blank' || type === 'drag_drop') {
+    const blanks = Object.entries(value.blanks ?? {}).sort(([a], [b]) => a.localeCompare(b, 'vi', { numeric: true }));
+    return blanks.map(([key, item]) => `(${key}) ${(Array.isArray(item) ? item.join(' hoặc ') : item) || 'trống'}`).join('; ') || 'Bỏ trống';
+  }
   return (value.accepted ? value.accepted.join(' hoặc ') : value.text) || 'Bỏ trống';
 }
+
+/** Phần chấm theo thang đúng sai từng ý. Kỳ thi riêng chấm theo cả câu nên không có thang này. */
+export const hasScale = ({ type, scoring }) => type === 'true_false_group' && !scoring.all_or_nothing;
 
 /** Số câu đúng ở trang kết quả. Câu được một phần điểm phải nói rõ, nếu không điểm sẽ không khớp số câu đúng. */
 export const correctText = (correct, total, partial = 0) => `Đúng ${correct}/${total} câu${partial > 0 ? `, ${partial} câu đúng một phần` : ''}`;

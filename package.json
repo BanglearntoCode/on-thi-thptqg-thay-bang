@@ -23,6 +23,7 @@
     "replace:questions": "node --env-file-if-exists=.env tools/replace-questions.mjs",
     "import:release": "node --env-file-if-exists=.env tools/import-release.mjs",
     "import:canonical": "node --env-file-if-exists=.env tools/import-canonical.mjs",
+    "import:program": "node --env-file-if-exists=.env tools/import-program.mjs",
     "import:topics": "node --env-file-if-exists=.env tools/import-topics.mjs",
     "import:entry": "node --env-file-if-exists=.env tools/import-entry.mjs",
     "backup": "node --env-file-if-exists=.env tools/backup.mjs",

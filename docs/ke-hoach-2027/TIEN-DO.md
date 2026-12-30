@@ -22,20 +22,29 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 15 | `dot-2.md` mục 15: lộ trình từng tuần | 14 | xong | PR 58 |
 | 16 | `dot-2.md` mục 16: buổi thi thử chung | 15 | xong | PR 60 |
 | 17 | `dot-2.md` mục 17: nhắc học | 16 | chờ thầy | PR 61, thầy còn bước thử trên iPhone |
+| 18 | Khóa TSA, khung HSA. Phần 1: database kỳ thi, đề trọn bộ | 16, 17 | xong | PR 62 |
+| 19 | TSA phần 2: dạng câu mới, cách chấm | 18 | xong | PR 62 |
+| 20 | TSA phần 3: chuyên đề và kỹ năng | 19 | xong | PR 62 |
+| 21 | TSA phần 4: định dạng gói, lệnh nhập | 20 | xong | PR 62 |
+| 22 | TSA phần 5: giao diện | 21 | đang làm | PR 62 |
 
 ## Điểm dừng
 
 Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn xong: việc đã xong, việc đang dở, tệp đang sửa, lệnh cần chạy tiếp.
 
+Khóa TSA: yêu cầu ở `/mnt/project-files/tsa/prompt-khoa-tsa.md`, gói đề `goi-tsa.zip` cùng thư mục, không đưa vào Git. Phiên này chỉ được đẩy lên một nhánh nên các phần nằm chung PR 62, mỗi phần một commit. Đã xong phần 1 đến 4; đang làm phần 5. Bản gói đã sửa (phân loại bài đọc, hai câu lỗi) nằm ở `content/tsa/`, chép sang `/mnt/project-files/tsa/goi/`, nhật ký là `nhat-ky.md`.
+
 ## Hàng chờ database
 
-| Thứ tự | Giai đoạn | Migration, dữ liệu | PR | Cách hoàn tác |
-|---|---|---|---|---|
+Không còn bản nào chờ. Ngày 30/12/2026 đã chạy trên hệ thống thật, theo thứ tự, tám migration của khóa TSA (PR 62): `programs`, `question_formats`, `program_topics` rồi `supabase/seed/subjects_programs.sql`, `program_import`, `program_home`, `program_practice`, `program_results`, `notebook_topic_name`. Đối chiếu: mọi hàm trong `public`, `private`, `app` giống bản kiểm thử. Hoàn tác từng bản ở `docs/upgrade/hoan-tac/`, theo thứ tự ngược lại. Bản sao lưu trước khi chạy: schema `backup_20261230_tsa`.
+
+Lỗi đã xảy ra: từ 15:03 đến 15:15 ngày 30/12/2026, nút luyện từ sổ câu sai báo lỗi vì cột mới `topics.kind` trùng tên một biến trong `start_notebook_practice`. Đã sửa bằng `notebook_topic_name`. Nguyên nhân: đưa migration lên hệ thống thật khi mới chạy một phần kiểm thử. Từ nay chạy trọn `npm test` trước mỗi lần áp dụng.
 
 ## Việc chờ thầy
 
 | Giai đoạn | Cần thầy làm gì | Phần nào đang ẩn hoặc chưa mở |
 |---|---|---|
+| 19 | Nếu có dịp thi thử trên máy của Bách khoa: xem câu kéo thả, điền ô trả lời thế nào, có được quay lại phần trước không. Trang thi thử của họ không đọc được từ đây nên giao diện phòng thi dựng theo quy chế và mô tả công khai | Không có |
 | 13 | Vào Quản trị, mục Sao lưu, làm theo các bước trên màn hình. Sáng hôm sau mở lại xem dấu "Đã sao lưu" | Lịch sao lưu mỗi đêm |
 | 14 | Mua tên miền rồi làm theo `docs/TEN-MIEN.md`; xác minh Search Console | Địa chỉ trong sitemap đang là địa chỉ hiện tại |
 | 15 | Đọc danh sách chuyên đề phải học trước (Q152), báo chỗ sai | Không có |
