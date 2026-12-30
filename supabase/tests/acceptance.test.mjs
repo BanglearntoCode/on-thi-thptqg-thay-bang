@@ -72,8 +72,8 @@ describe('ma trận quyền', () => {
   };
   const STAFF = '^(admin_|thpt_admin_|release_report|restore_release)';
 
-  test('khách chỉ gọi được danh mục khóa, trang chủ, bài thử và link thách đấu', async () => {
-    assert.deepEqual((await reachable(null, '.')).open, ['challenge_name', 'challenge_report', 'challenge_start', 'challenge_submit', 'challenge_view', 'course_catalog', 'entry_step', 'exam_day', 'news_list', 'study_home', 'trial_content', 'trial_count', 'trial_home', 'trial_submit']);
+  test('khách chỉ gọi được danh mục khóa, trang chủ, bài thử, link thách đấu, ngày thi và lịch thi thử', async () => {
+    assert.deepEqual((await reachable(null, '.')).open, ['challenge_name', 'challenge_report', 'challenge_start', 'challenge_submit', 'challenge_view', 'course_catalog', 'entry_step', 'exam_day', 'mock_next', 'mock_view', 'news_list', 'study_home', 'trial_content', 'trial_count', 'trial_home', 'trial_submit']);
   });
   test('học sinh, giáo viên và quản trị chưa xác thực hai lớp không gọi được hàm quản trị nào', async () => {
     for (const who of [ONE, TEACHER]) assert.deepEqual((await reachable(who, STAFF)).open, []);

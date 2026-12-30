@@ -12,6 +12,7 @@ import { classesTab } from './admin-classes.js';
 import { libraryTab } from './admin-library.js';
 import { challengesTab } from './admin-challenges.js';
 import { metricsTab, publicPoolTab, suspectsPanel } from './admin-metrics.js';
+import { mocksTab } from './admin-mocks.js';
 import { newsTab } from './admin-news.js';
 import { overviewTab } from './admin-overview.js';
 import { peopleTab } from './admin-people.js';
@@ -121,7 +122,7 @@ const answersTab = async () => {
       field('Nguồn đáp án', provenance, 'Ai giải hoặc lấy từ tài liệu nào.'), actionButton('Xem trước', () => run(false))), report];
 };
 
-const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, tin: newsTab, 'thach-dau': challengesTab, 'kho-cong-khai': publicPoolTab, 'so-lieu': metricsTab, 'sao-luu': backupTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab(usedCourses) };
+const PAGES = { 'tong-quan': overviewTab, 'quan-ly': libraryTab, 'hoc-lieu': contentTab, 'cau-hoi': questionsTab, 'dap-an': answersTab, lop: classesTab(usedCourses), 'bao-loi': reportsTab, tin: newsTab, 'thi-thu': mocksTab, 'thach-dau': challengesTab, 'kho-cong-khai': publicPoolTab, 'so-lieu': metricsTab, 'sao-luu': backupTab, luot: attemptsTab, 'lo-trinh': learningPathTab, 'tai-khoan': peopleTab(usedCourses) };
 const LABELS = new Map(AREAS.admin.groups.flatMap(([, items]) => items.map((item) => [item.key, item.label])));
 
 await runAdminPage(async () => {

@@ -480,3 +480,36 @@
     white-space: normal;
   }
 }
+
+/* Buổi thi tới: một dòng, chữ quá dài thì cắt */
+.news-line.mock-line {
+  flex-wrap: nowrap;
+  min-height: 56px;
+  padding-block: 0.25rem;
+  border-color: #bfdbfe;
+  background: #eff6ff;
+}
+
+.mock-line__text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mock-line b {
+  flex: none;
+}
+
+.mock-line a {
+  flex: none;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .news-line.mock-line {
+    gap: 0.6rem;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+}

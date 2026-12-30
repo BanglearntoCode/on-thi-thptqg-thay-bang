@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Thi thử chung
+
+- Quản trị, mục Thi thử: tạo, sửa, hủy buổi thi, xem báo cáo, khôi phục bài. Trang mới `thi-thu.html`: phòng chờ, vào thi, kết quả và thứ hạng. Trang chủ có một dòng "Buổi thi tới".
+- Database: migration `20261230120000_mock_exams`.
+
 ## 30/12/2026: Trang kết quả và nhận xét
 
 - Bỏ dòng ghi tên người biên soạn ở mọi trang học sinh và khách. Trường `credit` trong database và trang quản trị giữ nguyên.

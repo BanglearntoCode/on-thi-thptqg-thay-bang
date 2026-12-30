@@ -52,7 +52,7 @@ test('chưa có tin: trang chủ không hiện dòng tin, vẫn có môn và nú
   const page = await open('/');
   await page.getByRole('button', { name: 'Kiểm tra đầu vào' }).waitFor();
   await page.waitForLoadState('networkidle');
-  assert.equal(await page.locator('.news-line').isVisible(), false);
+  assert.equal(await page.locator('.news-line:not(.mock-line)').isVisible(), false);
   assert.match(await page.locator('.home-lead__count').textContent(), /^\d+ngày tới kỳ thi tốt nghiệp ?dự kiến 11/);
   const news = await open('/tin.html');
   await news.getByText('Chưa có tin nào').waitFor();
@@ -242,7 +242,7 @@ test('máy chủ lỗi phần tin: trang chủ vẫn đủ môn và Học tiếp
   const page = await open('/', STUDENT, SIZES[360], { block: /rpc\/news_list/ });
   await page.locator('.next-step').getByRole('link').waitFor();
   assert.ok(await page.locator('.subject-tile').count() > 0);
-  assert.equal(await page.locator('.news-line').isVisible(), false);
+  assert.equal(await page.locator('.news-line:not(.mock-line)').isVisible(), false);
   const news = await open('/tin.html', null, SIZES[360], { block: /rpc\/news_list/ });
   await news.getByText('Chưa tải được tin tuyển sinh.').waitFor();
   await news.context().unroute(/rpc\/news_list/);

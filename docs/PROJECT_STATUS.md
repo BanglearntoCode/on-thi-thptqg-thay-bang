@@ -63,7 +63,7 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
 | Mở đề Vật lý | Xác nhận quyền dùng nguồn và hằng số từng đề; duyệt 625 câu bằng nút duyệt cả đề, 75 câu có cờ duyệt từng câu |
 | Giao bài cho lớp | Chưa làm |
-| Thi thử chung bảy môn mới | 14 đề đang giữ ở "Chỉ quản trị viên", mã đề ở SEVEN_SUBJECTS_2026_IMPORT.md |
+| Thi thử chung | Bảy môn mới có 14 đề đang giữ. Toán, Tiếng Anh, Vật lý chưa có đề để dành: Toán và Vật lý có đề đã cất, Tiếng Anh cần đề mới |
 
 ## Điểm cần lưu ý
 

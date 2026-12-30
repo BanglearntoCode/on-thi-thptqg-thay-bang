@@ -33,9 +33,10 @@ function showKeys() {
  * session: phiên làm bài (secondsLeft, state, sự kiện, flush, submit).
  * questions: [{ label, group }], nhóm giữ thứ tự xuất hiện, group rỗng thì không có tiêu đề.
  * statusOf(vị trí): { state: 'empty' | 'part' | 'done', flagged }.
+ * guardWith(session, hàm toàn màn hình): khóa mềm của thi thử chung; đề luyện thường không có.
  * onGo(vị trí), onFlag(), onChoose(chữ) trả về true khi đã chọn, onEscape(), onLock() khi hết giờ, onFailure(lỗi) trả về phần tử báo lỗi.
  */
-export function examFrame({ id, title, exitPath, resultPath, session, questions, statusOf, onGo, onFlag, onChoose, onEscape = () => {}, onLock = () => {}, onFailure, tools = null, titleTag = 'p' }) {
+export function examFrame({ id, title, exitPath, resultPath, session, questions, statusOf, onGo, onFlag, onChoose, onEscape = () => {}, onLock = () => {}, onFailure, tools = null, titleTag = 'p', guardWith = null }) {
   let index = 0;
   let leaving = false;
   let timer = null;
@@ -43,6 +44,7 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
   const enteredKey = `on-thi-da-vao:${id}`;
   const seen = new Set((remembered(seenKey) ?? '').split(',').filter(Boolean).map(Number));
   const isTimed = session.secondsLeft !== null;
+  const guard = guardWith?.({ session, hasFull: canFill, fill });
 
   const notice = el('div', { class: 'player__notice' });
   const saveState = el('span', { class: 'player__save', role: 'status' });
@@ -102,7 +104,7 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
   const see = (position) => { if (seen.has(position)) return false; seen.add(position); remember(seenKey, [...seen].join(',')); return true; };
 
   // Nộp bài -----------------------------------------------------------------------
-  const showResult = () => { leaving = true; location.replace(siteUrl(resultPath)); };
+  const showResult = () => { leaving = true; guard?.stop(); location.replace(siteUrl(resultPath)); };
   async function submit() {
     notice.replaceChildren(alertBox('Đang nộp bài…'));
     try {
@@ -149,7 +151,7 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
     event.preventDefault();
   });
 
-  const fullButton = el('button', { type: 'button', class: 'button button--small button--plain', hidden: !canFill(), onclick: () => (document.fullscreenElement ? document.exitFullscreen() : fill()) }, 'Toàn màn hình');
+  const fullButton = el('button', { type: 'button', class: 'button button--small button--plain', hidden: !canFill() || Boolean(guard), onclick: () => (document.fullscreenElement ? document.exitFullscreen() : fill()) }, 'Toàn màn hình');
   document.addEventListener('fullscreenchange', () => { fullButton.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình'; });
 
   sheet.append(el('div', { class: 'player__side-head' }, el('h2', {}, 'Bảng câu'), el('button', { type: 'button', class: 'link-button player__close', onclick: () => setSheet(false) }, 'Đóng')),
@@ -162,7 +164,7 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
   const room = el('div', { class: 'player' },
     el('div', { class: 'player__bar' }, el('div', { class: 'player__bar-inner' },
       el('a', { class: 'player__exit', href: siteUrl(exitPath) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
-      el('div', { class: 'player__heading' }, el(titleTag, { class: 'player__title' }, title), saveState), isTimed ? clock : null, el('button', { type: 'button', class: 'button button--small button--plain player__submit', onclick: finish }, 'Nộp bài'))),
+      el('div', { class: 'player__heading' }, el(titleTag, { class: 'player__title' }, title), saveState, guard?.status), isTimed ? clock : null, el('button', { type: 'button', class: 'button button--small button--plain player__submit', onclick: finish }, 'Nộp bài'))),
     el('div', { class: 'player__progress', 'aria-hidden': 'true' }, bar),
     notice, el('div', { class: 'player__body' }, stage, sheet),
     el('div', { class: 'player__foot' }, previous, tools, toggle, next), announcer);
@@ -170,13 +172,15 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
   // Cổng vào: nút bấm ngay trên trang làm bài, vì trình duyệt thoát toàn màn hình khi chuyển trang.
   const gateClock = el('b', {});
   const gate = el('div', { class: 'exam-gate' }, el('div', { class: 'panel' }, el('h1', {}, title),
-    el('p', {}, `${questions.length} câu. Đồng hồ đang chạy, còn `, gateClock, '.'), el('p', { class: 'hint' }, 'Câu trả lời tự lưu. Thoát toàn màn hình lúc nào cũng được, bài không bị ảnh hưởng.'),
-    el('button', { type: 'button', class: 'button', onclick: () => { fill(); enter(); } }, 'Vào phòng thi')));
+    el('p', {}, `${questions.length} câu. Đồng hồ đang chạy, còn `, gateClock, '.'), el('p', { class: 'hint' }, !guard ? 'Câu trả lời tự lưu. Thoát toàn màn hình lúc nào cũng được, bài không bị ảnh hưởng.'
+      : `Câu trả lời tự lưu. ${guard.usesFull ? 'Thoát toàn màn hình hoặc chuyển sang tab, ứng dụng khác' : 'Chuyển sang tab, ứng dụng khác'} thì đề bị che và tính một lần rời.`),
+    el('button', { type: 'button', class: 'button', onclick: () => { if (!guard || guard.usesFull) fill(); enter(); } }, 'Vào phòng thi')));
   let onEnter = () => {};
   function enter() {
     remember(enteredKey, '1');
     gate.remove();
     room.hidden = false;
+    guard?.start();
     onEnter();
   }
 
@@ -199,7 +203,8 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
     mount(ready = () => {}) {
       onEnter = ready;
       if (isTimed) tick();
-      const needsGate = isTimed && !remembered(enteredKey) && session.secondsLeft > 0;
+      // Thi thử chung: tải lại trang thì mất toàn màn hình, nên phải bấm vào phòng lại.
+      const needsGate = isTimed && (Boolean(guard) || !remembered(enteredKey)) && session.secondsLeft > 0;
       room.hidden = needsGate;
       if (!needsGate) requestAnimationFrame(ready);
       return needsGate ? [gate, room] : [room];

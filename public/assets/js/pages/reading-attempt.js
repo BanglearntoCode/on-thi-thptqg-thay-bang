@@ -5,9 +5,10 @@ import { preloadImages, questionBody } from '../components/image-question.js';
 import { optionInputs, passageBody, questionStem } from '../components/reading-view.js';
 import { richText } from '../components/rich-text.js';
 import { getReadingAttempt } from '../repositories/reading-repository.js';
-import { readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
+import { mockPath, readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
 import { isPartial, PART_NAMES, ReadingSession, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
+import { mockGuard } from './mock-guard.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { failureNotice, params, runPage, setTitle } from './shell.js';
 
@@ -18,10 +19,14 @@ await runPage(async () => {
     location.replace(siteUrl(readingResultPath(id)));
     return [];
   }
+  if (attempt.mock_sent) {
+    location.replace(siteUrl(mockPath(attempt.mock)));
+    return [];
+  }
   const isExam = attempt.mode === 'exam';
   const subject = await getSubjectByBank(attempt.subject);
   const title = attempt.title ?? 'Bài luyện tập';
-  const exitPath = attempt.set_key ? topicPath(topicOfSet(attempt.set_key)) : isExam ? readingListPath(subject.code) : readingPracticePath(subject.code);
+  const exitPath = attempt.mock ? mockPath(attempt.mock) : attempt.set_key ? topicPath(topicOfSet(attempt.set_key)) : isExam ? readingListPath(subject.code) : readingPracticePath(subject.code);
   setTitle(title);
   const session = new ReadingSession(attempt);
   const { items } = session;
@@ -109,7 +114,7 @@ await runPage(async () => {
   }
 
   const frame = examFrame({
-    id, title, exitPath, session, resultPath: readingResultPath(id), onFailure: failureNotice, tools: passageToggle, titleTag: 'h1',
+    id, title, exitPath, session, resultPath: attempt.mock ? mockPath(attempt.mock) : readingResultPath(id), guardWith: attempt.mock ? (room) => mockGuard({ id: attempt.mock, ...room }) : null, onFailure: failureNotice, tools: passageToggle, titleTag: 'h1',
     questions: items.map((item) => ({ label: item.label, group: hasImages ? PART_NAMES[item.section.type] : '' })),
     statusOf: (position) => { const { choice, flagged } = items[position].answer; return { state: isPartial(choice) ? 'part' : choice ? 'done' : 'empty', flagged }; },
     onGo: (position) => go(position), onFlag: () => session.toggleFlag(items[index]), onEscape: () => setPassage(false), onLock: () => { stage.inert = true; },

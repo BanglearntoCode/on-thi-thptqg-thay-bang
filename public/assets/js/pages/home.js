@@ -15,6 +15,7 @@ import { splitSubjects } from '../services/my-subjects.js';
 import { entryPath, learningPath, loginPath } from '../services/navigation.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
 import { mountLayout } from './layout.js';
+import { mockLine } from './mock-line.js';
 import { newsLine } from './news-line.js';
 import { weekStrip } from './plan-strip.js';
 import { countdownNumber, nextStep } from './next-step-strip.js';
@@ -122,6 +123,7 @@ if (signedIn) {
   area.setAttribute('aria-busy', 'true');
 } else list.replaceChildren(subjectTiles(subjects));
 place('tin').replaceWith(newsLine());
+place('buoi-thi').replaceWith(mockLine(new Map(subjects.map((subject) => [subject.code, subject.name]))));
 await Promise.all([countLoaded, renderLead(), renderSubjects(), mountLayout()]);
 // Học sinh vào từ địa chỉ cũ #mon-hoc: lưới môn chỉ có chỗ đứng thật sau khi tải xong.
 if (signedIn && location.hash === '#mon-hoc') area.scrollIntoView({ behavior: 'instant' });

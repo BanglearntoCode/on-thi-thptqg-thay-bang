@@ -1,0 +1,115 @@
+/* Buổi thi thử chung: trang buổi thi và kết quả. Dòng ở trang chủ nằm trong home.css, lớp che đề trong player.css. */
+.wrap:has(> .study-stack) > .lead {
+  margin-bottom: 1.25rem;
+}
+
+.rules {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+summary h2 {
+  display: inline;
+}
+
+.mock-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.mock-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.mock-score p {
+  margin: 0;
+}
+
+.mock-score__value {
+  color: var(--blue-dark);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.mock-board,
+.mock-bars,
+.mock-rates {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.mock-board li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.mock-board li > b {
+  flex: none;
+  width: 1.75rem;
+  color: var(--muted);
+}
+
+.mock-board [data-me] {
+  background: #eff6ff;
+}
+
+.mock-board__score {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.mock-bars {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+  height: 180px;
+}
+
+.mock-bars li {
+  display: grid;
+  grid-template-rows: 1.25rem minmax(0, 1fr) 1.25rem;
+  text-align: center;
+}
+
+.mock-bars__count,
+.mock-bars small {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.mock-bars__bar {
+  align-self: end;
+  height: max(2px, var(--size));
+  border-radius: 4px 4px 0 0;
+  background: #93c5fd;
+}
+
+.mock-bars [data-me] .mock-bars__bar {
+  background: var(--blue-dark);
+}
+
+.mock-rates {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.25rem 1rem;
+}
+
+.mock-rates li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
