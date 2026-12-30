@@ -1,4 +1,7 @@
 /** Tính bảng kết quả của kỳ thi riêng từ program_review. Hàm thuần: không gọi mạng, không vẽ DOM. */
+import { programByCode } from '../config/programs.js';
+import { estimateTsa } from './tsa-score.js';
+
 const FEW = 3; // dưới 3 câu thì chưa kết luận mạnh hay yếu
 const HASTY = 15; // trả lời sai mà xem câu chưa tới 15 giây là quá nhanh
 const SLOWEST = 5;
@@ -67,6 +70,25 @@ export function weakest(stats) {
     if (topics.length > 0) return { part, topic: topics[0] };
   }
   return null;
+}
+
+/** Điểm TSA ước tính từ số câu đúng của ba phần [{ slot, correct, questions }]. null khi thiếu phần hoặc đề không đủ 40, 20, 40 câu như đề thật. */
+export function estimateParts(parts) {
+  const counts = programByCode('tsa').parts.map((plan, index) => {
+    const part = parts.find((item) => item.slot === index + 1);
+    return part && Number(part.questions) === plan.questions ? Number(part.correct) : null;
+  });
+  const [math, reading, science] = counts;
+  return estimateTsa({ math, reading, science });
+}
+
+/** Chỉ ước tính cho lượt trọn bộ TSA đã làm đủ ba phần. Dừng giữa chừng, làm riêng từng phần, luyện tập hay kỳ thi khác thì null. */
+export const estimateReview = (review, stats) => (review.program === 'tsa' && review.kind === 'set' && review.status === 'submitted' ? estimateParts(stats.parts.filter((part) => !part.isSkipped)) : null);
+
+/** Điểm ước tính của từng lượt trọn bộ, cũ trước. Lượt thiếu phần thì không có điểm. */
+export function estimateRows(review) {
+  if (review.program !== 'tsa') return [];
+  return review.history.map((entry) => ({ id: entry.id, title: entry.title, score: estimateParts(entry.parts ?? []) })).filter((row) => row.score !== null);
 }
 
 /** Số câu đúng từng phần qua các lần thi, cũ trước. Dưới hai lần thì chưa có gì để so. */

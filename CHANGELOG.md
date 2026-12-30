@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Điểm TSA ước tính
+
+- Kết quả đề trọn bộ TSA có "Điểm TSA ước tính" cạnh số câu đúng; bảng so các lần trước ghi điểm của từng lượt. Lượt thiếu phần hoặc dừng giữa chừng không có điểm. Cách tính và cách chỉnh: Q179. Không đổi database.
+
 ## 30/12/2026: Tách menu TSA và HSA, trang chủ không còn trống khi mạng chậm
 
 - Menu đầu trang, Góc học tập trên máy tính và hai ô trên điện thoại: mỗi kỳ thi một mục, mở thẳng trang của kỳ thi đó. Nhãn "Sắp có", "Đang ẩn". Khách xem trang giới thiệu trước khi đăng nhập. Menu thu vào nút khi màn hẹp hơn 1024px.

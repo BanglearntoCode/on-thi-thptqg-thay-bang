@@ -362,3 +362,42 @@ test('điện thoại: luyện tập, kéo bằng ngón tay, xem lời giải t�
   await shot(page, 'ket-qua-360', true);
   await close();
 });
+
+test('điểm TSA ước tính: có ở lượt trọn bộ đủ ba phần và ở bảng so các lần, không có khi dừng giữa chừng', async () => {
+  const fill = (count) => Array(count).fill('single_choice');
+  await createSet(bank.rows, { code: 'GIA27-02', plan: [fill(40), fill(20), fill(40)] });
+  /** counts: số câu đúng từng phần; thiếu phần nào thì dừng đề ở đó. */
+  const run = async (counts) => {
+    const set = await bank.rpc(STUDENT, 'start_set', { p_set: 'GIA27-02', p_client_id: crypto.randomUUID() });
+    for (const [index, correct] of counts.entries()) {
+      const attempt = await bank.rpc(STUDENT, 'enter_set_part', { p_attempt: set, p_slot: index + 1 });
+      const { items } = await bank.rpc(STUDENT, 'attempt_content', { p_attempt: attempt });
+      for (const [at, item] of items.entries()) if (at <= correct) await bank.rpc(STUDENT, 'save_response', { p_attempt: attempt, p_item: item.id, p_answer: { option: at < correct ? 'B' : 'A' }, p_revision: 0 });
+      await bank.rpc(STUDENT, 'submit_attempt', { p_attempt: attempt });
+    }
+    if (counts.length < 3) await bank.rpc(STUDENT, 'stop_set', { p_attempt: set });
+    return set;
+  };
+  const stopped = await run([28]);
+  const first = await run([20, 10, 20]);
+  const second = await run([28, 14, 28]);
+  for (const width of [360, 1280]) {
+    const { page, close } = await open(STUDENT, { width });
+    await page.goto(`${origin}/ket-qua-ky-thi.html?luot=${second}`);
+    await page.locator('.score--estimate').waitFor();
+    assert.equal((await page.locator('.score').innerText()).replace(/\s+/g, ' '), 'Điểm TSA ước tính 68,78 Có thể lệch khoảng 5 điểm so với thi thật. Cao hơn khoảng 94% thí sinh năm 2026. Số câu đúng 70/100');
+    assert.deepEqual(await page.locator('.program-history__score li > b').allInnerTexts(), ['54,95', '68,78']);
+    assert.equal(await page.getByText(/Không quy đổi/).count(), 0);
+    await fits(page, `điểm ước tính ${width}`);
+    await shot(page, `uoc-tinh-${width}`);
+    await page.locator('.program-history').scrollIntoViewIfNeeded();
+    await shot(page, `uoc-tinh-lan-truoc-${width}`);
+    await page.goto(`${origin}/ket-qua-ky-thi.html?luot=${first}`);
+    await page.locator('.score--estimate').waitFor();
+    await page.goto(`${origin}/ket-qua-ky-thi.html?luot=${stopped}`);
+    await page.getByText('Đề dừng giữa chừng').waitFor();
+    assert.equal(await page.getByText('Điểm TSA ước tính').count(), 0);
+    assert.match(await page.locator('.score').innerText(), /^28\s+trên 100 câu đúng$/);
+    await close();
+  }
+});
