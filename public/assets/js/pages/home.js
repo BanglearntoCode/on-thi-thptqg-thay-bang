@@ -1,9 +1,8 @@
-/** Trang chủ: môn học luôn trong tầm mắt, dải "Học tiếp" hoặc lời mời kiểm tra đầu vào, rồi tới tin thi và tuyển sinh. Mỗi phần tải riêng, phần này lỗi thì phần khác vẫn dùng được. */
+/** Trang chủ: khối đầu trang với một việc nên làm, lưới môn học, một dòng tin. Mỗi phần tải riêng, phần này lỗi thì phần khác vẫn dùng được. */
 import { el, siteUrl } from '../components/dom.js';
 import { embeddedNotice } from '../components/embedded-notice.js';
 import { askEntryChoice } from '../components/entry-dialog.js';
-import { subjectCard, subjectLink } from '../components/subject-card.js';
-import { railItems } from '../components/subject-rail.js';
+import { subjectLink, subjectTiles } from '../components/subject-card.js';
 import { actionButton, catalogError, linkButton } from '../components/ui.js';
 import { getMyLearning, getMyTasks } from '../repositories/learning-repository.js';
 import { getStudyHome, getVisibleSubjects, isReady } from '../services/subject-service.js';
@@ -12,91 +11,109 @@ import { embeddedBrowser } from '../services/browser.js';
 import { EXAM_RULES } from '../config/exam-rules.js';
 import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '../services/entry-service.js';
 import { splitSubjects } from '../services/my-subjects.js';
-import { entryPath, learningPath, loginPath, trialPath } from '../services/navigation.js';
+import { entryPath, learningPath, loginPath } from '../services/navigation.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
 import { mountLayout } from './layout.js';
-import { newsFeed } from './news-feed.js';
-import { countdownLine, nextStep } from './next-step-strip.js';
+import { newsLine } from './news-line.js';
+import { countdownNumber, nextStep } from './next-step-strip.js';
 
 // Phần cấu trúc đề từng nằm ở #thi-thu của trang này.
 const moveOldLink = () => { if (location.hash === '#thi-thu') location.replace(siteUrl('cau-truc-de.html')); };
 moveOldLink();
 addEventListener('hashchange', moveOldLink);
 
+const place = (id) => document.getElementById(id);
 const subjects = await getVisibleSubjects();
-const rail = document.getElementById('mon-hoc');
-const lead = document.getElementById('dau-vao');
-const list = document.getElementById('subject-list');
-const more = document.getElementById('subject-more');
+const signedIn = looksSignedIn();
+const area = place('mon-hoc');
+const list = place('subject-list');
+const hint = place('subject-note');
 const offersLoaded = getOffers();
 const homeLoaded = getStudyHome();
 homeLoaded.catch(() => {});
+// Không đọc được lựa chọn thì vẫn có nút vào bài, không tự mở hộp.
+const entryLoaded = loadEntry().catch(() => null);
+const learnerLoaded = signedIn ? Promise.all([getMyLearning(), getMyTasks()]).then(([data, tasks]) => ({ data, tasks }), () => null) : null;
 
-/** Lời mời kiểm tra đầu vào: bắt đầu, làm tiếp môn dở, hoặc xem tổng kết. Chưa có bài thử nào mở thì đổi lời chào, không hiện nút chết. */
+/** Lời mời kiểm tra đầu vào: bắt đầu, làm tiếp môn dở, hoặc xem tổng kết. Chưa có bài thử nào mở thì đổi lời giới thiệu, không hiện nút chết. */
 async function renderEntry(entry) {
-  const host = document.getElementById('entry-actions');
   const offers = await offersLoaded;
-  const embedded = looksSignedIn() ? null : embeddedBrowser();
   if (!offers.get(EXAM_RULES.first)?.trial) {
-    document.getElementById('entry-title').textContent = 'Luyện thi tốt nghiệp THPT';
-    document.getElementById('entry-text').textContent = 'Học theo chuyên đề, luyện đề có giờ và xem lại câu sai.';
-  } else {
-    const plan = entry?.choice ? planOf(entry.choice, offers) : [];
-    const done = plan.filter((item) => entry.results.has(item.subject)).length;
-    const next = plan.find((item) => !entry.results.has(item.subject));
-    const label = plan.length === 0 ? 'Kiểm tra đầu vào' : next ? `Làm tiếp môn ${subjects.find((subject) => subject.code === next.subject).name}` : 'Xem kết quả đầu vào';
-    if (done > 0) document.getElementById('entry-text').textContent = `Bạn đã xong ${done}/${plan.length} môn.`;
-    host.replaceChildren(plan.length === 0 ? actionButton(label, () => openChooser(entry)) : linkButton(entryPath(next?.subject), label), linkButton(trialPath(), 'Làm thử một môn', 'button--plain'));
-    if (entry && !location.hash && shouldAsk(entry, true)) openChooser(entry).catch(() => {});
+    place('entry-text').textContent = 'Học theo chuyên đề, luyện đề có giờ và xem lại câu sai.';
+    return;
   }
-  if (embedded) host.after(embeddedNotice(embedded, siteUrl(loginPath(learningPath))));
+  const plan = entry?.choice ? planOf(entry.choice, offers) : [];
+  const done = plan.filter((item) => entry.results.has(item.subject)).length;
+  const next = plan.find((item) => !entry.results.has(item.subject));
+  const label = plan.length === 0 ? 'Kiểm tra đầu vào' : next ? `Làm tiếp môn ${subjects.find((subject) => subject.code === next.subject).name}` : 'Xem kết quả đầu vào';
+  if (done > 0) place('entry-text').textContent = `Bạn đã xong ${done}/${plan.length} môn kiểm tra đầu vào.`;
+  place('entry-actions').replaceChildren(plan.length === 0 ? actionButton(label, () => openChooser(entry)) : linkButton(entryPath(next?.subject), label));
+  if (entry && !location.hash && shouldAsk(entry, true)) openChooser(entry).catch(() => {});
 }
 
 async function openChooser(entry) {
   const choice = await askEntryChoice({ groups: await loadBlocks(), subjects, offers: await offersLoaded, current: entry?.choice });
   if (!choice) { snooze(); return; }
-  await saveChoice(choice, entry ?? { signedIn: looksSignedIn() });
+  await saveChoice(choice, entry ?? { signedIn });
   location.assign(siteUrl(entryPath(EXAM_RULES.first)));
 }
 
-/** Đã đăng nhập và đã học: dải "Học tiếp" thay lời mời, cột môn chỉ còn môn của mình. Chưa làm bài nào thì vẫn mời kiểm tra đầu vào. */
+/** Đã có bài làm hoặc bài được giao: "Học tiếp" thay lời mời. Chưa làm bài nào thì vẫn mời kiểm tra đầu vào. */
 async function renderLead() {
-  // Không đọc được lựa chọn thì vẫn có nút vào bài, không tự mở hộp.
-  const entry = await loadEntry().catch(() => null);
-  const mine = looksSignedIn() ? await Promise.all([getMyLearning(), getMyTasks(), homeLoaded, offersLoaded]).catch(() => null) : null;
-  if (mine) {
-    const [data, tasks, home, offers] = mine;
-    const shown = splitSubjects(subjects, { choice: entry?.choice, tasks, attempts: data.attempts, home, isStaff: entry?.isStaff }).mine;
-    renderRail(shown.filter((subject) => isReady(home.filter((item) => item.subject === subject.code))), new Set(shown.length === subjects.length ? [] : data.attempts.map((attempt) => attempt.subject)));
-    if (data.attempts.length > 0 || tasks.length > 0) {
-      const names = new Map(subjects.map((subject) => [subject.code, subject.name]));
-      lead.replaceWith(el('div', { class: 'home__head' }, el('h1', {}, data.name ? `Chào ${data.name}` : 'Trang chủ'), nextStep({ data, tasks, home, offers, names, tasksShown: false }), countdownLine()));
-      return;
-    }
+  const embedded = signedIn ? null : embeddedBrowser();
+  if (embedded) place('dau-vao').after(embeddedNotice(embedded, siteUrl(loginPath(learningPath))));
+  const [entry, learner] = await Promise.all([entryLoaded, learnerLoaded]);
+  const home = learner && await homeLoaded.catch(() => null);
+  if (home && (learner.data.attempts.length > 0 || learner.tasks.length > 0)) {
+    const names = new Map(subjects.map((subject) => [subject.code, subject.name]));
+    place('entry-title').textContent = learner.data.name ? `Chào ${learner.data.name}` : 'Chào bạn';
+    place('entry-text').remove();
+    place('entry-actions').replaceWith(nextStep({ ...learner, home, offers: await offersLoaded, names, tasksShown: false }));
+  } else {
+    if (signedIn) { place('entry-title').textContent = 'Luyện thi tốt nghiệp THPT'; place('entry-text').hidden = false; }
+    await renderEntry(entry);
   }
-  const countdown = countdownLine();
-  if (countdown) lead.append(countdown);
-  await renderEntry(entry);
 }
 
-const renderRail = (shown, studied) => { if (shown.length > 0) rail.replaceChildren(railItems(shown, studied)); };
-
+/** Học sinh đã có môn của mình thì các môn đó thành ô lớn có tiến độ, môn khác thành nút nhỏ. Còn lại thấy lưới đủ môn. */
 async function renderSubjects() {
-  more.replaceChildren();
+  const more = place('subject-more');
   try {
-    const [home, offers] = await Promise.all([homeLoaded.catch(() => getStudyHome()), offersLoaded]);
-    const of = (subject) => home.filter((entry) => entry.subject === subject.code);
-    const ready = subjects.filter((subject) => isReady(of(subject)));
+    const [home, offers, entry, learner] = await Promise.all([homeLoaded.catch(() => getStudyHome()), offersLoaded, entryLoaded, learnerLoaded]);
+    const ready = subjects.filter((subject) => isReady(home.filter((item) => item.subject === subject.code)));
     const waiting = subjects.filter((subject) => !ready.includes(subject));
-    if (!looksSignedIn()) renderRail(ready);
-    list.replaceChildren(...ready.map((subject) => subjectCard(subject, of(subject), offers.get(subject.code))));
-    more.replaceChildren(...[waiting.length > 0 ? el('div', { class: 'subject-waiting' }, el('h3', {}, 'Đang chuẩn bị học liệu'), el('ul', { class: 'subject-links' }, waiting.map(subjectLink))) : null].filter(Boolean));
+    const split = learner ? splitSubjects(subjects, { choice: entry?.choice, tasks: learner.tasks, attempts: learner.data.attempts, home, isStaff: entry?.isStaff }) : { mine: subjects, others: [] };
+    const mine = ready.filter((subject) => split.mine.includes(subject));
+    const others = ready.filter((subject) => !split.mine.includes(subject));
+    const isMine = split.others.length > 0 && mine.length > 0;
+    place('subject-title').textContent = isMine ? 'Môn của bạn' : 'Chọn môn để học';
+    hint.hidden = isMine || ready.length === 0;
+    if (!ready.every(({ code }) => offers.get(code)?.trial?.questions === 12 && offers.get(code).free)) hint.textContent = 'Bấm vào môn để xem chuyên đề và đề luyện.';
+    hint.classList.remove('is-loading');
+    list.replaceChildren(isMine ? subjectTiles(mine, new Set(learner.data.attempts.map((attempt) => attempt.subject))) : subjectTiles(ready));
+    const group = (title, items) => (items.length > 0 ? el('div', { class: 'subject-group' }, el('h3', {}, title), el('ul', { class: 'subject-links' }, items.map(subjectLink))) : null);
+    more.replaceChildren(...[isMine ? group('Môn khác', others) : null, group('Đang chuẩn bị học liệu', waiting)].filter(Boolean));
   } catch {
+    // Trang môn vẫn mở được dù trạng thái học liệu chưa tải xong.
+    hint.hidden = true;
+    list.replaceChildren(subjectTiles(subjects));
     more.replaceChildren(catalogError(renderSubjects));
   }
+  area.removeAttribute('aria-busy');
 }
 
-renderRail(subjects);
-list.replaceChildren(...subjects.map((subject) => subjectCard(subject)));
-document.getElementById('tin').replaceWith(newsFeed());
+const count = countdownNumber();
+if (count) place('dem-ngay').replaceChildren(...count); else place('dem-ngay').remove();
+if (signedIn) {
+  // Chưa biết là học sinh cũ hay mới: giữ chỗ, để nội dung không đổi trước mắt.
+  place('entry-title').textContent = 'Chào bạn';
+  place('entry-text').hidden = true;
+  place('subject-title').textContent = 'Môn học';
+  hint.hidden = true;
+  place('dau-vao').classList.add('home-lead--student');
+  area.setAttribute('aria-busy', 'true');
+} else list.replaceChildren(subjectTiles(subjects));
+place('tin').replaceWith(newsLine());
 await Promise.all([renderLead(), renderSubjects(), mountLayout()]);
+// Học sinh vào từ địa chỉ cũ #mon-hoc: lưới môn chỉ có chỗ đứng thật sau khi tải xong.
+if (signedIn && location.hash === '#mon-hoc') area.scrollIntoView({ behavior: 'instant' });

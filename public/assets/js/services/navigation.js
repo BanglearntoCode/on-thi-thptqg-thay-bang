@@ -33,6 +33,8 @@ export const adminKeysPath = (id) => link('admin/dap-an.html', { de: id });
 /** Trang của một khóa: khóa ở bộ câu hỏi thpt_* có trang riêng theo loại khóa. */
 export const courseHomePath = (course, subject) => (course.engine !== 'reading' ? coursePath(course.code) : course.kind === 'topic' ? topicListPath(subject) : readingListPath(subject));
 export const topicPracticePath = (course, topic) => link('luyen-chuyen-de.html', { khoa: course, chuyen_de: topic });
+/** Trang tin; có mã thì mở sẵn tin đó. */
+export const newsPath = (id) => link('tin.html', { tin: id });
 export const plansPath = 'goi-hoc.html';
 export const learningPath = 'hoc-tap.html';
 export const notebookPath = (subject) => link('so-cau-sai.html', { mon: subject });

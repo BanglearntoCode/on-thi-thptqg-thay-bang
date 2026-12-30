@@ -11,7 +11,7 @@ const VIEWPORTS = [
   { name: 'tablet', width: 768, height: 1024 },
   { name: 'PC', width: 1440, height: 900 },
 ];
-const PAGES = ['/', '/cau-truc-de.html', ...SUBJECTS.map(({ code }) => `/mon-hoc.html?mon=${code}`), '/mon-hoc.html?mon=khong-co', '/quyen-rieng-tu.html', '/goi-hoc.html', '/admin/', '/teacher/'];
+const PAGES = ['/', '/tin.html', '/cau-truc-de.html', ...SUBJECTS.map(({ code }) => `/mon-hoc.html?mon=${code}`), '/mon-hoc.html?mon=khong-co', '/quyen-rieng-tu.html', '/goi-hoc.html', '/admin/', '/teacher/'];
 
 let server;
 let browser;
@@ -56,8 +56,8 @@ for (const viewport of VIEWPORTS) {
 test('trang chủ hiển thị đủ mười môn từ cấu hình, môn chưa có học liệu nằm trong danh sách gọn', async () => {
   const { page } = await open('/');
   const links = page.locator('#subject-more .subject-link');
-  assert.deepEqual(await links.allTextContents(), SUBJECTS.map(({ name }) => name));
-  assert.equal(await page.locator('#subject-list .subject-card').count(), 0);
+  assert.deepEqual(await links.allTextContents(), SUBJECTS.map(({ name, shortName }) => shortName ?? name));
+  assert.equal(await page.locator('#subject-list .subject-tile').count(), 0);
   await links.first().click();
   await page.waitForURL(/mon-hoc\.html\?mon=toan$/);
   assert.equal(await page.locator('h1').textContent(), 'Toán');
@@ -81,6 +81,22 @@ test('mã môn lạ báo không tìm thấy, và không chèn được HTML', as
   assert.equal(await page.locator('h1').textContent(), 'Không tìm thấy môn học này');
   assert.equal(await page.locator('main img').count(), 0);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('menu: tin tuyển sinh thay cấu trúc đề; trang cấu trúc đề còn ở chân trang và trang môn', async () => {
+  const { page } = await open('/');
+  assert.deepEqual((await page.locator('#site-nav a').allTextContents()).slice(0, 3), ['Môn học', 'Tin tuyển sinh', 'Gói học']);
+  assert.equal(await page.locator('main a[href*="cau-truc-de"]').count(), 0);
+  await page.locator('#site-footer').getByRole('link', { name: 'Cấu trúc đề thi' }).click();
+  await page.waitForURL(/cau-truc-de/);
+  await page.locator('#exam-panel strong').waitFor();
+  await page.locator('#site-nav').getByRole('link', { name: 'Tin tuyển sinh' }).click();
+  await page.waitForURL(/tin\.html$/);
+  await page.getByText('Chưa có tin nào').waitFor();
+  await page.goto(`${origin}/mon-hoc.html?mon=toan`);
+  assert.equal(await page.getByRole('heading', { name: 'Cấu trúc đề thi' }).count(), 1);
+  assert.equal(await page.locator('main a[href*="cau-truc-de"]').count(), 1);
   await page.close();
 });
 

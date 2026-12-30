@@ -1403,6 +1403,10 @@ input:disabled {
   background: #f3f7ff;
 }
 
+.next-step h2 {
+  font-size: 1.25rem;
+}
+
 .next-step__row {
   display: flex;
   flex-wrap: wrap;
@@ -1498,6 +1502,12 @@ input:disabled {
 }
 
 /* Bốn mục và trang cá nhân của học sinh */
+
+.countdown {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
 
 .choice-strip {
   display: flex;

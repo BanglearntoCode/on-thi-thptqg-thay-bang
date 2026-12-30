@@ -46,9 +46,10 @@ after(async () => { await browser?.close(); server?.close(); });
 test('khách: từ trang chủ chọn môn, làm bằng bàn phím, tải lại vẫn còn bài, nộp mới thấy đáp án', async () => {
   const { page, network } = await open('/');
   await page.getByRole('dialog').getByRole('button', { name: 'Để sau' }).click();
-  await page.locator('.subject-card').first().waitFor();
-  assert.ok(await page.locator('.subject-card[data-subject="vat-ly"]').getByText('Cần mã học').count() > 0);
-  await page.getByRole('link', { name: 'Làm thử một môn' }).click();
+  await page.locator('.subject-tile[data-subject="vat-ly"]').click();
+  await page.getByText('Cần mã học').first().waitFor();
+  assert.match(await page.locator('.subject-offer', { hasText: 'Làm thử' }).getAttribute('href'), /lam-thu\.html\?mon=vat-ly/);
+  await page.goto(`${origin}/lam-thu.html`);
   await page.locator('.trial-pick').first().waitFor();
   assert.equal(await page.locator('.trial-pick').count(), 3);
   await page.locator('.trial-pick', { hasText: 'Vật lý' }).click();
@@ -111,7 +112,7 @@ test('trong Zalo và Facebook: hướng dẫn mở bằng Chrome hoặc Safari t
   const facebook = await open('/', null, { userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480.0]' });
   await facebook.page.getByText('Chọn mở bằng Chrome').waitFor();
   await facebook.page.getByRole('dialog').getByRole('button', { name: 'Để sau' }).click();
-  await facebook.page.getByRole('link', { name: 'Làm thử một môn' }).waitFor();
+  await facebook.page.getByRole('button', { name: 'Kiểm tra đầu vào' }).waitFor();
 });
 
 test('tài khoản mới chưa có mã: làm được đề miễn phí, thấy gợi ý học tiếp và cách nhận mã; đề khác bị chặn', async () => {

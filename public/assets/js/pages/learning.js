@@ -2,8 +2,7 @@
 import { viewOf } from '../config/areas.js';
 import { el, siteUrl } from '../components/dom.js';
 import { askEntryChoice } from '../components/entry-dialog.js';
-import { subjectRail } from '../components/subject-rail.js';
-import { subjectEntries, subjectIcon, subjectLink, subjectOffers } from '../components/subject-card.js';
+import { subjectEntries, subjectIcon, subjectLink, subjectOffers, subjectTiles } from '../components/subject-card.js';
 import { actionButton, emptyState, linkButton, progress } from '../components/ui.js';
 import { getMyLearning, getMyTasks, getStudyStats } from '../repositories/learning-repository.js';
 import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '../services/entry-service.js';
@@ -15,7 +14,7 @@ import { averageText } from '../services/stats-service.js';
 import { getStudyHome, getSubjectPath, getVisibleSubjects, isReady } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
 import { countdownLine, nextStep } from './next-step-strip.js';
-import { newsFeed } from './news-feed.js';
+import { newsLine } from './news-line.js';
 import { progressPanel } from './progress-panel.js';
 import { loadReports } from './report-panel.js';
 import { countTasks, openArea, runPage, section, setTitle } from './shell.js';
@@ -38,17 +37,20 @@ function choiceStrip(entry, changeChoice) {
   return strip;
 }
 
-function homeView({ data, tasks, home, offers, names, entry, changeChoice, mine, hasJoined, feed }) {
+function homeView({ data, tasks, home, offers, names, entry, changeChoice, mine, others, hasJoined, news }) {
   const waiting = waitingTasks(tasks);
   const assigned = taskPanel(tasks, names);
   const next = nextStep({ data, tasks, home, offers, names });
   const free = freePanel(mine, offers);
   const ready = mine.filter((subject) => isReady(home.filter((item) => item.subject === subject.code)));
-  return [el('div', { class: 'home' }, subjectRail(ready, { studied: new Set(data.attempts.map((attempt) => attempt.subject)) }), el('div', { class: 'home__main' }, el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, data.name ? `Chào ${data.name}` : 'Trang chủ'),
+  // Chưa chọn môn và chưa học gì thì mọi môn đều hiện, ô nào cũng "Chưa bắt đầu" là thừa.
+  const studied = others.length > 0 ? new Set(data.attempts.map((attempt) => attempt.subject)) : null;
+  const tiles = ready.length > 0 ? el('section', {}, el('h2', {}, studied ? 'Môn của bạn' : 'Chọn môn để học'), subjectTiles(ready, studied)) : null;
+  return [el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, data.name ? `Chào ${data.name}` : 'Trang chủ'),
     el('p', { class: 'lead' }, data.classes.length > 0 ? `Lớp: ${data.classes.join(', ')}` : 'Bạn chưa vào lớp nào.'), countdownLine())),
   el('div', { class: 'study-stack' }, ...[choiceStrip(entry, changeChoice), waiting.length > 0 ? assigned : null,
     ...(hasJoined ? [next] : [el('div', { class: 'dashboard' }, codePanel('nhap-ma'), free), data.attempts.length > 0 ? next : null]),
-    waiting.length > 0 ? null : assigned, feed, hasJoined ? free : null].filter(Boolean))))];
+    waiting.length > 0 ? null : assigned, tiles, hasJoined ? free : null, news].filter(Boolean))];
 }
 
 /** Điểm thật cạnh điểm mục tiêu, và số chuyên đề đã xong. Tải sau, để thẻ môn hiện ngay. */
@@ -95,7 +97,7 @@ await runPage(async () => {
   const base = { data, tasks, home, subjects, reports, offers, entry, bySubject, names: new Map(subjects.map((subject) => [subject.code, subject.name])),
     // Có lớp, hoặc được cấp quyền riêng, là đã học được.
     hasJoined: data.classes.length > 0 || home.some((item) => item.granted > 0) };
-  base.feed = newsFeed();
+  base.news = newsLine();
   const host = section();
   const place = host.firstElementChild;
   let notice = null;

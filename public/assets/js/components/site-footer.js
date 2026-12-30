@@ -1,4 +1,4 @@
-import { NAVIGATION, SITE } from '../config/site.js';
+import { FOOTER_LINKS, NAVIGATION, SITE } from '../config/site.js';
 import { getSubjectPath, getVisibleSubjects } from '../services/subject-service.js';
 import { logo } from './brand.js';
 import { el, siteUrl } from './dom.js';
@@ -25,7 +25,7 @@ export async function mountSiteFooter(host) {
         el('p', {}, 'Học theo chuyên đề, luyện đề và xem lại câu sai.'),
       ),
       linkList('Môn học', subjects.map(({ name, code }) => ({ label: name, href: getSubjectPath(code) }))),
-      linkList('Trên website', [...NAVIGATION, { label: 'Quyền riêng tư', href: 'quyen-rieng-tu.html' }]),
+      linkList('Trên website', [...NAVIGATION, ...FOOTER_LINKS]),
     ),
   );
 }
