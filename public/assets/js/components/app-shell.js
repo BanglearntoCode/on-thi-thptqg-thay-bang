@@ -60,6 +60,7 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
     if (location.hash === `#${key}`) dispatchEvent(new HashChangeEvent('hashchange'));
     else location.hash = key;
   };
+  let hasPrograms = false;
   const itemLink = ({ key, label, icon: name, path }) => {
     const link = el('a', { href: siteUrl(path ?? `${home}${key === start && !isHome ? '' : `#${key}`}`), onclick: goTo(key, path) }, icon(name), el('span', {}, label));
     links.set(key, link);
@@ -81,7 +82,7 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
     // Chỉ có một khu thì menu trượt không còn gì để chứa: đăng xuất nằm ở trang cá nhân.
     toggle.hidden = Boolean(own) && others.length === 0;
     side.append(...[roleTag(area),
-      withMenu ? el('nav', { class: 'app-nav', 'aria-label': `Menu ${AREAS[area].label}` }, groups.map(([title, list]) => el('div', { class: 'app-nav__group' }, title ? el('p', { class: 'app-nav__title' }, title) : null, el('ul', {}, list.map((item) => el('li', {}, itemLink(item))))))) : null,
+      withMenu ? el('nav', { class: 'app-nav', 'aria-label': `Menu ${AREAS[area].label}` }, groups.map(([title, list]) => el('div', { class: 'app-nav__group' }, title ? el('p', { class: 'app-nav__title' }, title) : null, el('ul', {}, list.map((item) => el('li', item.needsProgram ? { class: 'needs-program', hidden: !hasPrograms } : {}, itemLink(item))))))) : null,
       el('div', { class: 'app-more' },
         others.length > 0 ? el('nav', { 'aria-label': 'Chuyển khu' }, el('p', { class: 'app-nav__title' }, 'Chuyển khu'), el('ul', {}, others.map((code) => el('li', {}, el('a', { href: siteUrl(AREAS[code].home), 'data-area': code }, icon(AREAS[code].icon), el('span', {}, AREAS[code].label)))))) : null,
         own ? avatarLink(name, 'app-avatar--row') : el('ul', {}, el('li', {}, el('a', { href: siteUrl('index.html') }, icon('today'), el('span', {}, 'Trang chủ website')))),
@@ -93,6 +94,11 @@ export function mountAppShell({ area, current = null, isHome = false, onSignOut 
     links.get(key)?.querySelector('.app-nav__count')?.remove();
     if (count > 0) links.get(key)?.append(el('b', { class: 'app-nav__count', role: 'img', 'aria-label': `, ${count} ${text}` }, count > 9 ? '9+' : count));
   }
+  /** Mục TSA, HSA chỉ hiện khi máy chủ cho biết có kỳ thi được mở. */
+  function showPrograms(on) {
+    hasPrograms = on;
+    for (const item of side.querySelectorAll('.needs-program')) item.hidden = !on;
+  }
   addEventListener('hashchange', mark);
-  return { open, setCount };
+  return { open, setCount, showPrograms };
 }

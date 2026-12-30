@@ -13,6 +13,7 @@ const SAVE_LABELS = { saved: 'Đã lưu', saving: 'Đang lưu…', offline: 'M�
 const STATE_TEXT = { empty: 'chưa làm', part: 'còn ý trống', done: 'đã làm' };
 const KEYS = [['← →', 'Câu trước, câu tiếp'], ['A B C D', 'Chọn phương án'], ['F', 'Đánh dấu xem lại'], ['Esc', 'Đóng bảng câu']];
 const WARN_SECONDS = 300;
+const WORDS = { submit: 'Nộp bài', ask: 'Nộp bài?', part: 'còn ý trống', partCount: 'còn ý trống', final: 'Nộp rồi thì không sửa được nữa.', all: 'Bạn đã trả lời hết các câu.' };
 
 const remembered = (key) => { try { return sessionStorage.getItem(key); } catch { return null; } };
 const remember = (key, value) => { try { sessionStorage.setItem(key, value); } catch { /* bộ nhớ bị tắt */ } };
@@ -34,9 +35,12 @@ function showKeys() {
  * questions: [{ label, group }], nhóm giữ thứ tự xuất hiện, group rỗng thì không có tiêu đề.
  * statusOf(vị trí): { state: 'empty' | 'part' | 'done', flagged }.
  * guardWith(session, hàm toàn màn hình): khóa mềm của thi thử chung; đề luyện thường không có.
+ * words: đổi vài chữ trên giao diện, ví dụ "Nộp phần này". keepClock: đồng hồ luôn hiện, không ẩn được. onWarn(phút): lúc còn 5 phút và 1 phút. onDone(): thay cho việc mở trang kết quả sau khi nộp.
  * onGo(vị trí), onFlag(), onChoose(chữ) trả về true khi đã chọn, onEscape(), onLock() khi hết giờ, onFailure(lỗi) trả về phần tử báo lỗi.
  */
-export function examFrame({ id, title, exitPath, resultPath, session, questions, statusOf, onGo, onFlag, onChoose, onEscape = () => {}, onLock = () => {}, onFailure, tools = null, titleTag = 'p', guardWith = null }) {
+export function examFrame({ id, title, exitPath, resultPath, session, questions, statusOf, onGo, onFlag, onChoose, onEscape = () => {}, onLock = () => {}, onFailure, tools = null, titleTag = 'p', guardWith = null, words = {}, keepClock = false, onWarn = () => {}, onDone = null }) {
+  const word = { ...WORDS, ...words };
+  const stateText = { ...STATE_TEXT, part: word.part };
   let index = 0;
   let leaving = false;
   let timer = null;
@@ -63,14 +67,14 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
     if (isUrgent) clock.removeAttribute('data-hidden');
     const isHidden = clock.hasAttribute('data-hidden');
     clock.classList.toggle('is-urgent', isUrgent);
-    clock.disabled = isUrgent;
-    clock.title = isUrgent ? '' : isHidden ? 'Bấm để hiện đồng hồ' : 'Bấm để ẩn đồng hồ';
+    clock.disabled = isUrgent || keepClock;
+    clock.title = isUrgent || keepClock ? '' : isHidden ? 'Bấm để hiện đồng hồ' : 'Bấm để ẩn đồng hồ';
     clockText.textContent = isHidden ? 'Hiện giờ' : formatClock(left);
     return left;
   };
   const tick = () => {
     const left = drawClock();
-    for (const minute of [1, 5]) if (left <= minute * 60 && left > 0 && lastAnnounced > minute) { lastAnnounced = minute; announcer.textContent = `Còn ${minute} phút`; break; }
+    for (const minute of [1, 5]) if (left <= minute * 60 && left > 0 && lastAnnounced > minute) { lastAnnounced = minute; announcer.textContent = `Còn ${minute} phút`; onWarn(minute); break; }
     if (left > 0) return;
     clearInterval(timer);
     onLock();
@@ -91,20 +95,20 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
       button.dataset.state = state === 'empty' && !seen.has(position) ? 'unseen' : state;
       button.toggleAttribute('data-flagged', flagged);
       if (position === index) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current');
-      button.setAttribute('aria-label', `Câu ${questions[position].label}, ${state === 'empty' && !seen.has(position) ? 'chưa xem' : STATE_TEXT[state]}${flagged ? ', cần xem lại' : ''}`);
+      button.setAttribute('aria-label', `Câu ${questions[position].label}, ${state === 'empty' && !seen.has(position) ? 'chưa xem' : stateText[state]}${flagged ? ', cần xem lại' : ''}`);
       button.replaceChildren(String(questions[position].label), ...(flagged ? [icon('flag', 'icon icon--tiny')] : state === 'done' ? [icon('check', 'icon icon--tiny')] : []));
     });
     count.textContent = `${complete}/${questions.length} câu`;
     bar.style.setProperty('--done', complete / questions.length);
     previous.disabled = index === 0;
-    next.textContent = index === questions.length - 1 ? 'Nộp bài' : 'Câu tiếp';
+    next.textContent = index === questions.length - 1 ? word.submit : 'Câu tiếp';
   };
   const previous = el('button', { type: 'button', class: 'button button--plain', onclick: () => onGo(index - 1) }, 'Câu trước');
   const next = el('button', { type: 'button', class: 'button', onclick: () => (index === questions.length - 1 ? finish() : onGo(index + 1)) }, 'Câu tiếp');
   const see = (position) => { if (seen.has(position)) return false; seen.add(position); remember(seenKey, [...seen].join(',')); return true; };
 
   // Nộp bài -----------------------------------------------------------------------
-  const showResult = () => { leaving = true; guard?.stop(); location.replace(siteUrl(resultPath)); };
+  const showResult = () => { leaving = true; guard?.stop(); clearInterval(timer); if (onDone) onDone(); else location.replace(siteUrl(resultPath)); };
   async function submit() {
     notice.replaceChildren(alertBox('Đang nộp bài…'));
     try {
@@ -122,11 +126,11 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
     const jump = (list) => el('div', { class: 'jump-list' }, list.map(({ label, position }) => el('button', { type: 'button', 'aria-label': `Đến câu ${label}`, onclick: () => { dialog.close(); onGo(position); } }, label)));
     const row = (list, text) => (list.length > 0 ? el('li', {}, text(list.length), jump(list)) : null);
     const empty = all.filter(({ state }) => state === 'empty');
-    const dialog = el('dialog', { class: 'dialog submit-dialog', 'aria-label': 'Nộp bài?', onclose: () => { dialog.remove(); if (dialog.returnValue === 'yes') submit(); } }, el('h2', {}, 'Nộp bài?'),
-      el('ul', { class: 'rules' }, empty.length > 0 ? row(empty, (n) => `Còn ${n} câu chưa làm:`) : el('li', {}, 'Bạn đã trả lời hết các câu.'),
-        row(all.filter(({ state }) => state === 'part'), (n) => `${n} câu còn ý trống:`), row(all.filter(({ flagged }) => flagged), (n) => `${n} câu đánh dấu xem lại:`),
-        isTimed ? el('li', {}, `Thời gian còn lại ${formatClock(session.secondsLeft)}.`) : null, el('li', {}, 'Nộp rồi thì không sửa được nữa.')),
-      el('div', { class: 'dialog__actions' }, el('button', { type: 'button', class: 'button button--plain', onclick: () => dialog.close('') }, 'Làm tiếp'), el('button', { type: 'button', class: 'button', onclick: () => dialog.close('yes') }, 'Nộp bài')));
+    const dialog = el('dialog', { class: 'dialog submit-dialog', 'aria-label': word.ask, onclose: () => { dialog.remove(); if (dialog.returnValue === 'yes') submit(); } }, el('h2', {}, word.ask),
+      el('ul', { class: 'rules' }, empty.length > 0 ? row(empty, (n) => `Còn ${n} câu chưa làm:`) : el('li', {}, word.all),
+        row(all.filter(({ state }) => state === 'part'), (n) => `${n} câu ${word.partCount}:`), row(all.filter(({ flagged }) => flagged), (n) => `${n} câu đánh dấu xem lại:`),
+        isTimed ? el('li', {}, `Thời gian còn lại ${formatClock(session.secondsLeft)}.`) : null, el('li', {}, word.final)),
+      el('div', { class: 'dialog__actions' }, el('button', { type: 'button', class: 'button button--plain', onclick: () => dialog.close('') }, 'Làm tiếp'), el('button', { type: 'button', class: 'button', onclick: () => dialog.close('yes') }, word.submit)));
     document.body.append(dialog);
     dialog.showModal();
   }
@@ -156,15 +160,15 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
 
   sheet.append(el('div', { class: 'player__side-head' }, el('h2', {}, 'Bảng câu'), el('button', { type: 'button', class: 'link-button player__close', onclick: () => setSheet(false) }, 'Đóng')),
     ...groups.map(([name, positions]) => el('div', { class: 'palette' }, name ? el('h3', {}, name) : null, el('div', { class: 'palette__grid' }, positions.map((position) => buttons[position])))),
-    el('ul', { class: 'legend' }, [['unseen', 'Chưa xem'], ['empty', 'Chưa làm'], ['part', 'Còn ý trống'], ['done', 'Đã làm']].map(([state, label]) => el('li', {}, el('span', { class: 'legend__mark', 'data-state': state }), label)), el('li', {}, icon('flag', 'icon icon--tiny'), 'Xem lại')),
+    el('ul', { class: 'legend' }, [['unseen', 'Chưa xem'], ['empty', 'Chưa làm'], ['part', `${word.part[0].toUpperCase()}${word.part.slice(1)}`], ['done', 'Đã làm']].map(([state, label]) => el('li', {}, el('span', { class: 'legend__mark', 'data-state': state }), label)), el('li', {}, icon('flag', 'icon icon--tiny'), 'Xem lại')),
     el('div', { class: 'player__options' }, sizeControl(), fullButton, el('button', { type: 'button', class: 'button button--small button--plain player__keys', onclick: showKeys }, 'Phím tắt')),
-    el('button', { type: 'button', class: 'button button--wide button--plain player__side-submit', onclick: finish }, 'Nộp bài'));
+    el('button', { type: 'button', class: 'button button--wide button--plain player__side-submit', onclick: finish }, word.submit));
 
   const stage = el('div', { class: 'player__stage' });
   const room = el('div', { class: 'player' },
     el('div', { class: 'player__bar' }, el('div', { class: 'player__bar-inner' },
       el('a', { class: 'player__exit', href: siteUrl(exitPath) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
-      el('div', { class: 'player__heading' }, el(titleTag, { class: 'player__title' }, title), saveState, guard?.status), isTimed ? clock : null, el('button', { type: 'button', class: 'button button--small button--plain player__submit', onclick: finish }, 'Nộp bài'))),
+      el('div', { class: 'player__heading' }, el(titleTag, { class: 'player__title' }, title), saveState, guard?.status), isTimed ? clock : null, el('button', { type: 'button', class: 'button button--small button--plain player__submit', onclick: finish }, word.submit))),
     el('div', { class: 'player__progress', 'aria-hidden': 'true' }, bar),
     notice, el('div', { class: 'player__body' }, stage, sheet),
     el('div', { class: 'player__foot' }, previous, tools, toggle, next), announcer);

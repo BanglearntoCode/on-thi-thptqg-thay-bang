@@ -304,6 +304,11 @@
     margin-inline: auto;
   }
 
+  /* Thanh dưới đã đủ năm mục: TSA, HSA có ô riêng ở đầu trang Môn học. */
+  .app--bottom-bar .app-nav .needs-program {
+    display: none;
+  }
+
   .app--bottom-bar .app-nav a {
     flex-direction: column;
     justify-content: center;

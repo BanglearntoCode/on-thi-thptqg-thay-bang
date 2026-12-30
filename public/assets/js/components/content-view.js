@@ -25,9 +25,10 @@ function formula(latex, displayMode) {
   return host;
 }
 
-/** Chữ thường, công thức trong dòng viết giữa hai dấu $. */
-export function richText(text) {
-  return text.split(/(\$[^$\n]+\$)/).filter(Boolean).map((part) => (/^\$[^$\n]+\$$/.test(part) ? formula(part.slice(1, -1), false) : part));
+/** Chữ thường, công thức trong dòng viết giữa hai dấu $. blank(số ô): vẽ ô trống [[1]] của câu điền, câu kéo thả; không truyền thì dấu [[1]] là chữ thường. */
+export function richText(text, blank = null) {
+  return text.split(/(\$[^$\n]+\$)/).filter(Boolean).flatMap((part) => (/^\$[^$\n]+\$$/.test(part) ? formula(part.slice(1, -1), false)
+    : blank ? part.split(/(\[\[\w+\]\])/).filter(Boolean).map((piece) => (/^\[\[\w+\]\]$/.test(piece) ? blank(piece.slice(2, -2)) : piece)) : part));
 }
 
 /** Xem mọi ảnh của câu trên toàn màn hình, phóng to thu nhỏ được. */
@@ -97,8 +98,8 @@ function mediaTools(images) {
   return [draw, el('div', { class: 'content__tools' }, images.every(isFigure) ? null : [el('span', { class: 'content__swipe' }, 'Vuốt ngang để xem hết'), wide], el('button', { type: 'button', class: 'link-button', onclick: () => openZoom(images) }, icon('zoom', 'icon icon--small'), 'Phóng to'))];
 }
 
-export function contentView(blocks, media = {}) {
-  const body = el('div', { class: 'content__body' }, contentBlocks(blocks, media));
+export function contentView(blocks, media = {}, { blank = null } = {}) {
+  const body = el('div', { class: 'content__body' }, contentBlocks(blocks, media, blank));
   const images = (blocks ?? []).flatMap((block) => (media[block.media_id] ? [media[block.media_id]] : []));
   if (images.length === 0) return el('div', { class: 'content' }, body);
   const [draw, tools] = mediaTools(images);
@@ -108,18 +109,18 @@ export function contentView(blocks, media = {}) {
 }
 
 /** lead: phần đầu của đoạn, in đậm làm nhãn. */
-const leadText = ({ text, lead }) => (lead && text.startsWith(lead) ? [el('b', {}, richText(lead)), ...richText(text.slice(lead.length))] : richText(text));
+const leadText = ({ text, lead }, blank) => (lead && text.startsWith(lead) ? [el('b', {}, richText(lead)), ...richText(text.slice(lead.length), blank)] : richText(text, blank));
 
-function contentBlocks(blocks, media) {
+function contentBlocks(blocks, media, blank = null) {
   return (blocks ?? []).map((block) => {
-    if (block.kind === 'text') return el(block.heading ? 'h3' : 'p', {}, leadText(block));
+    if (block.kind === 'text') return el(block.heading ? 'h3' : 'p', {}, leadText(block, blank));
     if (block.kind === 'code') return el('pre', { class: 'code-block', tabindex: 0, 'aria-label': 'Đoạn mã' }, el('code', {}, block.text));
     if (block.kind === 'formula') return formula(block.latex, true);
     if (block.kind === 'media') return media[block.media_id] ? mediaFigure(media[block.media_id]) : el('p', { class: 'crop__error' }, 'Thiếu ảnh');
     if (block.kind === 'table') {
       return el('div', { class: 'table-scroll' }, el('table', { class: 'table' },
         block.header ? el('thead', {}, el('tr', {}, block.header.map((cell) => el('th', {}, richText(cell))))) : null,
-        el('tbody', {}, block.rows.map((row) => el('tr', {}, row.map((cell) => el('td', {}, richText(cell))))))));
+        el('tbody', {}, block.rows.map((row) => el('tr', {}, row.map((cell) => el('td', {}, richText(cell, blank))))))));
     }
     return null;
   });

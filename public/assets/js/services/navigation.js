@@ -41,6 +41,12 @@ export const mockPath = (id) => link('thi-thu.html', { buoi: id });
 export const planPath = 'lo-trinh.html';
 export const goalPath = 'hoc-tap.html#muc-tieu';
 export const plansPath = 'goi-hoc.html';
+/** Kỳ thi riêng (TSA, HSA): danh sách, trang của một kỳ thi, phòng thi trọn bộ, kết quả trọn bộ. */
+export const programListPath = 'luyen-thi.html';
+export const programPath = (code) => link('luyen-thi.html', { ky: code });
+export const examSetPath = (code) => link('phong-thi.html', { de: code });
+export const setAttemptPath = (id) => link('phong-thi.html', { luot: id });
+export const setResultPath = (id, slot, position) => link('ket-qua-ky-thi.html', { luot: id }) + (slot ? `#phan-${slot}${position ? `-cau-${position}` : ''}` : '');
 export const learningPath = 'hoc-tap.html';
 export const notebookPath = (subject) => link('so-cau-sai.html', { mon: subject });
 

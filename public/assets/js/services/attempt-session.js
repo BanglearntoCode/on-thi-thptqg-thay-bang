@@ -7,6 +7,8 @@ import * as defaultApi from '../repositories/learning-repository.js';
 export const DRAFT_PREFIX = 'on-thi-nhap:';
 const FLAG_PREFIX = 'on-thi-danh-dau:';
 const TEXT_DELAY_MS = 700;
+/** Đoạn tô sáng trong bài đọc, chỉ lưu trên máy. */
+export const MARK_PREFIX = 'on-thi-to-sang:';
 const RETRY_MS = [2000, 5000, 10_000, 20_000];
 
 const readJson = (storage, key) => {
@@ -19,7 +21,7 @@ const readJson = (storage, key) => {
 
 /** Xóa mọi bản nháp trên máy, gọi khi đăng xuất. */
 export function clearDrafts(storage = localStorage) {
-  for (const key of Object.keys(storage)) if (key.startsWith(DRAFT_PREFIX) || key.startsWith(FLAG_PREFIX)) storage.removeItem(key);
+  for (const key of Object.keys(storage)) if ([DRAFT_PREFIX, FLAG_PREFIX, MARK_PREFIX].some((prefix) => key.startsWith(prefix))) storage.removeItem(key);
 }
 
 export class AttemptSession extends EventTarget {
@@ -37,6 +39,7 @@ export class AttemptSession extends EventTarget {
     this.storage = storage;
     this.now = now;
     this.closed = false;
+    this.beforeSubmit = null; // việc gửi thêm ngay trước khi nộp, không được ném lỗi
     this.state = 'saved';
     this.loadedAt = now();
     // Tính theo khoảng thời gian trôi qua từ lúc tải, nên đổi giờ trên máy không ảnh hưởng.
@@ -129,6 +132,7 @@ export class AttemptSession extends EventTarget {
   async submit() {
     for (const timer of this.#timers.values()) clearTimeout(timer);
     await this.flush();
+    await this.beforeSubmit?.();
     await this.api.submitAttempt(this.id);
     this.close();
   }
