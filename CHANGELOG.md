@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Mở lối luyện chuyên đề cho bảy môn
+
+- Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ: ô "Chuyên đề" mở trang luyện, ghi "Luyện N chuyên đề" thay cho "Đang chuẩn bị". Chưa có quyền thì ghi "Cần mã học".
+- Danh sách "Chuyên đề ôn thi" ở trang môn: Toán đủ 13 chuyên đề, Vật lý đúng 5 chuyên đề đang mở, Địa lý bỏ "Kĩ năng địa lý" vì chưa có câu nào.
+- Không đổi database.
+
 ## 30/12/2026: Tách menu TSA và HSA, trang chủ không còn trống khi mạng chậm
 
 - Menu đầu trang, Góc học tập trên máy tính và hai ô trên điện thoại: mỗi kỳ thi một mục, mở thẳng trang của kỳ thi đó. Nhãn "Sắp có", "Đang ẩn". Khách xem trang giới thiệu trước khi đăng nhập. Menu thu vào nút khi màn hẹp hơn 1024px.

@@ -7,23 +7,21 @@ import { getAccess, getMySkills, getPracticeOptions, startPractice } from '../re
 import { attemptsText, codePath } from '../services/access-service.js';
 import { DIFFICULTY_LABELS, formatDateTime, topicOptions } from '../services/format.js';
 import { attemptPath, coursePath, topicPracticePath } from '../services/navigation.js';
+import { readyTopics, topicTree } from '../services/practice-service.js';
 import { getSubject, getSubjectPath } from '../services/subject-service.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const TYPES = ['single_choice', 'true_false_group', 'short_answer'];
 /** Dưới số ý này thì tỉ lệ đúng chưa nói lên điều gì. */
 const ENOUGH_UNITS = 10;
-/** Chuyên đề có ít câu đã mở hơn mức này thì chưa cho luyện. */
-const ENOUGH_QUESTIONS = 10;
 
 function practiceForm(options) {
   const clientId = crypto.randomUUID(); // bấm lại khi mạng lỗi vẫn là cùng một lượt
-  const parents = new Map(options.topics.map((topic) => [topic.code, topic.parent]));
-  const isInside = (code, root) => { for (let current = code; current; current = parents.get(current)) if (current === root) return true; return false; };
+  const { parents, isInside } = topicTree(options.topics);
   const preview = el('input', { type: 'checkbox', checked: options.can_preview && options.pool.length === 0 });
   const roots = options.topics.filter((item) => !item.parent);
-  const countOf = (root) => options.pool.filter((row) => isInside(row.topic, root)).reduce((sum, row) => sum + row.count, 0);
-  const waiting = new Set(options.can_preview ? [] : roots.map((item) => item.code).filter((code) => countOf(code) < ENOUGH_QUESTIONS));
+  const ready = readyTopics(options);
+  const waiting = new Set(options.can_preview ? [] : roots.map((item) => item.code).filter((code) => !ready.includes(code)));
   const shown = options.topics.filter((item) => !item.parent || !waiting.has(item.parent)).map((item) => (waiting.has(item.code) ? { ...item, title: `${item.title} (đang bổ sung)` } : item));
   const wanted = params.get('chuyen_de') ?? (roots.length === 1 ? roots[0].code : '');
   const topic = selectBox({}, [['', 'Chọn chuyên đề'], ...topicOptions(shown)], [...waiting].some((root) => isInside(wanted, root)) ? '' : wanted);

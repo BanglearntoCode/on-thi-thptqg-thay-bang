@@ -198,4 +198,26 @@ describe('luyện chuyên đề và duyệt câu', () => {
     await page.getByText('Quá trình đẳng nhiệt').first().waitFor();
     await fits(page, 'tỉ lệ đúng');
   });
+
+  test('môn chưa có khóa chuyên đề riêng: ô Chuyên đề mở trang luyện của khóa đề', async () => {
+    const box = (page) => page.locator('.subject-entry', { hasText: 'Chuyên đề' }).first();
+    const { page, network, go } = await open(STUDENT, PHONE);
+    await go('/mon/vat-ly.html');
+    await box(page).getByText(/^Luyện \d+ chuyên đề$/).waitFor();
+    assert.equal(await page.locator('.subject-entry', { hasText: 'Đang chuẩn bị' }).count(), 0);
+    await fits(page, 'trang môn');
+    await go('/hoc-tap.html#mon-dang-hoc');
+    const card = page.locator('.subject-card[data-subject=vat-ly]');
+    if (!await card.isVisible()) await page.getByText('Xem tất cả môn').click();
+    await box(card).getByText(/^Luyện \d+ chuyên đề$/).waitFor();
+    assert.equal(network.seen.filter((entry) => entry.name === 'practice_options').length, 2, 'mỗi lần mở trang hỏi một lần cho mỗi khóa');
+    await box(card).click();
+    await page.waitForURL(new RegExp(`luyen-chuyen-de\\.html\\?khoa=${COURSE}$`));
+    await heading(page, 'Luyện chuyên đề');
+
+    const guest = await open(null);
+    await guest.go('/mon/vat-ly.html');
+    await box(guest.page).getByText('Cần mã học').waitFor();
+    assert.equal(guest.network.seen.filter((entry) => entry.name === 'practice_options').length, 0);
+  });
 });
