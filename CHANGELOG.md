@@ -1,5 +1,9 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Điểm TSA ước tính
+
+- Kết quả đề trọn bộ TSA có "Điểm TSA ước tính" cạnh số câu đúng; bảng so các lần trước ghi điểm của từng lượt. Lượt thiếu phần hoặc dừng giữa chừng không có điểm. Cách tính và cách chỉnh: Q180. Không đổi database.
+
 ## 30/12/2026: Mở lối luyện chuyên đề cho bảy môn
 
 - Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ: ô "Chuyên đề" mở trang luyện, ghi "Luyện N chuyên đề" thay cho "Đang chuẩn bị". Chưa có quyền thì ghi "Cần mã học".

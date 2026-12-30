@@ -10,8 +10,9 @@ import { getPinnedPositions, getResult } from '../repositories/learning-reposito
 import { getPartReview, getSetReview, startWeakPractice } from '../repositories/program-repository.js';
 import { formatClock, formatDateTime } from '../services/format.js';
 import { attemptPath, examPath, examSetPath, notebookPath, programPath, setAttemptPath, setResultPath } from '../services/navigation.js';
-import { LEVELS, programStats, progressRows, weakest } from '../services/program-stats.js';
+import { estimateReview, estimateRows, LEVELS, programStats, progressRows, weakest } from '../services/program-stats.js';
 import { fromProgram, getRemark, programRemarks } from '../services/remark-service.js';
+import { showTsa, tsaRank } from '../services/tsa-score.js';
 import { pinButton } from './notebook-panel.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { section, setTitle } from './shell.js';
@@ -111,12 +112,21 @@ function timePanel(stats, viewer) {
     late.map((part) => el('p', {}, `Phần ${nameOf(part.subject)}: ${part.unfinished} câu cuối chưa làm.`)));
 }
 
+const rankText = (score) => { const rank = tsaRank(score); return rank >= 99 ? ' Thuộc nhóm 1% cao nhất.' : rank < 10 ? '' : ` Cao hơn khoảng ${rank}% thí sinh năm 2026.`; };
+
+/** Ô điểm đầu trang. estimate: điểm TSA ước tính, null thì chỉ có số câu đúng. */
+const scoreBox = ({ correct, questions }, estimate) => (estimate === null ? el('div', { class: 'score' }, el('b', {}, correct), el('span', {}, `trên ${questions} câu đúng`))
+  : el('div', { class: 'score score--estimate' }, el('span', {}, 'Điểm TSA ước tính'), el('b', {}, showTsa(estimate)), el('small', {}, `Có thể lệch khoảng 5 điểm so với thi thật.${rankText(estimate)}`),
+    el('p', {}, 'Số câu đúng ', el('strong', {}, `${correct}/${questions}`))));
+
 function historyPanel(review) {
+  const estimates = estimateRows(review);
+  const name = (row) => (row.id === review.id ? el('b', {}, `${row.title} (lần này)`) : el('a', { href: siteUrl(setResultPath(row.id)) }, row.title));
   const rows = progressRows(review);
   if (rows.length === 0) return null;
-  return panel('So với các lần trước', el('p', { class: 'hint' }, 'Số câu đúng từng phần, lần cũ ở trên. Không quy đổi ra điểm thi thật.'),
-    el('div', { class: 'program-history' }, rows.map((part) => el('div', {}, el('h3', {}, nameOf(part.subject)), el('ul', { class: 'stat-bars' }, part.rows.map((row) =>
-      barRow(row.id === review.id ? el('b', {}, `${row.title} (lần này)`) : el('a', { href: siteUrl(setResultPath(row.id)) }, row.title), row.correct, row.questions)))))));
+  return panel('So với các lần trước', el('p', { class: 'hint' }, estimates.length > 0 ? 'Điểm TSA ước tính và số câu đúng từng phần, lần cũ ở trên.' : 'Số câu đúng từng phần, lần cũ ở trên.'),
+    el('div', { class: 'program-history' }, estimates.length > 0 ? el('div', { class: 'program-history__score' }, el('h3', {}, 'Điểm TSA ước tính'), el('ul', { class: 'stat-bars' }, estimates.map((row) => barRow(name(row), row.score, 100, showTsa(row.score))))) : null, rows.map((part) => el('div', {}, el('h3', {}, nameOf(part.subject)), el('ul', { class: 'stat-bars' }, part.rows.map((row) =>
+      barRow(name(row), row.correct, row.questions)))))));
 }
 
 function nextPanel(review, stats) {
@@ -145,7 +155,7 @@ async function resultView(review) {
   const remark = review.is_preview ? null : await getRemark(fromProgram({ review, stats, name: program.name }), { subject: program.code, remember: review.mine });
   const extra = programRemarks(stats, nameOf);
   return [section(crumbs,
-    el('div', { class: 'result__head' }, el('div', { class: 'score' }, el('b', {}, total.correct), el('span', {}, `trên ${total.questions} câu đúng`)),
+    el('div', { class: 'result__head' }, scoreBox(total, estimateReview(review, stats)),
       el('div', {}, el('h1', { class: 'page-title' }, review.title), el('p', {}, `Đúng ${total.correct}, sai ${total.wrong}, bỏ trống ${total.blank}. ${review.mode === 'practice' ? 'Bài luyện tập' : 'Nộp lúc'} ${formatDateTime(review.submitted_at)}.`),
         review.is_preview ? alertBox('Lượt làm thử của quản trị, không tính vào thống kê.') : null,
         parts.some((part) => part.isSkipped) ? alertBox('Đề dừng giữa chừng. Phần chưa làm tính là bỏ trống.') : parts.some((part) => part.timedOut) ? alertBox('Có phần được chốt khi hết giờ, tính các câu đã lưu.') : null)),

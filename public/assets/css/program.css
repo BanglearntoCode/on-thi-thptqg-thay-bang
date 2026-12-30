@@ -471,6 +471,26 @@ select.blank {
   margin-top: 0.75rem;
 }
 
+.score--estimate {
+  max-width: 21rem;
+}
+
+.score--estimate small {
+  margin-top: 0.25rem;
+  color: #cbd5e1;
+  font-size: 0.875rem;
+}
+
+.score--estimate p {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+}
+
+.score--estimate strong {
+  font-size: 1.25rem;
+}
+
 .program-history {
   display: grid;
   gap: 1.25rem;
