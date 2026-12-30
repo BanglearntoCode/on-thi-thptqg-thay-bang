@@ -1,5 +1,5 @@
 /** Lời báo quyền học, dùng chung mọi trang. Mọi con số và lý do lấy từ máy chủ (study_access, study_home); ở đây chỉ chọn chữ và đường dẫn. */
-import { attemptPath, courseHomePath, examPath, freeListPath, learningPath, loginPath, modulePath, readingAttemptPath, readingPracticePath, topicPath } from './navigation.js';
+import { attemptPath, courseHomePath, examPath, freeListPath, learningPath, loginPath, modulePath, readingAttemptPath, readingPracticePath, topicPath, topicPracticePath } from './navigation.js';
 
 export const codePath = `${learningPath}#ma-hoc`;
 export const historyPath = `${learningPath}#bai-da-lam`;
@@ -28,10 +28,19 @@ export function missingTopicPath(topic) {
   return engine === 'reading' ? topicPath(code) : topic.module ? modulePath(topic.module) : null;
 }
 
+/** Lối luyện chuyên đề lấy câu từ khóa đề (withPractice). units là số chuyên đề đủ câu, null khi chưa đếm. */
+function practiceView({ course, state, units }) {
+  const home = topicPracticePath(course);
+  if (state !== 'open') return { text: 'Cần mã học', path: state === 'guest' ? loginPath(home) : codePath };
+  if (units === 0) return { text: 'Đang chuẩn bị', path: null };
+  return { text: units === null ? 'Luyện theo chuyên đề' : `Luyện ${units} chuyên đề`, path: home };
+}
+
 const UNITS = { topic: 'chuyên đề', exam: 'đề' };
 /** Một lối vào của môn: { text, path, resume }. path null nghĩa là chưa có gì để mở. */
 export function entryView(entry, subject) {
   if (!entry || entry.state === 'preparing') return { text: 'Đang chuẩn bị', path: null };
+  if (entry.style === 'practice') return practiceView(entry);
   const home = entry.style === 'skills' ? readingPracticePath(subject) : courseHomePath({ engine: entry.engine, kind: entry.kind, code: entry.course }, subject);
   const some = `${entry.granted}/${entry.units} ${UNITS[entry.kind]}`;
   return {

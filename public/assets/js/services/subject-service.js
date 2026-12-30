@@ -1,7 +1,8 @@
 import { SUBJECT_STATUS } from '../config/subjects.js';
-import { getCatalog, getStudyHome as fetchStudyHome } from '../repositories/learning-repository.js';
+import { getCatalog, getPracticeOptions, getStudyHome as fetchStudyHome } from '../repositories/learning-repository.js';
 import { findSubjectByCode, listSubjects } from '../repositories/subject-repository.js';
 import { ApiError, isConfigured } from '../repositories/supabase-client.js';
+import { readyTopics, withPractice } from './practice-service.js';
 
 export async function getVisibleSubjects() {
   const subjects = await listSubjects();
@@ -35,7 +36,14 @@ export async function getSubjectByBank(bank) {
 export const getCourses = async (code) => (isConfigured ? getCatalog(code) : []);
 
 /** Hai lối vào của từng môn kèm trạng thái, do máy chủ quyết định. */
-export const getStudyHome = async (code = null) => (isConfigured ? fetchStudyHome(code) : []);
+export const getStudyHome = async (code = null) => (isConfigured ? withPractice(await fetchStudyHome(code)) : []);
+
+const counts = new Map();
+/** Số chuyên đề đủ câu để luyện của một khóa. Mỗi lần mở trang chỉ hỏi máy chủ một lần cho mỗi khóa. */
+export function countPracticeTopics(course) {
+  if (!counts.has(course)) counts.set(course, getPracticeOptions(course).then((options) => readyTopics(options).length).catch((error) => { counts.delete(course); throw error; }));
+  return counts.get(course);
+}
 export const isReady = (entries) => entries.some((entry) => entry.state !== 'preparing');
 
 export function getSubjectPath(code) {

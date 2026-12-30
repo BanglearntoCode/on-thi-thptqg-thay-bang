@@ -30,6 +30,7 @@ export function newStep({ attempts, home, offers, names }) {
     const entry = home.filter((item) => item.kind === kind && item.state === 'open').toSorted((a, b) => order(a) - order(b))[0];
     if (!entry) return null;
     const view = entryView(entry, entry.subject);
+    if (entry.style === 'practice') label = 'Luyện chuyên đề'; // không có lý thuyết để học
     return { kind: 'new', label, title: `${label} môn ${names.get(entry.subject) ?? ''}`, reason: `${view.text}.`, action, path: view.path };
   };
   const free = [...offers.entries()].find(([, offer]) => offer.free?.access && offer.free.access.consumed === 0 && offer.free.access.remaining > 0);

@@ -1,7 +1,7 @@
 import { attemptUrl, entryView, freeView } from '../services/access-service.js';
 import { getStudyStats } from '../repositories/learning-repository.js';
 import { trialPath } from '../services/navigation.js';
-import { getSubjectPath } from '../services/subject-service.js';
+import { countPracticeTopics, getSubjectPath } from '../services/subject-service.js';
 import { el, icon, siteUrl } from './dom.js';
 import { badge, progress } from './ui.js';
 
@@ -11,13 +11,30 @@ export function subjectIcon(subject) {
 
 const ENTRIES = [['topic', 'Chuyên đề', 'topic'], ['exam', 'Đề luyện', 'paper']];
 
+function entryBox(subject, label, picture, entry, isLoading) {
+  const view = isLoading ? { text: '', path: getSubjectPath(subject.code) } : entryView(entry, subject.code);
+  const content = [icon(['guest', 'code'].includes(entry?.state) ? 'lock' : picture, 'icon icon--small'), el('span', {}, el('b', {}, label), el('small', {}, view.text))];
+  return view.path ? el('a', { class: 'subject-entry', href: siteUrl(view.path) }, content) : el('span', { class: 'subject-entry is-empty' }, content);
+}
+
+/** Đếm chuyên đề luyện được khi ô hiện ra: ô trong "Xem tất cả môn" đang đóng thì chưa hỏi máy chủ. Lỗi tải thì ô vẫn mở được, chỉ không ghi số. */
+function fillPractice(item, entry, draw) {
+  const observer = new IntersectionObserver((seen) => {
+    if (!seen.some((one) => one.isIntersecting)) return;
+    observer.disconnect();
+    countPracticeTopics(entry.course).then((units) => item.replaceChildren(draw({ ...entry, units })), () => {});
+  });
+  observer.observe(item);
+}
+
 /** Hai lối vào của một môn. entries là phần của môn trong study_home, null khi chưa tải xong. */
 export function subjectEntries(subject, entries) {
   return el('ul', { class: 'subject-entries' }, ENTRIES.map(([kind, label, picture]) => {
-    const view = entries ? entryView(entries.find((entry) => entry.kind === kind), subject.code) : { text: '', path: getSubjectPath(subject.code) };
-    const isLocked = ['guest', 'code'].includes(entries?.find((entry) => entry.kind === kind)?.state);
-    const content = [icon(isLocked ? 'lock' : picture, 'icon icon--small'), el('span', {}, el('b', {}, label), el('small', {}, view.text))];
-    return el('li', {}, view.path ? el('a', { class: 'subject-entry', href: siteUrl(view.path) }, content) : el('span', { class: 'subject-entry is-empty' }, content));
+    const entry = entries?.find((item) => item.kind === kind);
+    const draw = (value) => entryBox(subject, label, picture, value, !entries);
+    const item = el('li', {}, draw(entry));
+    if (entry?.style === 'practice' && entry.state === 'open') fillPractice(item, entry, draw);
+    return item;
   }));
 }
 
