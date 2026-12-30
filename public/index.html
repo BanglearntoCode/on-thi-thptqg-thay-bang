@@ -6,6 +6,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://xjiaogrnzhjfssmfkdhj.supabase.co; font-src 'self'; connect-src 'self' https://xjiaogrnzhjfssmfkdhj.supabase.co; base-uri 'none'; form-action 'none'; manifest-src 'self'">
   <title>Ôn thi THPTQG cùng thầy Trần Bằng</title>
   <meta name="description" content="Luyện thi tốt nghiệp THPT: làm thử 15 phút không cần đăng nhập, luyện theo chuyên đề, thi thử có giờ và xem lại câu sai.">
+  <link rel="preload" href="assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/be-vietnam-pro-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/be-vietnam-pro-vietnamese-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/be-vietnam-pro-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
@@ -36,21 +40,21 @@
   <main id="main">
     <noscript><p class="notice">Website cần JavaScript để hiển thị. Bạn hãy bật JavaScript trong trình duyệt rồi tải lại trang.</p></noscript>
     <div class="wrap home">
-      <nav class="subject-rail" id="mon-hoc" aria-label="Môn học"></nav>
-      <div class="home__main">
-        <section class="panel home-lead" id="dau-vao">
-          <h1 id="entry-title">Kiểm tra đầu vào, biết nên học từ đâu</h1>
-          <p class="lead" id="entry-text">Ba môn, mỗi môn 12 câu. Không cần đăng nhập. Nộp bài là thấy điểm, nhận xét và lời giải.</p>
-          <div class="intro__actions" id="entry-actions"></div>
-        </section>
-        <div id="tin"></div>
-        <section class="home__subjects">
-          <h2>Bắt đầu học</h2>
-          <ul class="subject-grid" id="subject-list"></ul>
-          <div id="subject-more"></div>
-        </section>
-        <p><a class="more-link" href="cau-truc-de.html">Cấu trúc đề thi của từng môn</a></p>
-      </div>
+      <section class="home-lead" id="dau-vao" aria-labelledby="entry-title">
+        <div class="home-lead__main">
+          <h1 id="entry-title">Luyện thi tốt nghiệp THPT</h1>
+          <p class="home-lead__text" id="entry-text">Làm 12 câu mỗi môn để biết mình đang ở đâu và nên học gì trước. Không cần đăng nhập.</p>
+          <div class="home-lead__actions" id="entry-actions"></div>
+        </div>
+        <p class="home-lead__count" id="dem-ngay"></p>
+      </section>
+      <section class="home-subjects" id="mon-hoc" aria-labelledby="subject-title">
+        <h2 id="subject-title">Chọn môn để học</h2>
+        <p class="home-subjects__note is-loading" id="subject-note">Môn nào cũng có 12 câu làm thử và 1 đề miễn phí.</p>
+        <div id="subject-list"></div>
+        <div id="subject-more"></div>
+      </section>
+      <div id="tin"></div>
     </div>
   </main>
   <footer class="site-footer" id="site-footer"></footer>

@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Trang chủ, menu và trang tin
+
+- Trang chủ: khối đầu trang có số ngày tới kỳ thi và một nút chính, lưới môn học chiếm phần chính, một dòng tin ở dưới. Bỏ cột môn bên trái ở trang chủ và Góc học tập.
+- Trang mới `tin.html`: tin dẫn đầu, danh sách có hình minh họa, đọc tiếp tại chỗ, lọc theo loại, chia sẻ, tin cũ, khung "Mốc sắp tới".
+- Menu: "Tin tuyển sinh" thay "Cấu trúc đề thi"; trang cấu trúc đề còn liên kết ở chân trang và trang môn.
+- Quản trị xem trước tin ở cả dạng dẫn đầu và dạng dòng. Không đổi database.
+
 ## Học liệu 29/12/2026: mở bảy môn
 
 - Mở thêm 159 đề của Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ cho học sinh có quyền; giữ 14 đề cho thi thử chung. Thay 3 câu và sửa 2 lời dẫn trước khi mở. Chỉ đổi dữ liệu.

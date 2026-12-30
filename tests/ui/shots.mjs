@@ -12,7 +12,7 @@ import { BACKEND } from './reading-backend.mjs';
 const [folder, filter = '', root] = process.argv.slice(2);
 const SIZES = [[360, 780], [768, 1024], [1366, 800]];
 export const PAGES = [
-  ['trang-chu-khach', '/', null], ['mon-toan-khach', '/mon-hoc.html?mon=toan', null], ['dang-nhap', '/dang-nhap.html', null],
+  ['trang-chu-khach', '/', null], ['trang-chu-hoc-sinh', '/', STUDENT], ['trang-tin', '/tin.html', null], ['mon-toan-khach', '/mon-hoc.html?mon=toan', null], ['dang-nhap', '/dang-nhap.html', null],
   ['lam-thu-vat-ly', '/lam-thu.html?mon=vat-ly', null], ['lam-thu-tieng-anh', '/lam-thu.html?mon=tieng-anh', null],
   ['goc-hoc-tap', '/hoc-tap.html', STUDENT], ['goc-hoc-tap-chua-ma', '/hoc-tap.html', NEWCOMER],
   ['quan-tri-tong-quan', '/admin/#tong-quan', ADMIN], ['quan-tri-hoc-lieu', '/admin/#quan-ly', ADMIN], ['quan-tri-tai-khoan', '/admin/#tai-khoan', ADMIN], ['quan-tri-lop', '/admin/#lop', ADMIN], ['quan-tri-bao-loi', '/admin/#bao-loi', ADMIN],

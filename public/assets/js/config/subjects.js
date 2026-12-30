@@ -5,6 +5,7 @@
  * môn, mã môn, màu hay trạng thái ở nơi khác (npm run check sẽ báo lỗi).
  *
  * code        Mã môn: cố định vĩnh viễn, dùng làm khóa trong database và content/.
+ * shortName   Tên gọn cho ô môn và nút nhỏ, chỉ khai khi name quá dài.
  * status      Một trong SUBJECT_STATUS.
  * isRequired  Môn thi bắt buộc, làm trước trong bài kiểm tra đầu vào.
  * tracks      Định hướng của môn, nếu có. Mã phải khớp cột track của private.trial_sets và private.free_exams.
@@ -109,6 +110,7 @@ export const SUBJECTS = Object.freeze(
     {
       code: 'gdktpl',
       name: 'Giáo dục kinh tế và pháp luật',
+      shortName: 'Kinh tế và pháp luật',
       icon: 'gdktpl',
       color: '#9F1239',
       status: SUBJECT_STATUS.COMING_SOON,

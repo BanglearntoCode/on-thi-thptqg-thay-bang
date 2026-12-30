@@ -1,8 +1,10 @@
 # Trạng thái dự án
 
-Cập nhật: 29/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ đã nhập (238 đề, 6.222 câu); 220 đề mở cho học sinh, 14 đề giữ cho thi thử chung, 4 đề đã cất ([SEVEN_SUBJECTS_2026_IMPORT.md](SEVEN_SUBJECTS_2026_IMPORT.md)).** **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
+Cập nhật: 30/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ đã nhập (238 đề, 6.222 câu); 220 đề mở cho học sinh, 14 đề giữ cho thi thử chung, 4 đề đã cất ([SEVEN_SUBJECTS_2026_IMPORT.md](SEVEN_SUBJECTS_2026_IMPORT.md)).** **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
 
 ## Đang làm
+
+Ngày 30/12/2026 làm lại trang chủ, menu và trang tin `tin.html` (Q144 đến Q148). Mốc thi ở `config/exam-milestones.js` cần sửa tay khi trường đổi lịch.
 
 Kế hoạch 2027 gồm 12 giai đoạn: tiến độ, hàng chờ và việc chờ thầy ở [ke-hoach-2027/TIEN-DO.md](ke-hoach-2027/TIEN-DO.md). Đã lên web thật: quản trị, giáo viên và số liệu quyết định (12), link thách đấu (11), lịch học và streak (10), nhiệm vụ hôm nay, lịch ôn câu sai và bản đồ chuyên đề (09), trang chủ mới và tin tuyển sinh, 8 tin đã đăng (08), phân loại chuyên đề cho bảy môn, đã nạp nhãn ngày 29/12/2026 (07), menu học sinh 5 mục và trang cá nhân (04), phòng thi dùng chung toàn màn hình (05), gói học và kho câu công khai (06), nhận xét theo quy tắc sau mỗi bài (02), kiểm tra đầu vào cho cả 10 môn với 96 câu soạn riêng, đợt `dau-vao-2026-12-29` (03), menu học sinh 5 mục và trang cá nhân (04).
 

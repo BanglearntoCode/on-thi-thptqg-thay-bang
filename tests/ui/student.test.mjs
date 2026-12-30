@@ -37,8 +37,13 @@ const topicOf = (code, sort) => { const topic = imageTopic(code); return { ...to
 const admin = (name, args) => bank.rpc(ADMIN, name, args);
 const fits = async (page, name) => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${name} bị tràn ngang`);
 const shot = async (page, name) => { if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${name}.png`) }); } };
-const entry = (page, subject, label) => page.locator(`.subject-card[data-subject="${subject}"] .subject-entry`, { hasText: label });
-const loaded = (page) => page.locator('.subject-card .subject-entry small', { hasText: /./ }).first().waitFor();
+/** Từ trang chủ bấm ô môn để tới trang môn, nơi có hai lối vào Chuyên đề và Đề luyện. */
+const openSubject = async (page, subject) => {
+  await page.locator(`:is(.subject-tile, .subject-link)[href$="mon=${subject}"]`).click();
+  await page.waitForURL(/mon-hoc/);
+  await page.locator('.subject-entry small', { hasText: /./ }).first().waitFor();
+};
+const entry = (page, label) => page.locator('.subject-entry', { hasText: label });
 const saved = (page) => page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
 const hand = async (page) => {
   await pressSubmit(page);
@@ -102,20 +107,20 @@ after(async () => { await browser?.close(); server?.close(); });
 test('khách: mỗi môn đúng hai lối vào, bấm vào thì đăng nhập rồi quay về đúng trang', async () => {
   const { page, go } = await open(null);
   await go('/');
-  await loaded(page);
-  for (const card of await page.locator('.subject-card').all()) assert.deepEqual(await card.locator('.subject-entry b').allTextContents(), ['Chuyên đề', 'Đề luyện']);
+  await openSubject(page, 'toan');
+  assert.deepEqual(await page.locator('.subject-entry b').allTextContents(), ['Chuyên đề', 'Đề luyện']);
   await shot(page, 'trang-chu-khach');
-  assert.equal(await entry(page, 'toan', 'Chuyên đề').locator('small').textContent(), 'Cần mã học');
-  await entry(page, 'toan', 'Chuyên đề').click();
+  assert.equal(await entry(page, 'Chuyên đề').locator('small').textContent(), 'Cần mã học');
+  await entry(page, 'Chuyên đề').click();
   await page.waitForURL(/dang-nhap\.html\?ve=on-chuyen-de\.html%3Fmon%3Dtoan/);
 });
 
 test('chưa có quyền: trang chủ dẫn tới ô nhập mã, danh sách không hiện đề', async () => {
   const { page, go } = await open(STRANGER);
   await go('/');
-  await loaded(page);
-  assert.equal(await entry(page, 'toan', 'Đề luyện').locator('small').textContent(), 'Cần mã học');
-  await entry(page, 'toan', 'Đề luyện').click();
+  await openSubject(page, 'toan');
+  assert.equal(await entry(page, 'Đề luyện').locator('small').textContent(), 'Cần mã học');
+  await entry(page, 'Đề luyện').click();
   await page.waitForURL(/hoc-tap\.html#ma-hoc$/);
   await page.getByLabel('Mã học').waitFor();
   await go('/de-thi.html?mon=toan');
@@ -128,11 +133,11 @@ test('chưa có quyền: trang chủ dẫn tới ô nhập mã, danh sách khôn
 test('Toán, có quyền một phần: từ trang chủ tới kết quả, bài dở được mở lại, Quay lại của trình duyệt không mất bài', async () => {
   const { page, go } = await open(PART, { viewport: PHONE });
   await go('/');
-  await loaded(page);
-  assert.equal(await entry(page, 'toan', 'Chuyên đề').locator('small').textContent(), 'Được học 1/2 chuyên đề');
+  await openSubject(page, 'toan');
+  assert.equal(await entry(page, 'Chuyên đề').locator('small').textContent(), 'Được học 1/2 chuyên đề');
   await fits(page, 'trang chủ');
   await shot(page, 'toan-1-trang-chu');
-  await entry(page, 'toan', 'Chuyên đề').click();
+  await entry(page, 'Chuyên đề').click();
   await page.locator('.row').first().waitFor();
   assert.equal(await page.locator('.row').count(), 1);
   await page.locator('.row', { hasText: 'Còn 15/15 lượt' }).getByRole('link').first().click();
@@ -159,8 +164,8 @@ test('Toán, có quyền một phần: từ trang chủ tới kết quả, bài 
 test('Vật lý: dữ kiện chung và hình, số lượt trước khi làm, phiên hết hạn vẫn giữ câu trả lời, cỡ chữ 200%', async () => {
   const { page, go } = await open(FULL, { viewport: PHONE, backend: bank });
   await go('/');
-  await loaded(page);
-  await entry(page, 'vat-ly', 'Đề luyện').click();
+  await openSubject(page, 'vat-ly');
+  await entry(page, 'Đề luyện').click();
   await page.waitForURL(/khoa-hoc/);
   await page.locator('.row', { hasText: 'Còn 15/15 lượt' }).getByRole('link').first().click();
   await page.getByText('Bạn còn 15/15 lượt cho đề này').waitFor();
@@ -186,9 +191,9 @@ test('Vật lý: dữ kiện chung và hình, số lượt trước khi làm, ph
 test('Tiếng Anh: đoạn đọc và ô trống, phiên hết hạn giữa bài thì có lối đăng nhập và câu trả lời còn nguyên', async () => {
   const { page, network, go } = await open(FULL);
   await go('/');
-  await loaded(page);
-  assert.equal(await entry(page, 'tieng-anh', 'Chuyên đề').locator('small').textContent(), 'Luyện theo dạng bài');
-  await entry(page, 'tieng-anh', 'Đề luyện').click();
+  await openSubject(page, 'tieng-anh');
+  assert.equal(await entry(page, 'Chuyên đề').locator('small').textContent(), 'Luyện theo dạng bài');
+  await entry(page, 'Đề luyện').click();
   await page.getByRole('button', { name: /^Làm bài/ }).click();
   await page.getByText('Bạn còn 15/15 lượt cho đề này').waitFor();
   await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu làm bài' }).click();
@@ -305,9 +310,9 @@ test('đề bị khóa vì thiếu chuyên đề: nói rõ còn mục nào và d
   await admin('admin_activate_learning_path', { p_subject: 'toan', p_version: draft.version });
   const { page, go } = await open(FULL, { viewport: PHONE });
   await go('/');
-  await loaded(page);
-  assert.equal(await entry(page, 'toan', 'Đề luyện').locator('small').textContent(), 'Còn 2 chuyên đề');
-  await entry(page, 'toan', 'Đề luyện').click();
+  await openSubject(page, 'toan');
+  assert.equal(await entry(page, 'Đề luyện').locator('small').textContent(), 'Còn 2 chuyên đề');
+  await entry(page, 'Đề luyện').click();
   await page.getByText('Bạn cần hoàn thành 2 chuyên đề nữa để mở đề luyện').waitFor();
   assert.equal(await page.getByRole('button', { name: /^Làm bài/ }).count(), 0);
   await fits(page, 'đề bị khóa');
@@ -348,7 +353,9 @@ test('không tải được khóa học: báo lỗi và Thử lại được, kh
     if (url === '/') await shot(page, 'loi-tai');
     network.broken = null;
     await page.getByRole('button', { name: 'Thử lại' }).click();
-    await page.locator('.subject-entry small', { hasText: /chuyên đề/ }).first().waitFor();
+    // Trang chủ chỉ có ô môn: tải lại xong thì tách được môn chưa có học liệu.
+    await (url === '/' ? page.getByRole('heading', { name: 'Đang chuẩn bị học liệu' }) : page.locator('.subject-entry small', { hasText: /chuyên đề/ }).first()).waitFor();
+    assert.equal(await page.getByText('Chưa tải được khóa học').count(), 0);
   }
 });
 

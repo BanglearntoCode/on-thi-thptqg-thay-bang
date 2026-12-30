@@ -23,8 +23,14 @@ export const SITE = Object.freeze({
 /** Menu chính. href tính từ thư mục gốc của website. */
 export const NAVIGATION = Object.freeze([
   { label: 'Môn học', href: 'index.html#mon-hoc' },
-  { label: 'Cấu trúc đề thi', href: 'cau-truc-de.html' },
+  { label: 'Tin tuyển sinh', href: 'tin.html' },
   { label: 'Gói học', href: 'goi-hoc.html' },
+]);
+
+/** Trang phụ, chỉ có ở chân trang. */
+export const FOOTER_LINKS = Object.freeze([
+  { label: 'Cấu trúc đề thi', href: 'cau-truc-de.html' },
+  { label: 'Quyền riêng tư', href: 'quyen-rieng-tu.html' },
 ]);
 
 /** Tên hiển thị của từng dạng câu. Khóa trùng với "type" trong schemas/question.schema.json. */

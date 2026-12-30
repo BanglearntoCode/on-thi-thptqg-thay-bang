@@ -1,329 +1,401 @@
-/* Trang chủ: cột môn học dính bên trái, tin tuyển sinh. Dùng ở index.html, góc học tập và phần xem trước tin của quản trị. */
+/* Trang chủ: khối đầu trang, lưới môn học, một dòng tin. Lưới môn và dòng tin dùng chung với góc học tập. */
 
 .home {
-  --bar: 68px;
+  display: grid;
+  gap: 2rem;
   padding-block: 1.5rem 2.5rem;
 }
 
-.app .home {
-  --bar: 64px;
-  padding-block: 0;
-}
-
-.home__main {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.home__main > * {
+.home > * {
   margin: 0;
-}
-
-.home__head {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.home-lead .lead {
-  margin-top: 0.5rem;
-}
-
-.home-lead h1 {
-  font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2.125rem);
-}
-
-.home-lead .intro__actions {
-  margin-top: 1rem;
-}
-
-.news-editor + .intro__actions {
-  align-items: flex-start;
-}
-
-.countdown {
-  margin-top: 0.5rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.home__head .countdown {
-  margin: 0;
-}
-
-.next-step h2 {
-  font-size: 1.25rem;
-}
-
-/* Hàng ngang trên điện thoại và máy tính bảng, cao tối đa 64px. */
-.subject-rail {
-  position: sticky;
-  top: var(--bar);
-  z-index: 5;
-  margin: -1.5rem calc(50% - 50vw) 1.25rem;
-  overflow-x: auto;
-  border-bottom: 1px solid var(--line);
-  background: var(--white);
-  scrollbar-width: none;
-}
-
-.subject-rail:empty {
-  display: none;
-}
-
-.subject-rail ul {
-  display: flex;
-  gap: 0.5rem;
-  width: max-content;
-  margin: 0;
-  padding: 0.5rem 1rem;
-  list-style: none;
-}
-
-.subject-rail a {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.25rem 0.75rem 0.25rem 0.375rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--white);
-  color: var(--navy);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.subject-rail a:hover {
-  border-color: var(--subject);
-}
-
-.subject-rail a:focus-visible {
-  outline-offset: -3px;
-}
-
-.subject-rail .subject-icon {
-  flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-}
-
-.subject-rail .subject-icon .icon {
-  width: 20px;
-  height: 20px;
-}
-
-.subject-rail__progress {
-  display: none;
 }
 
 .home [id] {
-  scroll-margin-top: calc(var(--bar) + 72px);
+  scroll-margin-top: 84px;
 }
 
-@media (min-width: 1000px) {
-  body:not(.app) .home {
-    display: grid;
-    grid-template-columns: 260px minmax(0, 1fr);
-    align-items: start;
-    gap: 2rem;
-  }
+/* Khối đầu trang */
 
-  body:not(.app) .subject-rail {
-    position: sticky;
-    top: calc(var(--bar) + 1rem);
-    max-height: calc(100vh - var(--bar) - 2rem);
-    margin: 0;
-    overflow: hidden auto;
-    border: 0;
-    background: none;
-  }
-
-  body:not(.app) .subject-rail ul {
-    display: grid;
-    width: auto;
-    padding: 0;
-  }
-
-  body:not(.app) .subject-rail a {
-    min-height: 52px;
-    border-left: 5px solid var(--subject);
-  }
-
-  body:not(.app) .subject-rail__name {
-    flex: 1;
-  }
-
-  body:not(.app) .subject-rail__progress {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 400;
-  }
-}
-
-@media (min-width: 900px) {
-  .app .home {
-    --bar: 0px;
-  }
-
-  .app .subject-rail {
-    margin: -1.5rem -1rem 1.25rem;
-  }
-}
-
-@media (min-width: 1240px) {
-  .app .home {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    align-items: start;
-    gap: 1.5rem;
-  }
-
-  .app .subject-rail {
-    position: sticky;
-    top: calc(var(--bar) + 1rem);
-    max-height: calc(100vh - var(--bar) - 2rem);
-    margin: 0;
-    overflow: hidden auto;
-    border: 0;
-    background: none;
-  }
-
-  .app .subject-rail ul {
-    display: grid;
-    width: auto;
-    padding: 0;
-  }
-
-  .app .subject-rail a {
-    min-height: 52px;
-    border-left: 5px solid var(--subject);
-  }
-
-  .app .subject-rail__name {
-    flex: 1;
-  }
-
-  .app .subject-rail__progress {
-    display: block;
-    font-size: 0.875rem;
-    font-weight: 400;
-  }
-}
-
-/* Tin tuyển sinh */
-
-.news[hidden] {
-  display: none;
-}
-
-.news__filters {
+.home-lead {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-block: 0.75rem 1rem;
-}
-
-.news__filters button {
-  min-height: 44px;
-  padding-inline: 0.875rem;
-  border: 1px solid #94a3b8;
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--navy);
-  font-weight: 600;
-}
-
-.news__filters button[aria-pressed='true'] {
-  border-color: var(--navy);
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 1.75rem 2rem;
+  border-radius: 16px;
   background: var(--navy);
   color: var(--white);
 }
 
-.news-list {
+.home-lead :focus-visible {
+  outline-color: var(--white);
+}
+
+.home-lead h1 {
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+}
+
+.home-lead__main {
+  flex: 1;
+  align-self: flex-start;
+}
+
+.home-lead__text {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+  color: #cbd5e1;
+}
+
+/* Giữ chỗ cho nút, vì nút chỉ hiện khi biết bài kiểm tra đang mở. */
+.home-lead__actions {
+  min-height: 48px;
+  margin-top: 1.125rem;
+}
+
+.home-lead__count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1rem;
+  color: #cbd5e1;
+  font-size: 0.9375rem;
+}
+
+.home-lead__count strong {
+  color: var(--white);
+  font-size: 4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.home-lead .action__error {
+  color: #fecaca;
+}
+
+/* "Học tiếp" nằm trong khối nền tối. */
+.home-lead .next-step {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.home-lead .next-step__row {
   display: grid;
+  justify-items: start;
   gap: 1rem;
 }
 
-.news-list + div:not(:empty) {
+.home-lead .next-step h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.home-lead .next-step :is(p, .loading) {
+  color: #cbd5e1;
+}
+
+.home-lead .link-button {
+  color: #bfdbfe;
+}
+
+/* Học sinh: đủ chỗ cho "Học tiếp" từ lúc đang tải, lưới môn bên dưới không bị đẩy đi. */
+.home-lead--student {
+  min-height: 252px;
+}
+
+/* Lưới môn học */
+
+.home-subjects h2 {
+  font-size: 1.625rem;
+}
+
+.home-subjects__note {
+  margin-top: 0.25rem;
+  color: var(--muted);
+}
+
+.home-subjects__note.is-loading {
+  visibility: hidden;
+}
+
+/* Trang đang tải thì phần bên dưới lưới nằm ngoài màn hình, không ai thấy nó dịch chỗ. */
+.home-subjects[aria-busy] {
+  min-height: 100vh;
+}
+
+.subject-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1rem;
   margin-top: 1rem;
 }
 
-.news-card {
+.subject-tiles--mine {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.subject-tile {
   display: grid;
-  gap: 0.5rem;
+  align-content: start;
+  gap: 0.875rem;
+  height: 100%;
   padding: 1.25rem;
+  border-radius: 14px;
+  background: #eef2f7;
+  background: color-mix(in srgb, var(--subject) 9%, var(--white));
+  color: var(--navy);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+.subject-tile:hover {
+  background: #e2e8f0;
+  background: color-mix(in srgb, var(--subject) 18%, var(--white));
+}
+
+.subject-tile b {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.subject-tile .subject-icon {
+  border-radius: 14px;
+}
+
+.subject-tile--wide {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 1rem;
+  min-height: 106px;
+}
+
+.subject-tile__body {
+  display: grid;
+  align-self: start;
+}
+
+.subject-tile__note {
+  min-height: 1.5rem;
+  color: #334155;
+  font-size: 0.9375rem;
+}
+
+.subject-tile .progress {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.375rem;
+  min-width: 0;
+  color: inherit;
+}
+
+.subject-tile .progress__bar {
+  margin: 0;
+  background: var(--white);
+}
+
+.subject-tile .progress__bar::before {
+  background: var(--subject);
+}
+
+.subject-group {
+  margin-top: 1.5rem;
+}
+
+.subject-group h3 {
+  font-size: 1.0625rem;
+}
+
+/* Một dòng tin */
+
+.news-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.25rem 1.25rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--white);
-  overflow-wrap: anywhere;
 }
 
-.news-card > * {
-  margin: 0;
+.news-line[hidden] {
+  display: none;
 }
 
-.news-card h3,
-.news-card h4 {
-  font-size: 1.1875rem;
-  line-height: 1.4;
+.news-line.is-loading {
+  visibility: hidden;
 }
 
-.news-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.badge--draft {
-  background: #fef3c7;
-  color: #78350f;
-}
-
-.news-card__impact {
-  padding-top: 0.5rem;
-  border-top: 1px solid var(--line);
-}
-
-.news-card__source {
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-
-.news-card summary,
-.news__old > summary {
-  min-height: 44px;
-  align-content: center;
+.news-line b {
+  flex: none;
   color: var(--blue-dark);
   font-weight: 600;
-  cursor: pointer;
 }
 
-.news__old {
-  margin-top: 1rem;
+.news-line a {
+  min-height: 44px;
+  align-content: center;
 }
 
-.news-editor {
-  display: grid;
-  gap: 1.5rem;
-  margin-block: 1rem;
+.news-line__title {
+  flex: 1;
+  overflow: hidden;
+  color: var(--navy);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.news-preview {
-  margin-top: 0.75rem;
+.news-line__title:hover {
+  text-decoration: underline;
 }
 
-@media (min-width: 1100px) {
-  .news-editor {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.news-line a:focus-visible {
+  outline-offset: -3px;
+}
+
+.news-line__all {
+  flex: none;
+  color: var(--blue-dark);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .home-lead h1 {
+    font-size: 1.75rem;
+  }
+
+  .home-lead__count {
+    gap: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .home-lead__count strong {
+    font-size: 3rem;
+  }
+
+  .home-lead--student {
+    min-height: 272px;
+  }
+
+  .subject-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .subject-tiles--mine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 480px) {
-  .news-card {
-    padding: 1rem;
+/* Góc học tập có menu bên 288px nên phần nội dung hẹp hơn cửa sổ. */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .app .subject-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .app .subject-tiles--mine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .home {
+    gap: 1.5rem;
+    padding-block: 1rem 1.5rem;
+  }
+
+  .home-lead {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.125rem;
+    padding: 1.25rem;
+  }
+
+  .home-lead h1 {
+    font-size: 1.5rem;
+  }
+
+  .home-lead__count {
+    order: -1;
+    gap: 0.75rem;
+    min-height: 45px;
+    font-size: 0.875rem;
+  }
+
+  .home-lead__count strong {
+    font-size: 2.5rem;
+  }
+
+  .home-lead :is(.button, .action, .next-step__actions) {
+    width: 100%;
+  }
+
+  .home-lead .next-step__row {
+    justify-items: stretch;
+  }
+
+  .home-lead--student {
+    min-height: 324px;
+  }
+
+  .home-subjects h2 {
+    font-size: 1.375rem;
+  }
+
+  .subject-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  .subject-tiles--mine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .subject-tile {
+    gap: 0.625rem;
+    padding: 0.875rem;
+  }
+
+  .subject-tile b {
+    font-size: 1.0625rem;
+  }
+
+  .subject-tile .subject-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+  }
+
+  .subject-tile .subject-icon .icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .subject-tile--wide {
+    gap: 1rem;
+    min-height: 88px;
+  }
+
+  .news-line {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+    min-height: 118px;
+    padding: 0.5rem 1rem;
+  }
+
+  .news-line b {
+    flex: 1;
+  }
+
+  .news-line__title {
+    flex: 0 0 100%;
+    order: 1;
+    white-space: normal;
   }
 }

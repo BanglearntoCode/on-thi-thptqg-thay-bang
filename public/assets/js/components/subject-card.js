@@ -1,8 +1,9 @@
 import { attemptUrl, entryView, freeView } from '../services/access-service.js';
+import { getStudyStats } from '../repositories/learning-repository.js';
 import { trialPath } from '../services/navigation.js';
 import { getSubjectPath } from '../services/subject-service.js';
 import { el, icon, siteUrl } from './dom.js';
-import { badge } from './ui.js';
+import { badge, progress } from './ui.js';
 
 export function subjectIcon(subject) {
   return el('span', { class: 'subject-icon', vars: { '--subject': subject.color } }, icon(subject.icon));
@@ -36,11 +37,22 @@ export function subjectOffers(subject, offer) {
     free ? row(free.path, 'Miễn phí', `1 đề đầy đủ. ${free.text}`) : null);
 }
 
-export function subjectCard(subject, entries = null, offer = null) {
-  return el('li', { class: 'subject-card', 'data-subject': subject.code, vars: { '--subject': subject.color } },
-    el('div', { class: 'subject-card__head' }, subjectIcon(subject), el('h3', {}, el('a', { href: siteUrl(getSubjectPath(subject.code)) }, subject.name))),
-    subjectOffers(subject, offer), subjectEntries(subject, entries));
+const shortName = (subject) => subject.shortName ?? subject.name;
+
+/** Ô môn: cả ô là liên kết tới trang môn. note là phần tiến độ, có thì ô thành dạng ngang. */
+const subjectTile = (subject, note = null) => el('li', {}, el('a', { class: note ? 'subject-tile subject-tile--wide' : 'subject-tile', href: siteUrl(getSubjectPath(subject.code)), 'data-subject': subject.code, vars: { '--subject': subject.color } },
+  subjectIcon(subject), note ? el('span', { class: 'subject-tile__body' }, el('b', {}, shortName(subject)), note) : el('b', {}, shortName(subject))));
+
+/** Tiến độ trong ô môn: số chuyên đề, không có thì số đề đã nộp. Tải sau, lỗi thì chỉ ghi là đã học. */
+function tileProgress(subject, isStudied) {
+  const host = el('span', { class: 'subject-tile__note' }, isStudied ? '' : 'Chưa bắt đầu');
+  if (isStudied) getStudyStats({ subject: subject.code }).then(({ topics, attempts }) => host.replaceChildren(topics.length > 0 ? progress(topics.filter((topic) => topic.state === 'done').length, topics.length, 'chuyên đề')
+    : attempts.exam.submitted > 0 ? `${attempts.exam.submitted} đề đã làm` : 'Đang học')).catch(() => host.replaceChildren('Đang học'));
+  return host;
 }
 
-/** Môn chưa có học liệu: chỉ một dòng, dẫn tới cấu trúc đề của môn. */
-export const subjectLink = (subject) => el('li', {}, el('a', { class: 'subject-link', href: siteUrl(getSubjectPath(subject.code)), vars: { '--subject': subject.color } }, subjectIcon(subject), subject.name));
+/** Lưới môn học. studied: mã các môn đã có bài làm, chỉ truyền khi là môn của riêng học sinh. */
+export const subjectTiles = (subjects, studied = null) => el('ul', { class: studied ? 'subject-tiles subject-tiles--mine' : 'subject-tiles' }, subjects.map((subject) => subjectTile(subject, studied && tileProgress(subject, studied.has(subject.code)))));
+
+/** Nút nhỏ dẫn tới trang môn. */
+export const subjectLink = (subject) => el('li', {}, el('a', { class: 'subject-link', href: siteUrl(getSubjectPath(subject.code)), vars: { '--subject': subject.color } }, subjectIcon(subject), shortName(subject)));

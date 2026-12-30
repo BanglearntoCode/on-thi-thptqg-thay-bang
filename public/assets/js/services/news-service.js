@@ -2,7 +2,7 @@
 import { EXAM_RULES } from '../config/exam-rules.js';
 
 export const NEWS_KINDS = Object.freeze({ rules: 'Quy chế thi', admission: 'Tuyển sinh đại học', schedule: 'Lịch và hạn', format: 'Đề và cấu trúc' });
-export const CERTAINTY = Object.freeze({ official: { label: 'Chính thức', kind: 'active' }, draft: { label: 'Dự thảo, có thể còn thay đổi', kind: 'draft' }, press: { label: 'Báo đưa tin', kind: '' } });
+export const CERTAINTY = Object.freeze({ official: { label: 'Chính thức', badge: 'Chính thức', kind: 'active' }, draft: { label: 'Dự thảo, có thể còn thay đổi', badge: 'Dự thảo', kind: 'draft' }, press: { label: 'Báo đưa tin', kind: '' } });
 export const NEWS_STATES = Object.freeze({ draft: 'Nháp', published: 'Đã đăng', withdrawn: 'Đã gỡ' });
 export const NEWS_GAP_DAYS = 7;
 export const PIN_CHECK_DAYS = 30;
@@ -12,10 +12,19 @@ export const vietnamDay = (time = Date.now()) => new Intl.DateTimeFormat('en-CA'
 export const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 export const showDay = (day) => day.split('-').reverse().join('/');
 
+/** "Hôm nay", "Hôm qua", "N ngày trước"; quá 30 ngày thì ghi ngày tháng. */
+export function newsAge(day, today = vietnamDay()) {
+  const days = daysBetween(day, today);
+  if (days === 0) return 'Hôm nay';
+  if (days === 1) return 'Hôm qua';
+  return days > 1 && days <= 30 ? `${days} ngày trước` : showDay(day);
+}
+
 /** Số ngày tới kỳ thi, null khi kỳ thi đã bắt đầu. */
 export function examCountdown(now = Date.now(), { date, isOfficial } = EXAM_RULES.examDay) {
   const days = daysBetween(vietnamDay(now), date);
-  return days > 0 ? { days, text: `Còn ${days} ngày tới kỳ thi tốt nghiệp THPT, ${isOfficial ? 'ngày' : 'dự kiến'} ${showDay(date)}` } : null;
+  const when = `${isOfficial ? 'ngày' : 'dự kiến'} ${showDay(date)}`;
+  return days > 0 ? { days, when, text: `Còn ${days} ngày tới kỳ thi tốt nghiệp THPT, ${when}` } : null;
 }
 
 export const isSourceLink = (value) => { try { return new URL(value).protocol === 'https:' && /^https:\/\/[^\s<>"]+$/.test(value); } catch { return false; } };

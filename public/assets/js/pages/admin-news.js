@@ -24,7 +24,10 @@ function editor(desk, item, { onSaved, onCancel }) {
   };
   const read = () => Object.fromEntries(FIELDS.map((name) => [name, ['show_until', 'replaced_by'].includes(name) ? input[name].value || null : input[name].value]));
   const preview = el('div', { class: 'news-preview' });
-  const draw = () => preview.replaceChildren(newsCard({ ...read(), id: 'xem-truoc', title: input.title.value || 'Tiêu đề', replaced_by: null }));
+  const draw = () => {
+    const item = { ...read(), id: 'xem-truoc', pinned: false, title: input.title.value || 'Tiêu đề', replaced_by: null };
+    preview.replaceChildren(...[['Khi đứng đầu trang', { isLead: true }], ['Khi nằm trong danh sách', {}]].map(([label, shape]) => el('div', {}, el('p', { class: 'hint' }, label), el('div', { class: 'news-feed' }, newsCard(item, { ...shape, level: 'h4', canShare: false })))));
+  };
   draw();
   const save = async () => {
     const news = read();
@@ -34,7 +37,7 @@ function editor(desk, item, { onSaved, onCancel }) {
     await onSaved();
   };
   return el('section', { class: 'panel', oninput: draw, onchange: draw }, el('h2', {}, item ? 'Sửa tin' : 'Soạn tin mới'),
-    item?.status === 'published' ? alertBox('Tin này đang hiện trên trang chủ. Lưu là học sinh thấy bản mới ngay.') : null,
+    item?.status === 'published' ? alertBox('Tin này đang hiện ở trang tin. Lưu là học sinh thấy bản mới ngay.') : null,
     el('div', { class: 'news-editor' }, el('div', { class: 'form' },
       field('Tiêu đề', input.title, 'Viết lại bằng lời của thầy, không chép tiêu đề báo.'), field('Tóm tắt', input.summary, 'Từ 2 đến 4 câu.'), field('Bạn cần làm gì', input.impact, 'Một câu cho học sinh.'),
       field('Loại tin', input.kind), field('Mức chắc chắn', input.certainty), field('Tên nguồn', input.source_name), field('Liên kết nguồn', input.source_url, 'Ưu tiên văn bản của Bộ hoặc trang của trường.'),
@@ -48,13 +51,13 @@ function newsRow(item, { edit, change }) {
   const act = (label, value, confirm, variant = 'button--small button--plain') => actionButton(label, () => change(item.id, value), { variant, confirm });
   return el('li', { class: 'unit', 'data-news': item.id }, el('div', { class: 'unit__body' },
     el('p', {}, badge(NEWS_STATES[item.status], item.status === 'published' ? 'active' : ''), ' ', item.pinned ? badge('Đang ghim', 'locked') : null, ' ', el('span', { class: 'hint' }, `${NEWS_KINDS[item.kind]}, ${CERTAINTY[item.certainty].label.toLowerCase()}, kiểm tra ngày ${showDay(item.checked_on)}${item.show_until ? `, hiện đến ${showDay(item.show_until)}` : ''}`)),
-    el('details', {}, el('summary', {}, el('b', {}, item.title)), newsCard({ ...item, replaced_by: null })),
+    el('details', {}, el('summary', {}, el('b', {}, item.title)), el('div', { class: 'news-feed' }, newsCard({ ...item, replaced_by: null }, { level: 'h3', isOpen: true, canShare: false }))),
     el('div', { class: 'intro__actions' },
-      item.status !== 'published' ? act('Đăng tin', { status: 'published' }, { title: 'Đăng tin này?', body: `"${item.title}" sẽ hiện trên trang chủ cho mọi người.` }, 'button--small') : null,
+      item.status !== 'published' ? act('Đăng tin', { status: 'published' }, { title: 'Đăng tin này?', body: `"${item.title}" sẽ hiện ở trang tin cho mọi người.` }, 'button--small') : null,
       el('button', { type: 'button', class: 'button button--small button--plain', onclick: () => edit(item) }, 'Sửa'),
       item.status === 'published' ? act(item.pinned ? 'Bỏ ghim' : 'Ghim', { pinned: !item.pinned }) : null,
       item.status === 'published' ? act('Đã kiểm tra lại nguồn', { checked: true }) : null,
-      item.status === 'published' ? act('Gỡ tin', { status: 'withdrawn' }, { title: 'Gỡ tin này?', body: 'Tin không còn hiện trên trang chủ. Bạn đăng lại được bất cứ lúc nào.' }) : null)));
+      item.status === 'published' ? act('Gỡ tin', { status: 'withdrawn' }, { title: 'Gỡ tin này?', body: 'Tin không còn hiện ở trang tin. Bạn đăng lại được bất cứ lúc nào.' }) : null)));
 }
 
 export const newsTab = async (reload) => {
@@ -63,7 +66,7 @@ export const newsTab = async (reload) => {
   const close = () => place.replaceChildren();
   const edit = (item) => { place.replaceChildren(editor(desk, item, { onSaved: reload, onCancel: close })); place.scrollIntoView(); place.querySelector('input').focus({ preventScroll: true }); };
   const change = async (id, value) => { await changeNews(id, value); await reload(); };
-  return [el('p', { class: 'hint' }, 'Chỉ tin đã đăng mới hiện trên trang chủ. Ghim được tối đa 2 tin.'), ...newsReminders(desk).map((text) => alertBox(text)),
+  return [el('p', { class: 'hint' }, 'Chỉ tin đã đăng mới hiện ở trang tin. Ghim được tối đa 2 tin.'), ...newsReminders(desk).map((text) => alertBox(text)),
     el('button', { type: 'button', class: 'button button--plain', onclick: () => edit(null) }, 'Soạn tin mới'), place,
     desk.items.length === 0 ? emptyState('Chưa có tin nào') : el('ul', { class: 'units' }, desk.items.map((item) => newsRow(item, { edit, change })))];
 };
