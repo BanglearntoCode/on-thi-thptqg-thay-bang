@@ -2,7 +2,13 @@
 
 ## 30/12/2026: Điểm TSA ước tính
 
-- Kết quả đề trọn bộ TSA có "Điểm TSA ước tính" cạnh số câu đúng; bảng so các lần trước ghi điểm của từng lượt. Lượt thiếu phần hoặc dừng giữa chừng không có điểm. Cách tính và cách chỉnh: Q179. Không đổi database.
+- Kết quả đề trọn bộ TSA có "Điểm TSA ước tính" cạnh số câu đúng; bảng so các lần trước ghi điểm của từng lượt. Lượt thiếu phần hoặc dừng giữa chừng không có điểm. Cách tính và cách chỉnh: Q180. Không đổi database.
+
+## 30/12/2026: Mở lối luyện chuyên đề cho bảy môn
+
+- Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ: ô "Chuyên đề" mở trang luyện, ghi "Luyện N chuyên đề" thay cho "Đang chuẩn bị". Chưa có quyền thì ghi "Cần mã học".
+- Danh sách "Chuyên đề ôn thi" ở trang môn: Toán đủ 13 chuyên đề, Vật lý đúng 5 chuyên đề đang mở, Địa lý bỏ "Kĩ năng địa lý" vì chưa có câu nào.
+- Không đổi database.
 
 ## 30/12/2026: Tách menu TSA và HSA, trang chủ không còn trống khi mạng chậm
 
