@@ -64,7 +64,7 @@ export function optionReview(question, { type, correct = question.correct, choic
       el('b', { class: 'option__key' }, option.id),
       el('div', {}, el('span', { lang: 'en' }, richText(option.html)),
         isRight || isChosen ? el('small', { class: 'option__note' }, icon(isRight ? 'check' : 'cross', 'icon icon--tiny'),
-          isRight && isChosen ? 'Bạn chọn đúng' : isRight ? 'Đáp án đúng' : 'Bạn chọn') : null));
+          isRight && isChosen ? 'Em chọn đúng' : isRight ? 'Đáp án đúng' : 'Em chọn') : null));
   }));
 }
 

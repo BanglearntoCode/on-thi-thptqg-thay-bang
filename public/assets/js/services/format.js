@@ -44,3 +44,6 @@ export function describeAnswer(type, value) {
   }
   return (value.accepted ? value.accepted.join(' hoặc ') : value.text) || 'Bỏ trống';
 }
+
+/** Số câu đúng ở trang kết quả. Câu được một phần điểm phải nói rõ, nếu không điểm sẽ không khớp số câu đúng. */
+export const correctText = (correct, total, partial = 0) => `Đúng ${correct}/${total} câu${partial > 0 ? `, ${partial} câu đúng một phần` : ''}`;

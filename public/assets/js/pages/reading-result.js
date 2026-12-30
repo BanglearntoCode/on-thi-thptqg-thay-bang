@@ -8,7 +8,7 @@ import { richText } from '../components/rich-text.js';
 import { alertBox, breadcrumb, linkButton } from '../components/ui.js';
 import { getPinnedPositions } from '../repositories/learning-repository.js';
 import { getReadingAttempt, listSkills } from '../repositories/reading-repository.js';
-import { formatClock, formatDateTime, formatNumber } from '../services/format.js';
+import { correctText, formatClock, formatDateTime, formatNumber } from '../services/format.js';
 import { readingAttemptPath, readingListPath, readingPracticePath, readingResultPath, topicPath } from '../services/navigation.js';
 import { listQuestions, PART_NAMES, partScores, resultOf, topicOfSet } from '../services/reading-service.js';
 import { getSubjectByBank } from '../services/subject-service.js';
@@ -94,6 +94,7 @@ await runPage(async () => {
   const target = items.find((item) => item.id === decodeURIComponent(location.hash.slice(1)));
   show(target ?? items[0]);
   const blank = items.filter((item) => !item.question.choice).length;
+  const partial = items.filter((item) => resultOf(item.question) === 'part').length;
   const pending = attempt.pending_count ?? 0;
   const graded = attempt.question_count - pending;
   const back = topic ?? (isExam ? readingListPath(subject.code) : readingPracticePath(subject.code));
@@ -109,8 +110,7 @@ await runPage(async () => {
       pending > 0 ? null : el('div', { class: 'score' }, el('b', {}, formatNumber(attempt.score)), el('span', {}, 'trên 10 điểm')),
       el('div', {}, el('h1', { class: 'page-title' }, title),
         pending > 0 ? alertBox(`Bài đã nộp. Còn ${pending} câu chờ thầy nhập đáp án, điểm sẽ có sau.`) : null,
-        el('p', {}, `${attempt.student ? `${attempt.student}. ` : ''}${pending === 0 ? `Đúng ${attempt.correct_count}/${attempt.question_count} câu` : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án, bạn đúng ${attempt.correct_count} câu`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
-        attempt.credit ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${attempt.credit}`) : null,
+        el('p', {}, `${attempt.student ? `${attempt.student}. ` : ''}${pending === 0 ? correctText(attempt.correct_count, attempt.question_count, partial) : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án: ${correctText(attempt.correct_count, graded, partial).toLowerCase()}`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
         hasImages ? el('div', { class: 'intro__actions' }, sizeControl()) : null)),
     review ?? '',

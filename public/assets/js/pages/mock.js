@@ -80,7 +80,7 @@ const bars = (mock) => {
   const mine = Math.min(9, Math.floor(mock.score / step));
   return el('div', { class: 'panel' }, el('h2', {}, 'Phân bố điểm'), el('ol', { class: 'mock-bars' }, mock.spread.map((count, index) => el('li', { 'data-me': index === mine, 'aria-label': `Từ ${formatNumber(index * step)} đến ${formatNumber((index + 1) * step)} điểm: ${count} bạn${index === mine ? ', có bạn' : ''}` },
     el('span', { class: 'mock-bars__count', 'aria-hidden': 'true' }, count || ''), el('span', { class: 'mock-bars__bar', 'aria-hidden': 'true', vars: { '--size': `${(count / most) * 100}%` } }), el('small', { 'aria-hidden': 'true' }, formatNumber(index * step))))),
-  el('p', { class: 'hint' }, `Mỗi cột là một khoảng ${formatNumber(step)} điểm, tính trên ${mock.ranked} bài. Cột đậm là khoảng điểm của bạn.`));
+  el('p', { class: 'hint' }, `Mỗi cột là một khoảng ${formatNumber(step)} điểm, tính trên ${mock.ranked} bài. Cột đậm là khoảng điểm của em.`));
 };
 
 async function resultPart(first, subject) {

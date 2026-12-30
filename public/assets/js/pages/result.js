@@ -4,7 +4,7 @@ import { el, icon, siteUrl } from '../components/dom.js';
 import { questionReview, RESULT_LABELS, resultState } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
 import { getPinnedPositions, getResult, startPractice } from '../repositories/learning-repository.js';
-import { formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
+import { correctText, formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, notebookPath, topicPracticePath } from '../services/navigation.js';
 import { getSubject } from '../services/subject-service.js';
 import { freeNext } from './free-next.js';
@@ -34,6 +34,7 @@ await runPage(async () => {
     return [section(el('h1', {}, 'Bài chưa nộp'), alertBox('Lượt làm này vẫn đang mở, chưa có kết quả.'), linkButton(attemptPath(result.id), 'Làm tiếp'))];
   }
   const open = result.answers_open;
+  const count = (state) => result.items.filter((item) => resultState(item, open) === state).length;
   const answered = result.items.some((item) => Object.keys(item.response).length > 0);
   const canPin = open && !result.student && !result.is_preview;
   const pinned = new Set(canPin ? await getPinnedPositions(result.id) : []);
@@ -69,7 +70,7 @@ await runPage(async () => {
     el('div', { class: 'result__head' },
       el('div', { class: 'score' }, el('b', {}, formatNumber(result.score)), el('span', {}, `trên ${formatNumber(result.max_score)} điểm`)),
       el('div', {}, el('h1', { class: 'page-title' }, result.title),
-        el('p', {}, result.student ? `${result.student}. ` : '', `Nộp lúc ${formatDateTime(result.submitted_at)}, làm trong ${formatClock(taken)}${result.exam_version > 1 ? `, phiên bản đề ${result.exam_version}` : ''}.`),
+        el('p', {}, result.student ? `${result.student}. ` : '', open ? `${correctText(count('right'), result.items.length, count('partial'))}. ` : '', `Nộp lúc ${formatDateTime(result.submitted_at)}, làm trong ${formatClock(taken)}${result.exam_version > 1 ? `, phiên bản đề ${result.exam_version}` : ''}.`),
         result.status === 'expired' ? alertBox('Bài được chốt khi hết giờ, tính các câu đã lưu.') : null,
         result.is_preview ? alertBox('Lượt làm thử của quản trị, có thể chấm bằng đáp án nháp. Không tính vào thống kê. Câu chưa có đáp án không tính vào thang điểm.') : null,
         !open ? alertBox(answered ? 'Đáp án và kết quả từng câu sẽ hiện khi thầy mở.' : 'Bài nộp trống nên đáp án không mở.') : null,

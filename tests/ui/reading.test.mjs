@@ -114,7 +114,7 @@ test('máy tính: ô trống, phím tắt, mất mạng, tải lại trang, nộ
   await page.locator('.palette__item').nth(6).click();
   const card = page.locator('#GIA26-01-Q07');
   await card.getByText('Đáp án đúng').waitFor();
-  await card.getByText('Bạn chọn', { exact: true }).waitFor();
+  await card.getByText('Em chọn', { exact: true }).waitFor();
   await card.getByText('lời giải giả câu 7').waitFor();
   await page.getByText('Bản dịch bài đọc').click();
   await page.getByText('Bản dịch giả đoạn hai.').waitFor();

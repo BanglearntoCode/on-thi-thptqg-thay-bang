@@ -13,7 +13,6 @@ import { adminNote, lockedState } from './course-gate.js';
 import { params, runPage, section, setTitle } from './shell.js';
 
 const SET_SIZE = 20;
-const credit = (name) => (name ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${name}`) : null);
 
 function topicStatus({ access, question_count: questions }) {
   if (questions === 0 && access.access_reason === 'ok') return null; // chỉ có lý thuyết thì không có lượt làm
@@ -28,13 +27,12 @@ async function listView() {
   const title = course?.title ?? 'Luyện theo chuyên đề';
   setTitle(title);
   const note = await adminNote(course, subject);
-  const credits = [...new Set(topics.map((topic) => topic.credit).filter(Boolean))].join(', ');
   return [section(breadcrumb([['Trang chủ', 'index.html'], [subject.name, getSubjectPath(subject.code)], [title]]),
     el('div', { class: 'page-head' }, el('h1', {}, title), topics.length > 0 ? linkButton(readingPracticePath(subject.code), 'Luyện ngẫu nhiên và tiến bộ', 'button--plain') : null), note,
     topics.length === 0 ? (note ?? lockedState(course)) : el('ul', { class: 'row-list' }, topics.map((topic) => el('li', { class: 'row' },
       el('div', { class: 'row__body' }, el('h2', { class: 'row__title' }, el('a', { href: siteUrl(topicPath(topic.id)) }, topic.title)),
         el('p', {}, [topic.lessons > 0 ? `${topic.lessons} bài lý thuyết${topic.lessons_read > 0 ? `, đã đọc ${topic.lessons_read}` : ''}` : null,
-          topic.question_count > 0 ? `${formatNumber(topic.question_count)} câu luyện tập${topic.answered > 0 ? `, đã làm ${topic.answered}` : ''}` : 'chỉ có lý thuyết'].filter(Boolean).join('; '))), topicStatus(topic)))), credit(credits))];
+          topic.question_count > 0 ? `${formatNumber(topic.question_count)} câu luyện tập${topic.answered > 0 ? `, đã làm ${topic.answered}` : ''}` : 'chỉ có lý thuyết'].filter(Boolean).join('; '))), topicStatus(topic)))))];
 }
 
 /** Nguồn của bài dạng chữ, để học sinh biết phần nào không có trong tài liệu gốc. */
@@ -71,7 +69,7 @@ async function topicView(id) {
   const topic = await getTopic(id);
   const subject = await getSubjectByBank(topic.subject);
   setTitle(topic.title);
-  return [section(breadcrumb([[subject.name, getSubjectPath(subject.code)], ['Chuyên đề', topicListPath(subject.code)], [topic.title]]), el('h1', {}, topic.title), credit(topic.credit),
+  return [section(breadcrumb([[subject.name, getSubjectPath(subject.code)], ['Chuyên đề', topicListPath(subject.code)], [topic.title]]), el('h1', {}, topic.title),
     accessNote(topic.access, { history: readingPracticePath(subject.code, 'da-lam') }),
     topic.lessons.length === 0 ? null : el('section', { class: 'practice-group' }, el('h2', {}, 'Lý thuyết'), topic.lessons.map(lessonItem)),
     topic.sets.length === 0 ? null : el('section', { class: 'practice-group' }, el('h2', {}, 'Bộ luyện tập'), el('p', { class: 'hint' }, 'Không giới hạn giờ. Câu theo đúng thứ tự trong tài liệu, kết quả mở sau khi nộp.'),

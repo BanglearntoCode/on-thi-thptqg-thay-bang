@@ -1,6 +1,6 @@
 /** Phần "Cần xem lại" và một việc nên làm tiếp sau khi nộp bài. Số liệu lấy từ result_review, không vẽ DOM ở đây. */
 import { codePath } from './access-service.js';
-import { formatNumber, tidyTitle } from './format.js';
+import { correctText, formatNumber, tidyTitle } from './format.js';
 import { examPath, modulePath, readingListPath, readingPracticePath, topicPath, topicPracticePath } from './navigation.js';
 import { PART_NAMES } from './reading-service.js';
 
@@ -10,14 +10,14 @@ const lostOf = (list) => list.reduce((sum, item) => sum + Number(item.max_points
 export function partsOf(items) {
   const known = items.filter((item) => item.skill ?? item.topic);
   const groups = known.length > 0 ? Map.groupBy(known, (item) => item.skill ?? item.topic) : Map.groupBy(items, (item) => PART_NAMES[item.part] ?? item.part);
-  return [...groups].map(([title, list]) => ({ title: tidyTitle(title), correct: list.filter((item) => item.correct).length, total: list.length, lost: lostOf(list) }))
+  return [...groups].map(([title, list]) => ({ title: tidyTitle(title), correct: list.filter((item) => item.correct).length, partial: list.filter((item) => !item.correct && Number(item.points) > 0).length, total: list.length, lost: lostOf(list) }))
     .toSorted((a, b) => b.lost - a.lost);
 }
 
 /** Tối đa ba phần mất nhiều điểm nhất. */
 export const weakParts = (items) => partsOf(items).filter((part) => part.lost > 0.001).slice(0, 3);
 
-export const partNote = (part) => `đúng ${part.correct}/${part.total} câu${part.lost > 0.001 ? `, mất ${formatNumber(part.lost)} điểm` : ''}`;
+export const partNote = (part) => `${correctText(part.correct, part.total, part.partial).toLowerCase()}${part.lost > 0.001 ? `, mất ${formatNumber(part.lost)} điểm` : ''}`;
 
 function nextPath(next, subject) {
   const [engine, kind, code] = next.resource_id.split(':');

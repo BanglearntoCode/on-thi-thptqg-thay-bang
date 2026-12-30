@@ -67,12 +67,10 @@ export function readingExamList(exams, subject) {
   };
   const set = (key) => (event) => { filter[key] = event.target.value; setQuery({ tim: filter.search, tinh: filter.province, loc: filter.progress }); draw(); };
   const provinces = [...new Set(exams.map((exam) => exam.province).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
-  const credits = [...new Set(exams.map((exam) => exam.credit).filter(Boolean))];
   draw();
   const locked = exams.find((exam) => exam.access.access_reason === 'locked');
   return [locked ? accessNote(locked.access) : '', el('div', { class: 'filters' },
     el('input', { class: 'search', type: 'search', value: filter.search, placeholder: 'Tìm tên trường, ví dụ: ha tinh', 'aria-label': 'Tìm đề', oninput: set('search') }),
     provinces.length === 0 ? null : selectBox({ 'aria-label': 'Lọc theo tỉnh', onchange: set('province') }, [['', 'Mọi tỉnh, thành'], ...provinces.map((name) => [name, name])], filter.province),
-    selectBox({ 'aria-label': 'Lọc theo tiến độ', onchange: set('progress') }, [['', 'Tất cả đề'], ['new', 'Chưa làm'], ['doing', 'Đang làm dở'], ['done', 'Đã làm']], filter.progress)), status, list,
-    credits.length > 0 ? el('p', { class: 'hint' }, `Tác giả tài liệu: ${credits.join(', ')}`) : ''];
+    selectBox({ 'aria-label': 'Lọc theo tiến độ', onchange: set('progress') }, [['', 'Tất cả đề'], ['new', 'Chưa làm'], ['doing', 'Đang làm dở'], ['done', 'Đã làm']], filter.progress)), status, list];
 }

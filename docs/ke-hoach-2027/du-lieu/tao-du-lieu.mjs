@@ -7,7 +7,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { BOI_CANH, BOI_CANH_CAU, BOI_CANH_TRON_DIEM, KIEU, MAT_DIEM, MAT_DIEM_CAN_BANG, MO_DAU, MUC, VIEC_TIEP, VIEC_TIEP_CAN_BANG } from './cau-goc.mjs';
+import { BOI_CANH, BOI_CANH_CAU, BOI_CANH_TRON_DIEM, KIEU, LAM_NHANH, MAT_DIEM, MAT_DIEM_CAN_BANG, MO_DAU, MUC, VIEC_TIEP, VIEC_TIEP_CAN_BANG } from './cau-goc.mjs';
 import { chonKichBan } from './chon-nhan-xet.mjs';
 
 const OUT = process.argv[2] ? pathToFileURL(`${process.argv[2]}/`) : new URL('./', import.meta.url);
@@ -16,7 +16,8 @@ for (const muc of MUC) for (const kieu of Object.keys(KIEU).filter((k) => KIEU[k
   const tron = muc.ma === 'M8';
   for (const canh of tron ? BOI_CANH_TRON_DIEM : BOI_CANH) for (let v = 0; v < 4; v += 1) {
     const canBang = kieu === 'can_bang';
-    kichBan.push({ ma: `${muc.ma}-${kieu}-${canh}-${v + 1}`, tieu_de: muc.tieu_de, ket_qua: MO_DAU[muc.ma][v], boi_canh: BOI_CANH_CAU[tron ? `tron_${canh}` : canh][v],
+    const nhanh = kieu === 'lam_nhanh';
+    kichBan.push({ ma: `${muc.ma}-${kieu}-${canh}-${v + 1}`, tieu_de: nhanh ? LAM_NHANH.tieu_de : muc.tieu_de, ket_qua: (nhanh ? LAM_NHANH.ket_qua : MO_DAU)[muc.ma][v], boi_canh: (nhanh ? LAM_NHANH.boi_canh : BOI_CANH_CAU)[tron ? `tron_${canh}` : canh][v],
       mat_diem: tron ? null : (canBang ? MAT_DIEM_CAN_BANG[muc.nhom] : MAT_DIEM[kieu])[v], viec_tiep: (canBang ? VIEC_TIEP_CAN_BANG[muc.nhom] : VIEC_TIEP[kieu])[v] });
   }
 }

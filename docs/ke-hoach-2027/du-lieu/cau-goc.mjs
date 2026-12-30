@@ -16,11 +16,11 @@ export const MUC = [
   { ma: 'M8', tu: 100, tieu_de: 'Trọn điểm', nhom: 'tuyet' },
 ];
 
-/** Kiểu mất điểm và những mức có thể xảy ra. Tổng đúng 50 cặp. */
+/** Kiểu mất điểm và những mức có thể xảy ra, xếp theo thứ tự ưu tiên. Tổng đúng 50 cặp. */
 export const KIEU = {
+  lam_nhanh: ['M1', 'M2', 'M3', 'M4'],
   het_gio: ['M1', 'M2', 'M3', 'M4', 'M5'],
   bo_trong: ['M1', 'M2', 'M3', 'M4', 'M5'],
-  lam_nhanh: ['M1', 'M2', 'M3', 'M4'],
   sai_cau_de: ['M3', 'M4', 'M5', 'M6'],
   yeu_dung_sai: ['M2', 'M3', 'M4', 'M5', 'M6'],
   yeu_tra_loi_ngan: ['M2', 'M3', 'M4', 'M5', 'M6'],
@@ -84,6 +84,69 @@ export const MO_DAU = {
   ],
 };
 
+/** Làm quá nhanh thì điểm chưa cho biết sức học: không kết luận theo mức điểm, chỉ khuyên làm lại chậm hơn. */
+export const LAM_NHANH = {
+  tieu_de: 'Làm lại chậm hơn nhé',
+  ket_qua: {
+    M1: [
+      'Em nộp bài {mon} này rất nhanh, mới đúng {dung}/{tong} câu.',
+      'Bài {mon} có {tong} câu mà em làm xong rất nhanh, nên mới đúng {dung} câu.',
+      'Em đúng {dung}/{tong} câu {mon}, thời gian làm quá ngắn so với số câu.',
+      'Với thời gian ngắn như vậy, em mới kịp đúng {dung}/{tong} câu {mon}.',
+    ],
+    M2: [
+      'Em làm bài {mon} này rất nhanh và đúng {dung}/{tong} câu.',
+      'Trong thời gian rất ngắn, em đúng {dung}/{tong} câu {mon}.',
+      'Bài {mon} này em lướt khá vội, đúng {dung}/{tong} câu.',
+      'Em đã có {dung}/{tong} câu {mon} đúng dù làm rất nhanh.',
+    ],
+    M3: [
+      'Làm rất nhanh, em vẫn đúng {dung}/{tong} câu {mon}.',
+      'Em đúng {dung}/{tong} câu {mon} trong thời gian ngắn hơn nhiều so với cần thiết.',
+      'Kết quả {dung}/{tong} câu {mon} đến từ một lần làm rất nhanh.',
+      'Em xong bài {mon} sớm, đúng {dung}/{tong} câu.',
+    ],
+    M4: [
+      'Dù làm rất nhanh, em đã đúng {dung}/{tong} câu {mon}.',
+      'Em đúng {dung}/{tong} câu {mon} và vẫn còn nhiều thời gian chưa dùng.',
+      'Bài {mon} này em đi rất nhanh mà vẫn đúng {dung}/{tong} câu.',
+      'Em lấy được {dung}/{tong} câu {mon} trong thời gian rất ngắn.',
+    ],
+  },
+  boi_canh: {
+    ngan: [
+      'Điểm lần này chưa phản ánh đúng sức của em.',
+      'Bài ngắn cũng cần đọc kỹ từng câu thì điểm mới nói đúng sức của em.',
+      'Hãy xem đây là lần làm nháp, chưa phải sức thật của em.',
+      'Làm chậm lại, em mới thấy rõ phần nào mình đã biết.',
+    ],
+    dau: [
+      'Đây là đề đầu tiên của em ở môn này, nhưng chưa nên lấy điểm này làm mốc.',
+      'Mốc đầu tiên nên là một lần làm đủ thời gian, nên điểm này chưa tính.',
+      'Lần đầu làm đề mà vội như vậy thì điểm chưa cho biết sức của em.',
+      'Em hãy làm một lần đủ thời gian rồi mới lấy điểm đó làm mốc.',
+    ],
+    tang: [
+      'Điểm cao hơn các bài gần đây, và em còn có thể tốt hơn nếu đọc kỹ.',
+      'So với các bài gần đây em đã nhích lên, làm chậm lại sẽ cho biết sức thật.',
+      'Kết quả nhỉnh hơn mức gần đây, nhưng làm vội nên chưa phải sức thật của em.',
+      'Em đang đi lên, nhưng cần một lần làm đủ thời gian để biết chắc.',
+    ],
+    giam: [
+      'Điểm thấp hơn các bài gần đây, nhiều khả năng vì em làm vội.',
+      'Kết quả kém các lần trước, nhưng làm nhanh thế này thì chưa nói lên sức của em.',
+      'Lần này em hụt so với mọi khi, hãy làm lại đủ thời gian trước khi lo lắng.',
+      'Bài này chưa bằng những bài gần đây, tốc độ làm bài có thể là lý do chính.',
+    ],
+    giu: [
+      'Điểm ngang các bài gần đây, làm chậm lại em sẽ biết mình có thể hơn không.',
+      'Kết quả gần như không đổi, nhưng làm vội nên chưa cho biết hết sức của em.',
+      'Mức này giống các lần trước, em hãy thử dùng hết thời gian xem khác thế nào.',
+      'Em vẫn ở mức gần đây dù làm rất nhanh, đọc kỹ hơn thì điểm mới nói đúng sức của em.',
+    ],
+  },
+};
+
 export const MAT_DIEM = {
   het_gio: [
     'Em hết giờ khi còn câu chưa làm, nên một phần điểm mất vì tốc độ chứ không hẳn vì kiến thức.',
@@ -98,10 +161,10 @@ export const MAT_DIEM = {
     'Điểm mất chủ yếu ở các câu để trống, không phải ở các câu em đã làm.',
   ],
   lam_nhanh: [
-    'Em nộp bài rất sớm, trong khi nhiều câu sai có thể tránh được nếu đọc kỹ hơn.',
-    'Em còn dư nhiều thời gian nhưng chưa dùng để kiểm tra lại.',
-    'Tốc độ làm bài nhanh hơn độ chính xác, nhất là ở phần {yeu1}.',
-    'Em làm quá nhanh so với độ dài của bài, nên khó phân biệt câu chưa biết với câu đọc vội.',
+    'Nhiều câu sai có thể tránh được nếu em đọc đề kỹ hơn.',
+    'Có {sai} câu chưa trọn điểm, chưa rõ vì chưa biết hay vì đọc vội.',
+    'Tốc độ làm bài đang nhanh hơn độ chính xác, nhất là ở phần {yeu1}.',
+    'Em làm quá nhanh so với số câu, nên khó phân biệt câu chưa biết với câu đọc vội.',
   ],
   sai_cau_de: [
     'Đáng tiếc nhất là các câu dễ: em làm được câu khó hơn nhưng lại sai ở mức cơ bản.',
@@ -241,10 +304,10 @@ export const VIEC_TIEP = {
     'Trước khi nộp, hãy xem bảng câu và điền nốt những ô còn trống.',
   ],
   lam_nhanh: [
-    'Lần tới, hãy gạch chân điều đề hỏi và kiểm tra lại một lượt trước khi nộp.',
-    'Hãy làm lại {sai} câu sai với tốc độ chậm hơn, em sẽ biết câu nào thật sự chưa hiểu.',
-    'Dùng nốt thời gian còn lại để soát phần {yeu1} trước khi nộp.',
-    'Em thử làm bài kế tiếp với quy tắc: đọc đề hai lần, tính một lần, soát một lần.',
+    'Làm lại bài này chậm hơn, gạch chân điều đề hỏi trước khi chọn.',
+    'Làm lại {sai} câu sai với tốc độ chậm hơn, em sẽ biết câu nào thật sự chưa hiểu.',
+    'Làm lại bài chậm hơn và soát một lượt trước khi nộp.',
+    'Làm lại bài chậm hơn theo quy tắc: đọc đề hai lần, tính một lần, soát một lần.',
   ],
   sai_cau_de: [
     'Hãy sửa các câu cơ bản bị sai trước, đây là số điểm dễ lấy lại nhất.',

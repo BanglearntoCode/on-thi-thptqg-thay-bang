@@ -14,6 +14,7 @@
 import { KIEU, MAT_DIEM_CHUNG, MUC, VIEC_TIEP_CHUNG } from './cau-goc.mjs';
 
 const NGAN = 15; // từ 15 câu trở xuống là bài ngắn
+const VOI = 15; // trung bình dưới 15 giây một câu là làm quá nhanh, kể cả bài không giới hạn giờ
 const LECH = 7; // chênh từ 7 điểm phần trăm mới coi là tăng hoặc giảm
 
 const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
@@ -47,7 +48,7 @@ export function cacKieu(bai, tk) {
   const khop = {
     het_gio: bai.tu_nop && tk.trong >= 0.1,
     bo_trong: tk.trong >= 0.25,
-    lam_nhanh: bai.giay !== null && bai.giay_toi_da > 0 && bai.giay < 0.35 * bai.giay_toi_da && tk.ti_le < 60,
+    lam_nhanh: bai.giay !== null && bai.giay < Math.max(VOI * cau.length, 0.35 * (bai.giay_toi_da ?? 0)) && tk.ti_le < 60,
     sai_cau_de: de.length >= 3 && kho.length >= 2 && rate(de) < rate(kho) - 5,
     yeu_dung_sai: lech('true_false_group', 2),
     yeu_tra_loi_ngan: lech('short_answer', 2),
