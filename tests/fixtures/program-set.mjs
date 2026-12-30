@@ -30,7 +30,7 @@ export async function createSet(rows, { code = 'GIA27-01', plan, minutes = [60, 
     await rows(`insert into private.source_documents (external_id, subject_id, title, file_name, sha256, page_count) values ($1, $2, 'Nguồn giả', 'gia.pdf', $3, 20) on conflict do nothing`, [`${subject}-gia`, subjectId, String(slot).repeat(64)]);
     await rows("insert into public.courses (subject_id, code, title, kind, status) values ($1, $2, 'Khóa giả', 'exam', 'active') on conflict do nothing", [subjectId, `${subject}-gia`]);
     await rows("insert into public.topics (subject_id, code, title, position) values ($1, $2, 'Chủ đề giả một', 1), ($1, $3, 'Chủ đề giả hai', 2) on conflict do nothing", [subjectId, `${subject}-mot`, `${subject}-hai`]);
-    await rows('insert into public.course_topics (course_id, topic_id, subject_id, position) select c.id, t.id, t.subject_id, t.position from public.courses c join public.topics t on t.subject_id = c.subject_id where c.code = $1 on conflict do nothing', [`${subject}-gia`]);
+    await rows('insert into public.course_topics (course_id, topic_id, subject_id, position) select c.id, t.id, t.subject_id, t.position from public.courses c join public.topics t on t.subject_id = c.subject_id where c.code = $1 and t.code = any($2) on conflict do nothing', [`${subject}-gia`, [`${subject}-mot`, `${subject}-hai`]]);
     const exam = `${code}-P${slot}`;
     await rows(`insert into public.exams (id, subject_id, course_id, mode, title, duration_seconds, code, settings_confirmed_at) select $1, $2, c.id, 'fixed', $3, $4, $5, now() from public.courses c where c.code = $6`,
       [uuid('5a000000', serial + slot), subjectId, `Đề giả ${code}, phần ${slot}`, minutes[index] * 60, exam, `${subject}-gia`]);

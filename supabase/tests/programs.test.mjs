@@ -7,6 +7,7 @@ import { PROGRAMS } from '../../public/assets/js/config/programs.js';
 import { SUBJECTS } from '../../public/assets/js/config/subjects.js';
 import { createSet, grantSet, SAMPLES } from '../../tests/fixtures/program-set.mjs';
 import { buildProgramSeed, PROGRAM_SEED_FILE } from '../../tools/build-seed.mjs';
+import { PROGRAM_TOPICS, topicRows } from '../../tools/program-topics.mjs';
 import { createDatabase } from './database.mjs';
 
 const user = (suffix) => `00000000-0000-0000-0000-0000000000${suffix}`;
@@ -40,6 +41,27 @@ before(async () => {
   await db.exec(readFileSync(new URL('fixtures.sql', import.meta.url), 'utf8'));
   paper = await createSet(rows, { plan: [ONE, ONE, ONE] });
   await grantSet(rows, STUDENT);
+});
+
+describe('chuyên đề và kỹ năng', () => {
+  test('mã không trùng với môn khác, không có số phức, kỹ năng nằm ngoài khóa học và bản đồ chuyên đề', async () => {
+    const codes = topicRows().map(([, code]) => code);
+    assert.equal(new Set(codes).size, codes.length);
+    assert.doesNotMatch(JSON.stringify(PROGRAM_TOPICS), /số phức|so-phuc/i);
+    assert.deepEqual(Object.keys(PROGRAM_TOPICS), PROGRAMS.flatMap((program) => program.parts.map((part) => part.code)));
+    const [{ count }] = await rows("select count(*)::integer from public.topics t where t.code = any($1) and (t.parent_id is null or exists (select 1 from public.topics p where p.id = t.parent_id and p.subject_id = t.subject_id))", [codes]);
+    assert.equal(count, codes.length);
+    const catalog = (await rows("select resource_id from private.topic_catalog((select id from public.subjects where code = 'tsa-toan'))")).map((row) => row.resource_id);
+    for (const { code } of PROGRAM_TOPICS['tsa-toan'].topics) assert.ok(catalog.includes(`standard:topic:tsa-toan-${code}`), code);
+    for (const [code] of PROGRAM_TOPICS['tsa-toan'].skills) assert.ok(!catalog.includes(`standard:topic:tsa-toan-${code}`), code);
+  });
+
+  test('kỹ năng chỉ làm chủ đề phụ', async () => {
+    const add = (primary, code) => rows('insert into private.question_topics (question_id, topic_id, subject_id, is_primary) select q.id, t.id, t.subject_id, $1 from private.questions q join public.topics t on t.subject_id = q.subject_id and t.code = $2 where q.external_id = $3', [primary, code, 'gia-1001']);
+    await assert.rejects(add(true, 'tsa-toan-mo-hinh-hoa'), /Kỹ năng không làm chủ đề chính/);
+    await add(false, 'tsa-toan-mo-hinh-hoa');
+    await assert.rejects(rows("insert into public.course_topics (course_id, topic_id, subject_id) select c.id, t.id, t.subject_id from public.courses c join public.topics t on t.subject_id = c.subject_id where c.code = 'tsa-toan-2027' and t.code = 'tsa-toan-mo-hinh-hoa'"), /Kỹ năng không làm chủ đề chính/);
+  });
 });
 
 describe('kỳ thi', () => {
