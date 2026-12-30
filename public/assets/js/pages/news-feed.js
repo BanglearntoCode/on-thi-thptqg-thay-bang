@@ -4,6 +4,7 @@ import { newsCard } from '../components/news-card.js';
 import { actionButton } from '../components/ui.js';
 import { listNews } from '../repositories/learning-repository.js';
 import { isConfigured } from '../repositories/supabase-client.js';
+import { examDay } from '../services/exam-day.js';
 import { upcomingMilestones } from '../services/milestone-service.js';
 import { NEWS_KINDS, showDay } from '../services/news-service.js';
 import { mountLayout } from './layout.js';
@@ -13,9 +14,9 @@ const feed = document.getElementById('bang-tin');
 const body = el('div', { 'aria-live': 'polite', class: 'news-feed__body' }, el('p', { class: 'loading news-feed__note', role: 'status' }, 'Đang tải tin…'));
 let ticket = 0;
 
-function drawMilestones() {
+function drawMilestones(day) {
   const host = document.getElementById('moc-sap-toi');
-  const items = upcomingMilestones();
+  const items = upcomingMilestones(day);
   host.hidden = items.length === 0;
   host.replaceChildren(el('h2', { id: 'moc-title' }, 'Mốc sắp tới'), el('ul', {}, items.map((item) => el('li', {}, el('time', { datetime: item.start }, showDay(item.start).slice(0, 5)),
     el('div', {}, el('a', { href: item.source, target: '_blank', rel: 'noopener noreferrer' }, item.name, item.isOfficial ? '' : ' (dự kiến)'), el('small', {}, item.when))))));
@@ -85,5 +86,4 @@ async function load() {
 }
 
 feed.replaceChildren(body);
-drawMilestones();
-await Promise.all([load(), mountLayout()]);
+await Promise.all([examDay(drawMilestones), load(), mountLayout()]);

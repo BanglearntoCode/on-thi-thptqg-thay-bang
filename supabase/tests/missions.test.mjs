@@ -79,7 +79,7 @@ before(async () => {
 });
 
 beforeEach(async () => {
-  for (const table of ['private.missions', 'private.mistake_reasons', 'private.study_choices', 'private.practice_picks', 'private.free_exams', 'private.trial_sets', 'private.entry_results', 'public.mistakes', 'public.access_rules', 'private.thpt_attempt_answers', 'private.thpt_attempts']) await rows(`delete from ${table}`);
+  for (const table of ['private.study_plans', 'private.missions', 'private.mistake_reasons', 'private.study_choices', 'private.practice_picks', 'private.free_exams', 'private.trial_sets', 'private.entry_results', 'public.mistakes', 'public.access_rules', 'private.thpt_attempt_answers', 'private.thpt_attempts']) await rows(`delete from ${table}`);
   await rows('alter table public.attempts disable trigger user');
   await rows('delete from public.attempts');
   await rows('alter table public.attempts enable trigger user');

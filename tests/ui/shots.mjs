@@ -14,7 +14,7 @@ const SIZES = [[360, 780], [768, 1024], [1366, 800]];
 export const PAGES = [
   ['trang-chu-khach', '/', null], ['trang-chu-hoc-sinh', '/', STUDENT], ['trang-tin', '/tin.html', null], ['mon-toan-khach', '/mon/toan', null], ['mon-toan-hoc-sinh', '/mon/toan', STUDENT], ['dang-nhap', '/dang-nhap.html', null],
   ['lam-thu-vat-ly', '/lam-thu.html?mon=vat-ly', null], ['lam-thu-tieng-anh', '/lam-thu.html?mon=tieng-anh', null],
-  ['goc-hoc-tap', '/hoc-tap.html', STUDENT], ['goc-hoc-tap-chua-ma', '/hoc-tap.html', NEWCOMER],
+  ['lo-trinh', '/lo-trinh.html', STUDENT], ['quan-tri-tin', '/admin/#tin', ADMIN], ['goc-hoc-tap', '/hoc-tap.html', STUDENT], ['goc-hoc-tap-chua-ma', '/hoc-tap.html', NEWCOMER],
   ['quan-tri-tong-quan', '/admin/#tong-quan', ADMIN], ['quan-tri-hoc-lieu', '/admin/#quan-ly', ADMIN], ['quan-tri-tai-khoan', '/admin/#tai-khoan', ADMIN], ['quan-tri-lop', '/admin/#lop', ADMIN], ['quan-tri-bao-loi', '/admin/#bao-loi', ADMIN],
   ['quan-tri-sao-luu', '/admin/#sao-luu', ADMIN], ['giao-vien', '/teacher/', TEACHER], ['giao-vien-giao-bai', '/teacher/#giao-bai', TEACHER],
 ];

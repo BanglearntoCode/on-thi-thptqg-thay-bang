@@ -2,7 +2,7 @@
 import { attemptUrl } from './access-service.js';
 import { advicePath, percent } from './stats-service.js';
 
-const MIX = [['due', 'câu đến hạn ôn'], ['weak', 'câu thuộc phần cần ôn'], ['new', 'câu mới'], ['again', 'câu ôn lại']];
+const MIX = [['due', 'câu đến hạn ôn'], ['weak', 'câu thuộc chuyên đề nên học'], ['new', 'câu mới'], ['again', 'câu ôn lại']];
 export const mixText = (mix) => MIX.filter(([key]) => mix[key] > 0).map(([key, label]) => `${mix[key]} ${label}`).join(', ');
 
 /** Dải "Học tiếp" cho nhiệm vụ. Trả về null khi hôm nay không có gì để giao hoặc đã làm xong. */

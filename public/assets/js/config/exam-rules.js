@@ -1,4 +1,4 @@
-/** Quy định môn thi tốt nghiệp THPT. Bộ đổi quy chế thì chỉ sửa ở đây. Áp dụng: năm 2027. */
+/** Quy định môn thi tốt nghiệp THPT. Bộ đổi quy chế thì chỉ sửa ở đây. Áp dụng: năm 2027. Ngày thi do quản trị đặt ở mục Tin tuyển sinh, lưu trong database, đọc qua services/exam-day.js. */
 import { SUBJECTS } from './subjects.js';
 
 export const EXAM_RULES = Object.freeze({
@@ -8,6 +8,4 @@ export const EXAM_RULES = Object.freeze({
   /** Môn bắt buộc chưa có trên website: chỉ hiện tên. */
   offline: Object.freeze({ 'ngu-van': 'Ngữ văn' }),
   electives: 2,
-  /** Ngày thi đầu và ngày thi cuối. isOfficial: false thì mọi nơi ghi thêm "dự kiến". Theo Quyết định 2308/QĐ-BGDĐT ngày 06/8/2026. */
-  examDay: Object.freeze({ date: '2027-06-11', end: '2027-06-12', isOfficial: false }),
 });

@@ -7,10 +7,10 @@ import { doneText, missionStep } from '../services/mission-service.js';
 import { adviceStep, newStep, urgentStep, waitingTasks } from '../services/next-step.js';
 import { examCountdown } from '../services/news-service.js';
 
-export const countdownLine = () => { const next = examCountdown(); return next ? el('p', { class: 'countdown' }, next.text) : null; };
+export const countdownLine = (examDay) => { const next = examCountdown(examDay); return next ? el('p', { class: 'countdown' }, next.text) : null; };
 
 /** Số ngày cỡ lớn ở khối đầu trang chủ. Kỳ thi đã bắt đầu thì không còn gì để hiện. */
-export const countdownNumber = () => { const next = examCountdown(); return next ? [el('strong', {}, String(next.days)), el('span', {}, 'ngày tới kỳ thi tốt nghiệp', el('br'), next.when)] : null; };
+export const countdownNumber = (examDay) => { const next = examCountdown(examDay); return next ? [el('strong', {}, String(next.days)), el('span', {}, 'ngày tới kỳ thi tốt nghiệp', el('br'), next.when)] : null; };
 
 const lower = (text) => `${text.charAt(0).toLowerCase()}${text.slice(1)}`;
 const DAY = 86_400_000;

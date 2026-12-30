@@ -8,6 +8,7 @@ import { getMyLearning, getMyTasks } from '../repositories/learning-repository.j
 import { getStudyHome, getVisibleSubjects, isReady } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
 import { embeddedBrowser } from '../services/browser.js';
+import { examDay } from '../services/exam-day.js';
 import { EXAM_RULES } from '../config/exam-rules.js';
 import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '../services/entry-service.js';
 import { splitSubjects } from '../services/my-subjects.js';
@@ -15,6 +16,7 @@ import { entryPath, learningPath, loginPath } from '../services/navigation.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
 import { mountLayout } from './layout.js';
 import { newsLine } from './news-line.js';
+import { weekStrip } from './plan-strip.js';
 import { countdownNumber, nextStep } from './next-step-strip.js';
 
 // Phần cấu trúc đề từng nằm ở #thi-thu của trang này.
@@ -69,6 +71,7 @@ async function renderLead() {
     place('entry-title').textContent = learner.data.name ? `Chào ${learner.data.name}` : 'Chào bạn';
     place('entry-text').remove();
     place('entry-actions').replaceWith(nextStep({ ...learner, home, offers: await offersLoaded, names, tasksShown: false }));
+    place('dau-vao').append(weekStrip(names));
   } else {
     if (signedIn) { place('entry-title').textContent = 'Luyện thi tốt nghiệp THPT'; place('entry-text').hidden = false; }
     await renderEntry(entry);
@@ -102,8 +105,11 @@ async function renderSubjects() {
   area.removeAttribute('aria-busy');
 }
 
-const count = countdownNumber();
-if (count) place('dem-ngay').replaceChildren(...count); else place('dem-ngay').remove();
+const countLoaded = examDay((day) => {
+  const count = countdownNumber(day);
+  place('dem-ngay').hidden = !count;
+  if (count) place('dem-ngay').replaceChildren(...count);
+});
 if (signedIn) {
   // Chưa biết là học sinh cũ hay mới: giữ chỗ, để nội dung không đổi trước mắt.
   place('entry-title').textContent = 'Chào bạn';
@@ -114,6 +120,6 @@ if (signedIn) {
   area.setAttribute('aria-busy', 'true');
 } else list.replaceChildren(subjectTiles(subjects));
 place('tin').replaceWith(newsLine());
-await Promise.all([renderLead(), renderSubjects(), mountLayout()]);
+await Promise.all([countLoaded, renderLead(), renderSubjects(), mountLayout()]);
 // Học sinh vào từ địa chỉ cũ #mon-hoc: lưới môn chỉ có chỗ đứng thật sau khi tải xong.
 if (signedIn && location.hash === '#mon-hoc') area.scrollIntoView({ behavior: 'instant' });
