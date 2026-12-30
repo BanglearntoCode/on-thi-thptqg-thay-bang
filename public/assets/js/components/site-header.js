@@ -1,7 +1,7 @@
 import { NAVIGATION } from '../config/site.js';
 import { looksSignedIn } from '../repositories/auth-repository.js';
 import { isConfigured } from '../repositories/supabase-client.js';
-import { learningPath } from '../services/navigation.js';
+import { learningPath, programListPath } from '../services/navigation.js';
 import { brandLink } from './brand.js';
 import { el, icon, siteUrl } from './dom.js';
 
@@ -26,6 +26,10 @@ export function mountSiteHeader(host) {
     toggle.replaceChildren(icon(open ? 'close' : 'menu'));
   };
 
+  /** Mục TSA, HSA nằm ngay sau Môn học, chỉ có khi máy chủ cho biết có kỳ thi được mở. */
+  const programs = el('a', { href: siteUrl(programListPath) }, 'TSA, HSA');
+  const showPrograms = (on) => { if (on) nav.children[0].after(programs); else programs.remove(); };
+
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   nav.addEventListener('click', (event) => {
     if (event.target.closest('a')) setOpen(false);
@@ -46,4 +50,5 @@ export function mountSiteHeader(host) {
       nav,
     ),
   );
+  return { showPrograms };
 }

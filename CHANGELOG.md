@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Khóa TSA, giao diện của phần 5, 6, 7
+
+- Trang `luyen-thi.html` (hai thẻ TSA, HSA và trang từng kỳ thi), `phong-thi.html` (hướng dẫn, chuyển phần, phòng thi trọn bộ), `ket-qua-ky-thi.html` (kết quả chi tiết). Mục TSA, HSA ở quản trị để ẩn, hiện, mở đề và đặt đề miễn phí; cấp gói đủ ba phần ở tab Lớp và quyền học.
+- Phòng thi: ngữ liệu và câu hỏi cuộn riêng, ô điền, kéo thả bằng chuột, ngón tay và bàn phím, tô sáng, báo khi còn 5 phút và 1 phút. Luyện từng phần xem được lời giải sau mỗi câu.
+- Kỳ thi vẫn đang ẩn nên học sinh chưa thấy gì khác.
+
 ## 30/12/2026: Khóa TSA, phần máy chủ của phần 5, 6, 7
 
 - Trang của kỳ thi, cấp quyền cả gói, luyện từng phần có lời giải từng câu, số liệu chấm chi tiết. Migration `20261230180000_program_home`, `20261230190000_program_practice`, `20261230200000_program_results`. Giao diện chưa có.

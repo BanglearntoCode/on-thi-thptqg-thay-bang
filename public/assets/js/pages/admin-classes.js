@@ -1,7 +1,9 @@
 /** Tab Lớp và quyền học: từng lớp, danh sách học sinh, nhập CSV, chuyển lớp, quyền, giáo viên, lịch sử. */
 import { el } from '../components/dom.js';
 import { actionButton, alertBox, askConfirm, badge, download, emptyState, field, innerTabs, selectBox } from '../components/ui.js';
+import { PROGRAMS } from '../config/programs.js';
 import * as admin from '../repositories/admin-repository.js';
+import { grantProgram } from '../repositories/program-repository.js';
 import { eventText, fromVietnamTime, impactText, MEMBER_TEMPLATE, parseMembers, toCsv } from '../services/class-service.js';
 import { formatDateTime } from '../services/format.js';
 import { getVisibleSubjects } from '../services/subject-service.js';
@@ -15,8 +17,8 @@ export async function grantChoices(courses) {
   const [subjects, paths] = await Promise.all([getVisibleSubjects(), Promise.all([...new Set(courses.map((course) => course.subject_code))].map((subject) => admin.getLearningPath(subject)))]);
   const used = new Set(courses.map((course) => course.subject_code));
   const topics = paths.flatMap((path) => path.catalog.map((topic) => [topic.resource_id, `Chuyên đề: ${topic.title}`]));
-  const grant = (value, target) => (value.startsWith('subject:') ? admin.grantSubject(value.slice(8), target) : value.includes(':') ? admin.grantResource(value, target) : admin.grantCourse(value, target));
-  return { options: [...subjects.filter((subject) => used.has(subject.code)).map((subject) => [`subject:${subject.code}`, `Cả môn: ${subject.name}`]), ...courses.map((course) => [course.code, `Khóa: ${course.title}`]), ...topics], grant };
+  const grant = (value, target) => (value.startsWith('subject:') ? admin.grantSubject(value.slice(8), target) : value.startsWith('program:') ? grantProgram(value.slice(8), target) : value.includes(':') ? admin.grantResource(value, target) : admin.grantCourse(value, target));
+  return { options: [...PROGRAMS.filter((program) => program.parts.length > 0).map((program) => [`program:${program.code}`, `Gói ${program.name}: đủ ${program.parts.length} phần thi`]), ...subjects.filter((subject) => used.has(subject.code)).map((subject) => [`subject:${subject.code}`, `Cả môn: ${subject.name}`]), ...courses.map((course) => [course.code, `Khóa: ${course.title}`]), ...topics], grant };
 }
 
 /** Hỏi trước khi thu hồi, nói rõ bao nhiêu học sinh vẫn còn quyền từ nguồn khác. */

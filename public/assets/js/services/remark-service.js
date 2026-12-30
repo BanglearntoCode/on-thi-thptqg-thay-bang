@@ -1,4 +1,5 @@
 /** Nhận xét sau bài làm: đổi kết quả máy chủ trả về sang đầu vào của remark-engine, tải đúng một tệp kịch bản theo mức điểm. Không vẽ DOM. */
+import { PROGRAM_REMARKS } from '../config/program-remarks.js';
 import { tidyTitle } from './format.js';
 import { chonKichBan, nhanXet } from './remark-engine.js';
 import { trialState } from './trial-service.js';
@@ -28,6 +29,21 @@ export function fromTrial({ id, subjectName, result, questions, seconds, limit }
 /** result: kết quả đầu vào, cùng khuôn cho khách và tài khoản. */
 export const fromEntry = (result, subjectName) => ({ ma: result.id, mon: subjectName, giay: result.seconds, giay_toi_da: result.seconds_limit, tu_nop: false, lich_su: [], da_gap: [],
   cau: result.items.map((item) => question(item, item.format, item.topic, item.blank)) });
+
+const LEVEL_DIFFICULTY = { nhan_biet: 1, thong_hieu: 2, van_dung: 3 };
+/** stats: kết quả của programStats. Câu chỉ đúng hoặc sai cả câu nên không so các dạng câu với nhau: dang để chung một loại. */
+export function fromProgram({ review, stats, name }) {
+  const done = stats.parts.filter((part) => part.items.length > 0);
+  if (stats.items.length === 0) return null;
+  const add = (key) => (done.every((part) => part[key] !== null) ? done.reduce((sum, part) => sum + part[key], 0) : null);
+  const rate = (parts) => (parts.reduce((sum, part) => sum + Number(part.correct), 0) / Math.max(1, parts.reduce((sum, part) => sum + Number(part.questions), 0))) * 100;
+  return { ma: review.id, mon: name, giay: add('seconds'), giay_toi_da: add('limit'), tu_nop: done.some((part) => part.timedOut),
+    lich_su: review.history.filter((entry) => entry.id !== review.id).toReversed().slice(0, 3).map((entry) => rate(entry.parts ?? [])), da_gap: [],
+    cau: stats.items.map((item) => ({ diem: item.correct ? 1 : 0, toi_da: 1, chuyen_de: item.topic?.title ?? null, dang: 'single_choice', do_kho: LEVEL_DIFFICULTY[item.level] ?? null, trong: item.blank })) };
+}
+
+/** Nhiều nhất hai câu nhận xét riêng của kỳ thi, thêm sau nhận xét chung. nameOf(mã môn): tên phần thi. */
+export const programRemarks = (stats, nameOf) => PROGRAM_REMARKS.map(({ code, when, text }) => { const found = when(stats); return found === null ? null : { code, text: text(found, nameOf) }; }).filter(Boolean).slice(0, 2);
 
 /** Các mã kịch bản em vừa gặp ở môn này, để không lặp cách viết. Xem lại bài cũ thì ra đúng nhận xét cũ. */
 export function seenBefore(subject, attempt, storage = localStorage) {

@@ -9,6 +9,7 @@ import { codePath } from '../services/access-service.js';
 import { startApp, stopReceiving } from '../services/app-service.js';
 import { clearDrafts } from '../services/attempt-session.js';
 import { loginPath } from '../services/navigation.js';
+import { watchPrograms } from '../services/program-service.js';
 import { sendSignupSource } from '../services/signup-source.js';
 import { startStudyClock } from '../services/study-clock.js';
 import { waitingTasks } from '../services/next-step.js';
@@ -65,7 +66,7 @@ export const leave = async () => { clearDrafts(); await stopReceiving().catch(()
 
 /** render trả về danh sách phần tử của trang. area: { area, current, isHome } khi trang thuộc khu Quản trị, Giáo viên hoặc Góc học tập. isStudy: trang học thật, có tính thời gian học. */
 export async function runPage(render, { needsLogin = true, area = null, isStudy = false } = {}) {
-  if (area) { appShell = mountAppShell({ ...area, onSignOut: leave }); startApp(); }
+  if (area) { appShell = mountAppShell({ ...area, onSignOut: leave }); startApp(); if (area.area === 'student') watchPrograms((list) => appShell.showPrograms(list.length > 0)); }
   else mountLayout();
   main.replaceChildren(section(el('p', { class: 'loading', role: 'status' }, 'Đang tải…')));
   try {

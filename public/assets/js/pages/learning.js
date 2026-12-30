@@ -1,5 +1,6 @@
 /** Góc học tập, theo #hash: Trang chủ, Môn học, Luyện đề, Chăm học, Trang cá nhân. Địa chỉ cũ của từng phần dẫn tới mục đang chứa nó (config/areas.js). */
 import { viewOf } from '../config/areas.js';
+import { PROGRAM_PARTS } from '../config/programs.js';
 import { el, siteUrl } from '../components/dom.js';
 import { askEntryChoice } from '../components/entry-dialog.js';
 import { subjectEntries, subjectIcon, subjectLink, subjectOffers, subjectTiles } from '../components/subject-card.js';
@@ -9,8 +10,9 @@ import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '..
 import { examDay } from '../services/exam-day.js';
 import { formatNumber } from '../services/format.js';
 import { needsEntry, splitSubjects, suggestChoice } from '../services/my-subjects.js';
-import { challengePath, entryPath, planPath, readingPracticePath } from '../services/navigation.js';
+import { challengePath, entryPath, planPath, programListPath, readingPracticePath } from '../services/navigation.js';
 import { waitingTasks } from '../services/next-step.js';
+import { watchPrograms } from '../services/program-service.js';
 import { averageText } from '../services/stats-service.js';
 import { getStudyHome, getSubjectPath, getVisibleSubjects, isReady } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
@@ -78,7 +80,7 @@ function subjectsView({ mine, others, home, offers, entry, data, changeChoice })
   const ready = others.filter((subject) => isReady(of(subject)));
   const waiting = others.filter((subject) => !ready.includes(subject));
   return [el('div', { class: 'page-head' }, el('h1', {}, 'Môn học'), el('div', { class: 'intro__actions' }, linkButton(challengePath(), 'Thách bạn bè', 'button--small button--plain'), entry?.choice ? el('a', { class: 'more-link', href: '#ca-nhan' }, 'Đổi môn thi') : null)),
-    el('div', { class: 'study-stack' }, ...[choiceStrip(entry, changeChoice), el('ul', { class: 'subject-grid' }, mine.map(card)),
+    el('div', { class: 'study-stack' }, ...[programTiles(), choiceStrip(entry, changeChoice), el('ul', { class: 'subject-grid' }, mine.map(card)),
       others.length > 0 ? el('details', { class: 'all-subjects' }, el('summary', {}, 'Xem tất cả môn'), ready.length > 0 ? el('ul', { class: 'subject-grid' }, ready.map((subject) => el('li', { class: 'subject-card', 'data-subject': subject.code, vars: { '--subject': subject.color } }, el('div', { class: 'subject-card__head' }, subjectIcon(subject), el('h2', {}, el('a', { href: siteUrl(getSubjectPath(subject.code)) }, subject.name))), subjectOffers(subject, offers.get(subject.code)), subjectEntries(subject, of(subject))))) : null,
         waiting.length > 0 ? el('ul', { class: 'subject-links' }, waiting.map(subjectLink)) : null) : null].filter(Boolean))];
 }
@@ -86,8 +88,15 @@ function subjectsView({ mine, others, home, offers, entry, data, changeChoice })
 function studyView({ data, subjects, home, names }) {
   // Môn đang mở, cộng môn đã có bài làm: học liệu cất đi thì lịch sử vẫn xem được.
   const active = new Set([...home.filter((entry) => entry.state !== 'preparing').map((entry) => entry.subject), ...data.attempts.map((attempt) => attempt.subject)]);
-  return [el('h1', {}, 'Chăm học'), studyHabit(names), el('section', { class: 'panel progress-panel', id: 'tien-do' }, el('h2', {}, 'Tiến độ học tập'), data.attempts.length > 0 ? progressPanel(subjects.filter((subject) => active.has(subject.code)))
+  return [el('h1', {}, 'Chăm học'), studyHabit(names), el('section', { class: 'panel progress-panel', id: 'tien-do' }, el('h2', {}, 'Tiến độ học tập'), data.attempts.length > 0 ? progressPanel([...subjects, ...PROGRAM_PARTS].filter((subject) => active.has(subject.code)))
     : emptyState('Chưa có lượt làm', 'Làm bài đầu tiên thì tiến độ sẽ hiện ở đây.'))];
+}
+
+/** Hai ô TSA, HSA: chỉ trên điện thoại, vì thanh dưới đã đủ năm mục. Máy tính có mục ở thanh bên. */
+function programTiles() {
+  const host = el('div', { class: 'only-narrow' });
+  watchPrograms((list) => host.replaceChildren(...(list.length === 0 ? [] : [el('ul', { class: 'subject-tiles' }, list.map((program) => el('li', {}, el('a', { class: 'subject-tile', href: siteUrl(programListPath), 'data-program': program.code, vars: { '--subject': program.color } }, subjectIcon(program), el('b', {}, program.name)))))])));
+  return host;
 }
 
 const VIEWS = { 'hom-nay': ['Trang chủ', homeView], 'mon-dang-hoc': ['Môn học', subjectsView], 'luyen-de': ['Luyện đề', studentExams], 'cham-hoc': ['Chăm học', studyView], 'ca-nhan': ['Trang cá nhân', studentProfile] };
@@ -97,7 +106,7 @@ await runPage(async () => {
   openArea(data.roles, { name: data.name });
   countTasks(tasks);
   const bySubject = new Map(subjects.map((subject) => [subject.code, subject]));
-  const base = { data, tasks, home, subjects, reports, offers, entry, bySubject, names: new Map(subjects.map((subject) => [subject.code, subject.name])),
+  const base = { data, tasks, home, subjects, reports, offers, entry, bySubject, names: new Map([...subjects, ...PROGRAM_PARTS].map((subject) => [subject.code, subject.name])),
     // Có lớp, hoặc được cấp quyền riêng, là đã học được.
     hasJoined: data.classes.length > 0 || home.some((item) => item.granted > 0) };
   base.news = newsLine();

@@ -5,12 +5,13 @@ import { el, icon, siteUrl } from '../components/dom.js';
 import { examFrame } from '../components/exam-frame.js';
 import { answerInput, questionContent } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
+import { programPart } from '../config/programs.js';
 import { QUESTION_TYPE_LABELS } from '../config/site.js';
 import { getAttempt, getExam, startAttempt } from '../repositories/learning-repository.js';
 import { attemptsText } from '../services/access-service.js';
 import { AttemptSession } from '../services/attempt-session.js';
 import { answeredParts, formatDateTime, formatMinutes, formatNumber, formatScore, hasScale, tidyTitle } from '../services/format.js';
-import { attemptPath, coursePath, examPath, learningPath, mockPath, modulePath, resultPath, topicPracticePath } from '../services/navigation.js';
+import { attemptPath, coursePath, examPath, learningPath, mockPath, modulePath, resultPath, setAttemptPath, topicPracticePath } from '../services/navigation.js';
 import { mockGuard } from './mock-guard.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { failureNotice, params, runPage, section, setTitle } from './shell.js';
@@ -23,6 +24,7 @@ const scoringText = ({ type, scoring }) => (hasScale({ type, scoring })
 
 async function introPage() {
   const exam = await getExam(params.get('de'));
+  if (programPart(exam.course?.subject)) return (await import('./program-intro.js')).partIntro(exam);
   setTitle(exam.title);
   const clientId = crypto.randomUUID(); // bấm lại khi mạng lỗi vẫn là cùng một lượt
   const begin = (preview) => async () => location.assign(siteUrl(attemptPath(await startAttempt(exam.code, clientId, preview))));
@@ -68,6 +70,10 @@ async function playerPage() {
     return [];
   }
   setTitle(attempt.title);
+  if (programPart(attempt.subject)) {
+    if (attempt.set) { location.replace(siteUrl(setAttemptPath(attempt.set.id))); return []; }
+    return (await import('./program-room.js')).programRoom(attempt, { exitPath: attempt.exam_code ? examPath(attempt.exam_code) : undefined });
+  }
   const session = new AttemptSession(attempt);
   const { items } = session;
   let index = Math.min(Math.max(Number(location.hash.slice(1)) - 1 || 0, 0), items.length - 1);

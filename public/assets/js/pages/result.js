@@ -3,6 +3,7 @@ import { communityBox } from '../components/community.js';
 import { el, icon, siteUrl } from '../components/dom.js';
 import { questionReview, RESULT_LABELS, resultState } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
+import { programPart } from '../config/programs.js';
 import { getPinnedPositions, getResult, startPractice } from '../repositories/learning-repository.js';
 import { correctText, formatClock, formatDateTime, formatNumber, tidyTitle } from '../services/format.js';
 import { attemptPath, coursePath, examPath, learningPath, modulePath, notebookPath, topicPracticePath } from '../services/navigation.js';
@@ -30,6 +31,7 @@ function sectionTable(result) {
 
 await runPage(async () => {
   const result = await getResult(params.get('luot'));
+  if (programPart(result.subject)) return (await import('./program-result.js')).partResult(result);
   setTitle(`Kết quả ${result.title}`);
   if (result.status === 'in_progress') {
     return [section(el('h1', {}, 'Bài chưa nộp'), alertBox('Lượt làm này vẫn đang mở, chưa có kết quả.'), linkButton(attemptPath(result.id), 'Làm tiếp'))];
