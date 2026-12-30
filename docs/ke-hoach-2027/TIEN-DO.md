@@ -17,9 +17,9 @@ Trạng thái: `chưa làm`, `đang làm`, `chờ cập nhật` (đã kiểm th�
 | 10 | `giai-doan/10-cham-hoc-va-streak.md` | 09 | xong | PR 52 |
 | 11 | `giai-doan/11-thach-dau.md` | 06 | xong | PR 53 |
 | 12 | `giai-doan/12-quan-tri-giao-vien-so-lieu.md` | 08, 10, 11 | xong | PR 54 |
-| 13 | `dot-2.md` mục 13: sao lưu mỗi đêm lên Google Drive | 12 | chờ thầy | Nhánh đợt 2, thầy còn bước thiết lập |
-| 14 | `dot-2.md` mục 14: trang riêng từng môn, sitemap | 13 | đang làm | Nhánh đợt 2 |
-| 15 | `dot-2.md` mục 15: lộ trình từng tuần | 14 | đang làm | Nhánh đợt 2 |
+| 13 | `dot-2.md` mục 13: sao lưu mỗi đêm lên Google Drive | 12 | chờ thầy | PR 58, thầy còn bước thiết lập |
+| 14 | `dot-2.md` mục 14: trang riêng từng môn, sitemap | 13 | xong | PR 58 |
+| 15 | `dot-2.md` mục 15: lộ trình từng tuần | 14 | xong | PR 58 |
 | 16 | `dot-2.md` mục 16: buổi thi thử chung | 15 | đang làm | |
 | 17 | `dot-2.md` mục 17: nhắc học | 16 | chưa làm | |
 
@@ -40,6 +40,7 @@ Ghi khi phiên có thể bị ngắt, tối đa 10 dòng, xóa khi giai đoạn 
 | 13 | Vào Quản trị, mục Sao lưu, làm theo các bước trên màn hình. Sáng hôm sau mở lại xem dấu "Đã sao lưu" | Lịch sao lưu mỗi đêm |
 | 14 | Mua tên miền rồi làm theo `docs/TEN-MIEN.md`; xác minh Search Console | Địa chỉ trong sitemap đang là địa chỉ hiện tại |
 | 15 | Đọc danh sách chuyên đề phải học trước (Q152), báo chỗ sai | Không có |
+| 16 | Tạo buổi thi đầu tiên ở Quản trị, mục Thi thử. Toán, Vật lý chọn đề đã cất hoặc đề mới; Tiếng Anh cần đề mới | Dòng "Buổi thi tới" ở trang chủ chỉ hiện khi có buổi thi |
 | 06 | Gửi link nhóm Zalo, giá và thời hạn các gói, 2 đến 3 câu giới thiệu | Khối nhóm Zalo, bảng giá, lời giới thiệu |
 | 07 | Đọc 20 câu mẫu mỗi môn (`chuyen-de-2027/cau-mau.md` trong thư mục dự án), báo mã câu xếp sai | Không có |
 | 11 | Thêm ít nhất 1 câu Toán vào kho công khai (Quản trị, mục Kho công khai, Toán) | Toán chưa có trong mục Thách bạn bè vì mới có 29/30 câu công khai |
@@ -58,7 +59,7 @@ Xếp theo ảnh hưởng tới học sinh.
 4. Câu có hình chưa vào kho công khai vì ảnh nằm trong kho riêng tư, nên bài đầu vào và thách đấu chỉ có câu chữ.
 5. Nhãn chuyên đề của bảy môn do AI xếp, mới kiểm tra mẫu 5%.
 6. Chưa thử trên website thật bằng tài khoản học sinh thật: nhiệm vụ, streak, thách đấu, giao bài. Mới thử bằng dữ liệu giả.
-7. 14 đề giữ cho thi thử chung chưa có chức năng thi thử chung.
+7. Thi thử chung mới thử bằng 60 tài khoản giả trên máy thử (PostgreSQL 16, 10 kết nối): không mất câu nào, 95% lần lưu dưới 45 ms. Chưa đo trên website thật.
 8. Ngày thi 11/6/2027 là dự kiến, quản trị sửa ở Quản trị, mục Tin, khung Ngày thi (Q151).
 9. Trong khoảng một đến hai phút sau mỗi lần phát hành, Cloudflare trả lẫn tệp cũ và tệp mới, trang có thể trống tới khi tải lại. Không phát hành trong khung 19:00 đến 21:00. Cách sửa dứt điểm: gắn số phiên bản vào đường dẫn tệp JavaScript.
 10. Tính "Câu cần soát trước" chậm dần theo số bài làm, xem lại khi vượt khoảng 500.000 câu trả lời (Q140).

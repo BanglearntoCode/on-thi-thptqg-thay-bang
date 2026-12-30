@@ -658,3 +658,27 @@
     transition: none;
   }
 }
+
+/* Thi thử chung: đề bị che khi rời màn hình */
+.is-covered .player__stage,
+.is-covered .player__side {
+  visibility: hidden;
+}
+
+.mock-cover p {
+  margin: 0 0 1rem;
+}
+
+.mock-cover::backdrop {
+  background: #0f172a;
+}
+
+.player__leaves {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.player__leaves:empty {
+  display: none;
+}

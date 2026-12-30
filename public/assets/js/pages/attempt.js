@@ -10,7 +10,8 @@ import { getAttempt, getExam, startAttempt } from '../repositories/learning-repo
 import { attemptsText } from '../services/access-service.js';
 import { AttemptSession } from '../services/attempt-session.js';
 import { answeredParts, formatDateTime, formatMinutes, formatNumber, formatScore, tidyTitle } from '../services/format.js';
-import { attemptPath, coursePath, examPath, learningPath, modulePath, resultPath, topicPracticePath } from '../services/navigation.js';
+import { attemptPath, coursePath, examPath, learningPath, mockPath, modulePath, resultPath, topicPracticePath } from '../services/navigation.js';
+import { mockGuard } from './mock-guard.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { failureNotice, params, runPage, section, setTitle } from './shell.js';
 
@@ -58,6 +59,10 @@ async function introPage() {
 async function playerPage() {
   const id = params.get('luot');
   const attempt = await getAttempt(id);
+  if (attempt.mock_sent && attempt.status === 'in_progress') {
+    location.replace(siteUrl(mockPath(attempt.mock)));
+    return [];
+  }
   if (attempt.status !== 'in_progress') {
     location.replace(siteUrl(resultPath(id)));
     return [];
@@ -86,8 +91,9 @@ async function playerPage() {
   const drawFlag = () => flag.setAttribute('aria-pressed', String(session.flags.has(items[index].id)));
 
   const frame = examFrame({
-    id, title: `${attempt.title}${attempt.is_preview ? ' (làm thử)' : ''}`, session, resultPath: resultPath(id), onFailure: failureNotice,
-    exitPath: attempt.exam_code ? examPath(attempt.exam_code) : attempt.practice_course ? topicPracticePath(attempt.practice_course) : learningPath,
+    id, title: `${attempt.title}${attempt.is_preview ? ' (làm thử)' : ''}`, session, resultPath: attempt.mock ? mockPath(attempt.mock) : resultPath(id), onFailure: failureNotice,
+    guardWith: attempt.mock ? (room) => mockGuard({ id: attempt.mock, ...room }) : null,
+    exitPath: attempt.mock ? mockPath(attempt.mock) : attempt.exam_code ? examPath(attempt.exam_code) : attempt.practice_course ? topicPracticePath(attempt.practice_course) : learningPath,
     questions: items.map((item) => ({ label: item.position, group: item.section })),
     statusOf: (position) => {
       const { done, total } = answeredParts(items[position]);
