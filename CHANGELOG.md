@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Sao lưu mỗi đêm, trang riêng từng môn, lộ trình từng tuần
+
+- Quản trị, mục Sao lưu: tạo khóa, lấy mã để dán vào Google Apps Script, xem các bản đã chép. Khôi phục bằng `npm run restore:drive`.
+- Mỗi môn có trang riêng ở `mon/`, có mô tả cho Google và ảnh riêng khi gửi link; thêm `sitemap.xml`, `robots.txt`; tải trước tệp mã để trang mở nhanh hơn trên máy yếu.
+- Trang chủ của học sinh có "Tuần này" với thanh tiến độ; trang mới `lo-trinh.html` xem cả lộ trình và dời chuyên đề. Quản trị sửa ngày thi ở mục Tin.
+- Database: migration `20261230100000_drive_backup`, `20261230110000_study_plan`. Edge Function `sao-luu`.
+
 ## 30/12/2026: Trang chủ, menu và trang tin
 
 - Trang chủ: khối đầu trang có số ngày tới kỳ thi và một nút chính, lưới môn học chiếm phần chính, một dòng tin ở dưới. Bỏ cột môn bên trái ở trang chủ và Góc học tập.

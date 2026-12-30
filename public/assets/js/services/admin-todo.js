@@ -1,3 +1,5 @@
+import { describeBackup } from './backup-service.js';
+
 /** Việc cần xử lý ở trang Tổng quan, tính từ số liệu máy chủ trả về. */
 const total = (list, count) => list.reduce((sum, item) => sum + count(item), 0);
 const names = (list, limit = 3) => (list.length > limit ? `${list.slice(0, limit).join(', ')} và ${list.length - limit} mục khác` : list.join(', '));
@@ -14,13 +16,16 @@ export function coursesBySubject(courses, subjects) {
 
 const isValid = (rule, now) => !rule.expires_at || new Date(rule.expires_at) > now;
 /** Chỉ trả về việc còn phải làm. count null là chưa tải được. target: mục cần mở, lớp hoặc môn cần chọn sẵn. */
-export function buildTodo({ reports, groups, classes, attention = null, news = null, usage = null }, now = new Date()) {
+export function buildTodo({ reports, groups, classes, attention = null, news = null, usage = null, backup = null }, now = new Date()) {
   const waitingUnits = groups?.map((entry) => ({ ...entry, closed: entry.units - entry.openUnits })).filter((entry) => entry.closed > 0).toSorted((a, b) => b.closed - a.closed);
   const active = classes?.filter((item) => item.status === 'active');
   const noAccess = active?.filter((item) => !item.access.some((rule) => isValid(rule, now)));
   const waiting = active?.filter((item) => item.waiting > 0);
   const { expiring, withdrawn } = attention ?? {};
+  const saved = backup && describeBackup(backup, now.getTime());
   return [
+    { key: 'sao-luu', icon: 'backup', title: saved?.kind === 'none' ? 'Chưa thiết lập sao lưu' : 'Sao lưu bị chậm', count: saved ? Number(saved.kind === 'none' || saved.late) : null,
+      detail: saved?.kind === 'none' ? 'Làm một lần khoảng 10 phút, sau đó mỗi đêm tự chép lên Google Drive.' : 'Quá 36 giờ chưa có bản mới trên Google Drive.' },
     { key: 'bao-loi', icon: 'deadline', title: 'Báo lỗi quá 48 giờ', count: reports?.counts.late ?? null, detail: 'Học sinh báo đã hơn hai ngày mà chưa có câu trả lời.', reports: 'late' },
     { key: 'bao-loi', icon: 'report', title: 'Báo lỗi cần xem', count: reports?.counts.open ?? null, detail: 'Học sinh báo lỗi câu hỏi, chờ bạn xác nhận.' },
     { key: 'quan-ly', icon: 'review', title: 'Đề, bài chưa mở', count: waitingUnits ? total(waitingUnits, (entry) => entry.closed) : null,

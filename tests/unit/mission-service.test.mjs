@@ -9,7 +9,7 @@ const ready = { state: 'ready', subject: 'toan', count: 10, mix: { new: 2, due: 
 test('dải nhiệm vụ nói rõ số câu và thành phần; không giao được thì trả về null', () => {
   const step = missionStep(ready, NAMES);
   assert.equal(step.title, '10 câu Toán');
-  assert.equal(step.reason, '5 câu đến hạn ôn, 3 câu thuộc phần cần ôn, 2 câu mới. Không trừ lượt.');
+  assert.equal(step.reason, '5 câu đến hạn ôn, 3 câu thuộc chuyên đề nên học, 2 câu mới. Không trừ lượt.');
   assert.equal(missionStep({ ...ready, state: 'doing', attempt: { engine: 'standard', id: 'x' } }, NAMES).path, 'lam-bai.html?luot=x');
   for (const state of ['done', 'locked', 'empty']) assert.equal(missionStep({ ...ready, state }, NAMES), null);
   assert.equal(doneText({ state: 'done', tomorrow: 'vat-ly' }, NAMES), 'Bạn đã xong nhiệm vụ hôm nay. Ngày mai là môn Vật lý.');

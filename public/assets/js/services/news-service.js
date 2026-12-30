@@ -1,5 +1,4 @@
 /** Tin tuyển sinh: tên loại, mức chắc chắn, kiểm tra trước khi lưu, nhắc việc. Không vẽ DOM. */
-import { EXAM_RULES } from '../config/exam-rules.js';
 
 export const NEWS_KINDS = Object.freeze({ rules: 'Quy chế thi', admission: 'Tuyển sinh đại học', schedule: 'Lịch và hạn', format: 'Đề và cấu trúc' });
 export const CERTAINTY = Object.freeze({ official: { label: 'Chính thức', badge: 'Chính thức', kind: 'active' }, draft: { label: 'Dự thảo, có thể còn thay đổi', badge: 'Dự thảo', kind: 'draft' }, press: { label: 'Báo đưa tin', kind: '' } });
@@ -20,8 +19,10 @@ export function newsAge(day, today = vietnamDay()) {
   return days > 1 && days <= 30 ? `${days} ngày trước` : showDay(day);
 }
 
-/** Số ngày tới kỳ thi, null khi kỳ thi đã bắt đầu. */
-export function examCountdown(now = Date.now(), { date, isOfficial } = EXAM_RULES.examDay) {
+/** Số ngày tới kỳ thi, null khi kỳ thi đã bắt đầu hoặc chưa đọc được ngày thi. */
+export function examCountdown(examDay, now = Date.now()) {
+  if (!examDay) return null;
+  const { date, is_official: isOfficial } = examDay;
   const days = daysBetween(vietnamDay(now), date);
   const when = `${isOfficial ? 'ngày' : 'dự kiến'} ${showDay(date)}`;
   return days > 0 ? { days, when, text: `Còn ${days} ngày tới kỳ thi tốt nghiệp THPT, ${when}` } : null;

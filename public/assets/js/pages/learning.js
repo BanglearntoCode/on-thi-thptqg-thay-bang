@@ -6,9 +6,10 @@ import { subjectEntries, subjectIcon, subjectLink, subjectOffers, subjectTiles }
 import { actionButton, emptyState, linkButton, progress } from '../components/ui.js';
 import { getMyLearning, getMyTasks, getStudyStats } from '../repositories/learning-repository.js';
 import { loadBlocks, loadEntry, planOf, saveChoice, shouldAsk, snooze } from '../services/entry-service.js';
+import { examDay } from '../services/exam-day.js';
 import { formatNumber } from '../services/format.js';
 import { needsEntry, splitSubjects, suggestChoice } from '../services/my-subjects.js';
-import { challengePath, entryPath, readingPracticePath } from '../services/navigation.js';
+import { challengePath, entryPath, planPath, readingPracticePath } from '../services/navigation.js';
 import { waitingTasks } from '../services/next-step.js';
 import { averageText } from '../services/stats-service.js';
 import { getStudyHome, getSubjectPath, getVisibleSubjects, isReady } from '../services/subject-service.js';
@@ -38,6 +39,8 @@ function choiceStrip(entry, changeChoice) {
 }
 
 function homeView({ data, tasks, home, offers, names, entry, changeChoice, mine, others, hasJoined, news }) {
+  const countdown = el('div', { class: 'countdown-place' });
+  examDay((day) => { const line = countdownLine(day); countdown.replaceChildren(...[line, line && el('a', { class: 'more-link', href: siteUrl(planPath) }, 'Xem lộ trình')].filter(Boolean)); });
   const waiting = waitingTasks(tasks);
   const assigned = taskPanel(tasks, names);
   const next = nextStep({ data, tasks, home, offers, names });
@@ -47,7 +50,7 @@ function homeView({ data, tasks, home, offers, names, entry, changeChoice, mine,
   const studied = others.length > 0 ? new Set(data.attempts.map((attempt) => attempt.subject)) : null;
   const tiles = ready.length > 0 ? el('section', {}, el('h2', {}, studied ? 'Môn của bạn' : 'Chọn môn để học'), subjectTiles(ready, studied)) : null;
   return [el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, data.name ? `Chào ${data.name}` : 'Trang chủ'),
-    el('p', { class: 'lead' }, data.classes.length > 0 ? `Lớp: ${data.classes.join(', ')}` : 'Bạn chưa vào lớp nào.'), countdownLine())),
+    el('p', { class: 'lead' }, data.classes.length > 0 ? `Lớp: ${data.classes.join(', ')}` : 'Bạn chưa vào lớp nào.'), countdown)),
   el('div', { class: 'study-stack' }, ...[choiceStrip(entry, changeChoice), waiting.length > 0 ? assigned : null,
     ...(hasJoined ? [next] : [el('div', { class: 'dashboard' }, codePanel('nhap-ma'), free), data.attempts.length > 0 ? next : null]),
     waiting.length > 0 ? null : assigned, tiles, hasJoined ? free : null, news].filter(Boolean))];

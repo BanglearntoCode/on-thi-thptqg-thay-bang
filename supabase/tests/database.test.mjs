@@ -56,7 +56,7 @@ describe('cấu trúc an toàn', () => {
       from pg_proc p where pronamespace in ('public'::regnamespace, 'private'::regnamespace, 'app'::regnamespace)`);
     assert.ok(functions.length > 20);
     for (const fn of functions) {
-      assert.equal(fn.guest, ['challenge_name(text,text,text)', 'challenge_report(text)', 'challenge_start(text)', 'challenge_submit(text,text,jsonb)', 'challenge_view(text)', 'course_catalog(text)', 'entry_step(integer,text)', 'news_list(text,boolean,integer)', 'study_home(text)', 'trial_home()', 'trial_content(text,text)', 'trial_count(text,text)', 'trial_submit(text,jsonb,text)'].includes(fn.name), fn.name);
+      assert.equal(fn.guest, ['challenge_name(text,text,text)', 'challenge_report(text)', 'challenge_start(text)', 'challenge_submit(text,text,jsonb)', 'challenge_view(text)', 'course_catalog(text)', 'exam_day()', 'entry_step(integer,text)', 'news_list(text,boolean,integer)', 'study_home(text)', 'trial_home()', 'trial_content(text,text)', 'trial_count(text,text)', 'trial_submit(text,jsonb,text)'].includes(fn.name), fn.name);
       // Hàm gộp không đặt được search_path; hàm bước của nó thì có.
       if (fn.kind !== 'a') assert.ok(fn.config?.includes('search_path=""'), fn.name);
     }

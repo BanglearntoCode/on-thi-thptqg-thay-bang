@@ -28,5 +28,5 @@ test('service tìm môn theo mã, trả null khi không có', async () => {
   assert.equal((await getSubject('toan')).name, 'Toán');
   assert.equal(await getSubject('khong-co'), null);
   assert.equal(await getSubject(null), null);
-  assert.equal(getSubjectPath('vat-ly'), 'mon-hoc.html?mon=vat-ly');
+  assert.equal(getSubjectPath('vat-ly'), 'mon/vat-ly.html');
 });

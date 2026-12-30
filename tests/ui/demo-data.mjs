@@ -93,6 +93,8 @@ export async function createDemo() {
   await solve(person(1), 'GIAT-06', 3, 1);
   const open = await rpc(STUDENT, 'thpt_start_exam', { p_exam_id: 'GIAT-05', p_client_id: randomUUID() });
   await rpc(STUDENT, 'thpt_save_answer', { p_attempt_id: open.id, p_question_id: open.sections[0].questions[0].id, p_choice: 'A' });
+  await rpc(STUDENT, 'save_study_choice', { p_subjects: ['vat-ly', 'tieng-anh'] });
+  await rpc(STUDENT, 'save_study_goals', { p_goals: { toan: 8 }, p_minutes: 45 });
   const [{ id: seen }] = await rows('select id from private.thpt_attempts where user_id = $1 and submitted_at is not null limit 1', [person(2)]);
   await rpc(person(2), 'report_question', { p_attempt: seen, p_position: 1, p_kind: 'answer', p_client_id: randomUUID(), p_part: null, p_note: 'Em ra đáp án khác' });
 

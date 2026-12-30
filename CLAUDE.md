@@ -32,7 +32,7 @@ Hết mỗi giai đoạn, cập nhật `docs/PROJECT_STATUS.md` và `CHANGELOG.m
 ## Công nghệ đã chốt
 
 - Frontend: HTML, CSS, JavaScript thuần, ES Modules, không bước build. **Không** React, Vue, Angular, Next.js, Tailwind, Bootstrap.
-- Backend: Supabase (PostgreSQL, Auth với Google OAuth, Storage; xử lý máy chủ bằng hàm SQL).
+- Backend: Supabase (PostgreSQL, Auth với Google OAuth, Storage; xử lý máy chủ bằng hàm SQL, riêng sao lưu dùng một Edge Function).
 - Công thức: KaTeX trong `public/assets/vendor/`; mhchem cho hóa học chưa cài.
 - Công cụ: Node.js 22.9 trở lên. Python cho xử lý PDF.
 
@@ -87,9 +87,11 @@ npm run replace:questions -- --plan <tệp>  # thay câu lỗi trong đề Vật
 npm run check:solutions -- --package <goi-toan> --file <tệp>  # kiểm tra lời giải Toán, Vật lý nhận từ ngoài
 npm run backup -- --dir <thư mục>  # sao lưu database và ảnh, mặc định chạy thử, xem docs/BACKUP.md
 npm run restore -- --dir <thư mục>  # khôi phục vào project trống, đọc .env.khoi-phuc, mặc định chạy thử
+npm run restore:drive -- --dir <thư mục> --key <tệp khóa mở>  # khôi phục bản sao lưu từ Google Drive, mặc định chỉ kiểm tra
 npm run load      # đo tải, chỉ trên Supabase Local
 npm run qr        # tạo lại mã QR nhóm Zalo sau khi đổi liên kết trong config/site.js
-npm run brand     # ghi tên website, biểu tượng, thẻ xem trước link vào mọi trang HTML sau khi đổi config/site.js hoặc thêm trang
+npm run brand     # ghi tên website, thẻ xem trước link, trang riêng từng môn (public/mon/), sitemap sau khi đổi config/site.js, danh mục môn hoặc thêm trang
+npm run og        # vẽ lại ảnh xem trước link của từng môn
 npm run configure # ghi địa chỉ Supabase trong .env vào public/
 npm run test:ui   # kiểm thử trên trình duyệt (lần đầu: npm run test:ui:install)
 ```

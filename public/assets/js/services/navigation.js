@@ -35,6 +35,9 @@ export const courseHomePath = (course, subject) => (course.engine !== 'reading' 
 export const topicPracticePath = (course, topic) => link('luyen-chuyen-de.html', { khoa: course, chuyen_de: topic });
 /** Trang tin; có mã thì mở sẵn tin đó. */
 export const newsPath = (id) => link('tin.html', { tin: id });
+/** Lộ trình từng tuần tới ngày thi. */
+export const planPath = 'lo-trinh.html';
+export const goalPath = 'hoc-tap.html#muc-tieu';
 export const plansPath = 'goi-hoc.html';
 export const learningPath = 'hoc-tap.html';
 export const notebookPath = (subject) => link('so-cau-sai.html', { mon: subject });

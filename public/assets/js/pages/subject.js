@@ -1,4 +1,4 @@
-/** Template dùng chung cho mọi môn: mon-hoc.html?mon=<mã môn>. */
+/** Trang môn. mon/<mã môn>.html có sẵn nội dung chung trong HTML, ở đây chỉ điền phần của học sinh; mon-hoc.html?mon=<mã môn> là địa chỉ cũ và là mẫu để dựng các trang đó. */
 import { SITE } from '../config/site.js';
 import { el, siteUrl } from '../components/dom.js';
 import { challengeLink } from '../components/challenge-link.js';
@@ -11,9 +11,8 @@ import { looksSignedIn } from '../repositories/auth-repository.js';
 import { mountLayout } from './layout.js';
 import { topicMap } from './topic-map.js';
 
-function renderSubject(subject) {
-  document.title = `${subject.name} | ${SITE.name}`;
-  const host = el('div', { class: 'subject-home' }, subjectEntries(subject, null));
+/** Lối vào học, bài thử và bản đồ chuyên đề của một môn. */
+function fillStudy(subject, host, map) {
   const load = async () => {
     try {
       const [entries, offers] = await Promise.all([getStudyHome(subject.code), getOffers()]);
@@ -24,8 +23,14 @@ function renderSubject(subject) {
     }
   };
   load();
-  const map = el('div', { class: 'subject-home__map' });
   if (looksSignedIn()) topicMap(subject.code).then((panel) => { if (panel) map.replaceChildren(panel); }, () => {}); // lỗi tải thì phần còn lại của trang vẫn dùng được
+}
+
+function renderSubject(subject) {
+  document.title = `${subject.name} | ${SITE.name}`;
+  const host = el('div', { class: 'subject-home' }, subjectEntries(subject, null));
+  const map = el('div', { class: 'subject-home__map' });
+  fillStudy(subject, host, map);
   return [
     el('section', { class: 'subject-hero', vars: { '--subject': subject.color } }, el('div', { class: 'wrap subject-hero__inner' }, subjectIcon(subject), el('h1', {}, subject.name))),
     el('section', { class: 'band band--compact' }, el('div', { class: 'wrap' }, host, map, el('div', { class: 'panel' }, el('h2', {}, 'Cấu trúc đề thi'), examFormat(subject), el('a', { class: 'more-link', href: siteUrl('cau-truc-de.html') }, 'Cấu trúc đề các môn khác')))),
@@ -38,9 +43,12 @@ function renderNotFound() {
     el('a', { class: 'button', href: siteUrl('index.html') }, 'Về trang chủ')))];
 }
 
-const subject = await getSubject(new URLSearchParams(location.search).get('mon'));
-const others = (await getVisibleSubjects()).filter((item) => item !== subject);
-
-document.getElementById('main').replaceChildren(...(subject ? renderSubject(subject) : renderNotFound()),
-  el('section', { class: 'band band--compact band--white' }, el('div', { class: 'wrap' }, el('h2', {}, subject ? 'Môn khác' : 'Chọn môn học'), el('ul', { class: 'subject-links' }, others.map(subjectLink)))));
+const main = document.getElementById('main');
+const subject = await getSubject(main.dataset.mon ?? new URLSearchParams(location.search).get('mon'));
+if (main.dataset.mon && subject) fillStudy(subject, document.getElementById('hoc'), document.getElementById('ban-do'));
+else {
+  const others = (await getVisibleSubjects()).filter((item) => item !== subject);
+  main.replaceChildren(...(subject ? renderSubject(subject) : renderNotFound()),
+    el('section', { class: 'band band--compact band--white' }, el('div', { class: 'wrap' }, el('h2', {}, subject ? 'Môn khác' : 'Chọn môn học'), el('ul', { class: 'subject-links' }, others.map(subjectLink)))));
+}
 await mountLayout();

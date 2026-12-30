@@ -983,3 +983,30 @@ a.state-label {
 .metric__value b {
   font-size: 1.5rem;
 }
+
+/* Mục Sao lưu */
+.backup-code {
+  overflow-wrap: anywhere;
+  font-size: 1.1rem;
+}
+
+.backup-steps {
+  display: grid;
+  gap: 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.backup-steps h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.backup-picture {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin-top: 0.75rem;
+}

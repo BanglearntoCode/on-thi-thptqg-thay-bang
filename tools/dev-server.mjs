@@ -27,6 +27,7 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
 };
 
 const HEADERS = {
@@ -69,7 +70,8 @@ export function createDevServer(rootDir = PUBLIC_DIR, backend = undefined) {
       response.writeHead(405, { ...HEADERS, Allow: 'GET, HEAD' }).end();
       return;
     }
-    const found = await resolvePublicFile(rootDir, request.url);
+    // Hosting thật bỏ đuôi .html khỏi địa chỉ.
+    const found = await resolvePublicFile(rootDir, request.url) ?? await resolvePublicFile(rootDir, request.url.replace(/^([^?#]*[^/?#])(?=$|[?#])/, '$1.html'));
     if (found?.redirect) {
       response.writeHead(301, { ...HEADERS, Location: encodeURI(found.redirect) }).end();
       return;

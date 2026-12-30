@@ -27,8 +27,10 @@
     "import:entry": "node --env-file-if-exists=.env tools/import-entry.mjs",
     "backup": "node --env-file-if-exists=.env tools/backup.mjs",
     "restore": "node --env-file-if-exists=.env.khoi-phuc tools/restore.mjs",
+    "restore:drive": "node --env-file-if-exists=.env.khoi-phuc tools/restore-drive.mjs",
     "load": "node tests/load/run.mjs",
     "brand": "node tools/brand.mjs",
+    "og": "node tools/build-share-images.mjs",
     "qr": "node tools/build-qr.mjs",
     "configure": "node --env-file-if-exists=.env tools/configure.mjs",
     "test:ui:install": "playwright install chromium"

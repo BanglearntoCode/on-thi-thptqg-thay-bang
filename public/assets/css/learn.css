@@ -1669,3 +1669,108 @@ input:disabled {
     animation: none;
   }
 }
+
+/* Lộ trình tới ngày thi */
+.plan-pace {
+  margin-bottom: 1rem;
+}
+
+.plan-weeks {
+  max-width: none;
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-week summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  min-height: 44px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.plan-week summary h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 1.125rem;
+}
+
+.plan-week__phase {
+  margin-left: auto;
+}
+
+.plan-items {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plan-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.plan-item__body {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-item__body b {
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.plan-item__body small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.plan-item__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.plan-item .link-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.plan-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.plan-later {
+  columns: 18rem;
+  padding-left: 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .plan-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .plan-item__actions {
+    grid-column: 2;
+  }
+
+  .plan-week__phase {
+    width: 100%;
+    margin-left: 0;
+  }
+}

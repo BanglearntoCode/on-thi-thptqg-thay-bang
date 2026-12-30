@@ -2,7 +2,8 @@
 import { el } from '../components/dom.js';
 import { newsCard } from '../components/news-card.js';
 import { actionButton, alertBox, badge, emptyState, field, selectBox } from '../components/ui.js';
-import { changeNews, getNewsDesk, saveNews } from '../repositories/admin-repository.js';
+import { changeNews, getNewsDesk, saveExamDay, saveNews } from '../repositories/admin-repository.js';
+import { examDay } from '../services/exam-day.js';
 import { CERTAINTY, NEWS_KINDS, NEWS_STATES, newsProblem, newsReminders, showDay } from '../services/news-service.js';
 
 const FIELDS = ['title', 'summary', 'impact', 'kind', 'certainty', 'source_name', 'source_url', 'published_on', 'checked_on', 'show_until', 'replaced_by'];
@@ -60,13 +61,29 @@ function newsRow(item, { edit, change }) {
       item.status === 'published' ? act('Gỡ tin', { status: 'withdrawn' }, { title: 'Gỡ tin này?', body: 'Tin không còn hiện ở trang tin. Bạn đăng lại được bất cứ lúc nào.' }) : null)));
 }
 
+/** Ngày thi tốt nghiệp: một chỗ sửa cho số ngày đếm ngược, mốc sắp tới và mọi lộ trình. */
+function examDayForm(day) {
+  const date = el('input', { type: 'date', required: true, value: day?.date });
+  const end = el('input', { type: 'date', required: true, value: day?.end });
+  const source = el('input', { type: 'url', required: true, maxlength: 1000, placeholder: 'https://', value: day?.source });
+  const certainty = selectBox({}, [['false', 'Dự kiến'], ['true', 'Chính thức']], String(day?.is_official ?? false));
+  const message = el('div', { 'aria-live': 'polite' });
+  return el('details', { class: 'panel', id: 'ngay-thi' }, el('summary', {}, el('h2', {}, 'Ngày thi tốt nghiệp'), day ? ` ${showDay(day.date)}, ${day.is_official ? 'chính thức' : 'dự kiến'}` : ' chưa đọc được'),
+    el('p', { class: 'hint' }, 'Đổi ở đây thì số ngày đếm ngược và lộ trình của mọi học sinh tự tính lại.'),
+    el('div', { class: 'goal-fields' }, field('Ngày thi đầu', date), field('Ngày thi cuối', end), field('Mức chắc chắn', certainty)), field('Liên kết nguồn', source), message,
+    actionButton('Lưu ngày thi', async () => {
+      const saved = await saveExamDay({ date: date.value || null, end: end.value || null, isOfficial: certainty.value === 'true', source: source.value.trim() });
+      message.replaceChildren(alertBox(`Đã lưu: ${showDay(saved.date)}, ${saved.is_official ? 'chính thức' : 'dự kiến'}.`, 'success'));
+    }));
+}
+
 export const newsTab = async (reload) => {
-  const desk = await getNewsDesk();
+  const [desk, day] = await Promise.all([getNewsDesk(), examDay()]);
   const place = el('div', {});
   const close = () => place.replaceChildren();
   const edit = (item) => { place.replaceChildren(editor(desk, item, { onSaved: reload, onCancel: close })); place.scrollIntoView(); place.querySelector('input').focus({ preventScroll: true }); };
   const change = async (id, value) => { await changeNews(id, value); await reload(); };
-  return [el('p', { class: 'hint' }, 'Chỉ tin đã đăng mới hiện ở trang tin. Ghim được tối đa 2 tin.'), ...newsReminders(desk).map((text) => alertBox(text)),
+  return [examDayForm(day), el('p', { class: 'hint' }, 'Chỉ tin đã đăng mới hiện ở trang tin. Ghim được tối đa 2 tin.'), ...newsReminders(desk).map((text) => alertBox(text)),
     el('button', { type: 'button', class: 'button button--plain', onclick: () => edit(null) }, 'Soạn tin mới'), place,
     desk.items.length === 0 ? emptyState('Chưa có tin nào') : el('ul', { class: 'units' }, desk.items.map((item) => newsRow(item, { edit, change })))];
 };

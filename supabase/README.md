@@ -5,7 +5,7 @@ Thiết kế ở `docs/DATABASE.md`, project đang dùng ở `docs/PROJECT_STATU
 | Thư mục | Chứa |
 |---|---|
 | `migrations/` | Thay đổi database, chạy theo thứ tự tên. Không sửa tệp đã chạy trên Supabase |
-| `functions/` | Chưa dùng: mọi xử lý nằm trong hàm SQL (Q26) |
+| `functions/` | `sao-luu`: giao bản sao lưu đã mã hóa cho Apps Script (Q149), đưa lên với `verify_jwt = false` vì hàm tự kiểm tra mã truy cập. Mọi xử lý khác nằm trong hàm SQL (Q26) |
 | `seed/` | Dữ liệu khởi tạo. Danh mục môn sinh từ `public/assets/js/config/subjects.js` bằng `npm run seed:build`, không gõ tay |
 | `tests/` | Kiểm thử RLS và hàm bằng dữ liệu giả |
 
