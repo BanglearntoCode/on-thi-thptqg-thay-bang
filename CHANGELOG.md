@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 30/12/2026: Khóa TSA, phần máy chủ của phần 5, 6, 7
+
+- Trang của kỳ thi, cấp quyền cả gói, luyện từng phần có lời giải từng câu, số liệu chấm chi tiết. Migration `20261230180000_program_home`, `20261230190000_program_practice`, `20261230200000_program_results`. Giao diện chưa có.
+- Sửa lỗi luyện từ sổ câu sai do cột `topics.kind`: `20261230210000_notebook_topic_name`.
+- Tám migration của khóa TSA đã chạy trên hệ thống thật; TSA và HSA vẫn ẩn.
+
 ## 30/12/2026: Khóa TSA, phần 3 và 4
 
 - Danh mục chuyên đề, kỹ năng của ba phần thi TSA (`tools/program-topics.mjs`). Kỹ năng chỉ gắn thêm vào câu, không nằm trong bản đồ chuyên đề. Migration `20261230160000_program_topics`.
