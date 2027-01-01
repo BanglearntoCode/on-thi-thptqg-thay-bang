@@ -54,6 +54,8 @@ export const startResultPractice = (attempt, clientId) => rpc('start_result_prac
 export const pinQuestion = (attempt, position, on) => rpc('pin_question', { p_attempt: attempt, p_position: position, p_on: on });
 export const getPinnedPositions = (attempt) => rpc('pinned_positions', { p_attempt: attempt });
 export const getPracticeOptions = (course) => rpc('practice_options', { p_course: course });
+/** Số chuyên đề đủ câu để luyện. Khách gọi được. */
+export const getPracticeTopicCount = (course) => rpc('practice_topic_count', { p_course: course });
 export const startPractice = (course, clientId, filter, { seed = null, preview = false } = {}) =>
   rpc('start_practice', { p_course: course, p_client_id: clientId, p_filter: filter, p_seed: seed, p_preview: preview });
 export const getMySkills = (subject) => rpc('my_skills', { p_subject: subject });

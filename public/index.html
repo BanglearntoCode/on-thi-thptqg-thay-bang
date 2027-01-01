@@ -35,6 +35,7 @@
   <link rel="stylesheet" href="assets/css/learn.css">
   <link rel="stylesheet" href="assets/css/entry.css">
   <link rel="stylesheet" href="assets/css/home.css">
+  <link rel="stylesheet" href="assets/css/free.css">
   <script type="module" src="assets/js/pages/home.js"></script>
   <link rel="modulepreload" href="assets/js/components/dom.js">
   <link rel="modulepreload" href="assets/js/components/embedded-notice.js">
@@ -56,12 +57,18 @@
   <link rel="modulepreload" href="assets/js/services/attempt-session.js">
   <link rel="modulepreload" href="assets/js/services/trial-service.js">
   <link rel="modulepreload" href="assets/js/components/ui.js">
-  <link rel="modulepreload" href="assets/js/components/subject-card.js">
+  <link rel="modulepreload" href="assets/js/components/free-zone.js">
   <link rel="modulepreload" href="assets/js/services/subject-service.js">
   <link rel="modulepreload" href="assets/js/repositories/subject-repository.js">
   <link rel="modulepreload" href="assets/js/services/practice-service.js">
+  <link rel="modulepreload" href="assets/js/components/subject-card.js">
   <link rel="modulepreload" href="assets/js/services/browser.js">
   <link rel="modulepreload" href="assets/js/services/exam-day.js">
+  <link rel="modulepreload" href="assets/js/services/program-service.js">
+  <link rel="modulepreload" href="assets/js/config/exam-milestones.js">
+  <link rel="modulepreload" href="assets/js/config/programs.js">
+  <link rel="modulepreload" href="assets/js/repositories/program-repository.js">
+  <link rel="modulepreload" href="assets/js/services/news-service.js">
   <link rel="modulepreload" href="assets/js/services/within.js">
   <link rel="modulepreload" href="assets/js/services/my-subjects.js">
   <link rel="modulepreload" href="assets/js/services/next-step.js">
@@ -72,11 +79,6 @@
   <link rel="modulepreload" href="assets/js/components/brand.js">
   <link rel="modulepreload" href="assets/js/components/site-header.js">
   <link rel="modulepreload" href="assets/js/components/program-link.js">
-  <link rel="modulepreload" href="assets/js/services/program-service.js">
-  <link rel="modulepreload" href="assets/js/config/exam-milestones.js">
-  <link rel="modulepreload" href="assets/js/config/programs.js">
-  <link rel="modulepreload" href="assets/js/repositories/program-repository.js">
-  <link rel="modulepreload" href="assets/js/services/news-service.js">
   <link rel="modulepreload" href="assets/js/services/app-service.js">
   <link rel="modulepreload" href="assets/js/repositories/push-repository.js">
   <link rel="modulepreload" href="assets/js/pages/mock-line.js">
@@ -97,7 +99,11 @@
       <section class="home-lead" id="dau-vao" aria-labelledby="entry-title">
         <div class="home-lead__main">
           <h1 id="entry-title">Luyện thi tốt nghiệp THPT</h1>
-          <p class="home-lead__text" id="entry-text">Làm 12 câu mỗi môn để biết mình đang ở đâu và nên học gì trước. Không cần đăng nhập.</p>
+          <p class="home-lead__text" id="entry-text">Làm đề đầy đủ, có giờ như thi thật, xem lời giải sau khi nộp.</p>
+          <div class="free-picks" id="lam-mien-phi">
+            <button type="button" class="free-pick" id="lam-de" aria-haspopup="dialog"><span class="badge badge--free is-loading">Miễn phí</span><b>Làm đề thi thử THPTQG</b><small>Chọn môn, vào làm ngay</small></button>
+            <a class="free-pick" id="lam-tsa" data-program="tsa" href="luyen-thi.html?ky=tsa"><span class="badge badge--free is-loading">Miễn phí</span><b>Thi thử TSA</b><small>Toán, Đọc hiểu, Khoa học</small></a>
+          </div>
           <div class="home-lead__actions" id="entry-actions"></div>
         </div>
         <p class="home-lead__count" id="dem-ngay"></p>

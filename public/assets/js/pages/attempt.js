@@ -2,6 +2,7 @@
 import { accessNote } from '../components/access-note.js';
 import { preloadMedia } from '../components/content-view.js';
 import { el, icon, siteUrl } from '../components/dom.js';
+import { examTag } from '../components/exam-tag.js';
 import { examFrame } from '../components/exam-frame.js';
 import { answerInput, questionContent } from '../components/question-view.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
@@ -34,6 +35,7 @@ async function introPage() {
     breadcrumb([[exam.course.title, coursePath(exam.course.code)], [tidyTitle(exam.module.title), back], [exam.title]]),
     el('div', { class: 'intro' },
       el('div', { class: 'panel' },
+        exam.admin_only ? null : examTag(exam.code),
         el('h1', { class: 'page-title' }, exam.title),
         el('dl', { class: 'facts' },
           el('div', {}, el('dt', {}, 'Số câu'), el('dd', {}, exam.questions)),
@@ -98,6 +100,7 @@ async function playerPage() {
 
   const frame = examFrame({
     id, title: `${attempt.title}${attempt.is_preview ? ' (làm thử)' : ''}`, session, resultPath: attempt.mock ? mockPath(attempt.mock) : resultPath(id), onFailure: failureNotice,
+    tag: () => (attempt.mock ? null : examTag(attempt.exam_code)),
     guardWith: attempt.mock ? (room) => mockGuard({ id: attempt.mock, ...room }) : null,
     exitPath: attempt.mock ? mockPath(attempt.mock) : attempt.exam_code ? examPath(attempt.exam_code) : attempt.practice_course ? topicPracticePath(attempt.practice_course) : learningPath,
     questions: items.map((item) => ({ label: item.position, group: item.section })),

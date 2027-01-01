@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 01/01/2027: Đề miễn phí tách khỏi khóa học
+
+- Sửa lỗi: bài 12 câu môn Toán hiện câu theo thứ tự 1, 6, 2, 4, 5, 3. Nay mọi bài thử, bài đầu vào, bài thách đấu, trang kết quả và bảng số câu đều tăng dần. Mã câu và cách chấm không đổi.
+- Trang chủ có hai nút lớn "Làm đề thi thử THPTQG" (chọn môn rồi vào đề) và "Thi thử TSA", nhãn "Miễn phí" chỉ hiện khi máy chủ xác nhận có đề. Kiểm tra đầu vào thành nút phụ. Trang chủ không còn tự bật hộp thoại chọn khối.
+- Trang môn chia hai khu "Miễn phí" và "Khóa đầy đủ". Trang TSA để đề miễn phí lên đầu.
+- Nhãn "Miễn phí", "Trong khóa" ở danh sách đề, trang giới thiệu đề, phòng thi. Nộp đề miễn phí xong thì có lời mời xem khóa.
+- Database: thêm hai hàm đọc `program_free`, `practice_topic_count` (`20270101100000_free_offers.sql`). Không mở thêm đề.
+
 ## 01/01/2027: Chuyển sang tên miền thaytranbang.com
 
 - Địa chỉ chính thức của website là `https://thaytranbang.com`: sitemap, robots, địa chỉ chính thức và ảnh gửi link của mọi trang, địa chỉ liên hệ của dịch vụ nhắc học.

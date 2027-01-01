@@ -4,6 +4,7 @@
  */
 import { preloadMedia } from '../components/content-view.js';
 import { el, icon } from '../components/dom.js';
+import { examTag } from '../components/exam-tag.js';
 import { examFrame } from '../components/exam-frame.js';
 import { passageView } from '../components/passage.js';
 import { programQuestion, programReview } from '../components/program-question.js';
@@ -80,7 +81,7 @@ export async function programRoom(attempt, { exitPath, words = {}, onDone = null
   };
 
   const frame = examFrame({
-    id: attempt.id, title: `${title}${attempt.is_preview ? ' (làm thử)' : ''}`, session, resultPath: resultPath(attempt.id), onFailure: failureNotice, guardWith, onDone, keepClock: true,
+    id: attempt.id, title: `${title}${attempt.is_preview ? ' (làm thử)' : ''}`, session, resultPath: resultPath(attempt.id), onFailure: failureNotice, guardWith, onDone, keepClock: true, tag: () => examTag(attempt.exam_code, { program: true }),
     words: { part: 'làm chưa đủ ý', partCount: 'làm chưa đủ ý', ...(canCheck ? { submit: 'Kết thúc', ask: 'Kết thúc bài luyện?', final: 'Kết thúc rồi thì không làm tiếp được bài này.' } : {}), ...words },
     exitPath: exitPath ?? programPath(program.code),
     questions: items.map((item) => ({ label: item.position, group: '' })),

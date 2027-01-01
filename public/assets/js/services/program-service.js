@@ -1,7 +1,7 @@
 /** Kỳ thi riêng (TSA, HSA) nhìn từ phía học sinh: kỳ thi nào được hiện, đợt thi kế tiếp, vì sao chưa vào được đề. Không vẽ DOM. */
 import { EXAM_MILESTONES } from '../config/exam-milestones.js';
 import { PROGRAMS } from '../config/programs.js';
-import { listPrograms } from '../repositories/program-repository.js';
+import { listProgramFree, listPrograms } from '../repositories/program-repository.js';
 import { isConfigured } from '../repositories/supabase-client.js';
 import { daysBetween, showDay, vietnamDay } from './news-service.js';
 
@@ -23,6 +23,14 @@ export async function loadPrograms() {
 /** Như trên, nhưng mất mạng thì coi như chưa có kỳ thi nào. */
 export const visiblePrograms = () => loadPrograms().catch(() => []);
 const withConfig = (list) => PROGRAMS.flatMap((program) => { const found = list.find((item) => item.code === program.code); return found ? [{ ...program, ...found }] : []; });
+
+let free = null;
+/** Đề miễn phí của các kỳ thi đang mở. Lỗi tải được báo ra ngoài; mỗi lần mở trang hỏi máy chủ một lần. */
+const loadFree = () => (free ??= (isConfigured ? listProgramFree() : Promise.resolve([])).catch((error) => { free = null; throw error; }));
+/** Đề miễn phí của một kỳ thi, chưa có hoặc chưa tải được thì là danh sách rỗng. */
+export const programFree = (code) => loadFree().then((list) => list.filter((item) => item.program === code), () => []);
+/** Mã của mọi đề miễn phí thuộc kỳ thi riêng, null khi chưa tải được. */
+export const programFreeCodes = () => loadFree().then((list) => new Set(list.map((item) => item.free.code)), () => null);
 
 /** Gọi draw với danh sách nhớ từ trang trước để menu không nhảy, rồi gọi lại nếu máy chủ trả về khác. */
 export async function watchPrograms(draw) {

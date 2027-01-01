@@ -113,6 +113,6 @@ await runPage(async () => {
         el('p', {}, `${attempt.student ? `${attempt.student}. ` : ''}${pending === 0 ? correctText(attempt.correct_count, attempt.question_count, partial) : graded === 0 ? `Đề có ${attempt.question_count} câu` : `Trong ${graded} câu đã có đáp án: ${correctText(attempt.correct_count, graded, partial).toLowerCase()}`}${blank > 0 ? `, bỏ trống ${blank} câu` : ''}. Nộp lúc ${formatDateTime(attempt.submitted_at)}, làm trong ${formatClock(seconds)}.`),
         hasImages && isExam && pending === 0 ? el('ul', { class: 'part-scores', 'aria-label': 'Điểm từng phần' }, partScores(attempt).map((part) => el('li', {}, `${PART_NAMES[part.type]}: `, el('b', {}, `${formatNumber(part.points)}/${formatNumber(part.max)}`)))) : null,
         hasImages ? el('div', { class: 'intro__actions' }, sizeControl()) : null)),
-    review ?? '',
-    palette, view, attempt.student ? '' : freeNext(subject.code, attempt.exam_id), attempt.student ? '' : communityBox() ?? ''))];
+    review ?? '', attempt.student ? '' : freeNext(subject.code, attempt.exam_id),
+    palette, view, attempt.student ? '' : communityBox() ?? ''))];
 }, { isStudy: true });

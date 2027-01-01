@@ -3,6 +3,8 @@ import { rpc } from './supabase-client.js';
 
 /** Khách gọi được. Kỳ thi đang ẩn chỉ có trong danh sách của quản trị viên. */
 export const listPrograms = () => rpc('program_list');
+/** Đề miễn phí của các kỳ thi đang mở: [{ program, subject, free }]. Khách gọi được. */
+export const listProgramFree = () => rpc('program_free');
 export const getProgram = (code) => rpc('program_home', { p_program: code });
 export const startSet = (code, clientId, preview = false) => rpc('start_set', { p_set: code, p_client_id: clientId, p_preview: preview });
 export const getSetState = (id) => rpc('set_state', { p_attempt: id });

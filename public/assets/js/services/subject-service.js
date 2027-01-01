@@ -1,5 +1,5 @@
 import { SUBJECT_STATUS } from '../config/subjects.js';
-import { getCatalog, getPracticeOptions, getStudyHome as fetchStudyHome } from '../repositories/learning-repository.js';
+import { getCatalog, getPracticeOptions, getPracticeTopicCount, getStudyHome as fetchStudyHome } from '../repositories/learning-repository.js';
 import { findSubjectByCode, listSubjects } from '../repositories/subject-repository.js';
 import { ApiError, isConfigured } from '../repositories/supabase-client.js';
 import { readyTopics, withPractice } from './practice-service.js';
@@ -43,6 +43,12 @@ const counts = new Map();
 export function countPracticeTopics(course) {
   if (!counts.has(course)) counts.set(course, getPracticeOptions(course).then((options) => readyTopics(options).length).catch((error) => { counts.delete(course); throw error; }));
   return counts.get(course);
+}
+/** Số chuyên đề của khóa, xem được khi chưa đăng nhập hoặc chưa có mã. Null khi môn luyện theo dạng bài, không chia chuyên đề. */
+export async function countTopics(entries) {
+  const entry = entries.find((item) => item.kind === 'topic' && item.state !== 'preparing');
+  if (!entry || entry.style === 'skills') return null;
+  return entry.style === 'practice' ? getPracticeTopicCount(entry.course) : entry.units;
 }
 export const isReady = (entries) => entries.some((entry) => entry.state !== 'preparing');
 

@@ -3,7 +3,8 @@ import { SITE } from '../config/site.js';
 import { el, siteUrl } from '../components/dom.js';
 import { challengeLink } from '../components/challenge-link.js';
 import { examFormat } from '../components/exam-format.js';
-import { resumeLinks, subjectEntries, subjectIcon, subjectOffers, subjectLink } from '../components/subject-card.js';
+import { courseZone, freeZone } from '../components/free-zone.js';
+import { resumeLinks, subjectEntries, subjectIcon, subjectLink } from '../components/subject-card.js';
 import { catalogError } from '../components/ui.js';
 import { getStudyHome, getSubject, getVisibleSubjects, isReady } from '../services/subject-service.js';
 import { getOffers } from '../services/trial-service.js';
@@ -16,8 +17,9 @@ function fillStudy(subject, host, map) {
   const load = async () => {
     try {
       const [entries, offers] = await Promise.all([getStudyHome(subject.code), getOffers()]);
-      host.replaceChildren(...(isReady(entries) ? [resumeLinks(entries), subjectOffers(subject, offers.get(subject.code)), subjectEntries(subject, entries), looksSignedIn() ? el('div', { class: 'intro__actions' }, challengeLink(subject.code)) : null].filter(Boolean)
+      host.replaceChildren(...(isReady(entries) ? [resumeLinks(entries), freeZone(subject, offers.get(subject.code)), courseZone(subject, entries, { signedIn: looksSignedIn() }), looksSignedIn() ? el('div', { class: 'intro__actions' }, challengeLink(subject.code)) : null].filter(Boolean)
         : [el('p', {}, 'Học liệu môn này đang được chuẩn bị. Bạn xem trước cấu trúc đề thi bên dưới, hoặc chọn môn khác.')]));
+      if (location.hash) host.querySelector(location.hash)?.scrollIntoView({ behavior: 'instant' }); // khu vừa vẽ xong, trình duyệt chưa cuộn tới được
     } catch {
       host.replaceChildren(catalogError(load));
     }

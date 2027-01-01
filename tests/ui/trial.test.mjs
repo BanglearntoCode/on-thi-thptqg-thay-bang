@@ -45,10 +45,9 @@ after(async () => { await browser?.close(); server?.close(); });
 
 test('khách: từ trang chủ chọn môn, làm bằng bàn phím, tải lại vẫn còn bài, nộp mới thấy đáp án', async () => {
   const { page, network } = await open('/');
-  await page.getByRole('dialog').getByRole('button', { name: 'Để sau' }).click();
   await page.locator('.subject-tile[data-subject="vat-ly"]').click();
   await page.getByText('Cần mã học').first().waitFor();
-  assert.match(await page.locator('.subject-offer', { hasText: 'Làm thử' }).getAttribute('href'), /lam-thu\.html\?mon=vat-ly/);
+  assert.match(await page.locator('.free-side').getByRole('link', { name: 'Làm thử' }).getAttribute('href'), /lam-thu\.html\?mon=vat-ly/);
   await page.goto(`${origin}/lam-thu.html`);
   await page.locator('.trial-pick').first().waitFor();
   assert.equal(await page.locator('.trial-pick').count(), 3);
@@ -85,6 +84,58 @@ test('khách: từ trang chủ chọn môn, làm bằng bàn phím, tải lại 
   assert.match(new URL(page.url()).searchParams.get('ve'), /lam-bai\.html\?de=VL26-02/);
 });
 
+test('đề miễn phí khác đề trong khóa: nút lớn ở trang chủ, hai khu ở trang môn, nhãn ở danh sách và phòng thi; câu hiện tăng dần', async () => {
+  const { page } = await open('/');
+  await page.getByRole('button', { name: /Làm đề thi thử THPTQG/ }).getByText('Miễn phí').waitFor();
+  assert.equal(await page.getByRole('dialog').count(), 0);
+  const bottom = await page.locator('#lam-de').evaluate((node) => node.getBoundingClientRect().bottom);
+  assert.ok(bottom < PHONE.height, 'thấy nút không phải cuộn');
+  await page.locator('#lam-de').click();
+  const picker = page.getByRole('dialog');
+  assert.equal(await picker.locator('[data-free]').count(), 3);
+  assert.match(await picker.locator('[data-free="VL26-02"]').getAttribute('href'), /dang-nhap.*lam-bai/);
+  await fits(page, 'chon-de-mien-phi-360');
+  await page.goto(`${origin}/mon/vat-ly.html`);
+  await page.locator('.course-zone__head > .icon').waitFor();
+  await page.locator('.course-zone__facts', { hasText: /^\d+ chuyên đề, 2 đề luyện$/ }).waitFor();
+  await page.locator('.free-card').getByRole('link', { name: /Làm đề miễn phí/ }).waitFor();
+  for (const name of ['Xem gói học', 'Nhập mã']) await page.locator('.course-zone').getByRole('link', { name }).waitFor();
+
+  // Câu của hai phần xen kẽ nhau: máy chủ trả theo phần, trang vẫn phải hiện 1, 2, 3, 4.
+  await demo.rows("update private.trial_sets set questions = array['GIAT-03-Q01', 'GIAT-04-Q01', 'GIAT-03-Q02', 'GIAT-04-Q02'] where questions[1] = 'GIAT-03-Q01'");
+  await page.goto(`${origin}/lam-thu.html?mon=toan`);
+  const numbers = (query) => page.locator(query).evaluateAll((nodes) => nodes.map((node) => Number(/\d+/.exec(node.textContent)[0])));
+  await page.locator('#cau-4').waitFor();
+  assert.deepEqual(await numbers('.question-card h2'), [1, 2, 3, 4]);
+  const second = await page.locator('#cau-2').textContent();
+  assert.match(second, /GIAT-04/);
+  await page.locator('#cau-2 .option').first().click();
+  await page.getByRole('button', { name: 'Nộp bài và xem kết quả' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
+  await page.locator('.palette--result').waitFor();
+  assert.deepEqual(await numbers('.question-card h2'), [1, 2, 3, 4]);
+  assert.deepEqual(await numbers('.palette__item'), [1, 2, 3, 4]);
+  assert.match(await page.locator('#cau-2').textContent(), /GIAT-04/);
+  assert.equal(await page.locator('#cau-2 .verdict').textContent().then((text) => /Bỏ trống/.test(text)), false, 'câu đã trả lời vẫn đúng chỗ');
+  await demo.rows("update private.trial_sets set questions = array['GIAT-03-Q01', 'GIAT-03-Q02', 'GIAT-03-Q05', 'GIAT-03-Q06'] where questions[2] = 'GIAT-04-Q01'");
+
+  const student = await open('/khoa-hoc.html?khoa=vat-ly-2026', STUDENT);
+  await student.page.locator('.row', { hasText: 'Trong khóa' }).first().waitFor();
+  const tags = await student.page.locator('.row .exam-tag').allTextContents();
+  assert.equal(tags.filter((text) => text === 'Miễn phí').length, 1);
+  assert.ok(tags.every((text) => ['Miễn phí', 'Trong khóa'].includes(text)));
+  await fits(student.page, 'danh-sach-de-nhan-360');
+  await student.page.goto(`${origin}/mon/toan.html`);
+  await student.page.locator('.course-zone').waitFor();
+  assert.equal(await student.page.locator('.course-zone__head > .icon').count(), 0, 'có mã thì bỏ ổ khóa');
+  await student.page.evaluate(() => localStorage.setItem('giu-cong', '1'));
+  await student.page.goto(`${origin}/lam-de.html?luot=${demo.open}`);
+  await student.page.locator('.exam-gate').getByText('Trong khóa').waitFor();
+  await student.page.getByRole('button', { name: 'Vào phòng thi' }).click();
+  await student.page.locator('.player__meta').getByText('Trong khóa').waitFor();
+  await fits(student.page, 'phong-thi-nhan-360');
+});
+
 test('bài thử Tiếng Anh và Toán: ô trống trong bài đọc đổi theo lựa chọn, làm lại thì xóa bài cũ', async () => {
   const { page } = await open('/lam-thu.html?mon=tieng-anh', null, { viewport: { width: 1366, height: 800 } });
   await page.locator('#cau-1 .option', { hasText: 'about' }).click();
@@ -111,7 +162,6 @@ test('trong Zalo và Facebook: hướng dẫn mở bằng Chrome hoặc Safari t
   await fits(zalo.page, 'dang-nhap-trong-zalo-360');
   const facebook = await open('/', null, { userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/480.0]' });
   await facebook.page.getByText('Chọn mở bằng Chrome').waitFor();
-  await facebook.page.getByRole('dialog').getByRole('button', { name: 'Để sau' }).click();
   await facebook.page.getByRole('button', { name: 'Kiểm tra đầu vào' }).waitFor();
 });
 
@@ -122,13 +172,14 @@ test('tài khoản mới chưa có mã: làm được đề miễn phí, thấy 
   await page.getByRole('button', { name: /Làm bài/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu làm bài' }).click();
   await page.waitForURL(/lam-de/);
+  await page.locator('.player__meta').getByText('Miễn phí').waitFor({ state: 'attached' });
   await page.locator('.choice').first().click();
   await page.locator('.player__save', { hasText: /^Đã lưu$/ }).waitFor();
   await page.locator('.player__toggle').click();
   await pressSubmit(page);
   await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
   await page.waitForURL(/ket-qua-de/);
-  await page.getByRole('heading', { name: 'Học tiếp môn này' }).waitFor();
+  await page.getByRole('heading', { name: 'Học tiếp khóa đầy đủ môn Toán' }).waitFor();
   assert.equal(await page.locator('.free-next').getByRole('link', { name: /Facebook/ }).count(), 1);
   await fits(page, 'ket-qua-de-mien-phi-360');
   await page.goto(`${origin}/lam-bai.html?de=VL26-01`);

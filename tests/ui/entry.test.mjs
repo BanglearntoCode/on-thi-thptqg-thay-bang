@@ -50,6 +50,7 @@ after(async () => { await browser?.close(); server?.close(); });
 test('chọn đủ mọi khối: môn tự chọn điền đúng, khối cần một môn thì chừa ô còn lại, có định hướng thì điền luôn', async () => {
   const { page } = await open('/', null, { view: { viewport: { width: 1366, height: 900 } } });
   const dialog = page.getByRole('dialog');
+  await page.getByRole('button', { name: 'Kiểm tra đầu vào' }).click();
   await dialog.getByRole('heading', { name: 'Bạn thi khối nào?' }).waitFor();
   await fits(page, 'dau-vao-hop-1366');
   const groups = await (await page.request.get(`${origin}/assets/data/khoi-thi.json`)).json();
@@ -79,15 +80,14 @@ test('chọn đủ mọi khối: môn tự chọn điền đúng, khối cần m
   await dialog.waitFor({ state: 'hidden' });
   await page.reload();
   await page.getByRole('button', { name: 'Kiểm tra đầu vào' }).waitFor();
-  assert.equal(await page.getByRole('dialog').count(), 0, '"Để sau" thì không tự mở lại');
-  await page.evaluate(() => { const value = JSON.parse(localStorage.getItem('on-thi-dau-vao')); value.snoozedUntil = Date.now() - 1; localStorage.setItem('on-thi-dau-vao', JSON.stringify(value)); });
-  await page.reload();
-  await page.getByRole('dialog').waitFor();
+  assert.equal(await page.getByRole('dialog').count(), 0, 'trang chủ không tự mở hộp, để thấy ngay hai nút đề miễn phí');
 });
 
 test('khách trên điện thoại: chọn A00, làm Toán, Lý, Hóa, đóng giữa chừng, tổng kết, đăng nhập thì kết quả còn nguyên', async () => {
   await demo.rows('delete from private.study_choices');
   const { context, page, network } = await open('/');
+  await page.getByRole('button', { name: 'Kiểm tra đầu vào' }).click();
+  await page.getByRole('dialog').waitFor();
   await fits(page, 'dau-vao-hop-360');
   await page.locator('.entry-block[data-block="A00"]').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Bắt đầu kiểm tra: 3 môn, 28 câu, khoảng 45 phút' }).click();

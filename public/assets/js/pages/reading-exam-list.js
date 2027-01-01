@@ -1,6 +1,7 @@
 /** Danh sách đề của môn ở bộ câu hỏi thpt_*, dùng ở trang đề thi và mục Luyện đề của học sinh. */
 import { accessNote } from '../components/access-note.js';
 import { el, siteUrl } from '../components/dom.js';
+import { accessTag } from '../components/exam-tag.js';
 import { askConfirm, badge, emptyState, linkButton, lockedBadge, selectBox } from '../components/ui.js';
 import { accessStatus, attemptsText } from '../services/access-service.js';
 import { formatNumber } from '../services/format.js';
@@ -19,11 +20,11 @@ export function readingExamRow(exam, heading, subject) {
   const history = readingPracticePath(subject, 'da-lam');
   const begin = async (event) => {
     const button = event.currentTarget;
-    if (!(await askConfirm({ title: exam.title, accept: 'Bắt đầu làm bài', body: el('ul', { class: 'rules' },
+    if (!(await askConfirm({ title: exam.title, accept: 'Bắt đầu làm bài', body: el('div', {}, accessTag(exam.is_free), el('ul', { class: 'rules' },
       el('li', {}, attemptsText(exam.access, 'đề này'), ' Bắt đầu là dùng một lượt.'),
       el('li', {}, `${exam.question_count} câu trong ${exam.duration_minutes} phút. Đồng hồ chạy ngay khi bạn bắt đầu.`),
       el('li', {}, 'Đóng trang thì đồng hồ vẫn chạy. Hết giờ, bài tự nộp với các câu đã lưu.'),
-      el('li', {}, `Mỗi lần chọn, câu trả lời được lưu ngay. ${exam.has_full_key ? 'Đáp án và lời giải mở sau khi nộp.' : 'Đề này chưa đủ đáp án, nên bạn nộp bài trước, điểm có sau khi thầy nhập đáp án.'}`)) }))) return;
+      el('li', {}, `Mỗi lần chọn, câu trả lời được lưu ngay. ${exam.has_full_key ? 'Đáp án và lời giải mở sau khi nộp.' : 'Đề này chưa đủ đáp án, nên bạn nộp bài trước, điểm có sau khi thầy nhập đáp án.'}`))) }))) return;
     button.disabled = true;
     message.textContent = '';
     try {
@@ -36,7 +37,7 @@ export function readingExamRow(exam, heading, subject) {
   return el('li', { class: 'row' },
     el('div', { class: 'row__body' }, el(heading, { class: 'row__title' }, exam.title),
       el('p', {}, `${exam.province ? `${exam.province}, ` : ''}${exam.question_count} câu, ${exam.duration_minutes} phút${exam.attempts > 0 ? `, đã làm ${exam.attempts} lượt` : ''}`)),
-    exam.is_free ? badge('Miễn phí', 'active') : null,
+    accessTag(exam.is_free),
     exam.status === 'draft' ? badge('Bản nháp') : null,
     exam.pending > 0 ? badge('Bài đã nộp, chờ điểm', 'doing') : !exam.has_full_key ? badge('Chấm sau khi có đáp án') : null,
     exam.best_score !== null ? badge(`Cao nhất ${formatNumber(exam.best_score)}`, 'active') : null,

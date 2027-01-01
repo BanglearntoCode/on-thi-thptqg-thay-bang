@@ -70,6 +70,21 @@ describe('quyền học', () => {
   });
 });
 
+test('khách xem được tên đề miễn phí của kỳ thi đang mở; bỏ miễn phí hoặc ẩn kỳ thi thì hết; không kèm câu hỏi', async () => {
+  assert.deepEqual(await call(null, 'program_free'), []);
+  await call(ADMIN, 'admin_set_free_set', { p_set: paper.code, p_free: true });
+  const list = await call(null, 'program_free');
+  assert.deepEqual(list.map(({ program, subject }) => `${program}:${subject}`), PARTS.map((code) => `tsa:${code}`));
+  assert.deepEqual(Object.keys(list[0].free).toSorted(), ['code', 'engine', 'minutes', 'questions', 'title']);
+  assert.ok((await call(OTHER, 'program_free')).every(({ free }) => free.access.allowed_actions.includes('start')));
+  await call(ADMIN, 'admin_set_program_status', { p_program: 'tsa', p_status: 'hidden' });
+  assert.deepEqual(await call(null, 'program_free'), []);
+  await call(ADMIN, 'admin_set_program_status', { p_program: 'tsa', p_status: 'active' });
+  await call(ADMIN, 'admin_set_free_set', { p_set: paper.code, p_free: false });
+  assert.deepEqual(await call(null, 'program_free'), []);
+  assert.equal(await call(null, 'practice_topic_count', { p_course: 'khong-co' }), 0);
+});
+
 test('đề trọn bộ miễn phí: ai cũng làm được đủ ba phần, đề khác vẫn khóa; bỏ miễn phí thì khóa lại', async () => {
   await call(ADMIN, 'admin_set_free_set', { p_set: paper.code, p_free: true });
   const { sets, parts } = await home();

@@ -1,6 +1,7 @@
 /** Trước khi làm riêng một phần thi: tính giờ như thi, hoặc luyện tập xem lời giải từng câu. */
 import { accessNote } from '../components/access-note.js';
 import { el, siteUrl } from '../components/dom.js';
+import { examTag } from '../components/exam-tag.js';
 import { programGuide } from '../components/program-guide.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
 import { programPart } from '../config/programs.js';
@@ -20,7 +21,7 @@ export function partIntro(exam) {
   const canStart = exam.access.allowed_actions.includes('start');
   const mode = (title, text, start, variant) => el('div', { class: 'mode' }, el('h2', {}, title), el('p', {}, text), actionButton(title, begin(start, !canStart), { variant }));
   return [section(breadcrumb([[program.name, programPath(program.code)], ['Luyện từng phần', `${programPath(program.code)}#tung-phan`], [exam.title]]),
-    el('div', { class: 'intro intro--wide' }, el('div', { class: 'panel' }, el('h1', { class: 'page-title' }, exam.title), el('p', {}, part.name),
+    el('div', { class: 'intro intro--wide' }, el('div', { class: 'panel' }, examTag(exam.code, { program: true }), el('h1', { class: 'page-title' }, exam.title), el('p', {}, part.name),
       el('dl', { class: 'facts' }, [['Số câu', exam.questions], ['Thời gian', formatMinutes(exam.duration_seconds)], ['Lượt còn lại', `${exam.access.remaining}/${exam.access.limit}`]].map(([name, value]) => el('div', {}, el('dt', {}, name), el('dd', {}, value)))),
       el('ul', { class: 'rules' }, el('li', {}, 'Mỗi câu một điểm. Câu nhiều ý phải đúng hết mới được tính.'), el('li', {}, 'Câu trả lời tự lưu. Tải lại trang hay mất mạng thì vào làm tiếp.')),
       exam.open_attempt ? linkButton(attemptPath(exam.open_attempt), 'Làm tiếp bài dở')

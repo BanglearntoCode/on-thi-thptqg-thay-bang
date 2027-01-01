@@ -12,6 +12,8 @@ Kiểm thử trong `supabase/tests/database.test.mjs` và `acceptance.test.mjs` 
 | `trial_content` | Câu hỏi của bài đầu vào, không kèm đáp án | Chỉ câu đang công khai |
 | `trial_submit` | Kết quả và lời giải của bài vừa nộp | Đếm theo mã băm địa chỉ mạng; không lưu bài |
 | `trial_count`, `entry_step` | Không trả về gì | Chỉ cộng số; bỏ qua quản trị viên, giáo viên (`entry_step`) |
+| `program_free` | Tên, số câu, thời gian của đề miễn phí thuộc TSA | Không có câu hỏi; kỳ thi chưa mở thì không có dòng nào |
+| `practice_topic_count` | Số chuyên đề đủ câu để luyện của một khóa | Chỉ một con số |
 | `news_list` | Tin đã đăng | Không trả về tin nháp |
 | `challenge_view` | Môn, biệt danh người tạo, trạng thái link | Không có điểm trước khi làm |
 | `challenge_start` | 5 câu hỏi không đáp án, vé có chữ ký | Chỉ câu đang công khai |

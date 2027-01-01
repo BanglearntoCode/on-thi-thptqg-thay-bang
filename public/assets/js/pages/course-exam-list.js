@@ -36,7 +36,7 @@ export function courseExamList(course) {
       const page = await listExams({ ...state, offset: shown, limit: reset ? wanted : PAGE_SIZE });
       if (mine !== request) return;
       if (reset) list.replaceChildren();
-      list.append(...page.items.map(examRow));
+      list.append(...page.items.map((exam) => examRow(exam, { withTag: true })));
       shown += page.items.length;
       status.textContent = page.total > 0 ? `Đang hiện ${shown} trong ${page.total} đề` : '';
       if (page.total === 0) list.replaceChildren(el('li', {}, emptyState('Không có đề nào khớp', 'Bạn đổi từ khóa hoặc bộ lọc nhé.')));
