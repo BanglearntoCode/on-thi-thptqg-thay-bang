@@ -7,7 +7,7 @@
 const encoder = new TextEncoder();
 const ECDH = { name: 'ECDH', namedCurve: 'P-256' };
 const ECDSA = { name: 'ECDSA', namedCurve: 'P-256' };
-const CONTACT = 'https://on-thi-thptqg-thay-bang.pages.dev'; // nơi dịch vụ thông báo liên hệ khi có sự cố
+const CONTACT = 'https://thaytranbang.com'; // nơi dịch vụ thông báo liên hệ khi có sự cố
 
 export const toBase64Url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 export const fromBase64Url = (text) => Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (char) => char.charCodeAt(0));

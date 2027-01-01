@@ -50,7 +50,7 @@ Gói nâng cấp 12 prompt đã làm hết, nghiệm thu lần B đạt 59/59 ca
 | Hai khóa Toán cũ | `toan-chuyen-de-2026`, `toan-luyen-de-2026`: đọc lại ngày 28/12/2026 thấy đang mở, mọi đề bên trong là nháp. Chờ thầy quyết định có cất lại không |
 | Security Advisor | Chỉ còn cảnh báo có chủ ý: hàm `security definer` cho người đăng nhập gọi (mỗi hàm tự kiểm tra quyền), `course_catalog` cho khách, và bảng `private` không có policy (nghĩa là không ai đọc thẳng được) |
 | Website | Đã gắn project này trong `runtime.js` và CSP |
-| Hosting | Cloudflare Pages, https://on-thi-thptqg-thay-bang.pages.dev, tự cập nhật từ `main`, chỉ xuất bản thư mục `public`, không có lệnh build |
+| Hosting | Cloudflare Pages, https://thaytranbang.com (địa chỉ cũ https://on-thi-thptqg-thay-bang.pages.dev vẫn chạy, chưa chuyển hướng), tự cập nhật từ `main`, chỉ xuất bản thư mục `public`, không có lệnh build |
 | Đăng nhập | Chỉ dùng Google (OAuth ở chế độ In production). Đăng ký bằng email và mật khẩu đã tắt |
 | Quản trị | Đã cấp cho một tài khoản, đã bật xác thực hai lớp |
 | Edge Function `nhap-lieu`, `nhap-toan`, `nhap-vat-ly` | Cổng nhập tạm, đã khóa. Xóa được trên trang Supabase |
@@ -63,7 +63,7 @@ Không dùng bất kỳ project nào khác. Gói miễn phí tạm dừng projec
 |---|---|
 | Đáp án Toán | Phần đang mở đã duyệt theo đợt, 25 câu có ghi chú nên xem lại. Phần đang ẩn chưa có đáp án, trừ 23 câu. Bài thi có câu thiếu đáp án sẽ chờ điểm |
 | Quyền dùng tài liệu Toán | Thầy báo đã có đủ quyền dùng đề (27/12/2026). Hai khóa vẫn ở dạng nháp, thầy tự mở |
-| Tên miền riêng | Chưa mua, đang dùng địa chỉ miễn phí `pages.dev` |
+| Chuyển hướng địa chỉ cũ | Tên miền `thaytranbang.com` đã thay địa chỉ `pages.dev` trong mã ngày 01/01/2027. Còn bước 5 và 6 trong `docs/TEN-MIEN.md` |
 | Kết quả Tiếng Anh trong báo cáo lớp của giáo viên | Chưa làm, báo cáo lớp mới có khóa Toán |
 | Mở đề Vật lý | Xác nhận quyền dùng nguồn và hằng số từng đề; duyệt 625 câu bằng nút duyệt cả đề, 75 câu có cờ duyệt từng câu |
 | Giao bài cho lớp | Chưa làm |

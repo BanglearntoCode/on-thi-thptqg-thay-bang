@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://on-thi-thptqg-thay-bang.pages.dev/sitemap.xml
+Sitemap: https://thaytranbang.com/sitemap.xml
