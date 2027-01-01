@@ -10,7 +10,7 @@ export const SITE = Object.freeze({
   shortName: `Thầy ${TEACHER}`,
   teacher: `thầy ${TEACHER}`,
   /** Địa chỉ chính thức, dùng cho sitemap, ảnh xem trước khi gửi link và nút Chia sẻ. Đổi tên miền: xem docs/TEN-MIEN.md. */
-  url: 'https://on-thi-thptqg-thay-bang.pages.dev/',
+  url: 'https://thaytranbang.com/',
   /** Tên tệp xác minh Google Search Console, ví dụ google1234567890abcdef.html. Để trống thì chưa có. */
   googleFile: '',
   /** Nơi học sinh hỏi mã học. Để trống href thì không hiện liên kết. */

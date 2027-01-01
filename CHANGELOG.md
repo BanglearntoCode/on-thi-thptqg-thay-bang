@@ -1,5 +1,10 @@
 # Nhật ký thay đổi
 
+## 01/01/2027: Chuyển sang tên miền thaytranbang.com
+
+- Địa chỉ chính thức của website là `https://thaytranbang.com`: sitemap, robots, địa chỉ chính thức và ảnh gửi link của mọi trang, địa chỉ liên hệ của dịch vụ nhắc học.
+- Địa chỉ `pages.dev` cũ vẫn chạy, chưa chuyển hướng. Không đổi database.
+
 ## 30/12/2026: Kết quả đề trọn bộ TSA theo bố cục phiếu điểm
 
 - Đầu trang có thẻ điểm ước tính kèm số câu đúng từng phần, nút "Xem từng câu" và cột thông tin bài thi. Bảng từng phần chuyển thành mục thu gọn.

@@ -63,11 +63,12 @@ test('trang riêng của học sinh, giáo viên, quản trị đều noindex; t
 
 test('đổi SITE.url là đổi sitemap, robots, địa chỉ chính thức và ảnh gửi link', () => {
   const site = { ...SITE, url: 'https://ten-mien-moi.vn/' };
+  const current = new URL(SITE.url).host;
   assert.ok(locations(sitemapText(site)).every((link) => link.startsWith('https://ten-mien-moi.vn/')));
-  for (const [file, text] of generatedFiles(read('mon-hoc.html'), site)) assert.ok(!text.includes('pages.dev') || file.endsWith('.html'), file);
+  for (const [file, text] of generatedFiles(read('mon-hoc.html'), site)) assert.ok(!text.includes(current) || file.endsWith('.html'), file);
   for (const file of PUBLIC_PAGES) {
     const html = applyBrand(file, read(file), site);
-    assert.ok(!html.includes('pages.dev'), file);
+    assert.ok(!html.includes(current), file);
     assert.ok(html.includes(publicUrl(file, site)));
   }
 });
