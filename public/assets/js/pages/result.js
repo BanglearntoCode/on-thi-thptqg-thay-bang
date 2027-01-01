@@ -79,6 +79,6 @@ await runPage(async () => {
         !open ? alertBox(answered ? 'Đáp án và kết quả từng câu sẽ hiện khi thầy mở.' : 'Bài nộp trống nên đáp án không mở.') : null,
         result.student || !result.practice_course && !result.is_preview ? null : el('div', { class: 'intro__actions' }, result.is_preview ? redo : null,
           result.practice_course ? actionButton('Luyện lại đúng bộ câu này', async () => location.assign(siteUrl(attemptPath(await startPractice(result.practice_course, crypto.randomUUID(), result.filter, { seed: result.seed, preview: result.is_preview })))), { variant: 'button--plain' }) : null))),
-    review, open ? sectionTable(result) : null,
-    detail, result.student ? null : freeNext(result.subject, result.exam_code), result.student || result.is_preview ? null : communityBox())];
+    review, result.student ? null : freeNext(result.subject, result.exam_code), open ? sectionTable(result) : null,
+    detail, result.student || result.is_preview ? null : communityBox())];
 }, { isStudy: true });

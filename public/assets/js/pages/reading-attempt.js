@@ -1,5 +1,6 @@
 /** Phòng thi của bộ câu hỏi thpt_*: lam-de.html?luot=<id>. Cũng dùng cho bài luyện (không giới hạn giờ). */
 import { el, icon, siteUrl } from '../components/dom.js';
+import { examTag } from '../components/exam-tag.js';
 import { examFrame } from '../components/exam-frame.js';
 import { preloadImages, questionBody } from '../components/image-question.js';
 import { optionInputs, passageBody, questionStem } from '../components/reading-view.js';
@@ -114,7 +115,7 @@ await runPage(async () => {
   }
 
   const frame = examFrame({
-    id, title, exitPath, session, resultPath: attempt.mock ? mockPath(attempt.mock) : readingResultPath(id), guardWith: attempt.mock ? (room) => mockGuard({ id: attempt.mock, ...room }) : null, onFailure: failureNotice, tools: passageToggle, titleTag: 'h1',
+    id, title, exitPath, session, resultPath: attempt.mock ? mockPath(attempt.mock) : readingResultPath(id), guardWith: attempt.mock ? (room) => mockGuard({ id: attempt.mock, ...room }) : null, onFailure: failureNotice, tools: passageToggle, titleTag: 'h1', tag: () => (attempt.mock || !isExam ? null : examTag(attempt.exam_id)),
     questions: items.map((item) => ({ label: item.label, group: hasImages ? PART_NAMES[item.section.type] : '' })),
     statusOf: (position) => { const { choice, flagged } = items[position].answer; return { state: isPartial(choice) ? 'part' : choice ? 'done' : 'empty', flagged }; },
     onGo: (position) => go(position), onFlag: () => session.toggleFlag(items[index]), onEscape: () => setPassage(false), onLock: () => { stage.inert = true; },

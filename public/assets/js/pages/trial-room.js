@@ -8,7 +8,7 @@ import { richText } from '../components/rich-text.js';
 import { actionButton, askConfirm, breadcrumb, progress } from '../components/ui.js';
 import { countTrial, submitTrial } from '../repositories/learning-repository.js';
 import { correctText, formatClock } from '../services/format.js';
-import { isDone, listTrialQuestions, trialState } from '../services/trial-service.js';
+import { inOrder, isDone, listTrialQuestions, trialState } from '../services/trial-service.js';
 import { section } from './shell.js';
 
 const cardId = (question) => `cau-${question.position}`;
@@ -34,7 +34,8 @@ function layout(trial, drawCard, drawBlank) {
 const cardHead = (question, extra = null) => el('div', { class: 'question-card__head' }, el('h2', { tabindex: '-1' }, `Câu ${question.position}`), extra);
 
 /** title, crumbs: đầu trang. next: nút chính. others: nút phụ. summary: khối thay cho nhận xét. after: khối ngay dưới nút. tail: phần cuối trang. */
-export function trialResult({ result, remark = null, summary = null, title, crumbs, next, others = [], after = null, tail = null }) {
+export function trialResult({ result: graded, remark = null, summary = null, title, crumbs, next, others = [], after = null, tail = null }) {
+  const result = inOrder(graded);
   const questions = listTrialQuestions(result);
   const partial = questions.filter((question) => !question.is_correct && Number(question.points) > 0).length;
   const verdict = (question) => {
@@ -65,7 +66,8 @@ export function trialResult({ result, remark = null, summary = null, title, crum
 }
 
 /** trial: nội dung từ trial_content. onDone(result, { answers, seconds, limit, id }) chạy khi máy chủ đã chấm. step: chữ "Môn 1/3" ở thanh trên. submit, onEvent: cách nộp và cách đếm lượt, mặc định là của bài thử. */
-export function trialRoom({ subject, track, trial, draft, title, crumbs, step = null, onDone, submit: send = (answers) => submitTrial(subject.code, answers, track), onEvent = (event) => countTrial(subject.code, event) }) {
+export function trialRoom({ subject, track, trial: content, draft, title, crumbs, step = null, onDone, submit: send = (answers) => submitTrial(subject.code, answers, track), onEvent = (event) => countTrial(subject.code, event) }) {
+  const trial = inOrder(content);
   const { answers, startedAt } = draft.open(trial.version);
   if (draft.isNew) onEvent('start');
   const questions = listTrialQuestions(trial);
@@ -121,11 +123,11 @@ export function trialRoom({ subject, track, trial, draft, title, crumbs, step = 
     onEvent('submit');
     await onDone(result, { answers: { ...answers }, seconds: Math.round((Date.now() - startedAt) / 1000), limit: trial.minutes * 60, id: `${trial.version}-${startedAt}` });
   };
-  const content = layout(trial, card, blank);
+  const body = layout(trial, card, blank);
   refresh();
   return [el('div', { class: 'trial-bar', role: 'region', 'aria-label': 'Tiến độ bài thử' }, el('div', { class: 'wrap trial-bar__inner' }, step ? el('b', { class: 'trial-bar__step' }, step) : null, count, clock)),
     section(breadcrumb(crumbs),
       el('div', { class: 'page-head' }, el('h1', { class: 'page-title' }, title), trial.engine === 'reading' && questions.some((question) => question.content) ? sizeControl() : null),
       el('p', { class: 'trial-intro' }, `${questions.length} câu, khoảng ${trial.minutes} phút, không bắt buộc đúng giờ. Bài đang làm được giữ trên máy này.`),
-      content, el('div', { class: 'trial-submit' }, actionButton('Nộp bài và xem kết quả', submit)))];
+      body, el('div', { class: 'trial-submit' }, actionButton('Nộp bài và xem kết quả', submit)))];
 }

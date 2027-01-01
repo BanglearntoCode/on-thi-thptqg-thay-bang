@@ -1,8 +1,10 @@
 # Trạng thái dự án
 
-Cập nhật: 30/12/2026. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ đã nhập (238 đề, 6.222 câu); 220 đề mở cho học sinh, 14 đề giữ cho thi thử chung, 4 đề đã cất ([SEVEN_SUBJECTS_2026_IMPORT.md](SEVEN_SUBJECTS_2026_IMPORT.md)).** **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
+Cập nhật: 01/01/2027. **Bảy môn Hóa, Sinh, Sử, Địa, GDKTPL, Tin, Công nghệ đã nhập (238 đề, 6.222 câu); 220 đề mở cho học sinh, 14 đề giữ cho thi thử chung, 4 đề đã cất ([SEVEN_SUBJECTS_2026_IMPORT.md](SEVEN_SUBJECTS_2026_IMPORT.md)).** **Toán, Vật lý và Tiếng Anh đã mở trên website. Học sinh vào học được khi thầy cấp quyền hoặc mã học. Đáp án Toán, Vật lý được duyệt theo đợt, chưa có người đọc lại từng câu ([upgrade/12-STATUS.md](upgrade/12-STATUS.md)).**
 
 ## Đang làm
+
+Ngày 01/01/2027 tách đề miễn phí khỏi khóa học ở trang chủ, trang môn, trang TSA và sửa thứ tự câu bài thử Toán (Q181, Q182). Đề trọn bộ TSA số 1 còn nháp nên phần miễn phí của TSA là ba đề từng phần.
 
 Ngày 30/12/2026 mở lối luyện chuyên đề cho bảy môn chưa có khóa chuyên đề riêng (Q179). GDKTPL có 38 chuyên đề, 15 chuyên đề dưới 10 câu nên chưa luyện được; cách gộp đang chờ thầy chọn.
 

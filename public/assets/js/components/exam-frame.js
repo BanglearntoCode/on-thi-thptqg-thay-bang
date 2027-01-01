@@ -36,9 +36,10 @@ function showKeys() {
  * statusOf(vị trí): { state: 'empty' | 'part' | 'done', flagged }.
  * guardWith(session, hàm toàn màn hình): khóa mềm của thi thử chung; đề luyện thường không có.
  * words: đổi vài chữ trên giao diện, ví dụ "Nộp phần này". keepClock: đồng hồ luôn hiện, không ẩn được. onWarn(phút): lúc còn 5 phút và 1 phút. onDone(): thay cho việc mở trang kết quả sau khi nộp.
+ * tag(): nhãn cạnh tên đề, gọi một lần cho cổng vào và một lần cho thanh đầu.
  * onGo(vị trí), onFlag(), onChoose(chữ) trả về true khi đã chọn, onEscape(), onLock() khi hết giờ, onFailure(lỗi) trả về phần tử báo lỗi.
  */
-export function examFrame({ id, title, exitPath, resultPath, session, questions, statusOf, onGo, onFlag, onChoose, onEscape = () => {}, onLock = () => {}, onFailure, tools = null, titleTag = 'p', guardWith = null, words = {}, keepClock = false, onWarn = () => {}, onDone = null }) {
+export function examFrame({ id, title, exitPath, resultPath, session, questions, statusOf, onGo, onFlag, onChoose, onEscape = () => {}, onLock = () => {}, onFailure, tools = null, titleTag = 'p', guardWith = null, words = {}, keepClock = false, onWarn = () => {}, onDone = null, tag = null }) {
   const word = { ...WORDS, ...words };
   const stateText = { ...STATE_TEXT, part: word.part };
   let index = 0;
@@ -168,14 +169,14 @@ export function examFrame({ id, title, exitPath, resultPath, session, questions,
   const room = el('div', { class: 'player' },
     el('div', { class: 'player__bar' }, el('div', { class: 'player__bar-inner' },
       el('a', { class: 'player__exit', href: siteUrl(exitPath) }, icon('previous', 'icon icon--small'), el('span', {}, 'Thoát')),
-      el('div', { class: 'player__heading' }, el(titleTag, { class: 'player__title' }, title), saveState, guard?.status), isTimed ? clock : null, el('button', { type: 'button', class: 'button button--small button--plain player__submit', onclick: finish }, word.submit))),
+      el('div', { class: 'player__heading' }, el(titleTag, { class: 'player__title' }, title), el('div', { class: 'player__meta' }, tag?.(), saveState), guard?.status), isTimed ? clock : null, el('button', { type: 'button', class: 'button button--small button--plain player__submit', onclick: finish }, word.submit))),
     el('div', { class: 'player__progress', 'aria-hidden': 'true' }, bar),
     notice, el('div', { class: 'player__body' }, stage, sheet),
     el('div', { class: 'player__foot' }, previous, tools, toggle, next), announcer);
 
   // Cổng vào: nút bấm ngay trên trang làm bài, vì trình duyệt thoát toàn màn hình khi chuyển trang.
   const gateClock = el('b', {});
-  const gate = el('div', { class: 'exam-gate' }, el('div', { class: 'panel' }, el('h1', {}, title),
+  const gate = el('div', { class: 'exam-gate' }, el('div', { class: 'panel' }, tag?.(), el('h1', {}, title),
     el('p', {}, `${questions.length} câu. Đồng hồ đang chạy, còn `, gateClock, '.'), el('p', { class: 'hint' }, !guard ? 'Câu trả lời tự lưu. Thoát toàn màn hình lúc nào cũng được, bài không bị ảnh hưởng.'
       : `Câu trả lời tự lưu. ${guard.usesFull ? 'Thoát toàn màn hình hoặc chuyển sang tab, ứng dụng khác' : 'Chuyển sang tab, ứng dụng khác'} thì đề bị che và tính một lần rời.`),
     el('button', { type: 'button', class: 'button', onclick: () => { if (!guard || guard.usesFull) fill(); enter(); } }, 'Vào phòng thi')));

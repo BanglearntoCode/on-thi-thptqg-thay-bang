@@ -11,6 +11,8 @@ import { ADMIN, BACKEND, createBankBackend, STUDENT } from './bank-backend.mjs';
 import { pressSubmit } from './exam-gate.mjs';
 
 const SHOTS = process.env.ANH;
+/** Tài khoản không có quyền học. */
+const OTHER = '00000000-0000-0000-0000-0000000000b7';
 const SIZES = { 360: { width: 360, height: 740 }, 1366: { width: 1366, height: 768 } };
 const TYPES = ['single_choice', 'multiple_choice', 'true_false_group', 'fill_blank', 'drag_drop'];
 const errors = [];
@@ -35,8 +37,8 @@ async function connectGuest(context) {
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
     network.seen.push({ name });
-    if (name !== 'program_list') return route.fulfill({ json: [], headers });
-    return route.fulfill({ json: await bank.guest('program_list'), headers });
+    if (!['program_list', 'program_free'].includes(name)) return route.fulfill({ json: name === 'exam_day' ? null : [], headers });
+    return route.fulfill({ json: await bank.guest(name), headers });
   });
   return network;
 }
@@ -66,6 +68,7 @@ before(async () => {
   await createSet(bank.rows, { code: 'GIA27-01', plan: [TYPES, TYPES, TYPES], grouped: true });
   await bank.rows("update public.programs set status = 'hidden' where code = 'tsa'");
   await grantSet(bank.rows, STUDENT);
+  await bank.rows('insert into auth.users (id) values ($1)', [OTHER]);
   server = createDevServer(undefined, BACKEND);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   origin = `http://127.0.0.1:${server.address().port}`;
@@ -173,6 +176,54 @@ test('TSA đang mở, HSA sắp có: khách và học sinh thấy hai mục riê
     }
     await close();
   }
+});
+
+test('đề TSA miễn phí: khách thấy ngay đầu trang, nhãn ở trang chủ chỉ có khi có đề, làm xong được mời xem khóa', async () => {
+  const before = await open(null, { width: 360 });
+  await before.page.goto(`${origin}/`);
+  await before.page.waitForLoadState('networkidle');
+  await before.page.locator('#lam-tsa').waitFor();
+  assert.equal(await before.page.locator('#lam-tsa .badge').isVisible(), false, 'chưa có đề miễn phí thì không gắn nhãn');
+  await bank.rpc(ADMIN, 'admin_set_free_set', { p_set: 'GIA27-01', p_free: true });
+  await before.page.reload();
+  await before.page.locator('#lam-tsa .badge').waitFor();
+  const boxes = await before.page.locator('.free-pick').evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().bottom));
+  assert.ok(boxes.every((bottom) => bottom < 740), 'thấy cả hai nút không phải cuộn');
+  await fits(before.page, 'trang chủ');
+  await shot(before.page, 'trang-chu-mien-phi-360');
+  await before.page.locator('#lam-tsa').click();
+  const cards = before.page.locator('.free-card');
+  await cards.first().waitFor();
+  assert.equal(await cards.count(), 3);
+  assert.ok(await before.page.evaluate(() => document.querySelector('.free-zone').getBoundingClientRect().top < document.querySelector('.facts').getBoundingClientRect().top));
+  await fits(before.page, 'TSA miễn phí');
+  await shot(before.page, 'tsa-mien-phi-360', true);
+  assert.match(await cards.first().getByRole('link').getAttribute('href'), /dang-nhap\.html\?ve=lam-bai/);
+  await before.close();
+
+  const wide = await open(null);
+  await wide.page.goto(`${origin}/`);
+  await wide.page.locator('#lam-tsa .badge').waitFor();
+  await shot(wide.page, 'trang-chu-mien-phi-1366');
+  await wide.page.goto(`${origin}/luyen-thi.html?ky=tsa`);
+  await wide.page.locator('.free-card').first().waitFor();
+  await shot(wide.page, 'tsa-mien-phi-1366');
+  await wide.close();
+
+  const { page, close } = await open(OTHER);
+  await page.goto(`${origin}/luyen-thi.html?ky=tsa`);
+  await page.locator('.free-card').first().getByText(/^Còn \d+\/\d+ lượt$/).waitFor();
+  await page.locator('.free-card').first().getByRole('link').click();
+  await page.locator('.panel .exam-tag').getByText('Miễn phí').waitFor();
+  await page.getByRole('button', { name: 'Làm có tính giờ' }).click();
+  await page.locator('.player__meta').getByText('Miễn phí').waitFor();
+  await page.keyboard.press('b');
+  await saved(page);
+  await pressSubmit(page);
+  await page.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
+  await page.locator('.free-next').getByRole('link', { name: 'Xem khóa TSA' }).waitFor();
+  await close();
+  await bank.rpc(ADMIN, 'admin_set_free_set', { p_set: 'GIA27-01', p_free: false });
 });
 
 test('menu đầu trang ở mọi độ rộng: chữ không xuống dòng, không tràn, không đè nhau', async () => {

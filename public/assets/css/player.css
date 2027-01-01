@@ -142,6 +142,17 @@
   white-space: nowrap;
 }
 
+.player__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.player__meta .badge {
+  padding-block: 0;
+}
+
 .player__save {
   display: block;
   color: var(--muted);

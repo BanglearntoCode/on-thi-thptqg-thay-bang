@@ -13,6 +13,7 @@ import { attemptPath, examPath, examSetPath, notebookPath, programPath, setAttem
 import { estimateReview, estimateRows, isStopped, LEVELS, programStats, progressRows, weakest } from '../services/program-stats.js';
 import { fromProgram, getRemark, programRemarks } from '../services/remark-service.js';
 import { showTsa, tsaRank } from '../services/tsa-score.js';
+import { freeNext } from './free-next.js';
 import { pinButton } from './notebook-panel.js';
 import { loadReports, reportButton } from './report-panel.js';
 import { section, setTitle } from './shell.js';
@@ -154,8 +155,8 @@ function nextPanel(review, stats) {
     review.mine && !review.is_preview && wrong ? el('p', { class: 'hint' }, 'Câu sai đã tự vào sổ câu sai. Khi còn trong gói, em luyện lại được bất cứ lúc nào.') : null);
 }
 
-/** review: kết quả của program_review. */
-async function resultView(review) {
+/** review: kết quả của program_review. subject, examCode: đề của lượt làm riêng, để mời xem khóa khi đó là đề miễn phí. */
+async function resultView(review, { subject = null, examCode = null } = {}) {
   const program = programByCode(review.program);
   setTitle(`Kết quả ${review.title}`);
   const crumbs = breadcrumb([[program.name, programPath(program.code)], ['Kết quả']]);
@@ -174,6 +175,7 @@ async function resultView(review) {
     ...(isSet ? [el('h1', { class: 'page-title' }, review.title), ...scoreSheet(review, stats, toReview), ...notes]
       : [el('div', { class: 'result__head' }, el('div', { class: 'score' }, el('b', {}, total.correct), el('span', {}, `trên ${total.questions} câu đúng`)),
         el('div', {}, el('h1', { class: 'page-title' }, review.title), el('p', {}, `Đúng ${total.correct}, sai ${total.wrong}, bỏ trống ${total.blank}. ${review.mode === 'practice' ? 'Bài luyện tập' : 'Nộp lúc'} ${formatDateTime(review.submitted_at)}.`), ...notes))]),
+    review.mine && examCode ? freeNext(subject, examCode) : null,
     el('div', { class: 'program-result' },
       isSet ? el('details', { class: 'panel sheet-details' }, el('summary', {}, 'Đúng, sai, bỏ trống từng phần'), table(['Phần', 'Đúng', 'Sai', 'Bỏ trống'], parts.map((part) => el('tr', {}, el('th', { scope: 'row' }, programPart(part.subject).part.name), el('td', {}, `${part.correct}/${part.questions}`), el('td', {}, part.wrong), el('td', {}, part.blank))))) : null,
       missedOne.length > 0 ? el('section', { class: 'panel program-missed' }, el('h2', {}, 'Mất vì thiếu một ý'), el('p', {}, el('b', {}, `${missedOne.length} câu`), ' em làm đúng gần hết, chỉ sai hoặc thiếu đúng một ý nên không được tính.'),
@@ -197,5 +199,5 @@ export async function setResult(id) {
 export async function partResult(result) {
   if (result.set) { location.replace(siteUrl(setResultPath(result.set.id))); return []; }
   if (result.status === 'in_progress') { setTitle(result.title); return [section(el('h1', {}, 'Bài chưa nộp'), alertBox('Lượt làm này vẫn đang mở, chưa có kết quả.'), linkButton(attemptPath(result.id), 'Làm tiếp'))]; }
-  return resultView(await getPartReview(result.id));
+  return resultView(await getPartReview(result.id), { subject: result.subject, examCode: result.exam_code });
 }

@@ -1,0 +1,203 @@
+/* Khu Miễn phí, khu Khóa đầy đủ và hộp chọn đề miễn phí. Khu miễn phí dùng màu của môn, khu khóa nền xám có ổ khóa. */
+
+.subject-home:has(> .course-zone) {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.free-zone,
+.course-zone {
+  padding: 1.25rem;
+  border-radius: 16px;
+  scroll-margin-top: 84px;
+}
+
+.free-zone {
+  border: 2px solid var(--subject);
+  background: var(--white);
+}
+
+.free-zone :is(h2, h3),
+.course-zone h2 {
+  margin: 0;
+}
+
+.free-zone > p {
+  margin-top: 0.25rem;
+}
+
+.free-zone__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 1rem;
+  margin-top: 0.875rem;
+}
+
+.free-card,
+.free-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+}
+
+.free-card {
+  background: var(--subject);
+  color: var(--white);
+}
+
+.free-card :focus-visible {
+  outline-color: var(--white);
+}
+
+.free-card h3 {
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+
+.free-card__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  font-weight: 600;
+  list-style: none;
+}
+
+.free-card .button {
+  margin-top: auto;
+}
+
+.free-side {
+  border: 1px solid var(--line);
+  background: #f8fafc;
+}
+
+.free-side h3 {
+  font-size: 1.0625rem;
+}
+
+.free-side .button {
+  margin-top: auto;
+}
+
+@media (min-width: 720px) {
+  .free-zone__cards:has(> .free-side) {
+    display: flex;
+  }
+
+  .free-zone__cards > .free-card {
+    flex: 2 1 0;
+  }
+
+  .free-zone__cards > .free-side {
+    flex: 1 1 0;
+  }
+}
+
+.course-zone {
+  border: 1px solid #cbd5e1;
+  background: #e8edf4;
+}
+
+.course-zone__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin-bottom: 0.875rem;
+}
+
+.course-zone__head .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.course-zone__facts {
+  flex: 1 0 auto;
+  min-height: 1.5rem;
+  color: #334155;
+  font-weight: 600;
+}
+
+.course-zone .subject-entry {
+  background: var(--white);
+}
+
+.course-zone .intro__actions {
+  margin-top: 1rem;
+}
+
+/* Hộp chọn môn */
+
+.free-dialog {
+  width: min(100% - 2rem, 640px);
+}
+
+.free-dialog__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.free-dialog__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 64px;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--navy);
+  text-decoration: none;
+}
+
+.free-dialog__item:hover {
+  border-color: var(--subject);
+  background: #f3f7ff;
+}
+
+.free-dialog__item > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.free-dialog__item small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.free-dialog .subject-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.free-dialog .subject-icon .icon {
+  width: 24px;
+  height: 24px;
+}
+
+@media (max-width: 480px) {
+  .free-zone,
+  .course-zone {
+    padding: 1rem;
+  }
+
+  .free-dialog {
+    padding: 1rem;
+  }
+
+  .free-dialog__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

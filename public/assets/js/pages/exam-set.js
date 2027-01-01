@@ -1,6 +1,7 @@
 /** Đề trọn bộ: phong-thi.html?de=<mã> là hướng dẫn trước khi thi; ?luot=<id> là lượt đang thi, luôn mở đúng phần đang tới lượt. */
 import { accessNote } from '../components/access-note.js';
 import { el, icon, siteUrl } from '../components/dom.js';
+import { accessTag } from '../components/exam-tag.js';
 import { programGuide } from '../components/program-guide.js';
 import { actionButton, alertBox, breadcrumb, linkButton } from '../components/ui.js';
 import { programByCode, programPart } from '../config/programs.js';
@@ -35,7 +36,7 @@ async function introPage() {
   const begin = (preview) => async () => location.assign(siteUrl(setAttemptPath(await startSet(set.code, clientId, preview))));
   const { questions, minutes } = programTotals(program);
   return [section(breadcrumb([[program.name, programPath(program.code)], [set.title]]), el('div', { class: 'intro intro--wide' },
-    el('div', { class: 'panel' }, el('h1', { class: 'page-title' }, set.title), el('p', {}, `${questions} câu, ${minutes} phút, làm liền ${program.parts.length} phần.`),
+    el('div', { class: 'panel' }, accessTag(set.free), el('h1', { class: 'page-title' }, set.title), el('p', {}, `${questions} câu, ${minutes} phút, làm liền ${program.parts.length} phần.`),
       el('ol', { class: 'sections' }, program.parts.map((part, index) => el('li', {}, el('b', {}, `Phần ${index + 1}: ${part.name}`), el('span', {}, `${part.questions} câu, ${part.minutes} phút`)))),
       el('ul', { class: 'rules' }, el('li', {}, 'Mỗi phần có đồng hồ riêng, bắt đầu khi bạn bấm vào phần đó. Hết giờ thì phần tự nộp.'), el('li', {}, 'Trong một phần, bạn đi tới lui giữa các câu tự do. Nộp phần rồi thì không quay lại được.'),
         el('li', {}, 'Mỗi câu một điểm. Câu nhiều ý phải đúng hết mới được tính, thiếu một ý là mất cả câu.'), el('li', {}, 'Mất mạng hay tải lại trang thì vào lại đúng phần đang làm. Nghỉ giữa hai phần quá 24 giờ thì đề kết thúc ở đó.'),

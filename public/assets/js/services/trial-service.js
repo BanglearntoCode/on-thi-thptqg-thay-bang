@@ -6,21 +6,54 @@ import { isAnswered, isPartial } from './reading-service.js';
 
 const KEY = 'on-thi-lam-thu:';
 
+let home = null;
+/** Mỗi lần mở trang chỉ hỏi máy chủ một lần; lỗi thì lần sau hỏi lại. */
+const loadHome = () => (home ??= getTrialHome().catch((error) => { home = null; throw error; }));
+
 /** Bài thử và đề miễn phí của từng môn. Lỗi tải thì coi như chưa có, để trang chủ vẫn dùng được. */
 export const getOffers = async () => {
   if (!isConfigured) return new Map();
   try {
-    return new Map((await getTrialHome()).map((item) => [item.subject, item]));
+    return new Map((await loadHome()).map((item) => [item.subject, item]));
   } catch {
     return new Map();
   }
 };
+
+/** Mọi đề miễn phí của một môn: [{ track, free }]. Môn có định hướng thì mỗi định hướng một đề. */
+export function freeExamsOf(offer) {
+  const own = (offer?.tracks ?? []).filter((item) => item.free).map((item) => ({ track: item.code, free: item.free }));
+  return own.length > 0 ? own : offer?.free ? [{ track: null, free: offer.free }] : [];
+}
+
+/** Mã của mọi đề miễn phí, null khi chưa tải được: lúc đó không biết đề nào miễn phí nên không gắn nhãn. */
+export const loadFreeCodes = () => loadHome().then((list) => new Set(list.flatMap((item) => freeExamsOf(item).map(({ free }) => free.code))), () => null);
 
 /** Bài thử và đề miễn phí hợp với định hướng đã chọn; định hướng thiếu phần nào thì dùng phần chung của môn. */
 export const offerOf = (offer, track) => {
   const own = offer?.tracks?.find((item) => item.code === track);
   return offer ? { ...offer, trial: own?.trial ?? offer.trial, free: own?.free ?? offer.free } : null;
 };
+
+/**
+ * Xếp câu theo đúng thứ tự của bài và đánh số liền từ 1. Máy chủ gộp câu theo phần của đề gốc nên câu cùng phần có thể đứng cạnh nhau dù số cách xa.
+ * Câu có chung bài đọc vẫn đi cùng nhau. Chỉ đổi chỗ và số hiện ra, không đổi mã câu, nên câu trả lời và điểm giữ nguyên.
+ */
+export function inOrder(trial) {
+  const byPosition = (a, b) => a.position - b.position;
+  let number = 0;
+  const renumber = (questions) => questions.map((question) => ({ ...question, position: number += 1 }));
+  if (trial.engine !== 'reading') return { ...trial, items: renumber(trial.items.toSorted(byPosition)) };
+  const pieces = trial.sections.flatMap((part) => (part.passage ? [{ ...part, questions: part.questions.toSorted(byPosition) }] : part.questions.map((question) => ({ ...part, questions: [question] }))))
+    .toSorted((a, b) => byPosition(a.questions[0], b.questions[0]));
+  const sections = [];
+  for (const piece of pieces) {
+    const last = sections.at(-1);
+    if (last && !last.passage && !piece.passage && last.type === piece.type) last.questions.push(...renumber(piece.questions));
+    else sections.push({ ...piece, questions: renumber(piece.questions) });
+  }
+  return { ...trial, sections };
+}
 
 export const listTrialQuestions = (trial) => (trial.engine === 'reading' ? trial.sections.flatMap((section) => section.questions.map((question) => ({ ...question, type: section.type }))) : trial.items);
 

@@ -37,5 +37,5 @@ await runPage(async () => {
       el('div', { class: 'page-head__progress' }, progress(module.done_lessons, module.open_lessons, 'bài lý thuyết đã học'), module.exams > 0 ? progress(module.done_exams, module.open_exams, 'bài luyện đã làm') : null)),
     module.course.is_open ? practiceBox(module) : alertBox('Khóa học đang được chuẩn bị.'),
     ...(tabs.length === 0 ? [emptyState('Chuyên đề chưa có nội dung')] : hashTabs(tabs, (tab, panel) => panel.replaceChildren(
-      tab === 'ly-thuyet' ? el('ol', { class: 'row-list' }, module.lesson_list.map(lessonRow)) : el('ul', { class: 'row-list' }, module.exam_list.map(examRow))))))];
+      tab === 'ly-thuyet' ? el('ol', { class: 'row-list' }, module.lesson_list.map(lessonRow)) : el('ul', { class: 'row-list' }, module.exam_list.map((exam) => examRow(exam)))))))];
 }, { isStudy: true });

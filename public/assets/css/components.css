@@ -77,6 +77,20 @@
   color: var(--green-dark);
 }
 
+.badge--free {
+  background: var(--green-dark);
+  color: var(--white);
+}
+
+.badge--course {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.exam-tag:empty {
+  display: none;
+}
+
 /* Cạnh tên kỳ thi riêng trong menu: nhỏ hơn chữ của mục. */
 .badge--menu {
   padding-inline: 0.375rem;
