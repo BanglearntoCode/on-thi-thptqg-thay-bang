@@ -17,9 +17,9 @@ const lessonRow = (lesson, index) => el('li', { class: 'row' },
     : lesson.is_done ? el('span', { class: 'badge badge--active' }, icon('check', 'icon icon--tiny'), 'Đã học') : badge('Chưa học'));
 
 /** Luyện ngẫu nhiên và số lượt của chuyên đề. Chưa có quyền hoặc hết lượt thì nói việc cần làm. */
-function practiceBox({ practice, has_access: hasAccess }) {
+function practiceBox({ practice, course, has_access: hasAccess }) {
   if (!practice) return null;
-  if (!hasAccess || practice.access.access_reason !== 'ok') return accessNote(hasAccess ? practice.access : { access_reason: 'no_access' });
+  if (!hasAccess || practice.access.access_reason !== 'ok') return accessNote(hasAccess ? practice.access : { access_reason: 'no_access' }, { subject: course.subject });
   return el('div', { class: 'entry' }, el('div', {}, el('h2', {}, 'Luyện câu ngẫu nhiên'), el('p', {}, attemptsText(practice.access, 'chuyên đề này, tính chung mọi bài luyện'))),
     linkButton(topicPracticePath(practice.course, practice.topic), 'Chọn bộ câu', 'button--plain'));
 }

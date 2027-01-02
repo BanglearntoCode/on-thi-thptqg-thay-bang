@@ -70,7 +70,7 @@ export function readingExamList(exams, subject) {
   const provinces = [...new Set(exams.map((exam) => exam.province).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
   draw();
   const locked = exams.find((exam) => exam.access.access_reason === 'locked');
-  return [locked ? accessNote(locked.access) : '', el('div', { class: 'filters' },
+  return [locked ? accessNote(locked.access, { subject }) : '', el('div', { class: 'filters' },
     el('input', { class: 'search', type: 'search', value: filter.search, placeholder: 'Tìm tên trường, ví dụ: ha tinh', 'aria-label': 'Tìm đề', oninput: set('search') }),
     provinces.length === 0 ? null : selectBox({ 'aria-label': 'Lọc theo tỉnh', onchange: set('province') }, [['', 'Mọi tỉnh, thành'], ...provinces.map((name) => [name, name])], filter.province),
     selectBox({ 'aria-label': 'Lọc theo tiến độ', onchange: set('progress') }, [['', 'Tất cả đề'], ['new', 'Chưa làm'], ['doing', 'Đang làm dở'], ['done', 'Đã làm']], filter.progress)), status, list];

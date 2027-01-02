@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 02/01/2027: Mua khóa bằng quét mã QR chuyển khoản (đang tắt)
+
+- Học sinh chọn gói, quét QR, tiền vào tài khoản của thầy thì web tự mở đúng khóa. Có link gửi bố mẹ trả giúp, "Đơn của tôi" ở Trang cá nhân, trang Điều khoản mua khóa. Chỗ báo "Cần mã học" dẫn tới đúng gói của môn.
+- Quản trị có nhóm "Bán khóa": Đơn hàng (cần xem, cần liên hệ, mở tay, hoàn tiền, doanh thu, CSV) và Giá bán (giá, tài khoản nhận tiền, điều khoản, công tắc). Tổng quan nhắc đơn cần xem.
+- Database: `20270102100000_shop.sql`. Edge Function `nhan-tien` nhận tín hiệu của SePay. Cách dùng, cách hoàn tác: `docs/BAN-KHOA.md`.
+- Chức năng đang tắt: trang Gói học vẫn là nút liên hệ. Không đổi quyền của học sinh nào. Trang Quyền riêng tư thêm phần mua khóa.
+
 ## 02/01/2027: Sửa 4 kiểm thử lỗi trên máy Windows và vào cuối tuần
 
 - Kiểm thử trang tìm kiếm đọc đúng đường dẫn trên Windows, kể cả khi tên thư mục có dấu cách.

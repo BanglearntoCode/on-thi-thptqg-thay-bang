@@ -46,4 +46,4 @@ Muốn đổi thì sửa trong `THONG-TIN.md` hoặc nhắn Claude Code.
 - **Tin tức:** không tự kéo bài từ báo về. RSS của VnExpress và Tuổi Trẻ chỉ ghi miễn phí cho cá nhân và tổ chức phi lợi nhuận, còn web của bạn sẽ bán khóa học. Tin do bạn duyệt, tóm tắt bằng lời riêng và dẫn link gốc.
 - **Phòng luyện đề:** web đã có phòng thi chấm trên máy chủ, tự lưu bài, đánh dấu câu. Thay hẳn bằng project ngoài sẽ mất những thứ này và tốn token hơn, nên chỉ mượn bố cục của Quanta (mã nguồn ghi giấy phép MIT).
 - **Streak:** cho nghỉ không quá 5 phút giữa giờ, và mỗi tuần được lỡ 1 ngày mà không mất chuỗi. Học giờ khác vẫn được ghi vào lịch, chỉ không tính streak.
-- **Gói học:** có trang giới thiệu và nút liên hệ, chưa có cổng thanh toán. Bạn mở gói bằng mã học như hiện nay.
+- **Gói học:** có trang giới thiệu và nút liên hệ, mở gói bằng mã học. Từ 02/01/2027 có thêm mua bằng quét mã QR, đang tắt (`docs/BAN-KHOA.md`).

@@ -67,3 +67,24 @@ Không hàm nào của giáo viên trả về điểm mục tiêu, lý do sai t�
 | `entry_questions`, `public_choices`, `news`, `streak_rules` | Không | Không liên quan |
 
 Sao lưu (`npm run backup`) lấy mọi bảng của `public` và `private` nên các bảng trên đều nằm trong bản sao.
+
+## Mua khóa (02/01/2027)
+
+| Hàm | Ai gọi được | Trả về |
+|---|---|---|
+| `shop_catalog` | Khách | Đang tắt: chỉ `is_on: false`. Đang bật: gói, giá, và hạn các môn của chính người gọi. Xem trước khi đang tắt chỉ dành cho quản trị |
+| `shop_info` | Khách | Người bán, liên hệ, điều khoản, chính sách hoàn tiền |
+| `order_share` | Khách có link 64 ký tự | Tên gói, số tiền, thông tin chuyển khoản, trạng thái; không có tên, email |
+| `order_create`, `order_get`, `order_list`, `order_cancel` | Đăng nhập, chỉ đơn của mình | Đơn, thông tin chuyển khoản, quyền đơn đã mở |
+| `admin_shop`, `admin_save_item`, `admin_save_receiver`, `admin_save_shop_info`, `admin_set_shop` | Quản trị, xác thực hai lớp | Giá, tài khoản nhận tiền, điều khoản, công tắc |
+| `admin_orders`, `admin_attach_payment`, `admin_close_payment`, `admin_open_order`, `admin_refund_order`, `admin_contacted_order`, `admin_revenue`, `admin_shop_attention` | Quản trị, xác thực hai lớp | Đơn có tên và email người mua, giao dịch, doanh thu |
+| `private.payment_receive` | Chỉ Edge Function `nhan-tien` | Kết quả xử lý một giao dịch |
+
+| Bảng (`private`) | Có dữ liệu cá nhân | Khi xóa tài khoản |
+|---|---|---|
+| `orders`, `order_items`, `order_grants` | Có, theo tài khoản | Giữ đơn để đối chiếu, bỏ liên kết với người mua |
+| `payments` | Mã giao dịch, số tiền, mã tham chiếu; không có tên hay số tài khoản người chuyển | Giữ để đối chiếu |
+| `shop_settings`, `shop_events` | Tài khoản nhận tiền của thầy, nhật ký quản trị | Không liên quan |
+| `shop_items`, `payment_pings` | Không | Không liên quan |
+
+Đơn không trả và giao dịch không liên quan tự xóa sau 90 ngày.

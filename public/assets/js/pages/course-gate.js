@@ -19,8 +19,8 @@ export async function adminNote(course, subject) {
 }
 
 /** Khóa không có gì để hiện: nói rõ vì sao và làm gì tiếp. */
-export function lockedState(course) {
+export function lockedState(course, subject) {
   if (course && !course.is_open) return alertBox('Khóa học đang được chuẩn bị. Bạn quay lại sau nhé.');
-  if (course && !course.has_access) return emptyState('Tài khoản của bạn chưa được mở khóa này', 'Bạn nhập mã học thầy đưa.', linkButton(codePath, 'Nhập mã học'), contactBox(`Chưa có mã, bạn hỏi ${SITE.teacher} để nhận mã học`), plansLink(), communityBox());
+  if (course && !course.has_access) return emptyState('Tài khoản của bạn chưa được mở khóa này', 'Bạn nhập mã học thầy đưa.', linkButton(codePath, 'Nhập mã học'), contactBox(`Chưa có mã, bạn hỏi ${SITE.teacher} để nhận mã học`), plansLink(subject), communityBox());
   return emptyState('Chưa có bài nào', 'Bạn quay lại sau nhé.');
 }

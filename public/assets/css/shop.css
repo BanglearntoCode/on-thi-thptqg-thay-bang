@@ -1,0 +1,325 @@
+/* Mua khóa: trang Gói học, thanh toán, Đơn của tôi, và phần Bán khóa của quản trị. */
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+  margin-block: 1rem 2rem;
+}
+
+.shop-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  border: 2px solid var(--line);
+}
+
+.shop-item--on {
+  border-color: var(--blue);
+}
+
+.shop-item > :is(h3, p) {
+  margin: 0;
+}
+
+.shop-terms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.shop-term,
+.shop-pick {
+  min-height: 44px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+}
+
+.shop-term {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+}
+
+.shop-term b {
+  font-size: 1.125rem;
+}
+
+.shop-term small {
+  color: var(--muted);
+}
+
+.shop-pick {
+  padding: 0.25rem 0.75rem;
+}
+
+.shop-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.shop-picks p {
+  width: 100%;
+  margin: 0;
+}
+
+:is(.shop-term, .shop-pick):hover:not(:disabled) {
+  border-color: var(--blue);
+}
+
+:is(.shop-term, .shop-pick)[aria-pressed="true"] {
+  border-color: var(--blue);
+  background: #eff4ff;
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+
+.shop-pick:disabled {
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+.shop-saving {
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.shop-owned {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.shop-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin-top: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--white);
+  box-shadow: 0 -6px 20px rgb(15 23 42 / 10%);
+}
+
+.shop-bar[hidden] {
+  display: none;
+}
+
+.shop-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: auto;
+  padding: 0.75rem 1rem;
+}
+
+.shop-bar__sum {
+  flex: 1;
+}
+
+.shop-bar__sum p {
+  margin: 0;
+}
+
+.shop-bar__sum p:first-child b {
+  font-size: 1.25rem;
+}
+
+.shop-bar__sum small {
+  color: var(--muted);
+}
+
+.shop-bar__problem {
+  color: #b91c1c;
+}
+
+/* Các khung xếp dọc trên trang Gói học và thanh toán */
+
+.wrap > :is(.panel, .alert, .plans) + :is(.panel, p, .plans),
+.wrap > div + .panel,
+.panel > p + .button {
+  margin-top: 1rem;
+}
+
+/* Thanh toán */
+
+.pay-box {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.pay-box__qr {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+.pay-box__qr img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.pay-rows {
+  margin: 0 0 1rem;
+}
+
+.pay-row {
+  padding-block: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.pay-row dt {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.pay-row dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.pay-row b {
+  overflow-wrap: anywhere;
+}
+
+.pay-row .button {
+  flex: none;
+}
+
+.pay-watch {
+  margin-top: 1rem;
+}
+
+.only-touch {
+  display: none;
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .only-touch {
+    display: block;
+  }
+}
+
+.order-lines,
+.order-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.order-lines li,
+.order-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.625rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.order-lines b {
+  flex: none;
+  white-space: nowrap;
+}
+
+.order-lines__total {
+  font-size: 1.125rem;
+}
+
+.order-list p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-list__side {
+  display: grid;
+  flex: none;
+  gap: 0.375rem;
+  justify-items: end;
+  align-content: start;
+}
+
+.order-list__side a {
+  min-height: 44px;
+  align-content: center;
+}
+
+.keep-lines {
+  white-space: pre-line;
+}
+
+@media (max-width: 760px) {
+  .pay-box {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pay-box__qr {
+    max-width: 20rem;
+    margin-inline: auto;
+  }
+}
+
+/* Quản trị */
+
+.price-row {
+  display: grid;
+  grid-template-columns: minmax(10rem, 2fr) repeat(3, minmax(8rem, 1fr)) auto auto;
+  gap: 0.75rem;
+  align-items: end;
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.price-row > .price-row__note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.price-row .field > span {
+  font-size: 0.875rem;
+}
+
+@media (max-width: 1100px) {
+  .price-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .price-row > .field:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.check-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.check-list li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.order-card + .order-card {
+  margin-top: 1rem;
+}
+
+.order-card p {
+  overflow-wrap: anywhere;
+}
