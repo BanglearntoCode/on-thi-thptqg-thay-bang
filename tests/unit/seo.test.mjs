@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import { globSync, readFileSync, statSync } from 'node:fs';
 import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { SITE } from '../../public/assets/js/config/site.js';
 import { applyBrand, staticModules } from '../../tools/brand.mjs';
 import { createDevServer } from '../../tools/dev-server.mjs';
 import { generatedFiles, indexingErrors, PUBLIC_PAGES, publicUrl, sitemapText, subjectFile, visibleSubjects } from '../../tools/seo.mjs';
 
 const read = (file) => readFileSync(new URL(`../../public/${file}`, import.meta.url), 'utf8');
-const ROOT = new URL('../../public/', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('../../public/', import.meta.url));
 const locations = (text) => [...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
 let server; let base;
 before(async () => { server = createDevServer(); await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve)); base = `http://127.0.0.1:${server.address().port}/`; });

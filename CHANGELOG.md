@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## 02/01/2027: Sửa 4 kiểm thử lỗi trên máy Windows và vào cuối tuần
+
+- Kiểm thử trang tìm kiếm đọc đúng đường dẫn trên Windows, kể cả khi tên thư mục có dấu cách.
+- Kiểm thử lộ trình không còn phụ thuộc hôm chạy là thứ mấy. Thêm kiểm thử học sinh bắt đầu ở từng ngày trong tuần.
+- Chỉ sửa kiểm thử. Không đổi website, không đổi database.
+
 ## 01/01/2027: Đề miễn phí tách khỏi khóa học
 
 - Sửa lỗi: bài 12 câu môn Toán hiện câu theo thứ tự 1, 6, 2, 4, 5, 3. Nay mọi bài thử, bài đầu vào, bài thách đấu, trang kết quả và bảng số câu đều tăng dần. Mã câu và cách chấm không đổi.
