@@ -16,14 +16,22 @@ export function coursesBySubject(courses, subjects) {
 
 const isValid = (rule, now) => !rule.expires_at || new Date(rule.expires_at) > now;
 /** Chỉ trả về việc còn phải làm. count null là chưa tải được. target: mục cần mở, lớp hoặc môn cần chọn sẵn. */
-export function buildTodo({ reports, groups, classes, attention = null, news = null, usage = null, backup = null }, now = new Date()) {
+export function buildTodo({ reports, groups, classes, attention = null, news = null, usage = null, backup = null, shop }, now = new Date()) {
   const waitingUnits = groups?.map((entry) => ({ ...entry, closed: entry.units - entry.openUnits })).filter((entry) => entry.closed > 0).toSorted((a, b) => b.closed - a.closed);
   const active = classes?.filter((item) => item.status === 'active');
   const noAccess = active?.filter((item) => !item.access.some((rule) => isValid(rule, now)));
   const waiting = active?.filter((item) => item.waiting > 0);
   const { expiring, withdrawn } = attention ?? {};
   const saved = backup && describeBackup(backup, now.getTime());
+  // shop: undefined là nơi gọi không hỏi, null là chưa tải được.
+  const shopTodo = shop === undefined ? [] : [
+    { key: 'don-hang', icon: 'ticket', title: 'Giao dịch cần xem', count: shop?.review ?? null, detail: 'Tiền đã vào nhưng chưa khớp đơn: thiếu, thừa, sai mã hoặc quá hạn.' },
+    { key: 'don-hang', icon: 'people', title: 'Đơn cần liên hệ', count: shop?.contact ?? null, detail: 'Học sinh đã trả tiền nhóm kèm, chờ thầy liên hệ.' },
+    { key: 'gia-ban', icon: 'warning', title: '48 giờ không nhận tín hiệu từ SePay', count: shop ? Number(shop.silent) : null, detail: 'Đang có đơn chờ. Bạn xem webhook ở SePay còn chạy không.' },
+    { key: 'gia-ban', icon: 'account', title: 'Tài khoản nhận tiền vừa đổi', count: shop ? Number(Boolean(shop.receiver_changed_at)) : null, detail: 'Trong 7 ngày qua. Nếu không phải bạn đổi, tắt chức năng mua và kiểm tra ngay.' },
+  ];
   return [
+    ...shopTodo,
     { key: 'sao-luu', icon: 'backup', title: saved?.kind === 'none' ? 'Chưa thiết lập sao lưu' : 'Sao lưu bị chậm', count: saved ? Number(saved.kind === 'none' || saved.late) : null,
       detail: saved?.kind === 'none' ? 'Làm một lần khoảng 10 phút, sau đó mỗi đêm tự chép lên Google Drive.' : 'Quá 36 giờ chưa có bản mới trên Google Drive.' },
     { key: 'bao-loi', icon: 'deadline', title: 'Báo lỗi quá 48 giờ', count: reports?.counts.late ?? null, detail: 'Học sinh báo đã hơn hai ngày mà chưa có câu trả lời.', reports: 'late' },

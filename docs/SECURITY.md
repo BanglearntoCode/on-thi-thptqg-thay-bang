@@ -20,6 +20,10 @@
 
 | Lợi dụng nhắc học để gửi bừa hoặc gọi địa chỉ lạ | Edge Function `nhac-hoc` đòi mã ngẫu nhiên chỉ nằm trong database, không nhận nội dung từ người gọi; máy chủ chỉ nhận địa chỉ của Google, Apple, Mozilla, Microsoft. Khóa VAPID và địa chỉ nhận nằm ở bảng `*_secrets`, không vào bản sao lưu |
 | Lấy trộm dữ liệu qua đường sao lưu | Edge Function `sao-luu` chỉ trả tệp đã mã hóa bằng khóa công khai, đòi mã truy cập ngẫu nhiên 44 ký tự (máy chủ chỉ lưu dấu băm), sai 10 lần trong 15 phút thì chặn mạng đó; khóa mở không lên máy chủ | `supabase/tests/drive-backup.test.mjs` |
+| Giả tín hiệu "đã trả tiền" | Trình duyệt không có lệnh nào báo đã trả. Edge Function `nhan-tien` chỉ tin gói tin đúng chữ ký HMAC-SHA256 trên nguyên văn, lệch giờ không quá 300 giây, so chữ ký trong thời gian cố định. Khóa nằm ở Secrets của Supabase, khóa thật và khóa thử tách riêng |
+| Gửi lại một giao dịch nhiều lần, hoặc nhiều giao dịch cùng lúc | Mã giao dịch của SePay là khóa chính, đơn được khóa dòng khi xử lý: 20 lần song song chỉ mở một lần |
+| Sửa giá, tổng tiền, quyền ở trình duyệt; xem đơn của người khác | Máy chủ tự tính theo bảng giá lúc tạo đơn, đơn chỉ chủ đơn đọc được. Link gửi bố mẹ dùng mã ngẫu nhiên 64 ký tự khác mã đơn, nằm sau dấu #, không trả tên, email |
+| Đổi tài khoản nhận tiền để lấy tiền | Cần quản trị viên đã xác thực hai lớp; trang Tổng quan nhắc 7 ngày; nhật ký chỉ ghi 4 số cuối |
 
 ## Nguyên tắc với Supabase
 

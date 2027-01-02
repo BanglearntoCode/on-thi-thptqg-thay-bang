@@ -104,7 +104,7 @@ async function homePage() {
       ...home.parts.flatMap(({ subject, exams }) => [el('h2', { class: 'program-part' }, programPart(subject).part.name), exams.length > 0 ? el('ul', { class: 'row-list' }, exams.map((exam) => partRow(exam, home.can_preview))) : el('p', { class: 'hint' }, 'Phần này chưa có đề nào mở.')]));
   };
   return [section(el('div', { class: 'program-card__head', vars: { '--subject': program.color } }, subjectIcon(program), el('div', {}, el('h1', {}, `${program.name}: ${program.fullName}`), roundLine(program))),
-    freePanel(program, free), home.has_access ? null : accessNote({ access_reason: 'no_access' }), ...hashTabs([['tron-bo', 'Thi trọn bộ'], ['tung-phan', 'Luyện từng phần']], draw))];
+    freePanel(program, free), home.has_access ? null : accessNote({ access_reason: 'no_access' }, { subject: program.code }), ...hashTabs([['tron-bo', 'Thi trọn bộ'], ['tung-phan', 'Luyện từng phần']], draw))];
 }
 
 await runPage(params.get('ky') ? programPage : listPage, { needsLogin: false });

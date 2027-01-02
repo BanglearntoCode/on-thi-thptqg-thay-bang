@@ -14,7 +14,7 @@ Nhiệm vụ cho tài khoản miễn phí và link thách đấu cần câu mà 
 ## B. Trang gói học
 
 1. Trang công khai `goi-hoc.html`: so sánh Miễn phí và các gói trong `THONG-TIN.md`. Gói thiếu giá hoặc mô tả thì ẩn. Không ghi số học viên, cam kết điểm hay giảm giá không có thật.
-2. Nút "Liên hệ để đăng ký" mở link của thầy. **Chưa làm cổng thanh toán, không thu thông tin thẻ.**
+2. Nút "Liên hệ để đăng ký" mở link của thầy. **Chưa làm cổng thanh toán, không thu thông tin thẻ.** (Từ 02/01/2027 đã thay bằng mua khóa quét mã QR, xem Q183; vẫn không thu thông tin thẻ.)
 3. Mở gói bằng mã học hoặc cấp quyền có hạn như hiện nay. Trang báo cần mã học dẫn tới trang này.
 
 ## C. Nhóm Zalo

@@ -26,7 +26,7 @@ export function freeNext(subject, examCode) {
     const course = await courseOf(subject);
     if (!course) return;
     host.append(el('section', { class: 'panel free-next' }, el('h2', {}, `Học tiếp khóa đầy đủ ${course.name}`), el('p', {}, course.text),
-      el('div', { class: 'intro__actions' }, linkButton(course.path, `Xem khóa ${course.name}`), linkButton(codePath, 'Nhập mã', 'button--plain')), contactBox(), plansLink()));
+      el('div', { class: 'intro__actions' }, linkButton(course.path, `Xem khóa ${course.name}`), linkButton(codePath, 'Nhập mã', 'button--plain')), contactBox(), plansLink(programPart(subject)?.program.code ?? subject)));
   };
   load().catch(() => {}); // chỉ là gợi ý thêm, lỗi thì kết quả vẫn xem được
   return host;

@@ -41,6 +41,13 @@ export const mockPath = (id) => link('thi-thu.html', { buoi: id });
 export const planPath = 'lo-trinh.html';
 export const goalPath = 'hoc-tap.html#muc-tieu';
 export const plansPath = 'goi-hoc.html';
+/** Trang gói học với gói của một môn hoặc kỳ thi nằm đầu. */
+export const plansFor = (subject) => link(plansPath, { mon: subject });
+export const checkoutPath = (code) => link('thanh-toan.html', { don: code });
+/** Mã nằm sau dấu #: trình duyệt không gửi phần này lên máy chủ web. */
+export const payForPath = (token) => `tra-ho.html#${token}`;
+export const termsPath = 'dieu-khoan.html';
+export const orderListPath = 'hoc-tap.html#don-cua-toi';
 /** Kỳ thi riêng (TSA, HSA): trang của một kỳ thi, phòng thi trọn bộ, kết quả trọn bộ. */
 export const programPath = (code) => link('luyen-thi.html', { ky: code });
 export const examSetPath = (code) => link('phong-thi.html', { de: code });

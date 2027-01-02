@@ -1,9 +1,10 @@
 /** Cách hỏi mã học. Liên kết lấy từ config/site.js; chưa điền thì chỉ có lời nhắn, không tự tạo liên kết. */
 import { SITE } from '../config/site.js';
-import { plansPath } from '../services/navigation.js';
+import { plansFor } from '../services/navigation.js';
 import { el, siteUrl } from './dom.js';
 
-export const plansLink = () => el('p', {}, el('a', { href: siteUrl(plansPath) }, 'Xem gói học'));
+/** subject: mã môn hoặc kỳ thi, để gói của môn đó nằm đầu trang. */
+export const plansLink = (subject) => el('p', {}, el('a', { href: siteUrl(plansFor(subject)) }, 'Xem gói học'));
 
 export function contactBox(lead = `Hỏi ${SITE.teacher} để nhận mã học`) {
   const contacts = SITE.contacts.filter((item) => item.href);

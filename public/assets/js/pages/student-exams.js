@@ -18,7 +18,7 @@ async function examsOf(subject, home) {
   if (entry.engine === 'reading') {
     const exams = await listReadingExams(subject.examBank);
     if (exams.length > 0) return readingExamList(exams, subject.code);
-    return [lockedState((await getCourses(subject.code)).find((item) => item.engine === 'reading' && item.kind === 'exam'))];
+    return [lockedState((await getCourses(subject.code)).find((item) => item.engine === 'reading' && item.kind === 'exam'), subject.code)];
   }
   const course = await getCourse(entry.course);
   return course.modules.length === 0 ? [emptyState('Chưa có đề nào', 'Bạn quay lại sau nhé.')] : [courseNote(course), ...courseExamList(course)];

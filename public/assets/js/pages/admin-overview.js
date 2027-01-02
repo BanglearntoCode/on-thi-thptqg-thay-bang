@@ -3,6 +3,7 @@ import { el, icon, siteUrl } from '../components/dom.js';
 import { subjectIcon } from '../components/subject-card.js';
 import { actionButton, alertBox, badge, emptyState } from '../components/ui.js';
 import * as admin from '../repositories/admin-repository.js';
+import { getShopAttention } from '../repositories/shop-repository.js';
 import { buildTodo, coursesBySubject } from '../services/admin-todo.js';
 import { formatNumber } from '../services/format.js';
 import { newsReminders } from '../services/news-service.js';
@@ -59,8 +60,8 @@ function usagePanel(usage) {
 }
 
 export const overviewTab = async (reload) => {
-  const [courses, subjects, usage, reports, classes, attention, news, backup] = await Promise.all([admin.getOverview(), getVisibleSubjects(), settled(admin.getUsage()), settled(admin.listReports({ state: 'open', search: '', offset: 0 })), settled(admin.listClasses()), settled(admin.getAttention()), settled(admin.getNewsDesk().then(newsReminders)), settled(admin.getBackupState())]);
-  const todo = buildTodo({ reports, groups: coursesBySubject(courses, subjects), classes, attention, news, backup, usage: usage && describeUsage(usage) });
+  const [courses, subjects, usage, reports, classes, attention, news, backup, shop] = await Promise.all([admin.getOverview(), getVisibleSubjects(), settled(admin.getUsage()), settled(admin.listReports({ state: 'open', search: '', offset: 0 })), settled(admin.listClasses()), settled(admin.getAttention()), settled(admin.getNewsDesk().then(newsReminders)), settled(admin.getBackupState()), settled(getShopAttention())]);
+  const todo = buildTodo({ reports, groups: coursesBySubject(courses, subjects), classes, attention, news, backup, shop, usage: usage && describeUsage(usage) });
   const groups = coursesBySubject(courses, subjects);
   return [el('section', {}, el('h2', {}, 'Việc cần xử lý'), todo.length === 0 ? el('p', {}, 'Không có việc gấp') : el('ul', { class: 'todo-list' }, todo.map(todoCard))),
     el('section', {}, el('h2', {}, 'Môn học'), groups.length === 0 ? emptyState('Chưa có khóa học', 'Nhập gói học liệu bằng công cụ import để bắt đầu.') : el('div', { class: 'subject-table' }, groups.map((entry) => subjectRow(entry, reload)))),

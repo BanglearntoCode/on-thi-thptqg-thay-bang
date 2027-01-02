@@ -28,7 +28,7 @@ export function partIntro(exam) {
         : canStart || exam.can_preview ? [canStart ? el('p', { class: 'hint' }, attemptsText(exam.access, 'phần này'), ' Mỗi lần bấm bắt đầu là dùng một lượt.') : alertBox('Bạn đang làm thử với quyền quản trị. Học sinh chưa mở được phần này.'),
           el('div', { class: 'modes' }, mode('Làm có tính giờ', 'Đồng hồ chạy như khi thi. Đáp án mở sau khi nộp.', startAttempt, ''),
             mode('Luyện tập', 'Không tính giờ, dừng lúc nào cũng được. Xem lời giải ngay sau từng câu.', startPartPractice, 'button--plain'))]
-          : accessNote(exam.access, { history: `${examPath(exam.code)}#bai-da-lam` })),
+          : accessNote(exam.access, { history: `${examPath(exam.code)}#bai-da-lam`, subject: program.code })),
     programGuide(program.types, { open: false }),
     exam.history.length > 0 ? el('div', { class: 'panel', id: 'bai-da-lam' }, el('h2', {}, 'Lượt đã làm'), el('ul', { class: 'row-list' }, exam.history.map((item) => el('li', { class: 'row' },
       el('div', { class: 'row__body' }, el('a', { href: siteUrl(resultPath(item.id)) }, formatDateTime(item.submitted_at))), el('b', {}, `Đúng ${formatNumber(item.score)}/${formatNumber(item.max_score)} câu`))))) : null))];

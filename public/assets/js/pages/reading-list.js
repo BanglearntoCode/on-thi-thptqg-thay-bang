@@ -30,5 +30,5 @@ await runPage(async () => {
     note,
     ...(free && !note ? freeOnly(free, subject, exams.length > 1) : exams.length > 0 ? readingExamList(exams, subject.code)
       : note ? []
-      : [lockedState(course)]))];
+      : [lockedState(course, subject.code)]))];
 });

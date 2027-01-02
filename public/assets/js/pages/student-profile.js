@@ -7,6 +7,7 @@ import { actionButton, alertBox, field, linkButton } from '../components/ui.js';
 import { EXAM_RULES } from '../config/exam-rules.js';
 import { redeemCode, saveStudyGoals } from '../repositories/learning-repository.js';
 import { entryPath } from '../services/navigation.js';
+import { orderList } from './order-list.js';
 import { pushPanel } from './push-panel.js';
 import { reportsPanel } from './report-panel.js';
 import { leave } from './shell.js';
@@ -68,6 +69,6 @@ export function studentProfile({ data, entry, reports, bySubject, changeChoice, 
   const choice = entry?.choice ?? null;
   return [el('div', { class: 'page-head' }, el('div', {}, el('h1', {}, 'Trang cá nhân'), el('p', { class: 'lead' }, [data.name, data.classes.length > 0 ? `Lớp: ${data.classes.join(', ')}` : 'Bạn chưa vào lớp nào'].filter(Boolean).join('. ')))),
     el('div', { class: 'study-stack' }, ...[
-      choicePanel({ choice, bySubject, changeChoice, notice }), goalPanel({ choice, bySubject, onGoals }), pushPanel(), codePanel('ma-hoc'), entryPanel(entry, bySubject), reportsPanel(reports), communityBox(),
+      choicePanel({ choice, bySubject, changeChoice, notice }), goalPanel({ choice, bySubject, onGoals }), pushPanel(), codePanel('ma-hoc'), orderList(), entryPanel(entry, bySubject), reportsPanel(reports), communityBox(),
       el('section', { class: 'panel account-panel', id: 'tai-khoan' }, el('h2', {}, 'Tài khoản'), el('a', { class: 'more-link', href: siteUrl('quyen-rieng-tu.html') }, 'Quyền riêng tư'), actionButton('Đăng xuất', leave, { variant: 'button--plain' }))].filter(Boolean))];
 }

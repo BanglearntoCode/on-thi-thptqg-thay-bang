@@ -44,7 +44,7 @@ async function introPage() {
       isSmall() ? alertBox('Bài thi thật làm trên máy tính. Thi trọn bộ bạn nên dùng máy tính; điện thoại hợp với phần Luyện từng phần.') : null,
       set.open_attempt ? linkButton(setAttemptPath(set.open_attempt), 'Làm tiếp bài dở')
         : set.refusal === null ? [el('p', { class: 'hint' }, `Bạn còn ${set.remaining}/${set.limit} lượt cho đề này.`), actionButton('Bắt đầu thi thật', begin(false))]
-          : home.can_preview ? alertBox('Học sinh chưa vào được đề này.') : accessNote({ access_reason: set.refusal, limit: set.limit }, { history: programPath(program.code) }),
+          : home.can_preview ? alertBox('Học sinh chưa vào được đề này.') : accessNote({ access_reason: set.refusal, limit: set.limit }, { history: programPath(program.code), subject: program.code }),
       home.can_preview && !set.open_attempt ? actionButton('Làm thử (quản trị)', begin(true), { variant: 'button--plain' }) : null),
     programGuide(program.types)))];
 }

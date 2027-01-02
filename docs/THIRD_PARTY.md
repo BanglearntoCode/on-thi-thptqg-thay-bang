@@ -5,6 +5,7 @@
 | [Tabler Icons](https://github.com/tabler/tabler-icons), gói npm `@tabler/icons` | 3.63.0 | MIT | 25 icon trong `public/assets/img/icons.svg` |
 | [KaTeX](https://katex.org) | 0.19.3 | MIT | `public/assets/vendor/` |
 | [supabase-js](https://github.com/supabase/supabase-js) | 2.121.0 | MIT | `public/assets/vendor/` |
+| [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | 2.0.4 | MIT | `public/assets/vendor/`, vẽ mã QR chuyển khoản trên trình duyệt |
 
 Bố cục khung ba khu tham khảo ý tưởng menu bên và thẻ số liệu của [Adminator](https://github.com/puikinsh/Adminator-admin-dashboard) (MIT). Không cài gói, không chép mã hay mẫu. Không dùng mã của ClassroomIO, Frappe LMS (AGPL).
 
