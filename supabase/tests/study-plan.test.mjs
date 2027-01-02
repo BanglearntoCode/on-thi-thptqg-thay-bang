@@ -17,6 +17,11 @@ const addDays = (day, n) => new Date(Date.parse(day) + n * 86_400_000).toISOStri
 
 before(async () => {
   ({ db } = await createDatabase());
+  // Lộ trình tuần đầu ngắn dần về cuối tuần, nên đồng hồ của bài kiểm thử luôn đứng ở thứ Hai tuần này. Hai hàm phải lùi cùng số ngày.
+  const real = "(now() at time zone 'Asia/Ho_Chi_Minh')::date";
+  const monday = `date_trunc('week', ${real}::timestamp)::date`;
+  await db.exec(`create or replace function private.today() returns date language sql stable set search_path = '' as $$ select ${monday} $$;
+    create or replace function private.local_day(p_time timestamptz) returns date language sql stable set search_path = '' as $$ select (p_time at time zone 'Asia/Ho_Chi_Minh')::date - (${real} - ${monday}) $$;`);
   const { packageDir, reviewDir } = writePhysicsPackage();
   ({ rows, rpc } = await createBankBackend({ db, content: readPhysicsPackage(packageDir, reviewDir) }));
   await rows('update private.source_documents set rights_confirmed_at = now()');
@@ -105,6 +110,20 @@ describe('hàm lập lộ trình', () => {
     assert.deepEqual([weekOf(plan, 't1'), weekOf(plan, 't13')], [to, addDays(MONDAY, 7)]);
     const last = addDays(MONDAY, 21 * 7);
     assert.equal(weekOf(await build({ exam: '2027-06-11', moves: { t4: last } }), 't4'), last);
+  });
+
+  test('bắt đầu giữa tuần, kể cả thứ Bảy, Chủ nhật: tuần đầu vừa số phút còn lại, môn chưa đủ chỗ thì có ngay tuần sau', async () => {
+    for (let late = 0; late < 7; late += 1) {
+      for (const minutes of [10, 30, 60]) {
+        const plan = await build({ since: addDays(MONDAY, late), exam: addDays(MONDAY, 161), minutes });
+        const [first, second] = plan.weeks;
+        const label = `${minutes} phút, vào học sau thứ Hai ${late} ngày`;
+        assert.deepEqual([first.start, first.days, first.budget], [MONDAY, 7 - late, minutes * (7 - late)], label);
+        assert.ok(first.items.length > 0 && total(first) <= first.budget * 1.15, label);
+        if (minutes >= 30) assert.equal(new Set([...first.items, ...second.items].filter((item) => item.kind === 'topic').map((item) => item.subject)).size, 3, label);
+        if (minutes === 30 && late <= 5) assert.ok(first.items.some((item) => item.subject === 'toan' && item.kind === 'topic'), label);
+      }
+    }
   });
 
   test('môn chưa có chuyên đề, chưa có môn, đã tới ngày thi: vẫn trả về kết quả đọc được', async () => {
